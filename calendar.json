@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "season": "2027",
-  "checkedAt": "2026-11-28T19:47:51.745289+00:00",
+  "checkedAt": "2026-11-28T19:56:19.591031+00:00",
   "source": "ACP + existing organizer/LRM entries",
   "events": [
     {
@@ -2670,7 +2670,16 @@
       "k": 1400,
       "id": "HR|2027-06-22|1400|Ilok|Ivan Perak",
       "type": "lrm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "lrmConfirmed": true,
+      "lrmName": "Four Corners of Croatia (4CC)",
+      "lrmSource": "https://www.randonneursmondiaux.org/59-Calendar.html?langue=EN",
+      "lrmDistance": 1457,
+      "actual": 1457,
+      "lrmTimeLimit": "121:25",
+      "lrmElev": 13100,
+      "elev": 13100,
+      "elevSource": "LRM"
     },
     {
       "c": "SI",
@@ -3802,9 +3811,11 @@
   },
   "missingFromACP": [],
   "added": 0,
-  "lrmCheckedAt": null,
+  "lrmCheckedAt": "2026-11-28T19:56:21.031105+00:00",
   "lrmReview": [],
-  "lrmStatus": "failed",
+  "lrmAdded": 0,
+  "lrmStatus": "success",
+  "lrmSource": "https://www.randonneursmondiaux.org/59-Calendar.html?langue=EN",
   "organizerReview": [
     {
       "reason": "B-HARD B-600 confirmed by organizer; reconcile ACP identity before adding",
