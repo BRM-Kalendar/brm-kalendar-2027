@@ -63,7 +63,7 @@ def find_country(page,code):
  while time.monotonic()<deadline:
   snapshot=[]
   for frame in page.frames:
-   for sel in frame.locator('select').all():
+   for sel in frame.locator('select#select_pays, select[name=pays]').all():
     try:
      info=sel.evaluate("s=>({id:s.id,name:s.name,disabled:s.disabled,options:[...s.options].map(o=>({label:o.textContent.trim(),value:o.value,disabled:o.disabled}))})",timeout=3000)
     except Exception:continue
@@ -78,30 +78,61 @@ def find_country(page,code):
  print('ACP visible text:',page.locator('body').inner_text(timeout=5000)[:1200],flush=True)
  raise RuntimeError('Country selector not found after waiting: '+code)
 
+def calendar_scope(s):
+ form=s.locator('xpath=ancestor::form[1]')
+ return form if form.count() else s.locator('xpath=ancestor::*[.//button[normalize-space(.)="Search" or normalize-space(.)="Rechercher"] or .//input[@type="submit"]][1]')
+
+def initialize_dates(page):
+ # The country options depend on the date range. Set both dates before
+ # waiting for the country list, and trigger normal field change events.
+ for frame in page.frames:
+  selector=frame.locator('select#select_pays, select[name=pays]')
+  if not selector.count():continue
+  s=selector.first; scope=calendar_scope(s)
+  if not scope.count():raise RuntimeError('Calendar form not found before setting dates')
+  fields=scope.locator('input:not([type=hidden])')
+  infos=fields.evaluate_all("""xs=>xs.map((x,i)=>({i,id:x.id,name:x.name,type:x.type,placeholder:x.placeholder,readOnly:x.readOnly,value:x.value,labels:[...(x.labels||[])].map(l=>l.innerText),visible:!!x.getClientRects().length,format:x.getAttribute('data-date-format')||''}))""")
+  candidates=[x for x in infos if x['visible'] and x['type'] in ('text','date') and (x['type']=='date' or re.search(r'date|from|start|end|\bto\b|debut|\bfin\b|\bdu\b|\bau\b|dd[/.-]mm|yyyy', ' '.join([x['name'],x['id'],x['placeholder'],*x['labels']]),re.I))]
+  if len(candidates)!=2:
+   print('ACP date input diagnostics:',json.dumps(infos,ensure_ascii=False),flush=True)
+   raise RuntimeError('Cannot safely identify exactly two date inputs')
+  def end_field(x):
+   return bool(re.search(r'(^|[^a-z])(to|end|fin|au)([^a-z]|$)|date_?(fin|end|to)|(?:end|fin|to)_?date', ' '.join([x['name'],x['id'],*x['labels']]).lower()))
+  if end_field(candidates[0]) and not end_field(candidates[1]):candidates.reverse()
+  for x,d in zip(candidates,[START,END]):
+   el=fields.nth(x['i']); el.scroll_into_view_if_needed()
+   # Prefer the public datepicker's configured format where available.
+   info=el.evaluate("""e=>{let j=window.jQuery;return {jquery:!!(j&&j.fn.datepicker&&j(e).hasClass('hasDatepicker')),flat:!!e._flatpickr}}""")
+   if info['flat']:
+    el.evaluate("(e,d)=>e._flatpickr.setDate(d,true,'Y-m-d')",d)
+   elif info['jquery']:
+    el.evaluate("""(e,d)=>{let j=window.jQuery,q=j(e),a=d.split('-').map(Number),v=new Date(a[0],a[1]-1,a[2]);q.datepicker('setDate',v);let cb=q.datepicker('option','onSelect');if(typeof cb==='function')cb.call(e,e.value,j.datepicker._getInst(e));e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));}""",d)
+   else:
+    fmt=(x['format'] or x['placeholder'] or x['value']).lower()
+    day=dt.date.fromisoformat(d)
+    if x['type']=='date' or 'yyyy-mm-dd' in fmt or re.match(r'^\d{4}-\d{2}-\d{2}$',fmt):value=d
+    elif 'mm/dd/yyyy' in fmt or 'mm/dd/yy' in fmt:value=day.strftime('%m/%d/%Y')
+    elif 'dd.mm' in fmt or re.match(r'^\d{2}\.\d{2}\.',fmt):value=day.strftime('%d.%m.%Y')
+    elif 'dd-mm' in fmt or re.match(r'^\d{2}-\d{2}-',fmt):value=day.strftime('%d-%m-%Y')
+    else:value=day.strftime('%d/%m/%Y')
+    if x['readOnly']:raise RuntimeError('Read-only date field without recognized datepicker: '+x['id'])
+    el.fill(value);el.dispatch_event('change');el.press('Tab')
+   actual=el.input_value()
+   if not actual:raise RuntimeError('Date input remained empty: '+x['id'])
+   print('ACP date set:',x['id'] or x['name'],actual,flush=True)
+  return
+ raise RuntimeError('ACP calendar country field not found before date initialization')
+
 def collect(page,code):
  response=page.goto(ACP,wait_until='load',timeout=60000)
  print('ACP HTTP:',response.status if response else 'unknown','country:',code,flush=True)
  if response and response.status>=400:raise RuntimeError('ACP HTTP '+str(response.status))
+ initialize_dates(page)
  frame,s,value=find_country(page,code)
- # Use the containing form if available, otherwise the closest search panel.
- form=s.locator('xpath=ancestor::form[1]')
- scope=form if form.count() else s.locator('xpath=ancestor::*[.//button[normalize-space(.)="Search" or normalize-space(.)="Rechercher"] or .//input[@type="submit"]][1]')
+ scope=calendar_scope(s)
  if not scope.count():raise RuntimeError('Calendar form not found')
  s.select_option(value=value)
  print('Country selected:',code,value,flush=True)
- dates=scope.locator('input[type=date]')
- if dates.count()==2:
-  dates.nth(0).fill(START);dates.nth(1).fill(END)
- else:
-  # For datepicker inputs, set only if two clearly identifiable date fields exist.
-  fields=scope.locator('input').evaluate_all("xs=>xs.map(x=>({name:x.name,id:x.id,type:x.type,placeholder:x.placeholder}))")
-  candidates=[x for x in fields if re.search(r'date|from|start|end|\bdu\b|\bau\b', ' '.join([x['name'],x['id'],x['placeholder']]),re.I) and x['type'] in ('text','date')]
-  if len(candidates)!=2:raise RuntimeError('Cannot safely identify date inputs')
-  for x,d in zip(candidates,[START,END]):
-   el=scope.locator('input[name='+json.dumps(x['name'])+']') if x['name'] else scope.locator('input[id='+json.dumps(x['id'])+']')
-   if el.count()!=1:raise RuntimeError('Ambiguous date input')
-   sample=el.get_attribute('placeholder') or el.input_value(); value=dt.date.fromisoformat(d).strftime('%d/%m/%Y') if '/' in sample else d
-   el.fill(value)
  buttons=scope.locator('button,input[type=submit]'); submit=None
  for b in buttons.all():
   if norm(b.inner_text() or b.get_attribute('value') or '') in ('search','rechercher'):submit=b;break
