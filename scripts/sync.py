@@ -6,7 +6,7 @@ from pathlib import Path
 from urllib.parse import urlparse, urljoin
 from playwright.sync_api import sync_playwright
 ACP='https://www.audax-club-parisien.com/en/our-organizations/brm-world/'
-COUNTRIES={'HR':['croatia','croatie','hrvatska'],'SI':['slovenia','slovenie','slovenija'],'RS':['serbia','serbie','srbija'],'BA':['bosnia and herzegovina','bosnia & herzegovina','bosnie herzegovine','bosnia-herzegovina','bosnia','bosna i hercegovina'],'MK':['north macedonia','macedonia','macedoine du nord','macedoine','macedonia north'],'HU':['hungary','hongrie','magyarorszag'],'AT':['austria','autriche','osterreich']}
+COUNTRIES={'HR':['croatia','croatie','hrvatska'],'SI':['slovenia','slovenie','slovenija'],'RS':['serbia','serbie','srbija'],'BA':['bosnia and herzegovina','bosnia & herzegovina','bosnie herzegovine','bosnia-herzegovina','bosnia herzegovina','bosnia','bosna i hercegovina'],'MK':['north macedonia','macedonia','macedoine du nord','macedoine','macedonia north'],'HU':['hungary','hongrie','magyarorszag'],'AT':['austria','autriche','osterreich']}
 START,END='2026-11-01','2027-11-06'
 DISTS={200,300,400,600,1000}
 def norm(x):
@@ -54,19 +54,40 @@ def parse_table(table,expected):
   result.append(e)
  return result
 TABLES="""() => [...document.querySelectorAll('table')].map(t=>({headers:[...t.querySelectorAll('thead tr:last-child th, thead tr:last-child td')].map(c=>c.innerText.trim()),rows:[...t.querySelectorAll('tbody tr')].map(r=>({sourceId:r.getAttribute('data-event-id')||r.getAttribute('data-brevet-id')||null,cells:[...r.querySelectorAll('td')].map(c=>({text:c.innerText.trim(),links:[...c.querySelectorAll('a[href]')].map(a=>a.href)}))}))})).filter(t=>t.headers.length)"""
+def find_country(page,code):
+ # Country lists can be populated asynchronously after DOMContentLoaded.
+ # Match the public labels or exact ISO codes, never a substring of a country name.
+ import time
+ deadline=time.monotonic()+35
+ snapshot=[]
+ while time.monotonic()<deadline:
+  snapshot=[]
+  for frame in page.frames:
+   for sel in frame.locator('select').all():
+    try:
+     info=sel.evaluate("s=>({id:s.id,name:s.name,disabled:s.disabled,options:[...s.options].map(o=>({label:o.textContent.trim(),value:o.value,disabled:o.disabled}))})",timeout=3000)
+    except Exception:continue
+    snapshot.append(info)
+    if info['disabled']:continue
+    matches=[o for o in info['options'] if not o['disabled'] and (country(o['label'])==code or o['value'].strip().upper()==code or any(norm(o['label']) in (norm(y+' '+code),norm(code+' '+y)) for y in COUNTRIES[code]))]
+    if len(matches)==1:return frame,sel,matches[0]['value']
+  page.wait_for_timeout(750)
+ print('ACP page:',page.url,'title:',page.title(),flush=True)
+ print('ACP select diagnostics:',json.dumps(snapshot,ensure_ascii=False)[:16000],flush=True)
+ print('ACP visible text:',page.locator('body').inner_text(timeout=5000)[:1200],flush=True)
+ raise RuntimeError('Country selector not found after waiting: '+code)
+
 def collect(page,code):
- page.goto(ACP,wait_until='domcontentloaded',timeout=60000)
- # Locate the country select by its public option labels, not a guessed API endpoint.
- found=None
- for s in page.locator('select').all():
-  options=s.locator('option').evaluate_all('(os)=>os.map(o=>({label:o.textContent.trim(),value:o.value}))')
-  matches=[o for o in options if country(o['label'])==code]
-  if len(matches)==1:found=(s,matches[0]['value']);break
- if not found:raise RuntimeError('Country selector not found: '+code)
- s,value=found
- form=s.locator('xpath=ancestor::form[1]');scope=form if form.count() else s.locator('xpath=ancestor::div[.//button[contains(., "Search")]][1]')
+ response=page.goto(ACP,wait_until='domcontentloaded',timeout=60000)
+ print('ACP HTTP:',response.status if response else 'unknown','country:',code,flush=True)
+ if response and response.status>=400:raise RuntimeError('ACP HTTP '+str(response.status))
+ frame,s,value=find_country(page,code)
+ # Use the containing form if available, otherwise the closest search panel.
+ form=s.locator('xpath=ancestor::form[1]')
+ scope=form if form.count() else s.locator('xpath=ancestor::*[.//button[normalize-space(.)="Search" or normalize-space(.)="Rechercher"] or .//input[@type="submit"]][1]')
  if not scope.count():raise RuntimeError('Calendar form not found')
  s.select_option(value=value)
+ print('Country selected:',code,value,flush=True)
  dates=scope.locator('input[type=date]')
  if dates.count()==2:
   dates.nth(0).fill(START);dates.nth(1).fill(END)
@@ -89,7 +110,7 @@ def collect(page,code):
  for _ in range(30):
   data=None
   for i in range(20):
-   for table in page.evaluate(TABLES):
+   for table in frame.evaluate(TABLES):
     try:parsed=parse_table(table,code)
     except ValueError:continue
     if parsed:data=parsed;break
@@ -100,7 +121,7 @@ def collect(page,code):
   if sig in seen:raise RuntimeError('Repeated page; pagination incomplete')
   seen.add(sig);result+=data
   # Standard DataTables or accessible next pagination. If no next control, scan complete.
-  nxt=page.locator('.paginate_button.next:not(.disabled), .dt-paging-button.next:not(.disabled), [aria-label="Next page"]:not([disabled]), [rel="next"]').filter(visible=True)
+  nxt=frame.locator('.paginate_button.next:not(.disabled), .dt-paging-button.next:not(.disabled), [aria-label="Next page"]:not([disabled]), [rel="next"]').filter(visible=True)
   if not nxt.count():break
   if nxt.count()!=1:raise RuntimeError('Ambiguous next page')
   nxt.click();page.wait_for_timeout(1200)
