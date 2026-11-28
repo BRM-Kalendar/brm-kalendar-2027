@@ -16,7 +16,7 @@ def country(x):
  return iso3.get(n) or next((c for c,labels in COUNTRIES.items() if n in {norm(y) for y in labels}|{c.lower()}),None)
 def date(x):
  x=x.strip().split(' ')[0]
- for f in ('%Y-%m-%d','%d/%m/%Y','%d.%m.%Y','%d-%m-%Y'):
+ for f in ('%Y-%m-%d','%d/%m/%Y','%d.%m.%Y','%d-%m-%Y','%d/%b/%Y','%d/%B/%Y','%d-%b-%Y','%d-%B-%Y'):
   try:return dt.datetime.strptime(x,f).date().isoformat()
   except ValueError:pass
  raise ValueError('Unrecognized date '+x)
@@ -285,7 +285,7 @@ LRM_CSV='https://docs.google.com/spreadsheets/d/e/2PACX-1vRU8adejamxip0ue6pMMGgR
 def parse_lrm_csv(text):
  import csv,io
  rows=list(csv.reader(io.StringIO(text.lstrip('\ufeff'))))
- aliases={'c':{'country','pays','nation'},'date':{'date','start date','event date','start','date of event'},'k':{'distance','distance km','km','length','length km'},'name':{'event','event name','name','brevet','brevet name','ride name','name of event','ride','event title'},'t':{'town','city','start location','location','start town','start city','place','venue'},'p':{'organizer','organiser','contact','contact person','organizer name','organiser name','club'},'page':{'website','web site','event website','event link','url','web','link'},'route':{'route','roadmap','gpx','route link'},'reg':{'registration','registration link','entry link'},'elev':{'elevation','elevation gain','denivele','climbing','ascent'}}
+ aliases={'c':{'country','pays','nation'},'date':{'date','start date','event date','start','date of event'},'k':{'distance','distance km','km','length','length km','distance in km'},'name':{'event','event name','name','brevet','brevet name','ride name','name of event','ride','event title'},'t':{'town','city','start location','location','start town','start city','place','venue','starting town','starting city','start place','starting place','starting location','start from','start'},'p':{'organizer','organiser','contact','contact person','organizer name','organiser name','club','organizer contact','organiser contact','contact name'},'page':{'website','web site','event website','event link','url','web','link'},'route':{'route','roadmap','gpx','route link'},'reg':{'registration','registration link','entry link'},'elev':{'elevation','elevation gain','denivele','climbing','ascent','elevation m','elevation gain m','denivele m','climbing m','ascent m','total ascent','total elevation gain','total ascent m','vertical gain','vertical gain m'},'limit':{'time limit','time limit h','time limit hours','time limit hh mm','time limit h mm','duration','duration h','duration hours','max time','maximum time','limit','limit h','time','time h','time allowed','time allowed h'}}
  for i,r in enumerate(rows[:25]):
   ix={k:j for k,v in aliases.items() for j,h in enumerate(r) if norm(h) in v}
   if {'c','date','k','name'}<=ix.keys():break
@@ -297,7 +297,7 @@ def parse_lrm_csv(text):
   # Do not infer a country from the route.
   cc=country(get('c'))
   try:
-   d=date(get('date')); n=get('k').replace(',','').replace(' ',''); m=re.fullmatch(r'(\d{3,4})(?:\.0+)?(?:km)?',n,re.I); k=int(m[1]) if m else 0
+   d=date(get('date')); n=re.sub(r'[,\s]','',get('k')); m=re.fullmatch(r'(\d{3,4})(?:\.0+)?(?:km)?',n,re.I); k=int(m[1]) if m else 0
   except ValueError:
    if cc:raise ValueError('LRM regional date unrecognized: '+repr(row))
    continue
@@ -307,8 +307,10 @@ def parse_lrm_csv(text):
   e={'c':cc,'date':d,'k':k,'name':get('name'),'t':get('t'),'p':get('p'),'type':'lrm','surface':'unknown'}
   for f in ('page','route','reg'):
    if url(get(f)):e[f]=get(f)
+  limit=get('limit')
+  if re.fullmatch(r'\d{1,3}:[0-5]\d',limit):e['lrmTimeLimit']=limit
   v=get('elev')
-  if re.fullmatch(r'[\d ,]+(?:\s*m)?',v):
+  if re.fullmatch(r'[\d,\s]+(?:\s*m)?',v):
    val=int(re.sub(r'\D','',v) or 0)
    if 0<val<40000:e.update(elev=val,elevSource='LRM')
   result.append(e)
@@ -322,20 +324,30 @@ def merge_lrm(out, rows):
  for e in rows:
   same=[x for x in events if x.get('type')=='lrm' and x['c']==e['c'] and x['date']==e['date']]
   def corroborated(x):
-   name=norm(e.get('name','')); town=norm(e.get('t','')); oldtown=norm(x['t']); oldname=norm(x.get('name',''))
-   distance=abs(x['k']-e['k'])<=50
-   return distance and ((town and town==oldtown) or (name and name==oldname) or ('b hard' in name and 'b hard' in oldtown))
+   name=norm(e.get('name','')); town=norm(e.get('t','')); oldtown=norm(x['t']); oldname=norm(x.get('lrmName') or x.get('name',''))
+   contact=norm(e.get('p','')); oldcontact=norm(x.get('p',''))
+   delta=abs(x['k']-e['k']); known_name=bool(name and name==oldname)
+   # Nominal brevet category and published route length are not identical.
+   # Use stronger evidence for a difference greater than 50 km.
+   if town and town==oldtown and contact and contact==oldcontact and delta<=min(100,max(50,x['k']*.1)):return True
+   if known_name and delta<=100:return True
+   if delta<=50 and ((town and town==oldtown) or ('b hard' in name and 'b hard' in oldtown)):return True
+   return False
   matches=[x for x in same if corroborated(x)]
   if len(matches)==1:
    x=matches[0]; x['lrmConfirmed']=True; x['lrmName']=e['name']; x['lrmSource']=LRM_PAGE
-   for f in ('page','route','reg','elev','elevSource'):
+   x['lrmDistance']=e['k']; x['actual']=e['k']
+   if e.get('lrmTimeLimit'):x['lrmTimeLimit']=e['lrmTimeLimit']
+   if e.get('elev'):
+    x['lrmElev']=e['elev']; x['elev']=e['elev']; x['elevSource']='LRM'
+   for f in ('page','route','reg'):
     if e.get(f) and not x.get(f):x[f]=e[f]
   elif same or not all(e.get(k) for k in ('name','t','p')) or any(x.get('type')=='lrm' and x['c']==e['c'] and (norm(x['t'])==norm(e['t']) or norm(x.get('lrmName',''))==norm(e['name'])) for x in events):
    review.append({'reason':'LRM identity or incomplete row','source':e,'existingIds':[x['id'] for x in same]})
   else:
    eid='lrm:'+hashlib.sha256(repr((e['c'],e['date'],e['k'],norm(e['name']),norm(e['t']))).encode()).hexdigest()[:24]
    if any(x['id']==eid for x in events):continue
-   events.append(dict(e,id=eid,source='LRM',lrmConfirmed=True,lrmSource=LRM_PAGE,lrmName=e['name']));added+=1
+   events.append(dict(e,id=eid,source='LRM',lrmConfirmed=True,lrmSource=LRM_PAGE,lrmName=e['name'],lrmDistance=e['k'],actual=e['k']));added+=1
  out['lrmReview']=review;out['lrmAdded']=added
  return out
 
@@ -361,6 +373,9 @@ def supplement(out):
   # Prefer existing ACP elevation over a secondary mirror, if present.
   if x.get('elevSource')=='ACP' and fields.get('elevSource','').startswith('Francky'):fields={k:v for k,v in fields.items() if k not in ('elev','elevSource')}
   if fields.get('page') and x.get('page') and x['page']!=fields['page']:x.setdefault('clubWeb',x['page'])
+  # Keep confirmed LRM distance and ascent rather than an older organiser estimate.
+  if x.get('lrmConfirmed') and x.get('lrmDistance'):fields={k:v for k,v in fields.items() if k!='actual'}
+  if x.get('lrmConfirmed') and x.get('lrmElev'):fields={k:v for k,v in fields.items() if k not in ('elev','elevSource')}
   x.update(fields);count+=1
  # B-600 is explicitly announced as homologated. Do not add a second copy if
  # ACP lists a matching/nearby candidate; report for human review instead.
@@ -383,7 +398,9 @@ def run_lrm(out, old, fixture=None):
   if len(text)>3_000_000:raise ValueError('Unexpectedly large LRM file')
   rows,n=parse_lrm_csv(text); print('LRM worldwide:',n,'regional:',len(rows),flush=True)
   if not rows:raise ValueError('No regional LRM rows; verify sheet format and country names')
-  merge_lrm(out,rows);out['lrmCheckedAt']=dt.datetime.now(dt.timezone.utc).isoformat();out['lrmStatus']='success';out['lrmSource']=LRM_PAGE
+  merge_lrm(out,rows);print('LRM regional results:',json.dumps({'rows':len(rows),'confirmed':sum(bool(x.get('lrmConfirmed')) for x in out['events']),'added':out['lrmAdded'],'review':len(out['lrmReview'])},ensure_ascii=False),flush=True)
+  for item in out['lrmReview']:print('LRM REVIEW DETAIL:',json.dumps(item,ensure_ascii=False),flush=True)
+  out['lrmCheckedAt']=dt.datetime.now(dt.timezone.utc).isoformat();out['lrmStatus']='success';out['lrmSource']=LRM_PAGE
  except Exception as exc:
   out['lrmStatus']='failed';print('LRM retained previous data:',repr(exc),flush=True)
  return out
