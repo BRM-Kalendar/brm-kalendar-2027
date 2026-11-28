@@ -12,7 +12,8 @@ DISTS={200,300,400,600,1000}
 def norm(x):
  s=''.join(c for c in unicodedata.normalize('NFKD',str(x).casefold()) if not unicodedata.combining(c));return ' '.join(re.sub(r'[^a-z0-9]+',' ',s).split())
 def country(x):
- n=norm(x);return next((c for c,labels in COUNTRIES.items() if n in {norm(y) for y in labels}|{c.lower()}),None)
+ n=norm(x);iso3={'cro':'HR','hrv':'HR','svn':'SI','slo':'SI','srb':'RS','bih':'BA','mkd':'MK','hun':'HU','aut':'AT'}
+ return iso3.get(n) or next((c for c,labels in COUNTRIES.items() if n in {norm(y) for y in labels}|{c.lower()}),None)
 def date(x):
  x=x.strip().split(' ')[0]
  for f in ('%Y-%m-%d','%d/%m/%Y','%d.%m.%Y','%d-%m-%Y'):
@@ -48,7 +49,11 @@ def parse_table(table,expected):
   for field,key in [('web','page'),('route','route')]:
    if field in ix:
     links=cells[ix[field]]['links'];u=next((url(s) for s in links if url(s) and s.rstrip('/')!=ACP.rstrip('/')),None)
-    if u:e[key]=u
+    if u:
+     if field=='web':e['clubWeb']=clean_url(u)
+     else:
+      host=urlparse(u).netloc.lower(); path=urlparse(u).path.strip('/')
+      if path and not host.endswith('audax-club-parisien.com'):e.update(route=u,routeKind='direct')
   # Only use an explicit row identifier if provided by ACP markup; never infer from position.
   if r.get('sourceId'):e['acpId']=r['sourceId']
   result.append(e)
@@ -161,7 +166,65 @@ def collect(page,code):
  # Refuse unexpectedly small/incomplete results before merge.
  return result
 
-def key(e):return e['c'],e['date'],e['k'],norm(e['t']),norm(e['p'])
+
+def place(e):
+ n=norm(e['t'])
+ aliases={'MK':{'skopje':'skoplje'},'HR':{'ivaic grad':'ivanic grad'},
+          'AT':{'haid ansfelden':'haid','st georgen i a':'st georgen im attergau'}}
+ return aliases.get(e['c'],{}).get(n,n)
+def person(e):
+ n=norm(e['p'])
+ if e['c']=='MK' and n=='igortalevski':return 'igor talevski'
+ return n
+def key(e):return e['c'],e['date'],e['k'],place(e),person(e)
+def clean_url(u):
+ if not isinstance(u,str):return u
+ prefix=ACP
+ if u.startswith(prefix+'www.'):
+  tail=u[len(prefix):]
+  if urlparse('https://'+tail).hostname in {'www.randonneurs-serbia.rs','www.randonneurs-srpska-bih.com','www.brmhungary.hu','www.randonneurs-austria.at'}:
+   return 'https://'+tail
+ return u
+def clean_links(e):
+ for f in ('page','clubWeb','route','reg'):
+  if e.get(f):e[f]=clean_url(e[f])
+ # ACP's general calendar is not a route.
+ if e.get('route','').rstrip('/')==ACP.rstrip('/'):
+  e.pop('route',None);e.pop('routeKind',None)
+ return e
+def apply_acp(x,e,shared=False):
+ fields=('clubName','clubWeb','page') if shared else ('clubName','clubWeb','page','elev','elevSource','route','routeKind','acpId')
+ e=clean_links(dict(e))
+ for f in fields:
+  if e.get(f) in ('',None):continue
+  if f=='page' and x.get('page') and x['page']!=e[f]:
+   # retain specific organiser pages; a general club page is not an event page.
+   x.setdefault('clubWeb',e[f]);continue
+  if f in ('elev','elevSource','route','routeKind') and x.get('detailSource') and x.get(f):continue
+  x[f]=e[f]
+ if not shared:x['source']='ACP'
+ if shared:x['acpListed']=True
+ return x
+def reconcile_previous(old):
+ out=dict(old); events=[clean_links(dict(x)) for x in old['events']]
+ aliases=dict(old.get('idAliases',{})); history=[]
+ for x in list(events):
+  if not (x['c']=='MK' and x['id'].startswith('acp:') and place(x)=='skoplje'):continue
+  matches=[y for y in events if not y['id'].startswith('acp:') and y.get('type')=='brm' and key(y)==key(x)]
+  if len(matches)==1:
+   y=matches[0];apply_acp(y,x);aliases[x['id']]=y['id'];events.remove(x)
+   history.append({'reason':'confirmed spelling duplicate','removedId':x['id'],'retainedId':y['id']})
+ out.update(events=events,idAliases=aliases)
+ return out,history
+def known_surface_pair(events,rows):
+ if len(rows)!=2 or rows[0]!=rows[1]:return []
+ e=rows[0]
+ allowed={('HR','2027-07-10',200,'osijek'),('HR','2027-07-10',300,'osijek'),('HR','2027-09-11',200,'zupanja')}
+ if (e['c'],e['date'],e['k'],place(e)) not in allowed:return []
+ base=[x for x in events if key(x)==key(e)]
+ gravel=[x for x in events if x.get('surface')=='gravel' and x['c']==e['c'] and x['date']==e['date'] and x['k']==e['k'] and person(x)==person(e) and norm(x['t'])==place(e)+' gravel']
+ return base+gravel if len(base)==len(gravel)==1 else []
+
 def partition_source(incoming):
  # Do not assume equal date/distance/place/contact means the same ride.
  # Keep all rows in the review record; do not delete existing rides or
@@ -182,30 +245,152 @@ def partition_source(incoming):
  return [e for i,e in enumerate(incoming) if i not in blocked],review
 
 def merge(old,incoming):
- events=[dict(e) for e in old['events']]; incoming,review=partition_source(incoming); matched=set(); additions=0
+ old,resolved=reconcile_previous(old)
+ events=[dict(e) for e in old['events']]
+ incoming,review=partition_source(incoming);matched=set();additions=0
+ pending=[]
+ for item in review:
+  pair=known_surface_pair(events,item.get('rows',[])) if item['reason']=='source key collision' else []
+  if pair:
+   for x in pair:apply_acp(x,item['rows'][0],shared=True);matched.add(x['id'])
+   resolved.append({'reason':'road/gravel pair preserved; ACP rows indistinguishable','existingIds':[x['id'] for x in pair]})
+  else:pending.append(item)
+ review=pending
  for e in incoming:
   exact=[x for x in events if x.get('type','brm')=='brm' and key(x)==key(e)]
   stable=[x for x in events if e.get('acpId') and x.get('acpId')==e['acpId'] and x['c']==e['c']]
-  near=[x for x in events if x['c']==e['c'] and x['date']==e['date'] and x['k']==e['k'] and (norm(x['p'])==norm(e['p']) or norm(x['t'])==norm(e['t']))]
+  near=[x for x in events if x.get('type','brm')=='brm' and x['c']==e['c'] and x['date']==e['date'] and x['k']==e['k'] and (person(x)==person(e) or place(x)==place(e))]
   candidates=stable or exact or near
   if len(candidates)==1 and (stable or exact):
    x=candidates[0]
    if x['id'] in matched:
     review.append({'reason':'existing ID already matched','source':e,'existingIds':[x['id']]});continue
-   matched.add(x['id']);x.update({k:v for k,v in e.items() if v not in ('',None) and k not in ('id','surface')});x['source']='ACP';continue
+   matched.add(x['id']);apply_acp(x,e)
+   if stable:x['date']=e['date'];x['k']=e['k']
+   continue
   if candidates:
    review.append({'reason':'ambiguous or differing city/contact','source':e,'existingIds':[x['id'] for x in candidates]});continue
-  similar=[x for x in events if x['c']==e['c'] and x['k']==e['k'] and norm(x['t'])==norm(e['t']) and norm(x['p'])==norm(e['p']) and abs((dt.date.fromisoformat(x['date'])-dt.date.fromisoformat(e['date'])).days)<=30]
+  similar=[x for x in events if x['c']==e['c'] and x['k']==e['k'] and place(x)==place(e) and person(x)==person(e) and abs((dt.date.fromisoformat(x['date'])-dt.date.fromisoformat(e['date'])).days)<=30]
   if similar:
    review.append({'reason':'possible date change or additional event','source':e,'existingIds':[x['id'] for x in similar]});continue
   eid='acp:'+hashlib.sha256(repr(key(e)).encode()).hexdigest()[:24]
-  events.append(dict(e,id=eid,source='ACP'));matched.add(eid);additions+=1
- # Missing entries are not deletions; organizer data, Flèche and LRM remain intact.
+  events.append(clean_links(dict(e,id=eid,source='ACP')));matched.add(eid);additions+=1
  missing=[x['id'] for x in events if x.get('source')=='ACP' and x['id'] not in matched]
  events.sort(key=lambda x:(x['date'],x['c'],x['k'],x['t'],x['id']))
- return {'schema':1,'season':'2027','checkedAt':dt.datetime.now(dt.timezone.utc).isoformat(),'source':'ACP + existing organizer/LRM entries','events':events,'review':review,'missingFromACP':missing,'added':additions}
+ return {'schema':1,'season':'2027','checkedAt':dt.datetime.now(dt.timezone.utc).isoformat(),'source':'ACP + existing organizer/LRM entries','events':events,'review':review,'resolvedReview':old.get('resolvedReview',[])+[x for x in resolved if x not in old.get('resolvedReview',[])],'idAliases':old.get('idAliases',{}),'missingFromACP':missing,'added':additions}
+# LRM and verified organiser supplement (2026-11-28).
+LRM_PAGE='https://www.randonneursmondiaux.org/59-Calendar.html?langue=EN'
+LRM_CSV='https://docs.google.com/spreadsheets/d/e/2PACX-1vRU8adejamxip0ue6pMMGgRjPDNrboJp6SWYlf_k7HmhLyXSjEIMqOetBS5MSiRHZ96r9K7nzgtU9uc/pub?gid=1480200001&single=true&output=csv'
+
+def parse_lrm_csv(text):
+ import csv,io
+ rows=list(csv.reader(io.StringIO(text.lstrip('\ufeff'))))
+ aliases={'c':{'country','pays','nation'},'date':{'date','start date','event date','start','date of event'},'k':{'distance','distance km','km','length','length km'},'name':{'event','event name','name','brevet','brevet name','ride name','name of event','ride','event title'},'t':{'town','city','start location','location','start town','start city','place','venue'},'p':{'organizer','organiser','contact','contact person','organizer name','organiser name','club'},'page':{'website','web site','event website','event link','url','web','link'},'route':{'route','roadmap','gpx','route link'},'reg':{'registration','registration link','entry link'},'elev':{'elevation','elevation gain','denivele','climbing','ascent'}}
+ for i,r in enumerate(rows[:25]):
+  ix={k:j for k,v in aliases.items() for j,h in enumerate(r) if norm(h) in v}
+  if {'c','date','k','name'}<=ix.keys():break
+ else:raise ValueError('LRM header not recognized: '+repr(rows[:8])[:2000])
+ result=[]; worldwide=0
+ for row in rows[i+1:]:
+  get=lambda k:row[ix[k]].strip() if k in ix and ix[k]<len(row) else ''
+  if not get('c') or not get('date'):continue
+  # Do not infer a country from the route.
+  cc=country(get('c'))
+  try:
+   d=date(get('date')); n=get('k').replace(',','').replace(' ',''); m=re.fullmatch(r'(\d{3,4})(?:\.0+)?(?:km)?',n,re.I); k=int(m[1]) if m else 0
+  except ValueError:
+   if cc:raise ValueError('LRM regional date unrecognized: '+repr(row))
+   continue
+  if not (d.startswith('2027-') and 1200<=k<=3000):continue
+  worldwide+=1
+  if not cc:continue
+  e={'c':cc,'date':d,'k':k,'name':get('name'),'t':get('t'),'p':get('p'),'type':'lrm','surface':'unknown'}
+  for f in ('page','route','reg'):
+   if url(get(f)):e[f]=get(f)
+  v=get('elev')
+  if re.fullmatch(r'[\d ,]+(?:\s*m)?',v):
+   val=int(re.sub(r'\D','',v) or 0)
+   if 0<val<40000:e.update(elev=val,elevSource='LRM')
+  result.append(e)
+ if worldwide<1:raise ValueError('No valid 2027 LRM events in published sheet; keeping old LRM data')
+ return result,worldwide
+
+def merge_lrm(out, rows):
+ events=out['events']; review=[];added=0
+ # Match only same date, country and distance with corroborating start or name.
+ # Preserve nominal distance and local IDs, including B-HARD 1200 vs actual 1220.
+ for e in rows:
+  same=[x for x in events if x.get('type')=='lrm' and x['c']==e['c'] and x['date']==e['date']]
+  def corroborated(x):
+   name=norm(e.get('name','')); town=norm(e.get('t','')); oldtown=norm(x['t']); oldname=norm(x.get('name',''))
+   distance=abs(x['k']-e['k'])<=50
+   return distance and ((town and town==oldtown) or (name and name==oldname) or ('b hard' in name and 'b hard' in oldtown))
+  matches=[x for x in same if corroborated(x)]
+  if len(matches)==1:
+   x=matches[0]; x['lrmConfirmed']=True; x['lrmName']=e['name']; x['lrmSource']=LRM_PAGE
+   for f in ('page','route','reg','elev','elevSource'):
+    if e.get(f) and not x.get(f):x[f]=e[f]
+  elif same or not all(e.get(k) for k in ('name','t','p')) or any(x.get('type')=='lrm' and x['c']==e['c'] and (norm(x['t'])==norm(e['t']) or norm(x.get('lrmName',''))==norm(e['name'])) for x in events):
+   review.append({'reason':'LRM identity or incomplete row','source':e,'existingIds':[x['id'] for x in same]})
+  else:
+   eid='lrm:'+hashlib.sha256(repr((e['c'],e['date'],e['k'],norm(e['name']),norm(e['t']))).encode()).hexdigest()[:24]
+   if any(x['id']==eid for x in events):continue
+   events.append(dict(e,id=eid,source='LRM',lrmConfirmed=True,lrmSource=LRM_PAGE,lrmName=e['name']));added+=1
+ out['lrmReview']=review;out['lrmAdded']=added
+ return out
+
+def supplement(out):
+ # Exact event identity, not merely country/date. No inferred elevation.
+ si='https://www.randonneurs.si/brevet-detail/?slug='
+ bh='https://www.bhardultrarace.com/cp/about-bhard/'
+ entries=[('SI','2026-12-19',200,'Nova Gorica','Andrej Zaman',dict(elev=1450,elevSource='Randonneurs Slovenija',actual=200.4,time='10:00',page=si+'nocna-za-najdaljso-noc-2026',route='https://ridewithgps.com/routes/57640457',routeKind='direct',reg='https://forms.gle/WzxmW57GJeiadDrw9',detailSource=si+'nocna-za-najdaljso-noc-2026')),
+ ('SI','2027-01-02',200,'Nova Gorica','Andrej Zaman',dict(elev=1300,elevSource='Randonneurs Slovenija',actual=203.5,time='08:00',page=si+'novoletna-2027',detailSource='https://www.randonneurs.si/')),
+ ('SI','2027-01-16',200,'Lucija','Matej Činkole',dict(time='08:00',page=si+'istra-200-2027',detailSource='https://www.randonneurs.si/')),
+ ('HR','2027-09-25',600,'Otočac','Siniša Babić',dict(elev=8267,elevSource='Francky Mobile – prijepis ACP, provjera kod organizatora',route='https://www.openrunner.com/en/route-details/24166237',routeKind='direct',detailSource='https://franckymobile.com/brm-audax/randonneurs-croatia-2027-09-25-600-8267/')),
+ ('BA','2027-06-10',1200,'Banja Luka (B-HARD)','Center for Better Quality of Life',dict(actual=1220,time='05:00',reg='https://my.bhardultrarace.com/',page=bh,route='https://www.bhardultrarace.com/cp/route-synopsis/',routeKind='page',elev=16500,elevSource='B-HARD – nominalni uspon, okvirno',detailSource=bh))]
+ for d,k,t,tm in [('2027-04-03',200,'Haid','08:00'),('2027-04-24',300,'St. Georgen im Attergau','07:00'),('2027-04-25',200,'St. Georgen im Attergau','07:30'),('2027-05-01',200,'Haid','08:30'),('2027-05-01',300,'Haid','07:00'),('2027-05-15',400,'Haid','06:00'),('2027-05-22',400,'Haid','06:00'),('2027-06-05',600,'Haid','06:00'),('2027-06-12',600,'Haid','06:00'),('2027-09-11',200,'Haid','08:00')]:
+  fields=dict(time=tm,detailSource='https://randonneurs-austria.at/')
+  if d!='2027-04-03':fields['reg']='https://randonneurs-austria.at/anmeldung'
+  else:fields['note']='full'
+  entries.append(('AT',d,k,t,'Ferdinand Jung',fields))
+ count=0
+ for c,d,k,t,p,fields in entries:
+  matches=[x for x in out['events'] if key(x)==(c,d,k,norm(t),norm(p)) or x['id']=='|'.join(map(str,(c,d,k,t,p)))]
+  if len(matches)!=1:continue
+  x=matches[0]
+  # Prefer existing ACP elevation over a secondary mirror, if present.
+  if x.get('elevSource')=='ACP' and fields.get('elevSource','').startswith('Francky'):fields={k:v for k,v in fields.items() if k not in ('elev','elevSource')}
+  if fields.get('page') and x.get('page') and x['page']!=fields['page']:x.setdefault('clubWeb',x['page'])
+  x.update(fields);count+=1
+ # B-600 is explicitly announced as homologated. Do not add a second copy if
+ # ACP lists a matching/nearby candidate; report for human review instead.
+ e={'c':'BA','date':'2027-06-10','k':600,'t':'Banja Luka (B-HARD)','p':'Center for Better Quality of Life','type':'brm','surface':'road','actual':620,'time':'05:00','page':bh,'reg':'https://my.bhardultrarace.com/','detailSource':bh,'source':'organizer'}
+ candidates=[x for x in out['events'] if x['c']=='BA' and x['k']==600 and 'banja luka' in norm(x['t']) and abs((dt.date.fromisoformat(x['date'])-dt.date.fromisoformat(e['date'])).days)<=3]
+ exact=[x for x in candidates if x['date']==e['date'] and ('b hard' in norm(x['t']) or norm(x['p'])==norm(e['p']))]
+ if len(exact)==1:exact[0].update({k:v for k,v in e.items() if k not in ('t','p','source')})
+ else:out['organizerReview']=[{'reason':'B-HARD B-600 confirmed by organizer; reconcile ACP identity before adding','source':e,'existingIds':[x['id'] for x in candidates]}]
+ out['organizerEnriched']=count
+ return out
+
+def run_lrm(out, old, fixture=None):
+ from urllib.request import urlopen,Request
+ out['lrmCheckedAt']=old.get('lrmCheckedAt')
+ out['lrmReview']=old.get('lrmReview',[])
+ try:
+  if fixture: text=Path(fixture).read_text(encoding='utf-8-sig')
+  else:
+   with urlopen(Request(LRM_CSV,headers={'User-Agent':'BRM calendar (public LRM spreadsheet)'}),timeout=30) as r:text=r.read(3_000_001).decode('utf-8-sig')
+  if len(text)>3_000_000:raise ValueError('Unexpectedly large LRM file')
+  rows,n=parse_lrm_csv(text); print('LRM worldwide:',n,'regional:',len(rows),flush=True)
+  if not rows:raise ValueError('No regional LRM rows; verify sheet format and country names')
+  merge_lrm(out,rows);out['lrmCheckedAt']=dt.datetime.now(dt.timezone.utc).isoformat();out['lrmStatus']='success';out['lrmSource']=LRM_PAGE
+ except Exception as exc:
+  out['lrmStatus']='failed';print('LRM retained previous data:',repr(exc),flush=True)
+ return out
+
+
 def main():
- p=argparse.ArgumentParser();p.add_argument('--input',required=True);p.add_argument('--output',required=True);p.add_argument('--fixture');a=p.parse_args();old=json.loads(Path(a.input).read_text())
+ p=argparse.ArgumentParser();p.add_argument('--input',required=True);p.add_argument('--output',required=True);p.add_argument('--fixture');p.add_argument('--lrm-fixture');p.add_argument('--skip-lrm',action='store_true');a=p.parse_args();old=json.loads(Path(a.input).read_text())
  if a.fixture:incoming=json.loads(Path(a.fixture).read_text())
  else:
   with sync_playwright() as pw:
@@ -229,7 +414,17 @@ def main():
    browser.close()
  if set(x['c'] for x in incoming)!=set(COUNTRIES):raise RuntimeError('Seven-country scan required')
  out=merge(old,incoming)
+ if not a.skip_lrm and (not a.fixture or a.lrm_fixture):run_lrm(out,old,a.lrm_fixture)
+ else:
+  for f in ('lrmCheckedAt','lrmReview','lrmStatus','lrmSource'):
+   if f in old:out[f]=old[f]
+ supplement(out)
+ out['events'].sort(key=lambda x:(x['date'],x['c'],x['k'],x['t'],x['id']))
+ for item in out['review']:print('ACP REVIEW DETAIL:',json.dumps(item,ensure_ascii=False),flush=True)
+ print('Coverage:',json.dumps({f:sum(bool(x.get(f)) for x in out['events']) for f in ('elev','route','reg')},ensure_ascii=False),flush=True)
  ids=[x['id'] for x in out['events']]
- if len(ids)!=len(set(ids)) or not {x['id'] for x in old['events']}.issubset(ids):raise RuntimeError('Identity validation failed; refusing to publish')
+ aliases=out.get('idAliases',{})
+ if len(ids)!=len(set(ids)) or not {aliases.get(x['id'],x['id']) for x in old['events']}.issubset(ids) or not set(aliases.values()).issubset(ids):raise RuntimeError('Identity validation failed; refusing to publish')
+ if a.fixture:out['checkedAt']=old.get('checkedAt')
  Path(a.output).write_text(json.dumps(out,ensure_ascii=False,indent=2)+'\n');print('Events:',len(out['events']),'added:',out['added'],'review:',len(out['review']))
 if __name__=='__main__':main()
