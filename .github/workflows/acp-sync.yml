@@ -1,0 +1,60 @@
+name: ACP daily calendar
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 5 * * *'
+    - cron: '0 6 * * *'
+permissions:
+  contents: write
+concurrency:
+  group: brm-calendar-sync
+  cancel-in-progress: false
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check local time
+        id: clock
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] || [ "$(TZ=Europe/Zagreb date +%H)" = 07 ]; then echo 'run=yes' >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/setup-python@v5
+        if: steps.clock.outputs.run == 'yes'
+        with:
+          python-version: '3.12'
+      - name: Install browser
+        if: steps.clock.outputs.run == 'yes'
+        run: |
+          pip install playwright==1.55.0
+          python -m playwright install --with-deps chromium
+      - name: Load previous shared calendar
+        if: steps.clock.outputs.run == 'yes'
+        run: |
+          if git fetch origin calendar-data; then
+            git show FETCH_HEAD:calendar.json > /tmp/previous.json
+          else
+            cp data/calendar.json /tmp/previous.json
+          fi
+      - name: Read ACP public calendar
+        if: steps.clock.outputs.run == 'yes'
+        run: python scripts/sync.py --input /tmp/previous.json --output /tmp/calendar.json
+      - name: Publish verified result to data branch only
+        if: steps.clock.outputs.run == 'yes'
+        run: |
+          git config user.name 'BRM calendar updater'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
+          if git ls-remote --exit-code --heads origin calendar-data; then
+            git fetch origin calendar-data
+            git worktree add --detach /tmp/brm-feed FETCH_HEAD
+          else
+            git worktree add --detach /tmp/brm-feed HEAD
+            cd /tmp/brm-feed
+            git switch --orphan calendar-data
+            cd -
+          fi
+          cp /tmp/calendar.json /tmp/brm-feed/calendar.json
+          cd /tmp/brm-feed
+          git add calendar.json
+          git commit -m 'ACP calendar check' || exit 0
+          git push origin HEAD:calendar-data
