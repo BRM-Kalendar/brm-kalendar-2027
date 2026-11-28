@@ -162,15 +162,37 @@ def collect(page,code):
  return result
 
 def key(e):return e['c'],e['date'],e['k'],norm(e['t']),norm(e['p'])
+def partition_source(incoming):
+ # Do not assume equal date/distance/place/contact means the same ride.
+ # Keep all rows in the review record; do not delete existing rides or
+ # guess which of two indistinguishable ACP rows belongs to an old ID.
+ groups=collections.defaultdict(list)
+ stable_groups=collections.defaultdict(list)
+ for i,e in enumerate(incoming):
+  groups[key(e)].append(i)
+  if e.get('acpId'):stable_groups[(e['c'],e['acpId'])].append(i)
+ blocked=set(); review=[]
+ for reason,buckets in [('source key collision',groups),('source ID collision',stable_groups)]:
+  for k,indices in buckets.items():
+   if len(indices)<2:continue
+   blocked.update(indices)
+   rows=[incoming[i] for i in indices]
+   review.append({'reason':reason,'rows':rows})
+   print('ACP REVIEW:',reason,json.dumps(rows,ensure_ascii=False),flush=True)
+ return [e for i,e in enumerate(incoming) if i not in blocked],review
+
 def merge(old,incoming):
- events=[dict(e) for e in old['events']];review=[]; matched=set(); additions=0
+ events=[dict(e) for e in old['events']]; incoming,review=partition_source(incoming); matched=set(); additions=0
  for e in incoming:
-  exact=[x for x in events if key(x)==key(e)]
+  exact=[x for x in events if x.get('type','brm')=='brm' and key(x)==key(e)]
   stable=[x for x in events if e.get('acpId') and x.get('acpId')==e['acpId'] and x['c']==e['c']]
   near=[x for x in events if x['c']==e['c'] and x['date']==e['date'] and x['k']==e['k'] and (norm(x['p'])==norm(e['p']) or norm(x['t'])==norm(e['t']))]
   candidates=stable or exact or near
   if len(candidates)==1 and (stable or exact):
-   x=candidates[0];matched.add(x['id']);x.update({k:v for k,v in e.items() if v not in ('',None) and k not in ('id','surface')});x['source']='ACP';continue
+   x=candidates[0]
+   if x['id'] in matched:
+    review.append({'reason':'existing ID already matched','source':e,'existingIds':[x['id']]});continue
+   matched.add(x['id']);x.update({k:v for k,v in e.items() if v not in ('',None) and k not in ('id','surface')});x['source']='ACP';continue
   if candidates:
    review.append({'reason':'ambiguous or differing city/contact','source':e,'existingIds':[x['id'] for x in candidates]});continue
   similar=[x for x in events if x['c']==e['c'] and x['k']==e['k'] and norm(x['t'])==norm(e['t']) and norm(x['p'])==norm(e['p']) and abs((dt.date.fromisoformat(x['date'])-dt.date.fromisoformat(e['date'])).days)<=30]
@@ -206,6 +228,8 @@ def main():
     incoming+=r
    browser.close()
  if set(x['c'] for x in incoming)!=set(COUNTRIES):raise RuntimeError('Seven-country scan required')
- if len({key(x) for x in incoming})!=len(incoming):raise RuntimeError('Source duplicates: review before publishing')
- out=merge(old,incoming);Path(a.output).write_text(json.dumps(out,ensure_ascii=False,indent=2)+'\n');print('Events:',len(out['events']),'added:',out['added'],'review:',len(out['review']))
+ out=merge(old,incoming)
+ ids=[x['id'] for x in out['events']]
+ if len(ids)!=len(set(ids)) or not {x['id'] for x in old['events']}.issubset(ids):raise RuntimeError('Identity validation failed; refusing to publish')
+ Path(a.output).write_text(json.dumps(out,ensure_ascii=False,indent=2)+'\n');print('Events:',len(out['events']),'added:',out['added'],'review:',len(out['review']))
 if __name__=='__main__':main()
