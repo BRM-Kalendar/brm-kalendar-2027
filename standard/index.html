@@ -1,0 +1,121 @@
+<!doctype html><html lang="hr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BRM 2027 | Standard</title><style>
+:root{--navy:#222e40;--ink:#183a59;--muted:#667482;--bg:#f0f3f5;--white:#fff;--border:#d9e0e5}*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#222b35;background:var(--bg)}button,input,select{font:inherit}button,a,input,select{touch-action:manipulation}button{cursor:pointer}a{color:#144f82}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}.wrap{max-width:1100px;margin:auto;padding:26px 24px}.hero{background:var(--navy);color:white}.eyebrow{text-transform:uppercase;letter-spacing:2px;font-size:12px;font-weight:750;color:#a9c1db;margin:0 0 12px}h1{font-size:clamp(34px,6vw,60px);letter-spacing:-1.6px;line-height:1.06;margin:0 0 18px}.intro{color:#c2cbd6;line-height:1.6;font-size:17px;max-width:770px;margin:0 0 25px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin:22px 0}.stat b{font-size:36px;display:block;letter-spacing:-1px}.stat span{color:#b9c5d1;font-size:14px}.graph{background:#303c4e;border-radius:10px;padding:16px}.bars{display:flex;align-items:flex-end;gap:6px;overflow-x:auto;min-height:190px;padding-bottom:4px}.bar{display:flex;flex:1;min-width:35px;flex-direction:column;align-items:center;justify-content:flex-end;border:0;background:transparent;color:#fff;padding:4px 1px;border-radius:5px}.bar.active{background:#52617a}.bar:hover{background:#435168}.stack{width:80%;max-width:55px;display:flex;flex-direction:column-reverse;justify-content:flex-start;min-height:2px}.seg{width:100%}.n{font-size:13px;font-weight:bold;margin-bottom:4px}.ml{font-size:11px;color:#c2cbd6;text-transform:uppercase;margin-top:8px;white-space:nowrap}.legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:16px;font-size:12px;color:#dce4ee}.dot{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}.filters{background:white;border-bottom:1px solid var(--border)}.search{width:100%;background:#f5f7f8;border:1px solid #d2d9e0;border-radius:7px;padding:14px;margin-bottom:12px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}.chip{padding:10px 14px;border:1px solid var(--border);border-radius:5px;background:#fff;color:var(--ink);font-weight:700}.chip.active{background:var(--navy);color:white;border-color:var(--navy)}.reset{border:0;background:transparent;color:#b91c2c;font-weight:bold;padding:10px}.muted{color:var(--muted);font-size:14px}.controls{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:15px}.controls label{font-size:14px;color:#40576b;display:flex;align-items:center;gap:6px}.controls input{accent-color:#183a59}.month{margin:24px 0 12px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.month h2{text-transform:uppercase;letter-spacing:.3px;font-size:clamp(22px,4vw,32px);color:#52606f;margin:0}.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.event{background:white;border:1px solid #e0e6ec;border-left:5px solid var(--country);border-radius:7px;display:flex;gap:14px;padding:17px;min-width:0;box-shadow:0 2px 8px #24344908}.date{min-width:56px;align-self:flex-start;text-align:center;padding-top:3px}.date b{display:block;font-size:34px;line-height:1}.date span{display:block;text-transform:uppercase;font-size:14px;margin:4px 0}.date small{color:var(--muted)}.details{flex:1;min-width:0}.event h3{font-size:20px;color:#153b5e;margin:6px 0;overflow-wrap:anywhere}.tag{display:inline-block;border-radius:4px;padding:4px 8px;background:#e8eff6;color:#173c61;font-weight:800;font-size:13px;margin-right:6px}.country{background:var(--country);color:white}.details p{font-size:14px;line-height:1.5;margin:5px 0;color:#536273}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}.link,.plan{display:inline-block;padding:8px 10px;border-radius:5px;text-decoration:none;font-size:13px;font-weight:700}.link{background:#edf3f8;color:#17466b}.plan{background:white;border:1px solid #cdd6de;color:#40576b}.plan.active{background:#dbece3;color:#205c3b;border-color:#8ebaa0}.note{font-size:13px;color:#536273;line-height:1.5}.empty{background:white;padding:30px;border-radius:7px}.footer{padding:20px 0 40px;line-height:1.6;font-size:13px;color:#657383}.tool{border:1px solid #c9d4df;background:#fff;border-radius:5px;padding:9px 12px;font-weight:650;color:#244966}.plan-summary{font-size:14px;color:#3c5368;font-weight:650}@media(max-width:690px){.wrap{padding:22px 16px}.stats{grid-template-columns:repeat(2,1fr);gap:17px}.stat b{font-size:30px}.cards{grid-template-columns:1fr}.chip{padding:10px 12px;font-size:14px}.hero .wrap{padding-top:28px}.graph{padding:12px 8px}.event{padding:14px 11px;gap:10px}.date{min-width:50px}.intro{font-size:16px}.bars{gap:3px}.bar{min-width:29px}.ml{font-size:10px}}@media print{.filters,.actions,.graph,.footer{display:none}.hero{background:white;color:black}.intro,.stat span{color:#333}.cards{display:block}.event{break-inside:avoid;margin-bottom:8px}}
+
+.edition-switch{background:#142337;color:#d9e4f0;border-bottom:1px solid #40536c;font:inherit}.edition-switch-inner{max-width:1100px;margin:auto;padding:10px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.edition-switch-label{font-size:13px;font-weight:700;letter-spacing:.025em}.edition-switch a{display:inline-flex;align-items:center;gap:6px;background:#fff;color:#153b5e;border:1px solid #b8cadd;border-radius:6px;padding:8px 12px;text-decoration:none;font-size:13px;font-weight:750}.edition-switch a:hover{background:#dceafa}.edition-switch .en{display:none}html[lang=en] .edition-switch .hr{display:none}html[lang=en] .edition-switch .en{display:inline}@media(max-width:690px){.edition-switch-inner{padding:9px 16px;gap:8px}.edition-switch a{font-size:12px;padding:7px 9px}}@media print{.edition-switch{display:none}}
+</style></head><body><aside class="edition-switch" aria-label="BRM izdanja / editions"><div class="edition-switch-inner"><span class="edition-switch-label">BRM 2027 · Standard v1b</span><a href="https://brm-kalendar-2027-pro.netlify.app/"><span class="hr">Napredni kalendar · Pro →</span><span class="en">Advanced calendar · Pro →</span></a></div></aside><div id="syncStatus" role="status" style="padding:8px 24px;background:#e7eef5;color:#23445e;text-align:center;font-size:13px">Početni kalendar · provjera izvora</div><header class="hero"><div class="wrap"><p class="eyebrow">BRM / LRM · SEZONA 2026/27</p><h1>Kalendar breveta:<br>ex-YU i susjedi</h1><p class="intro">Hrvatska, Slovenija, Srbija, Bosna i Hercegovina, Sjeverna Makedonija, Mađarska i Austrija. Odaberi mjesec na grafikonu, filtriraj udaljenost ili državu te sastavi vlastiti plan breveta.</p><div class="stats" id="stats"></div><div class="graph"><div class="bars" id="bars"></div><div class="legend" id="legend"></div></div></div></header><section class="filters"><div class="wrap"><input class="search" id="search" type="search" placeholder="Traži mjesto, organizatora ili klub" aria-label="Pretraži brevete"><div id="count" class="muted" aria-live="polite"></div><div class="row" id="countryFilters"></div><div class="row" id="distFilters"></div><div class="controls"><label><input type="checkbox" id="past"> Prikaži i prošle</label><label><input type="checkbox" id="onlyPlan"> Samo moj plan</label><button class="reset" id="reset">Poništi filtre</button><button class="tool" id="export">Izvoz CSV</button></div><div class="plan-summary" id="planSummary"></div></div></section><main class="wrap"><div id="events"></div><footer class="footer"><b>Izvori i napomene</b><p>Službeni izvori: <a href="https://randonneurs-austria.at/" target="_blank" rel="noopener">Randonneurs Austria</a> i <a href="https://www.bhardultrarace.com/cp/about-bhard/" target="_blank" rel="noopener">B-HARD</a>. Međunarodni kalendari: <a href="https://www.audax-club-parisien.com/en/our-organizations/brm-world/" target="_blank" rel="noopener">ACP</a> i <a href="https://www.randonneursmondiaux.org/" target="_blank" rel="noopener">LRM</a>.</p><p>Nisu sve pojedinačne trase, usponi i prijave provjereni; poveznice vode na stranice krovnih organizatora, a ne nužno na obrazac konkretne vožnje. Flèche je izdvojen od BRM-a, a B-HARD je označen kao 1200+ prema najavi organizatora. Termine provjeri prije putovanja. Podaci nisu automatski povezani s ACP-om. Plan se sprema lokalno ako preglednik dopušta.</p></footer></main><script id="raw" type="text/plain">
+MK|Skoplje|Igor Talevski|261101:200 270214:200 270314:200 270403:300 270509:200 270619:600 270717:300 271017:200
+HR|Zagreb|Vjekoslav Ditrih|261107:300 261107:600 271106:300 271106:600
+BA|Šamac|Zivkovic Jovan|261205:200 270508:400 270508:600 270523:300 270525:400 270527:600
+RS|Beograd|Milos Milunovic|261205:200 261212:300 270313:200
+RS|Mali Zvornik|Dragiša Glišić|261213:200 270220:200 270320:300 270403:400 270417:600
+HR|Rajsavac|Petar Gerstman|261219:200
+SI|Nova Gorica|Andrej Zaman|261219:200 270102:200
+RS|Beograd|Igor Jerosimovic|261226:200 270321:200 270403:300 270410:400 270418:200 270424:600 270508:400 270522:600 270618:1000 270619:600 270918:600
+RS|Beograd|Natalija Popović|270101:200 270107:300 270314:300 270320:400 270410:600 270424:600
+HR|Čakovec|Ksenija Oletić|270102:200
+SI|Lucija|Matej Činkole|270116:200
+HR|Zagreb|Ivan Perak|270123:200
+SI|Prvačina|Andrej Zaman|270206:200 270306:300 270410:400 270529:200 270529:300 270529:400 270530:200 270623:1000
+BA|Herceg Novi|Bobic Branka|270306:200
+BA|Laktasi|Bobic Branka|270313:200 271002:200
+HR|Zadar|Renato Majić|270313:200
+HR|Sesvete|Nikola Tojčić|270320:200
+SI|Kostanjevica na Krki|Matej Činkole|270320:200
+RS|Niš|Marko Herman|270321:200 270404:200 270404:300 270508:300 270508:400 270529:400 270529:600 270612:600 270925:200
+RS|Novi Sad|Zoran Kačavenda|270321:200 270605:600
+BA|Banja Luka|Medic Stevan|270327:200 270327:300 270814:200
+BA|Derventa|Sarenac Sasa|270403:200 270904:200
+HR|Ivanić Grad|Renato Tučkorić|270403:200 270917:400 270918:200
+BA|Obudovac|Zivkovic Jovan|270410:200
+HR|Lupoglav|Ivana Štukelj|270410:300
+HU|Mosonmagyaróvár|Béla Kuzler|270410:200
+RS|Vršac|Boris Stefanovic|270410:200 270424:300 270508:400 270529:600 270619:600
+RS|Novi Sad|Milos Bekric|270410:300
+BA|Mostar|Dominkovic Tunjo|270417:200 270417:300
+HR|Zaprešić|Krešimir Brleković|270417:200 270417:300 271016:200
+RS|Beograd|Rastko Grujić|270417:200 270508:300 270529:400 270612:600
+RS|Beograd|David Buzgo|270417:600 270710:600
+BA|Srbac|Savic Zivko|270424:200 270529:300
+HR|Toplice Sv. Martin|Siniša Babić|270424:360
+HU|Esztergom|Béla Kuzler|270424:300
+SI|Novo mesto|Andrej Zaman|270424:600 270424:1000 270427:200 270429:300 270501:400 270508:300 270508:400 270904:200
+MK|Ohrid|Igor Talevski|270425:200 271002:200 271002:300
+BA|Bijeljina|Brcin Radovan|270508:200 270508:300
+HR|Slavonski Brod|Tijana Čižmek|270508:200 270508:400 270605:300 270605:600
+HR|Varaždin|Marko Banac|270508:600 270509:200
+HU|Szekszárd|Béla Kuzler|270508:200
+SI|Novo mesto|Rok Popovič|270508:200
+RS|Indjija|Zoran Kačavenda|270508:400
+RS|Lazarevac|Vladimir Jovanović|270509:200
+HR|Laktec|Ivana Štukelj|270514:400 270529:600
+BA|Zvornik|Kojic Aleksandar|270515:200
+HR|Križevci|Ozren Komlenac|270515:200
+RS|Beograd|Amir Zahirovic|270515:200 270515:300 270515:400 270515:600 270529:200 270529:300 270605:200 270605:300 270605:400 270605:600
+BA|Tesanj|Krdzalic Mensur|270522:200
+HR|Gračac|Renato Majić|270522:200
+HR|Samobor|Mario Greč|270522:200
+HU|Fonyód|Béla Kuzler|270522:400
+MK|Veles|Igor Talevski|270522:400 270905:200
+SI|Murska Sobota|Damjan Zupanc|270522:200
+RS|Negotin|Dalibor Ivkovic|270522:200
+RS|Novi Sad|Sinisa Alacevic|270523:200
+HR|Sv. Rok|Roman Avdagić|270529:200
+RS|Valjevo|Igor Pralica|270529:200
+BA|Gradiska|Keser Nemanja|270605:200 270605:400
+HR|Jurovčak|Ksenija Oletić|270605:200
+HU|Kaposvár|Miklós Hubai|270605:200
+SI|Hodoš|Andrej Zaman|270605:300 270605:600 270624:600 270703:400
+MK|Bitola|Igor Talevski|270606:200 270919:200
+BA|Banja Luka|Zivkovic Jovan|270612:200 270613:300 270615:400 270617:600 270724:1000
+BA|Banja Luka|Atlagic Nikica|270612:600
+HR|Lipik|Tomislav Nuić|270612:200
+HR|Severin na Kupi|Boris Brezović|270612:200
+RS|Lazarevac|David Buzgo|270612:300
+RS|Požega|Natalija Popović|270612:600
+BA|Banja Luka|Vrbovcan Zeljko|270619:200 270619:300
+HR|Đakovo|Vjekoslav Ditrih|270619:200 270619:300 270619:400
+HU|Mátrafüred|Béla Kuzler|270619:600
+HR|Ilok|Ivan Perak|270622:1400
+SI|Ajdovščina|Andrej Zaman|270624:300 270624:600
+HR|Luka|Damir Šipek|270626:200
+RS|Jagodina|Milos Milunovic|270626:200 270626:300 270626:400 270710:200 270710:400
+BA|Pluzine|Dominkovic Tunjo|270627:200
+HR|Novi Zagreb|Ratko Štibrić|270703:200
+HU|Ajka|Béla Kuzler|270703:200
+MK|Štip|Igor Talevski|270704:200
+HR|Osijek|Igor Prevendar|270710:200 270710:300
+HR|Osijek (Gravel)|Igor Prevendar|270710:200 270710:300
+SI|Škofja Loka|Andrej Zaman|270710:300
+HU|Nagykanizsa|Béla Kuzler|270715:1000
+RS|Vršac|David Buzgo|270717:400
+RS|Kragujevac|Predrag Cvetkovic|270718:200
+BA|Orasje|Dominkovic Tunjo|270731:200
+HR|Kutina|Ivica Arbanas|270731:200
+HU|Szombathely|Béla Kuzler|270731:200
+BA|Samac|Zivkovic Jovan|270807:1000
+HR|Grabovac|Milan Špehar|270807:200
+HR|Vinkovci|Nedeljko Pelarini|270821:200 270821:300
+SI|Velenje|Ahmet Alić|270821:200
+HR|Karlovac|Dario Matanić|270828:200
+HU|Dorog|Attila Báthori|270904:200
+RS|Bezdan|Nenad Pekić|270904:200
+BA|Trebinje|Bobic Branka|270911:200 270911:300
+HR|Županja|Zoran Filipović|270911:200 270911:300 270911:400 270911:600
+HR|Županja (Gravel)|Zoran Filipović|270911:200
+SI|Semič|Rok Popovič|270911:200
+RS|Sombor|Dragan Trkulja|270911:200
+RS|Valjevo|David Buzgo|270911:300 270911:600
+BA|Banja Luka|Dobrijevic Ninoslav|270918:200
+RS|Kladovo|Dalibor Ivkovic|270918:200
+HR|Otočac|Siniša Babić|270925:600
+SI|Ljubljana|Andrej Zaman|271002:200
+RS|Indjija|Amir Zahirovic|271003:200
+HR|Novi Vinodolski|Ivan Maričić|271009:200
+HR|Benkovac|Renato Majić|271023:200
+AT|Haid|Ferdinand Jung|270403:200 270501:200 270501:300 270515:400 270522:400 270605:600 270612:600 270911:200
+AT|St. Georgen im Attergau|Ferdinand Jung|270424:300 270425:200
+BA|Banja Luka (B-HARD)|Center for Better Quality of Life|270610:1200
+</script><script src="feed-config.js"></script><script src="sync.js"></script><script>
+'use strict';const meta={HR:['Hrvatska','#c5263e','Randonneurs Croatie','https://randonneurscroatie.hr/'],SI:['Slovenija','#087b88','Randonneurs Slovenija','https://www.randonneurs.si/brevets/'],RS:['Srbija','#325bc4','Randonneurs Serbia','https://www.randonneurs-serbia.rs/'],BA:['BiH','#aa7800','Randonneurs Srpska / BiH','https://www.randonneurs-srpska-bih.com/'],MK:['Sj. Makedonija','#a44b10','Sjeverna Makedonija · ACP','https://www.audax-club-parisien.com/en/our-organizations/brm-world/'],HU:['Mađarska','#347645','Randonneurs Hungary','https://www.brmhungary.hu/'],AT:['Austrija','#7050ae','Randonneurs Austria','https://randonneurs-austria.at/anmeldung']};const months=['siječanj','veljača','ožujak','travanj','svibanj','lipanj','srpanj','kolovoz','rujan','listopad','studeni','prosinac'],short=['sij','velj','ožu','tra','svi','lip','srp','kol','ruj','lis','stu','pro'],days=['ned','pon','uto','sri','čet','pet','sub'];const raw=document.getElementById('raw').textContent.trim();const events=raw.split('\n').flatMap(l=>{let [c,t,p,v]=l.split('|');return v.trim().split(' ').map(x=>{let [d,k]=x.split(':');let date='20'+d.slice(0,2)+'-'+d.slice(2,4)+'-'+d.slice(4);return {c,t:t==='Pluzine'?'Plužine':t,p,date,k:+k,id:[c,date,k,t,p].join('|')}})}).sort((a,b)=>a.date.localeCompare(b.date)||a.c.localeCompare(b.c)||a.k-b.k||a.t.localeCompare(b.t));const $=id=>document.getElementById(id), esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();const today=new Date();const todayISO=[today.getFullYear(),String(today.getMonth()+1).padStart(2,'0'),String(today.getDate()).padStart(2,'0')].join('-');let country='all',dist='all',month='all',plan=new Set();try{plan=new Set(JSON.parse(localStorage.getItem('brm2027plan')||'[]'))}catch(e){}const dm=k=>k===360?'Flèche':k>=1200?'LRM '+k+' km':k+' km';const club=e=>e.t.includes('B-HARD')?'B-HARD':meta[e.c][2];const url=e=>e.t.includes('B-HARD')?'https://www.bhardultrarace.com/':meta[e.c][3];const monthName=m=>months[+m.slice(5)-1]+' '+m.slice(0,4);const dateFmt=d=>+d.slice(8)+'. '+short[+d.slice(5,7)-1]+'.';const base=()=>events.filter(e=>$('past').checked||e.date>=todayISO);const filtered=(useMonth=true)=>base().filter(e=>(country==='all'||e.c===country)&&(dist==='all'||(dist==='1200+'?e.k>=1200:e.k===+dist))&&(!useMonth||month==='all'||e.date.startsWith(month))&&(!$('onlyPlan').checked||plan.has(e.id))&&norm([e.t,e.p,club(e),meta[e.c][0]].join(' ')).includes(norm($('search').value.trim())));function chips(){ $('countryFilters').innerHTML=[['all','Sve države'],...Object.entries(meta).map(([k,v])=>[k,v[0]])].map(([k,v])=>`<button class="chip ${country===k?'active':''}" data-c="${k}" aria-pressed="${country===k}">${v}</button>`).join('');$('distFilters').innerHTML=[['all','Sve distance'],['200','200 km'],['300','300 km'],['400','400 km'],['600','600 km'],['1000','1000 km'],['1200+','LRM 1200+'],['360','Flèche']].map(([k,v])=>`<button class="chip ${dist===k?'active':''}" data-d="${k}" aria-pressed="${dist===k}">${v}</button>`).join('')}
+function render(){chips();let b=base(),f=filtered(),g=filtered(false),next=b.find(e=>e.date>=todayISO);$('stats').innerHTML=[[b.length,'događaja u prikazu'],[new Set(b.map(e=>e.c)).size,'država organizatora'],[b.filter(e=>e.k>=1000).length,'događaja od 1000 km i više'],[next?dateFmt(next.date):'—',next?'sljedeći: '+next.t:'nema budućih termina']].map(([x,y])=>`<div class="stat"><b>${esc(x)}</b><span>${esc(y)}</span></div>`).join('');let mm=[...new Set(b.map(e=>e.date.slice(0,7)))];let counts=mm.map(m=>g.filter(e=>e.date.startsWith(m)));let max=Math.max(1,...counts.map(x=>x.length));$('bars').innerHTML=mm.map((m,i)=>{let a=counts[i];return `<button class="bar ${month===m?'active':''}" data-m="${m}" aria-label="${monthName(m)}: ${a.length} događaja" aria-pressed="${month===m}"><span class="n">${a.length}</span><span class="stack" style="height:${Math.max(2,a.length/max*135)}px">${Object.keys(meta).map(c=>`<span class="seg" style="height:${a.length?a.filter(e=>e.c===c).length/a.length*100:0}%;background:${meta[c][1]}"></span>`).join('')}</span><span class="ml">${short[+m.slice(5)-1]} ${m.slice(2,4)}</span></button>`}).join('');$('legend').innerHTML=Object.values(meta).map(v=>`<span><i class="dot" style="background:${v[1]}"></i>${v[0]}</span>`).join('');$('count').textContent=`${f.length} od ${b.length} događaja`+(month!=='all'?' · '+monthName(month):'');let sel=events.filter(e=>plan.has(e.id));$('planSummary').textContent=`Moj plan: ${sel.length} događaja · ${sel.reduce((s,e)=>s+e.k,0).toLocaleString('hr-HR')} km`;let groups=[...new Set(f.map(e=>e.date.slice(0,7)))];$('events').innerHTML=groups.map(m=>{let a=f.filter(e=>e.date.startsWith(m));return `<section><div class="month"><h2>${monthName(m)}</h2><span class="muted">${a.length} događaja</span></div><div class="cards">${a.map(e=>{let date=new Date(e.date+'T12:00:00'),note=e.t==='Herceg Novi'||e.t==='Plužine'?'Start u Crnoj Gori · organizator BiH':e.c==='AT'&&e.date==='2027-04-03'?'Prema organizatoru: popunjeno':e.t.includes('B-HARD')?'Najava starta: 05:00 · nominalno 1200+ km':e.c==='HU'&&e.t==='Mosonmagyaróvár'?'↑ 829 m (prethodno dostavljeni podatak)':'';return `<article class="event" style="--country:${meta[e.c][1]}"><div class="date"><b>${date.getDate()}</b><span>${short[date.getMonth()]}</span><small>${days[date.getDay()]}</small></div><div class="details"><span class="tag">${dm(e.k)}</span><span class="tag country">${meta[e.c][0]}</span><h3>${esc(e.t)}</h3><p>${esc(club(e))} · ${esc(e.p)}</p>${note?`<p>${esc(note)}</p>`:''}<div class="actions"><a class="link" href="${url(e)}" target="_blank" rel="noopener">Organizator / prijava ↗</a><button class="plan ${plan.has(e.id)?'active':''}" data-plan="${esc(e.id)}" aria-pressed="${plan.has(e.id)}">${plan.has(e.id)?'✓ U planu':'+ Moj plan'}</button></div></div></article>`}).join('')}</div></section>`}).join('')||'<div class="empty">Nema događaja koji odgovaraju filtrima. Poništi filtre ili uključi prošle termine.</div>'}
+document.addEventListener('click',ev=>{let btn=ev.target.closest('button');if(!btn)return;let d=btn.dataset;if(d.c){country=d.c;render()}else if(d.d){dist=d.d;render()}else if(d.m){month=month===d.m?'all':d.m;render();$('count').scrollIntoView({behavior:'smooth',block:'start'})}else if(d.plan){if(plan.has(d.plan))plan.delete(d.plan);else plan.add(d.plan);try{localStorage.setItem('brm2027plan',JSON.stringify([...plan]))}catch(e){}render()}});$('search').addEventListener('input',render);$('past').addEventListener('change',()=>{month='all';render()});$('onlyPlan').addEventListener('change',render);$('reset').onclick=()=>{country=dist=month='all';$('search').value='';$('onlyPlan').checked=false;$('past').checked=false;render()};$('export').onclick=()=>{let quote=v=>'"'+String(v).replaceAll('"','""')+'"';let rows=[['Datum','Država organizatora','Udaljenost km','Mjesto','Kontakt','Klub','Web','U planu'],...filtered().map(e=>[e.date,meta[e.c][0],e.k,e.t,e.p,club(e),url(e),plan.has(e.id)?'DA':'NE'])];let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(quote).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='BRM_2027_odabir.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};render();loadBRMFeed().then(x=>{if(x.data){events.splice(0,events.length,...x.data.events);events.sort((a,b)=>a.date.localeCompare(b.date)||a.c.localeCompare(b.c)||a.k-b.k||a.t.localeCompare(b.t));render()}$("syncStatus").textContent=brmSyncText()});</script></body></html>
