@@ -74,11 +74,12 @@ def find_country(page,code):
   page.wait_for_timeout(750)
  print('ACP page:',page.url,'title:',page.title(),flush=True)
  print('ACP select diagnostics:',json.dumps(snapshot,ensure_ascii=False)[:16000],flush=True)
+ print('ACP date input diagnostics:',page.locator('input:not([type=hidden])').evaluate_all("xs=>xs.map(x=>({id:x.id,name:x.name,type:x.type,placeholder:x.placeholder,readOnly:x.readOnly}))"),flush=True)
  print('ACP visible text:',page.locator('body').inner_text(timeout=5000)[:1200],flush=True)
  raise RuntimeError('Country selector not found after waiting: '+code)
 
 def collect(page,code):
- response=page.goto(ACP,wait_until='domcontentloaded',timeout=60000)
+ response=page.goto(ACP,wait_until='load',timeout=60000)
  print('ACP HTTP:',response.status if response else 'unknown','country:',code,flush=True)
  if response and response.status>=400:raise RuntimeError('ACP HTTP '+str(response.status))
  frame,s,value=find_country(page,code)
@@ -155,7 +156,19 @@ def main():
  if a.fixture:incoming=json.loads(Path(a.fixture).read_text())
  else:
   with sync_playwright() as pw:
-   browser=pw.chromium.launch();page=browser.new_page(locale='en-GB',user_agent='Regional BRM calendar (daily public calendar check)');incoming=[]
+   browser=pw.chromium.launch()
+   page=browser.new_page(locale='en-GB',viewport={'width':1280,'height':900})
+   # Keep the ordinary Chromium user agent and record public resource failures.
+   def safe_location(raw):
+    u=urlparse(raw);return f'{u.scheme}://{u.netloc}{u.path}'
+   def log_response(r):
+    if r.request.resource_type in ('xhr','fetch') or (r.status>=400 and r.request.resource_type in ('script','document')):
+     print('ACP network:',r.status,r.request.resource_type,safe_location(r.url),flush=True)
+   page.on('response',log_response)
+   page.on('requestfailed',lambda r: print('ACP request failed:',r.resource_type,safe_location(r.url),r.failure,flush=True) if r.resource_type in ('xhr','fetch','script','document') else None)
+   page.on('pageerror',lambda error: print('ACP JavaScript error:',str(error)[:500],flush=True))
+   page.on('console',lambda message: print('ACP browser console:',message.type,message.text[:500],flush=True) if message.type in ('error','warning') else None)
+   incoming=[]
    for c in COUNTRIES:
     r=collect(page,c);base=sum(x['c']==c and x['k'] in DISTS for x in old['events']);print(c,len(r),flush=True)
     if len(r)<max(1,int(base*.65)):raise RuntimeError(f'Incomplete scan for {c}: {len(r)} vs {base}')
