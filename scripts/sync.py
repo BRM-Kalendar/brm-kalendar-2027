@@ -170,8 +170,16 @@ def collect(page,code):
  return result
 
 
+# Event-specific correction: organizer's announcement supplied by administrator
+# on 2026-11-29. Keep the original public ID and reconcile either ACP spelling.
+ORASJE_2026_PAGE='https://www.randonneurs-srpska-bih.com/najava-5-decembar-2026-ora%C5%A1je'
+def is_orasje_2026(e):
+ return (e.get('c')=='BA' and e.get('date')=='2026-12-05' and e.get('k')==200
+         and e.get('type','brm')=='brm' and norm(e.get('p',''))=='zivkovic jovan'
+         and norm(e.get('t','')) in ('samac','orasje'))
 def place(e):
  n=norm(e['t'])
+ if is_orasje_2026(e):return 'orasje'
  aliases={'MK':{'skopje':'skoplje'},'HR':{'ivaic grad':'ivanic grad'},
           'AT':{'haid ansfelden':'haid','st georgen i a':'st georgen im attergau'}}
  return aliases.get(e['c'],{}).get(n,n)
@@ -198,12 +206,13 @@ def clean_links(e):
 def apply_acp(x,e,shared=False):
  fields=('clubName','clubWeb','page') if shared else ('clubName','clubWeb','page','elev','elevSource','route','routeKind','acpId')
  e=clean_links(dict(e))
+ replace_orasje_page_route=(is_orasje_2026(x) and x.get('routeKind')=='page' and e.get('routeKind')=='direct' and bool(e.get('route')))
  for f in fields:
   if e.get(f) in ('',None):continue
   if f=='page' and x.get('page') and x['page']!=e[f]:
    # retain specific organiser pages; a general club page is not an event page.
    x.setdefault('clubWeb',e[f]);continue
-  if f in ('elev','elevSource','route','routeKind') and x.get('detailSource') and x.get(f):continue
+  if f in ('elev','elevSource','route','routeKind') and x.get('detailSource') and x.get(f) and not (replace_orasje_page_route and f in ('route','routeKind')):continue
   x[f]=e[f]
  if not shared:x['source']='ACP'
  if shared:x['acpListed']=True
@@ -358,7 +367,8 @@ def supplement(out):
  # Exact event identity, not merely country/date. No inferred elevation.
  si='https://www.randonneurs.si/brevet-detail/?slug='
  bh='https://www.bhardultrarace.com/cp/about-bhard/'
- entries=[('SI','2026-12-19',200,'Nova Gorica','Andrej Zaman',dict(elev=1450,elevSource='Randonneurs Slovenija',actual=200.4,time='10:00',page=si+'nocna-za-najdaljso-noc-2026',route='https://ridewithgps.com/routes/57640457',routeKind='direct',reg='https://forms.gle/WzxmW57GJeiadDrw9',detailSource=si+'nocna-za-najdaljso-noc-2026')),
+ entries=[('BA','2026-12-05',200,'Orašje','Zivkovic Jovan',dict(t='Orašje',page=ORASJE_2026_PAGE,detailSource=ORASJE_2026_PAGE,originalAcpTown='Šamac',eventName='Najduža noć',startLocation='Pizzerija La Casa / bazeni, Orašje',regClose='2026-12-03',regCloseTime='23:59',regCloseTimezone='Europe/Sarajevo',fee='30 KM',registrationInfo='https://www.randonneurs-srpska-bih.com/prijava-5-decembar-2026-ora%C5%A1je',reg='https://docs.google.com/forms/d/e/1FAIpQLSe7cUVl35PmGi5kMMrQTW6FvvuBv8-TMNpfrYoJAisULC8OBQ/viewform',regKind='direct',regState='link',regVerified=True,regVerifiedAt='2026-11-29',regSource='https://www.randonneurs-srpska-bih.com/prijava-5-decembar-2026-ora%C5%A1je',regVerificationSource='manual: administrator confirmed embedded Google Forms link',actual=210.1,elev=1215,elevSource='Randonneurs Srpska / BiH (Ride with GPS)',time='14:00',timeLimit='13:30',end='2026-12-06T03:30',endDate='2026-12-06',route='https://ridewithgps.com/routes/57948405',routeKind='direct')),
+ ('SI','2026-12-19',200,'Nova Gorica','Andrej Zaman',dict(elev=1450,elevSource='Randonneurs Slovenija',actual=200.4,time='10:00',page=si+'nocna-za-najdaljso-noc-2026',route='https://ridewithgps.com/routes/57640457',routeKind='direct',reg='https://forms.gle/WzxmW57GJeiadDrw9',detailSource=si+'nocna-za-najdaljso-noc-2026')),
  ('SI','2027-01-02',200,'Nova Gorica','Andrej Zaman',dict(elev=1300,elevSource='Randonneurs Slovenija',actual=203.5,time='08:00',page=si+'novoletna-2027',detailSource='https://www.randonneurs.si/')),
  ('SI','2027-01-16',200,'Lucija','Matej Činkole',dict(time='08:00',page=si+'istra-200-2027',detailSource='https://www.randonneurs.si/')),
  ('HR','2027-09-25',600,'Otočac','Siniša Babić',dict(elev=8267,elevSource='Francky Mobile – prijepis ACP, provjera kod organizatora',route='https://www.openrunner.com/en/route-details/24166237',routeKind='direct',detailSource='https://franckymobile.com/brm-audax/randonneurs-croatia-2027-09-25-600-8267/')),
@@ -379,6 +389,8 @@ def supplement(out):
   # Keep confirmed LRM distance and ascent rather than an older organiser estimate.
   if x.get('lrmConfirmed') and x.get('lrmDistance'):fields={k:v for k,v in fields.items() if k!='actual'}
   if x.get('lrmConfirmed') and x.get('lrmElev'):fields={k:v for k,v in fields.items() if k not in ('elev','elevSource')}
+  # Orašje 2026: organizer's published route, ascent and schedule supplied
+  # by administrator. The event-specific supplement has priority over ACP.
   x.update(fields);count+=1
  # B-600 is explicitly announced as homologated. Do not add a second copy if
  # ACP lists a matching/nearby candidate; report for human review instead.
