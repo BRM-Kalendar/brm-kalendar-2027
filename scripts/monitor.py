@@ -4,15 +4,15 @@ match on a trusted organizer page can attach a registration link automatically.
 """
 import argparse,csv,datetime as dt,hashlib,io,json,re,unicodedata,time,urllib.robotparser
 from pathlib import Path
-from urllib.parse import urlparse,urljoin,urldefrag
+from urllib.parse import urlparse,urljoin,urldefrag,parse_qs,unquote
 import requests,pycountry
 from bs4 import BeautifulSoup
 ROOT=Path(__file__).parent
 LRM='https://www.randonneursmondiaux.org/59-Calendar.html?langue=EN'
 CSV='https://docs.google.com/spreadsheets/d/e/2PACX-1vRU8adejamxip0ue6pMMGgRjPDNrboJp6SWYlf_k7HmhLyXSjEIMqOetBS5MSiRHZ96r9K7nzgtU9uc/pub?gid=1480200001&single=true&output=csv'
-SOURCES={'HR':['https://randonneurscroatie.hr/kalendar/','https://randonneurscroatie.hr/'],'SI':['https://www.randonneurs.si/brevets/','https://www.randonneurs.si/'],'RS':['https://www.randonneurs-serbia.rs/'],'BA':['https://www.randonneurs-srpska-bih.com/kalendar','https://www.randonneurs-srpska-bih.com/','https://www.bhardultrarace.com/'],'MK':['https://web.facebook.com/RandonneursMacedonia'],'HU':['https://www.brmhungary.hu/'],'AT':['https://randonneurs-austria.at/'],'FR':['https://www.paris-brest-paris.org/en/','https://www.paris-brest-paris.org/en/registration/','https://www.paris-brest-paris.org/en/get-ready/'],'IT':['https://1001migliaitalia.it/1001-miglia-2028/'],'GB':['https://londonedinburghlondon.com/enter']}
+SOURCES={'HR':['https://randonneurscroatie.hr/kalendar/','https://randonneurscroatie.hr/'],'SI':['https://www.randonneurs.si/brevets/','https://www.randonneurs.si/'],'RS':['https://www.randonneurs-serbia.rs/'],'BA':['https://www.randonneurs-srpska-bih.com/kalendar','https://www.randonneurs-srpska-bih.com/','https://www.bhardultrarace.com/'],'MK':['https://web.facebook.com/RandonneursMacedonia'],'HU':['https://www.brmhungary.hu/rendezvenyek/','https://www.brmhungary.hu/'],'AT':['https://randonneurs-austria.at/'],'FR':['https://www.paris-brest-paris.org/en/','https://www.paris-brest-paris.org/en/registration/','https://www.paris-brest-paris.org/en/get-ready/'],'IT':['https://1001migliaitalia.it/1001-miglia-2028/'],'GB':['https://londonedinburghlondon.com/enter']}
 MAJOR=json.loads((ROOT/'major-events.json').read_text())
-REGION=set('HR SI RS BA MK HU AT'.split()); UA='BRMCalendarMonitor/4.1a (public event links only)'; S=requests.Session();S.headers['User-Agent']=UA
+REGION=set('HR SI RS BA MK HU AT'.split()); UA='BRMCalendarMonitor/4.1b (public event links only)'; S=requests.Session();S.headers['User-Agent']=UA
 now=lambda:dt.datetime.now(dt.timezone.utc).isoformat()
 def norm(x):return ' '.join(re.sub(r'[^a-z0-9]+',' ',''.join(c for c in unicodedata.normalize('NFKD',str(x).casefold()) if not unicodedata.combining(c))).split())
 def host(u):return (urlparse(u).hostname or '').removeprefix('www.')
@@ -109,7 +109,7 @@ MONTHS=[
 for i,x in enumerate(['januar januari','februar','marcius','aprilis','majus','junius','julius','augusztus','szeptember','oktober','november','december']):MONTHS[i]+=' '+x
 for i,x in enumerate(['јануари','февруари','март','април','мај','јуни','јули','август','септември','октомври','ноември','декември']):MONTHS[i]+=' '+x
 
-MONTHS[7]+=' augusztus'; MONTHS[8]+=' szept'; MONTHS[9]+=' okt'; MONTHS[10]+=' nov'; MONTHS[11]+=' dec'
+MONTHS[3]+=' apr'; MONTHS[4]+=' maj'; MONTHS[5]+=' jun'; MONTHS[6]+=' jul'; MONTHS[7]+=' augusztus'; MONTHS[8]+=' szept'; MONTHS[9]+=' okt'; MONTHS[10]+=' nov'; MONTHS[11]+=' dec'
 
 def has_date(d,text):
  raw=unicodedata.normalize('NFKD',text.casefold());raw=''.join(c for c in raw if not unicodedata.combining(c))
@@ -213,40 +213,158 @@ def is_archive(u,label,today):
   except ValueError:pass
  return False
 
+def event_url(u,c):
+ # Explicit adapters for known organiser website structures.  Unknown pages
+ # do not become event detail pages merely because the URL contains "brevet".
+ if not safe(u):return False
+ h=host(u);p=unquote(urlparse(u).path).strip('/').lower();q=parse_qs(urlparse(u).query)
+ if c=='HR' and h=='randonneurscroatie.hr':return bool(re.fullmatch(r'brm/[^/]+',p))
+ if c=='SI' and h=='randonneurs.si':return p=='brevet-detail' and bool(q.get('slug',[''])[0])
+ if c=='HU' and h=='brmhungary.hu':return bool(re.fullmatch(r'rendezvenyek/[^/]+',p))
+ if c=='BA' and h=='randonneurs-srpska-bih.com':return bool(re.match(r'najava[-/]',p))
+ if c=='BA' and h=='bhardultrarace.com':return p=='cp/about-bhard'
+ if c=='AT' and h=='randonneurs-austria.at':
+  return bool(re.fullmatch(r'(?:brevet-\d{3,4}-?km(?:-[a-z0-9-]+)?|\d{3,4}-?km-(?:brevet|kaernten)(?:-[a-z0-9-]+)?)',p)) and not re.search(r'jubilaeum|finisher|starter|ehrungen|abschlussbrevet|20[012]\d|\d{1,2}-\d{1,2}-\d{2,4}',p)
+ # No generic news, FAQ, rules, result lists or login pages. Major events
+ # retain their curated official information links; individual forms require
+ # a separately verified source. Serbia uses a dynamic registration UI.
+ return False
+
 def fair_batch(pages,checks,limit=60):
- # All countries with eligible pages get a turn before any gets another.
- # Within a country, never-checked and oldest checked pages first.
- buckets={}
- for u,meta in pages.items():
-  buckets.setdefault(meta['c'],[]).append(u)
- for c,urls in buckets.items():
-  urls.sort(key=lambda u:(checks.get(u,''),pages[u]['rank'],pages[u].get('date','9999'),u))
- order=sorted(buckets)
+ # Known event-specific links first. Give each country a turn in each phase.
+ # Then inspect discovered detail pages, oldest/unseen first. No arbitrary
+ # per-country filler to consume the full budget.
  result=[]
- # Rotate the country order across batches if there are more countries than slots.
- while len(result)<limit and any(buckets.values()):
-  for c in order:
-   if buckets[c] and len(result)<limit:result.append(buckets[c].pop(0))
+ for rank in (0,1):
+  buckets={}
+  for u,m in pages.items():
+   if m['rank']==rank:buckets.setdefault(m['c'],[]).append(u)
+  for c,us in buckets.items():
+   us.sort(key=lambda u:(pages[u].get('date','9999') if rank==0 else '',checks.get(u,''),u))
+  while len(result)<limit and any(buckets.values()):
+   for c in sorted(buckets):
+    if buckets[c] and len(result)<limit:result.append(buckets[c].pop(0))
  return result
 
 def event_body(soup):
- # Keep event heading and content, but exclude navigation and related widgets.
- body=soup.select_one('main, article') or soup
- for el in list(body.select('nav, footer, aside, style, .related-posts, .related-events, .wp-block-latest-posts')):
+ # Copy the DOM: keep the event content, remove navigation/related sections
+ # but do not accidentally cut the form from the main event page.
+ body=BeautifulSoup(str(soup.body or soup),'html.parser')
+ for el in list(body.select('nav, footer, aside, style, script, .related-posts, .related-events, .wp-block-latest-posts, .et_pb_menu, .wp-block-navigation, .menu, #main-header, #main-footer')):
   if el.parent is not None:el.decompose()
- if body is soup:
-  for el in list(body.select('header')):
-   if el.parent is not None and el.find('nav'):el.decompose()
- # Related events can contain dates and registration links for other rides.
- for h in list(body.select('h2,h3,h4,h5')):
+ for h in list(body.select('h1,h2,h3,h4,h5,h6')):
   if h.parent is None:continue
   if norm(h.get_text(' ',strip=True)) in {'sljedeci breveti','prihodnji breveti','upcoming brevets','related events','related posts','next brevets','weitere brevets','ahnliche beitrage'}:
-   for sibling in list(h.next_siblings):
-    if getattr(sibling,'name',None):sibling.decompose()
-    else:sibling.extract()
+   # Related events are normally last in the event content. Remove the
+   # containing widget only when it is a dedicated widget; otherwise
+   # remove subsequent siblings at the heading's own level.
+   for sib in list(h.next_siblings):
+    if getattr(sib,'name',None):sib.decompose()
+    else:sib.extract()
    h.decompose()
  return body
 
+def distance_matches(e,text):
+ distances={float(e['k'])}
+ if isinstance(e.get('actual'),(float,int)):distances.add(float(e['actual']))
+ vals=[]
+ for m in re.finditer(r'(?<![\d.,])(\d{2,5}(?:[.,]\d+)?)\s*(?:[- ]?km\b|kilomet\w*)|\b(?:BRM|LRM)\s*[- ]?(\d{2,5})(?![\d.,])',text,re.I):
+  try:vals.append(float((m[1] or m[2]).replace(',','.')))
+  except ValueError:pass
+ return any(x in distances for x in vals)
+
+def town_matches(e,text):
+ t=norm(re.sub(r'\s*\(.*\)','',e['t']));n=norm(text)
+ aliases={('AT','st georgen im attergau'):['st georgen','sankt georgen'],('AT','haid'):['haid'],('HR','toplice sv martin'):['toplice sv martin','sveti martin','sv martin'],('HR','ivanic grad'):['ivanic grad'],('BA','samac'):['samac']}
+ return any(len(v)>=3 and re.search(r'\b'+re.escape(v)+r'\b',n) for v in [t]+aliases.get((e['c'],t),[]))
+
+def page_has_identity(e,body,known=False):
+ # The complete event page can mention places along the route. Require the
+ # event title and a date/distance/town in the introductory area for newly
+ # discovered pages. For an exact URL in the authoritative calendar, permit
+ # evidence from the whole event body (town/organiser may be in a later box).
+ txt=body.get_text(' ',strip=True);head=' '.join(h.get_text(' ',strip=True) for h in body.select('h1,h2')[:3]); intro=txt[:2600]
+ if not known and not (re.search(r'brevet|brm|lrm|randonn|b-hard|fl.che',head,re.I) or distance_matches(e,head)):return False
+ d=dt.date.fromisoformat(e['date'])
+ if known:
+  return has_date(d,txt) and distance_matches(e,txt) and (town_matches(e,txt) or (len(norm(e.get('p','')))>5 and norm(e['p']) in norm(txt)))
+ return has_date(d,intro) and distance_matches(e,head+' '+intro) and town_matches(e,intro)
+
+def verified_reg(body,page,e):
+ # The calendar already carries an exact event/form pairing from a previous
+ # enrichment. Confirm that the exact form URL is present on the official
+ # event page; do not accept an unrelated existing URL or generic link.
+ existing=e.get('reg','');candidates=set(registration_candidates(body,page))
+ for el in body.select('a[href],iframe[src]'):
+  u=urldefrag(urljoin(page,el.get('href') or el.get('src') or ''))[0]
+  if not safe(u):continue
+  p=urlparse(u);form=(host(u)=='forms.gle' and len(p.path.strip('/'))>5 or host(u)=='docs.google.com' and '/forms/' in p.path and ('/viewform' in p.path or '/formResponse' not in p.path and 'embedded=true' in p.query) or host(u) in {'form.jotform.com','forms.office.com'} and len(p.path.strip('/'))>5)
+  label=el.get_text(' ',strip=True)
+  if not form:continue
+  ctx=[]
+  for par in list(el.parents)[:4]:
+   if not getattr(par,'name',None):continue
+   x=par.get_text(' ',strip=True)
+   if len(x)<=800:ctx.append(x)
+  # A link labelled LINKA may be in a div beneath a separate heading.
+  evidence=' '.join([label]+ctx)
+  if re.search(r'newsletter|waiver|survey|anket|feedback|izjav[aeu]|anketa',label,re.I):continue
+  if u==existing or REG.search(evidence):candidates.add(u)
+ # Do not accept an arbitrary form if several different forms are present.
+ n=norm(body.get_text(' ',strip=True))
+ if re.search(r'\b(?:prijave su zatvorene|prijave zatvorene|prijave so zaprte|prijave zaprte|registration (?:is )?closed|entries (?:are )?closed|anmeldung geschlossen|nevezes lezart)\b',n):return 'closed',None
+ if len(candidates)>1:return 'ambiguous',None
+ if not candidates:return 'missing',None
+ r=next(iter(candidates))
+ return ('open' if re.search(r'\b(?:prijave su otvorene|prijave otvorene|prijave so odprte|prijave odprte|registration (?:is )?open|entries (?:are )?open)\b',n) else 'link'),r
+
+def save_entry(old,page,stamp,status,r=None,kind=None):
+ new={**old,'page':page,'source':page,'checkedAt':stamp,'regState':status}
+ if r:new['reg']=r;new['regKind']=kind or 'direct'
+ else:
+  if old.get('reg'):new['previousReg']=old['reg']
+  new.pop('reg',None);new.pop('regKind',None)
+ if any(old.get(k)!=new.get(k) for k in ('page','reg','regState','regKind')):new['changedAt']=stamp
+ return new
+
+AT_FORM='https://randonneurs-austria.at/anmeldung'
+def austria_rows(soup):
+ # Extract small, row-local matches from the official shared form; never
+ # combine a date from one option with the distance of a different one.
+ # Text extraction works on labels and on a compact form-line in a div.
+ lines=[]
+ for el in soup.select('label, option, li, p, span, div, tr'):
+  t=el.get_text(' ',strip=True)
+  if 12<=len(t)<=180 and re.search(r'\bbrevet\s+\d{3,4}\s*km',t,re.I) and re.search(r'\d{1,2}\.\d{1,2}\.20\d{2}',t):lines.append(t)
+ for t in soup.get_text('\n',strip=True).splitlines():
+  if 12<=len(t)<=180 and re.search(r'\bbrevet\s+\d{3,4}\s*km',t,re.I):lines.append(t)
+ return list(dict.fromkeys(lines))
+
+def austria_match(e,rows):
+ if e['c']!='AT':return None
+ d=dt.date.fromisoformat(e['date']);k=int(e['k']);town=norm(e['t']);matched=[]
+ for row in rows:
+  dates=re.findall(r'(?<!\d)\d{1,2}\.\d{1,2}\.20\d{2}(?!\d)',row)
+  ds=re.findall(r'\bbrevet\s+(\d{3,4})\s*km',row,re.I)
+  if len(dates)!=1 or len(ds)!=1 or int(ds[0])!=k or not has_date(d,row):continue
+  n=norm(row);town_ok=town_matches(e,row) or (town=='haid' and 'abschlussbrevet muhl4tel' in n)
+  if town_ok:matched.append(row)
+ if not matched:return None
+ # Nested elements can repeat the same option text. A sold-out indication
+ # in any of the same exact event's rows takes precedence.
+ if any(re.search(r'ausgebucht|geschlossen|sold out',x,re.I) for x in matched):return 'closed'
+ return 'link'
+
+def clean_prior(entries,events):
+ # Drop previously misattached FAQ/PBP/news etc. An absent event is kept
+ # untouched (historical personal records are independent of this sidecar).
+ byid={e['id']:e for e in events}
+ for eid,z in list(entries.items()):
+  e=byid.get(eid)
+  if not e:continue
+  u=z.get('page','')
+  if u and not event_url(u,e['c']) and not (e['c']=='AT' and page_key(u)==page_key(AT_FORM)):
+   entries.pop(eid,None)
 
 def main():
  a=argparse.ArgumentParser();a.add_argument('--calendar',required=True);a.add_argument('--directory',required=True);a.add_argument('--lrm-fixture');a.add_argument('--no-web',action='store_true');args=a.parse_args();d=Path(args.directory);d.mkdir(parents=True,exist_ok=True)
@@ -264,79 +382,87 @@ def main():
   allowed={host(u) for urls in SOURCES.values() for u in urls}
   today=dt.date.today();events=[e for e in calendar['events']+world['events'] if e['date']>=today.isoformat()]
   pages={};review=[];entries=reg['entries'];ann={x['id']:x for x in reg.get('events',[])}
-  roots={page_key(u) for urls in SOURCES.values() for u in urls}
-  seen_keys={};known={};skipped=0
+  clean_prior(entries,events)
+  roots={page_key(u) for urls in SOURCES.values() for u in urls};seen_keys={};known={};skipped=0;excluded=0;root_checks={}
   def add_page(u,c,rank,date='9999'):
-   if not safe(u) or host(u) not in allowed or page_key(u) in roots or not urlparse(u).path.strip('/'):return
+   if not safe(u) or host(u) not in allowed or page_key(u) in roots or not event_url(u,c):return
    u=urldefrag(u)[0];key=page_key(u);old=seen_keys.get(key)
    if old:
     if rank<pages[old]['rank']:pages[old]['rank']=rank;pages[old]['date']=date
     return
    seen_keys[key]=u;pages[u]={'c':c,'rank':rank,'date':date}
-  # The current calendar's own event detail pages outrank generic discovered links.
   for e in events:
    u=e.get('page','')
-   if safe(u) and host(u) in allowed and page_key(u) not in roots and urlparse(u).path.strip('/'):
+   if safe(u) and host(u) in allowed and event_url(u,e['c']):
     known.setdefault(page_key(u),[]).append(e);add_page(u,e['c'],0,e['date'])
   for c,urls in SOURCES.items():
    for u in urls:
-    if 'facebook.com' in host(u):review.append({'page':u,'reason':'manual review: social network'});continue
-    soup=fetch(u,allowed)
-    if soup is None:review.append({'page':u,'reason':'unavailable or robots policy'});continue
+    if 'facebook.com' in host(u):root_checks[u]='manual social network';review.append({'page':u,'reason':'manual review: social network'});continue
+    soup=fetch(u,allowed);root_checks[u]='ok' if soup is not None else 'unavailable or robots policy'
+    if soup is None:review.append({'page':u,'reason':'source unavailable or robots policy'});continue
+    if c=='RS':root_checks[u]='dynamic UI; static link discovery only'
     for candidate in announced(soup,u,c):
      similar=[e for e in events if e['c']==candidate['c'] and e['date']==candidate['date'] and e['k']==candidate['k'] and norm(e['t'])==norm(candidate['t'])]
      if similar:continue
-     candidate.pop('page',None);candidate['clubWeb']=u
-     old=ann.get(candidate['id'],{});candidate['announcedAt']=old.get('announcedAt',stamp);ann[candidate['id']]=candidate
+     candidate.pop('page',None);candidate['clubWeb']=u;old=ann.get(candidate['id'],{});candidate['announcedAt']=old.get('announcedAt',stamp);ann[candidate['id']]=candidate
     for el in soup.select('a[href]'):
      link=urldefrag(urljoin(u,el['href']))[0];txt=el.get_text(' ',strip=True)
-     if not safe(link) or host(link)!=host(u) or len(urlparse(link).path.strip('/'))<=5:continue
-     if not re.search(r'brm|brevet|randonn|miglia|rendezvenyek|\b\d{3,4}\s*km',txt+' '+link,re.I):continue
+     if not safe(link) or host(link)!=host(u):continue
      if page_key(link) not in known and is_archive(link,txt,today):skipped+=1;continue
+     if not event_url(link,c):excluded+=1;continue
      add_page(link,c,1)
-  checks=reg.get('pageChecks',{})
-  if not isinstance(checks,dict):checks={}
-  checks={u:v for u,v in checks.items() if u in pages and isinstance(v,str)}
-  batch=fair_batch(pages,checks);success=0;changed=0;found=0;per_country={}
+  checks=reg.get('pageChecks',{});checks=checks if isinstance(checks,dict) else {};checks={u:v for u,v in checks.items() if u in pages and isinstance(v,str)}
+  batch=fair_batch(pages,checks,59);success=0;changed=0;found=0;shared=0;matched=0;per_country={};confirmed=set();checked_ids=set()
   for u in batch:
    c=pages[u]['c'];per_country[c]=per_country.get(c,0)+1;checks[u]=stamp
    soup=fetch(u,allowed)
    if soup is None:review.append({'page':u,'reason':'event page unavailable; previous data retained'});continue
-   success+=1
-   main=event_body(soup);txt=main.get_text(' ',strip=True)
-   heading=main.find('h1')
-   if page_key(u) not in known and heading and is_archive(u,heading.get_text(' ',strip=True),today):
-    skipped+=1;continue
-   hits=[e for e in events if e['c']==c and matches(e,txt)]
-   # If an exact known detail URL matches, use it only when unambiguous.
-   # Multiple matches on the page remain ambiguous; do not borrow a form
-   # from another event mentioned in a related-events section.
-   own=known.get(page_key(u),[])
-   if own:
-    own_ids={e['id'] for e in own}
-    own_hits=[e for e in hits if e['id'] in own_ids]
-    if len(own_hits)==1:
-     # Require page identity as well as exact date, distance and town;
-     # do not override multiple matches if the page is shared.
-     if len(hits)==1:hits=own_hits
-    else:hits=[]
-   # same event must match uniquely; generic calendar/listing pages never assigned
-   if len(hits)!=1 or u in {v for urls in SOURCES.values() for v in urls}:
+   success+=1;body=event_body(soup);own=known.get(page_key(u),[])
+   # Known exact URLs are stronger than broad full-page term matches, but
+   # still require evidence of the correct event. Unknown detail pages must
+   # have a unique match in their introductory content, not the whole site.
+   pool=own if own else [e for e in events if e['c']==c]
+   hits=[e for e in pool if page_has_identity(e,body,bool(own))]
+   if len(hits)!=1:
     candidates=announced(soup,u,c)
-    listing=u in {v for urls in SOURCES.values() for v in urls}
     for candidate in candidates:
      similar=[e for e in events if e['c']==candidate['c'] and e['date']==candidate['date'] and e['k']==candidate['k'] and norm(e['t'])==norm(candidate['t'])]
-     if len(similar)==1:continue
-     if similar:review.append({'page':u,'reason':'ambiguous event identity'});continue
-     if listing or len(candidates)!=1:
-      candidate.pop('page',None);candidate['clubWeb']=u
+     if similar:continue
+     if len(candidates)!=1:candidate.pop('page',None);candidate['clubWeb']=u
      old=ann.get(candidate['id'],{});candidate['announcedAt']=old.get('announcedAt',stamp);ann[candidate['id']]=candidate
-     if not listing and len(candidates)==1 and matches(candidate,txt):
-      prior=entries.get(candidate['id'],{});new=update_entry(prior,u,stamp,main);entries[candidate['id']]=new;changed+=int(new.get('changedAt')==stamp);found+=int(bool(new.get('reg')))
-    if not hits:review.append({'page':u,'reason':'no unique date / distance / town match; manual review if needed'})
-    continue
-   e=hits[0];old=entries.get(e['id'],{});new=update_entry(old,u,stamp,main);entries[e['id']]=new;changed+=int(new.get('changedAt')==stamp);found+=int(bool(new.get('reg')))
-  reg['events']=list(ann.values());reg.update(cursor=0,pageChecks=checks,byCountry=per_country,archiveSkipped=skipped,eligiblePages=len(pages),attemptedAt=stamp,status='success' if success else 'failed',review=review,scanned=success,changed=changed,found=found,attempted=len(batch));print('Organiser pages',success,'/',len(batch),'direct links',found,'changes',changed,'review',len(review));print('Eligible pages',len(pages),'archive links skipped',skipped,'by country',json.dumps(per_country,sort_keys=True))
+     if len(candidates)==1 and page_has_identity(candidate,body):hits=[candidate]
+   if len(hits)!=1:
+    review.append({'page':u,'reason':'event identity not confirmed in event content','candidateIds':[e['id'] for e in own]});continue
+   e=hits[0];eid=e['id'];matched+=1;old=entries.get(eid,{})
+   if eid in checked_ids:continue
+   checked_ids.add(eid)
+   if c=='AT':
+    # The route detail page is distinct from Austria's common registration.
+    # Do not erase a shared form merely because the detail page lacks it.
+    if old.get('regKind')=='shared':new={**old,'page':u}
+    else:new=save_entry(old,u,stamp,'missing')
+   else:
+    status,r=verified_reg(body,u,e)
+    # B-HARD portal covers different event categories; a shared portal
+    # does not qualify as a specific direct form.
+    new=save_entry(old,u,stamp,status,r)
+    if r:confirmed.add(eid)
+   entries[eid]=new;changed+=int(new.get('changedAt')==stamp and old.get('changedAt')!=stamp)
+  # Separate Austria shared-form adapter: only exact per-option matches.
+  per_country['AT']=per_country.get('AT',0)+1
+  form=fetch(AT_FORM,allowed)
+  if form is not None:
+   success+=1;rows=austria_rows(form)
+   for e in events:
+    status=austria_match(e,rows)
+    if not status:continue
+    eid=e['id'];old=entries.get(eid,{});detail=old.get('page') or e.get('page')
+    if not detail or not event_url(detail,'AT'):detail=AT_FORM
+    new=save_entry(old,detail,stamp,status,AT_FORM if status=='link' else None,'shared');new['source']=AT_FORM
+    entries[eid]=new;shared+=int(status=='link');changed+=int(new.get('changedAt')==stamp and old.get('changedAt')!=stamp)
+  else:review.append({'page':AT_FORM,'reason':'shared form unavailable; previous data retained'})
+  found=len(confirmed)
+  reg['events']=list(ann.values());reg.update(cursor=0,pageChecks=checks,byCountry=per_country,archiveSkipped=skipped,excludedPages=excluded,eligiblePages=len(pages),sourceChecks=root_checks,attemptedAt=stamp,status='success' if success else 'failed',review=review,scanned=success,changed=changed,found=found,shared=shared,matched=matched,attempted=len(batch)+1,monitorVersion='4.1b');print('Organiser pages',success,'/',len(batch)+1,'direct links',found,'shared form events',shared,'matched pages',matched,'changes',changed,'review',len(review));print('Eligible pages',len(pages),'archive links skipped',skipped,'non-event links skipped',excluded,'by country',json.dumps(per_country,sort_keys=True));print('Source checks',json.dumps(root_checks,ensure_ascii=False))
   if success:reg['checkedAt']=stamp
  for name,z in [('international.json',world),('registrations.json',reg)]: (d/name).write_text(json.dumps(z,ensure_ascii=False,indent=2)+'\n')
 if __name__=='__main__':main()
