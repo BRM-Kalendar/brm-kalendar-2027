@@ -4,118 +4,156 @@
     "AT|2027-06-12|600|Haid|Ferdinand Jung": {
       "page": "https://randonneurs-austria.at/600-km-kaernten",
       "source": "https://randonneurs-austria.at/anmeldung",
-      "checkedAt": "2026-11-29T13:27:01.474289+00:00",
+      "checkedAt": "2026-11-29T13:39:34.516574+00:00",
       "regState": "link",
       "changedAt": "2026-11-29T10:53:14.355376+00:00",
       "reg": "https://randonneurs-austria.at/anmeldung",
-      "regKind": "shared"
+      "regKind": "shared",
+      "pageVerified": true,
+      "regVerifiedAt": "2026-11-29T13:39:34.516574+00:00"
     },
     "AT|2027-06-05|600|Haid|Ferdinand Jung": {
       "page": "https://randonneurs-austria.at/600km-brevet",
       "source": "https://randonneurs-austria.at/anmeldung",
-      "checkedAt": "2026-11-29T13:27:01.474289+00:00",
+      "checkedAt": "2026-11-29T13:39:34.516574+00:00",
       "regState": "link",
       "changedAt": "2026-11-29T10:53:14.355376+00:00",
       "reg": "https://randonneurs-austria.at/anmeldung",
-      "regKind": "shared"
+      "regKind": "shared",
+      "pageVerified": true,
+      "regVerifiedAt": "2026-11-29T13:39:34.516574+00:00"
     },
     "AT|2027-04-24|300|St. Georgen im Attergau|Ferdinand Jung": {
       "page": "https://randonneurs-austria.at/brevet-300-km-st-georgen",
       "source": "https://randonneurs-austria.at/anmeldung",
-      "checkedAt": "2026-11-29T13:27:01.474289+00:00",
+      "checkedAt": "2026-11-29T13:39:34.516574+00:00",
       "regState": "link",
       "changedAt": "2026-11-29T10:53:14.355376+00:00",
       "reg": "https://randonneurs-austria.at/anmeldung",
-      "regKind": "shared"
+      "regKind": "shared",
+      "pageVerified": true,
+      "regVerifiedAt": "2026-11-29T13:39:34.516574+00:00"
     },
     "AT|2027-04-25|200|St. Georgen im Attergau|Ferdinand Jung": {
       "page": "https://randonneurs-austria.at/brevet-200-km-st-georgen",
       "source": "https://randonneurs-austria.at/anmeldung",
-      "checkedAt": "2026-11-29T13:27:01.474289+00:00",
+      "checkedAt": "2026-11-29T13:39:34.516574+00:00",
       "regState": "link",
       "changedAt": "2026-11-29T10:53:14.355376+00:00",
       "reg": "https://randonneurs-austria.at/anmeldung",
-      "regKind": "shared"
+      "regKind": "shared",
+      "pageVerified": true,
+      "regVerifiedAt": "2026-11-29T13:39:34.516574+00:00"
     },
     "HR|2026-12-19|200|Rajsavac|Petar Gerstman": {
       "page": "https://randonneurscroatie.hr/brm/brm-200-km-pozega-najduza-noc-2026/",
       "source": "https://randonneurscroatie.hr/brm/brm-200-km-pozega-najduza-noc-2026/",
-      "checkedAt": "2026-11-29T13:27:01.474289+00:00",
+      "checkedAt": "2026-11-29T13:39:34.516574+00:00",
       "regState": "link",
       "reg": "https://forms.gle/GGCc4tRrJ8VnX7at8",
       "regKind": "direct",
-      "changedAt": "2026-11-29T10:53:14.355376+00:00"
+      "changedAt": "2026-11-29T10:53:14.355376+00:00",
+      "pageVerified": true,
+      "regVerifiedAt": "2026-11-29T13:39:34.516574+00:00"
     },
     "SI|2026-12-19|200|Nova Gorica|Andrej Zaman": {
       "page": "https://www.randonneurs.si/brevet-detail/?slug=nocna-za-najdaljso-noc-2026",
       "source": "https://www.randonneurs.si/brevet-detail/?slug=nocna-za-najdaljso-noc-2026",
-      "checkedAt": "2026-11-29T13:27:01.474289+00:00",
-      "regState": "missing",
-      "changedAt": "2026-11-29T10:53:14.355376+00:00"
+      "checkedAt": "2026-11-29T13:39:34.516574+00:00",
+      "regState": "link",
+      "changedAt": "2026-11-29T13:39:34.516574+00:00",
+      "reg": "https://forms.gle/WzxmW57GJeiadDrw9",
+      "pageVerified": true,
+      "regKind": "direct",
+      "regVerifiedAt": "2026-11-29T13:39:34.516574+00:00",
+      "regOpen": "2026-10-28",
+      "regClose": "2026-12-18",
+      "endDate": "2026-12-19",
+      "time": "10:00",
+      "actual": 200.4,
+      "elev": 1450,
+      "elevSource": "Randonneurs Slovenija",
+      "timeLimit": "13:30",
+      "fee": "15 €",
+      "route": "https://ridewithgps.com/routes/57640457",
+      "routeKind": "direct"
     },
     "HR|2027-04-03|200|Ivanić Grad|Renato Tučkorić": {
       "page": "https://randonneurscroatie.hr/brm/brm-200-km-ivaic-grad/",
       "source": "https://randonneurscroatie.hr/brm/brm-200-km-ivaic-grad/",
-      "checkedAt": "2026-11-29T13:27:01.474289+00:00",
-      "regState": "missing",
-      "changedAt": "2026-11-29T10:53:14.355376+00:00"
+      "checkedAt": "2026-11-29T13:39:34.516574+00:00",
+      "regState": "unconfirmed",
+      "changedAt": "2026-11-29T13:39:34.516574+00:00",
+      "pageVerified": true,
+      "lastObservation": "missing"
     },
     "AT|2027-04-03|200|Haid|Ferdinand Jung": {
       "page": "https://randonneurs-austria.at/anmeldung",
       "source": "https://randonneurs-austria.at/anmeldung",
-      "checkedAt": "2026-11-29T13:27:01.474289+00:00",
+      "checkedAt": "2026-11-29T13:39:34.516574+00:00",
       "regState": "closed",
-      "changedAt": "2026-11-29T10:53:14.355376+00:00"
+      "changedAt": "2026-11-29T10:53:14.355376+00:00",
+      "pageVerified": false
     },
     "AT|2027-05-01|200|Haid|Ferdinand Jung": {
       "page": "https://randonneurs-austria.at/anmeldung",
       "source": "https://randonneurs-austria.at/anmeldung",
-      "checkedAt": "2026-11-29T13:27:01.474289+00:00",
+      "checkedAt": "2026-11-29T13:39:34.516574+00:00",
       "regState": "link",
       "reg": "https://randonneurs-austria.at/anmeldung",
       "regKind": "shared",
-      "changedAt": "2026-11-29T10:53:14.355376+00:00"
+      "changedAt": "2026-11-29T10:53:14.355376+00:00",
+      "pageVerified": false,
+      "regVerifiedAt": "2026-11-29T13:39:34.516574+00:00"
     },
     "AT|2027-05-01|300|Haid|Ferdinand Jung": {
       "page": "https://randonneurs-austria.at/anmeldung",
       "source": "https://randonneurs-austria.at/anmeldung",
-      "checkedAt": "2026-11-29T13:27:01.474289+00:00",
+      "checkedAt": "2026-11-29T13:39:34.516574+00:00",
       "regState": "link",
       "reg": "https://randonneurs-austria.at/anmeldung",
       "regKind": "shared",
-      "changedAt": "2026-11-29T10:53:14.355376+00:00"
+      "changedAt": "2026-11-29T10:53:14.355376+00:00",
+      "pageVerified": false,
+      "regVerifiedAt": "2026-11-29T13:39:34.516574+00:00"
     },
     "AT|2027-05-15|400|Haid|Ferdinand Jung": {
       "page": "https://randonneurs-austria.at/anmeldung",
       "source": "https://randonneurs-austria.at/anmeldung",
-      "checkedAt": "2026-11-29T13:27:01.474289+00:00",
+      "checkedAt": "2026-11-29T13:39:34.516574+00:00",
       "regState": "link",
       "reg": "https://randonneurs-austria.at/anmeldung",
       "regKind": "shared",
-      "changedAt": "2026-11-29T10:53:14.355376+00:00"
+      "changedAt": "2026-11-29T10:53:14.355376+00:00",
+      "pageVerified": false,
+      "regVerifiedAt": "2026-11-29T13:39:34.516574+00:00"
     },
     "AT|2027-05-22|400|Haid|Ferdinand Jung": {
       "page": "https://randonneurs-austria.at/anmeldung",
       "source": "https://randonneurs-austria.at/anmeldung",
-      "checkedAt": "2026-11-29T13:27:01.474289+00:00",
+      "checkedAt": "2026-11-29T13:39:34.516574+00:00",
       "regState": "link",
       "reg": "https://randonneurs-austria.at/anmeldung",
       "regKind": "shared",
-      "changedAt": "2026-11-29T10:53:14.355376+00:00"
+      "changedAt": "2026-11-29T10:53:14.355376+00:00",
+      "pageVerified": false,
+      "regVerifiedAt": "2026-11-29T13:39:34.516574+00:00"
     },
     "AT|2027-09-11|200|Haid|Ferdinand Jung": {
       "page": "https://randonneurs-austria.at/anmeldung",
       "source": "https://randonneurs-austria.at/anmeldung",
-      "checkedAt": "2026-11-29T13:27:01.474289+00:00",
+      "checkedAt": "2026-11-29T13:39:34.516574+00:00",
       "regState": "link",
       "reg": "https://randonneurs-austria.at/anmeldung",
       "regKind": "shared",
-      "changedAt": "2026-11-29T10:53:14.355376+00:00"
+      "changedAt": "2026-11-29T10:53:14.355376+00:00",
+      "pageVerified": false,
+      "regVerifiedAt": "2026-11-29T13:39:34.516574+00:00"
     }
   },
   "events": [],
   "cursor": 0,
-  "attemptedAt": "2026-11-29T13:27:01.474289+00:00",
+  "attemptedAt": "2026-11-29T13:39:34.516574+00:00",
   "status": "success",
   "review": [
     {
@@ -178,7 +216,7 @@
       "candidateIds": []
     },
     {
-      "page": "https://www.randonneurs.si/brevet-detail/?slug=s-primorske-na-goricko-in-nazaj-2026",
+      "page": "https://www.randonneurs.si/brevet-detail/?slug=istra-200",
       "reason": "event identity not confirmed in event content",
       "candidateIds": []
     },
@@ -193,7 +231,7 @@
       "candidateIds": []
     },
     {
-      "page": "https://www.randonneurs.si/brevet-detail/?slug=s-primorske-na-goricko-in-nazaj-z-vlakom-2026",
+      "page": "https://www.randonneurs.si/brevet-detail/?slug=krog-okoli-gorjancev-2026",
       "reason": "event identity not confirmed in event content",
       "candidateIds": []
     },
@@ -208,7 +246,7 @@
       "candidateIds": []
     },
     {
-      "page": "https://www.randonneurs.si/brevet-detail/?slug=skok-v-velenjsko-jezero-2026",
+      "page": "https://www.randonneurs.si/brevet-detail/?slug=ljubljanskih-600-2026",
       "reason": "event identity not confirmed in event content",
       "candidateIds": []
     },
@@ -223,7 +261,7 @@
       "candidateIds": []
     },
     {
-      "page": "https://www.randonneurs.si/brevet-detail/?slug=vbk-200km-2026",
+      "page": "https://www.randonneurs.si/brevet-detail/?slug=na-mangart-2026",
       "reason": "event identity not confirmed in event content",
       "candidateIds": []
     },
@@ -238,7 +276,7 @@
       "candidateIds": []
     },
     {
-      "page": "https://www.randonneurs.si/brevet-detail/?slug=zakljucni-brevet",
+      "page": "https://www.randonneurs.si/brevet-detail/?slug=nedeljska-razpeljava-ob-soci-nadizi-in-vipavi-2026",
       "reason": "event identity not confirmed in event content",
       "candidateIds": []
     },
@@ -253,7 +291,7 @@
       "candidateIds": []
     },
     {
-      "page": "https://www.randonneurs.si/brevet-detail/?slug=zimska-klasika-200-2026",
+      "page": "https://www.randonneurs.si/brevet-detail/?slug=ob-krki-savi-in-sotli",
       "reason": "event identity not confirmed in event content",
       "candidateIds": []
     },
@@ -263,7 +301,7 @@
       "candidateIds": []
     },
     {
-      "page": "https://www.randonneurs.si/brevet-detail/?slug=zimska-klasika-300-2026",
+      "page": "https://www.randonneurs.si/brevet-detail/?slug=s-primorske-na-dolenjsko-in-nazaj-2026",
       "reason": "event identity not confirmed in event content",
       "candidateIds": []
     },
@@ -404,70 +442,70 @@
     }
   ],
   "scanned": 60,
-  "checkedAt": "2026-11-29T13:27:01.474289+00:00",
-  "changed": 0,
-  "found": 1,
+  "checkedAt": "2026-11-29T13:39:34.516574+00:00",
+  "changed": 2,
+  "found": 2,
   "attempted": 60,
   "pageChecks": {
-    "https://randonneurs-austria.at/brevet-300-km-st-georgen": "2026-11-29T13:27:01.474289+00:00",
-    "https://www.bhardultrarace.com/cp/about-bhard/": "2026-11-29T13:27:01.474289+00:00",
-    "https://randonneurscroatie.hr/brm/brm-200-km-pozega-najduza-noc-2026/": "2026-11-29T13:27:01.474289+00:00",
-    "https://www.randonneurs.si/brevet-detail/?slug=nocna-za-najdaljso-noc-2026": "2026-11-29T13:27:01.474289+00:00",
-    "https://randonneurs-austria.at/brevet-200-km-st-georgen": "2026-11-29T13:27:01.474289+00:00",
-    "https://randonneurscroatie.hr/brm/brm-200-km-ivaic-grad/": "2026-11-29T13:27:01.474289+00:00",
-    "https://www.randonneurs.si/brevet-detail/?slug=novoletna-2027": "2026-11-29T13:27:01.474289+00:00",
-    "https://randonneurs-austria.at/600km-brevet": "2026-11-29T13:27:01.474289+00:00",
-    "https://randonneurscroatie.hr/brm/brm-360-km-toplice-sv-martin/": "2026-11-29T13:27:01.474289+00:00",
-    "https://www.randonneurs.si/brevet-detail/?slug=istra-200-2027": "2026-11-29T13:27:01.474289+00:00",
-    "https://randonneurs-austria.at/600-km-kaernten": "2026-11-29T13:27:01.474289+00:00",
-    "https://randonneurs-austria.at/200km-brevet-weiden-am-see": "2026-11-29T13:27:01.474289+00:00",
-    "https://www.randonneurs-srpska-bih.com/najava-5-decembar-2026-orašje": "2026-11-29T13:27:01.474289+00:00",
-    "https://randonneurs-austria.at/brevet-200-km": "2026-11-29T13:27:01.474289+00:00",
-    "https://randonneurs-austria.at/brevet-200-km-weiden": "2026-11-29T13:27:01.474289+00:00",
-    "https://randonneurs-austria.at/brevet-200km-muehl4tel": "2026-11-29T13:27:01.474289+00:00",
-    "https://randonneurs-austria.at/brevet-300km": "2026-11-29T13:27:01.474289+00:00",
-    "https://randonneurs-austria.at/brevet-400-km": "2026-11-29T13:27:01.474289+00:00",
-    "https://randonneurscroatie.hr/brm/brm-200-km-cakovec-2/": "2026-11-29T13:27:01.474289+00:00",
-    "https://www.randonneurs.si/brevet-detail/?slug=1000km-si-2026": "2026-11-29T13:27:01.474289+00:00",
-    "https://randonneurscroatie.hr/brm/brm-200-km-gracac-3/": "2026-11-29T13:27:01.474289+00:00",
-    "https://www.randonneurs.si/brevet-detail/?slug=15-let-portnega-dru-tva-randonneurs-slovenija-2026": "2026-11-29T13:27:01.474289+00:00",
-    "https://randonneurscroatie.hr/brm/brm-200-km-jurovcak/": "2026-11-29T13:27:01.474289+00:00",
-    "https://www.randonneurs.si/brevet-detail/?slug=3-prestolnice-2026": "2026-11-29T13:27:01.474289+00:00",
-    "https://randonneurscroatie.hr/brm/brm-200-km-krizevci-2/": "2026-11-29T13:27:01.474289+00:00",
-    "https://www.randonneurs.si/brevet-detail/?slug=6-prestolnic-6-capitals-2026": "2026-11-29T13:27:01.474289+00:00",
-    "https://randonneurscroatie.hr/brm/brm-200-km-samobor-3/": "2026-11-29T13:27:01.474289+00:00",
-    "https://www.randonneurs.si/brevet-detail/?slug=600_r10000_2026": "2026-11-29T13:27:01.474289+00:00",
-    "https://randonneurscroatie.hr/brm/brm-200-km-sesvete/": "2026-11-29T13:27:01.474289+00:00",
-    "https://www.randonneurs.si/brevet-detail/?slug=aa-300-2026": "2026-11-29T13:27:01.474289+00:00",
-    "https://randonneurscroatie.hr/brm/brm-200-km-slavonski-brod-3/": "2026-11-29T13:27:01.474289+00:00",
-    "https://www.randonneurs.si/brevet-detail/?slug=aa-400-2026": "2026-11-29T13:27:01.474289+00:00",
-    "https://randonneurscroatie.hr/brm/brm-200-km-sv-rok/": "2026-11-29T13:27:01.474289+00:00",
-    "https://www.randonneurs.si/brevet-detail/?slug=borisu-v-spomin-200-km": "2026-11-29T13:27:01.474289+00:00",
-    "https://randonneurscroatie.hr/brm/brm-200-km-varazdin-3/": "2026-11-29T13:27:01.474289+00:00",
-    "https://www.randonneurs.si/brevet-detail/?slug=borisu-v-spomin-300-km": "2026-11-29T13:27:01.474289+00:00",
-    "https://randonneurscroatie.hr/brm/brm-200-km-zadar/": "2026-11-29T13:27:01.474289+00:00",
-    "https://www.randonneurs.si/brevet-detail/?slug=bratislava-jutranja-2026": "2026-11-29T13:27:01.474289+00:00",
-    "https://randonneurscroatie.hr/brm/brm-200-km-zagreb-3/": "2026-11-29T13:27:01.474289+00:00",
-    "https://www.randonneurs.si/brevet-detail/?slug=bratislava-vecerna-2026": "2026-11-29T13:27:01.474289+00:00",
-    "https://randonneurscroatie.hr/brm/brm-200-km-zapresic-2/": "2026-11-29T13:27:01.474289+00:00",
-    "https://www.randonneurs.si/brevet-detail/?slug=brevet-stirih-dezel-2026": "2026-11-29T13:27:01.474289+00:00",
-    "https://randonneurscroatie.hr/brm/brm-300-km-lupoglav/": "2026-11-29T13:27:01.474289+00:00",
-    "https://www.randonneurs.si/brevet-detail/?slug=budimpesta-2026": "2026-11-29T13:27:01.474289+00:00",
-    "https://randonneurscroatie.hr/brm/brm-300-km-zapresic/": "2026-11-29T13:27:01.474289+00:00",
-    "https://www.randonneurs.si/brevet-detail/?slug=dolenjska-malo-drugace-2026": "2026-11-29T13:27:01.474289+00:00",
-    "https://randonneurscroatie.hr/brm/brm-400-km-laktec-2/": "2026-11-29T13:27:01.474289+00:00",
-    "https://www.randonneurs.si/brevet-detail/?slug=fleche-2026": "2026-11-29T13:27:01.474289+00:00",
-    "https://randonneurscroatie.hr/brm/brm-400-km-slavonski-brod-3/": "2026-11-29T13:27:01.474289+00:00",
-    "https://www.randonneurs.si/brevet-detail/?slug=gradovi-na-slovenskem-1000-km-2026": "2026-11-29T13:27:01.474289+00:00",
-    "https://randonneurscroatie.hr/brm/brm-600-km-varazdin-3/": "2026-11-29T13:27:01.474289+00:00",
-    "https://www.randonneurs.si/brevet-detail/?slug=gradovi-na-slovenskem-600-2026": "2026-11-29T13:27:01.474289+00:00",
-    "https://www.randonneurs.si/brevet-detail/?slug=istra-200": "2026-11-29T10:53:14.355376+00:00",
-    "https://www.randonneurs.si/brevet-detail/?slug=krog-okoli-gorjancev-2026": "2026-11-29T10:53:14.355376+00:00",
-    "https://www.randonneurs.si/brevet-detail/?slug=ljubljanskih-600-2026": "2026-11-29T10:53:14.355376+00:00",
-    "https://www.randonneurs.si/brevet-detail/?slug=na-mangart-2026": "2026-11-29T10:53:14.355376+00:00",
-    "https://www.randonneurs.si/brevet-detail/?slug=nedeljska-razpeljava-ob-soci-nadizi-in-vipavi-2026": "2026-11-29T10:53:14.355376+00:00",
-    "https://www.randonneurs.si/brevet-detail/?slug=ob-krki-savi-in-sotli": "2026-11-29T10:53:14.355376+00:00",
-    "https://www.randonneurs.si/brevet-detail/?slug=s-primorske-na-dolenjsko-in-nazaj-2026": "2026-11-29T10:53:14.355376+00:00",
+    "https://randonneurs-austria.at/brevet-300-km-st-georgen": "2026-11-29T13:39:34.516574+00:00",
+    "https://www.bhardultrarace.com/cp/about-bhard/": "2026-11-29T13:39:34.516574+00:00",
+    "https://randonneurscroatie.hr/brm/brm-200-km-pozega-najduza-noc-2026/": "2026-11-29T13:39:34.516574+00:00",
+    "https://www.randonneurs.si/brevet-detail/?slug=nocna-za-najdaljso-noc-2026": "2026-11-29T13:39:34.516574+00:00",
+    "https://randonneurs-austria.at/brevet-200-km-st-georgen": "2026-11-29T13:39:34.516574+00:00",
+    "https://randonneurscroatie.hr/brm/brm-200-km-ivaic-grad/": "2026-11-29T13:39:34.516574+00:00",
+    "https://www.randonneurs.si/brevet-detail/?slug=novoletna-2027": "2026-11-29T13:39:34.516574+00:00",
+    "https://randonneurs-austria.at/600km-brevet": "2026-11-29T13:39:34.516574+00:00",
+    "https://randonneurscroatie.hr/brm/brm-360-km-toplice-sv-martin/": "2026-11-29T13:39:34.516574+00:00",
+    "https://www.randonneurs.si/brevet-detail/?slug=istra-200-2027": "2026-11-29T13:39:34.516574+00:00",
+    "https://randonneurs-austria.at/600-km-kaernten": "2026-11-29T13:39:34.516574+00:00",
+    "https://randonneurs-austria.at/200km-brevet-weiden-am-see": "2026-11-29T13:39:34.516574+00:00",
+    "https://www.randonneurs-srpska-bih.com/najava-5-decembar-2026-orašje": "2026-11-29T13:39:34.516574+00:00",
+    "https://randonneurs-austria.at/brevet-200-km": "2026-11-29T13:39:34.516574+00:00",
+    "https://randonneurs-austria.at/brevet-200-km-weiden": "2026-11-29T13:39:34.516574+00:00",
+    "https://randonneurs-austria.at/brevet-200km-muehl4tel": "2026-11-29T13:39:34.516574+00:00",
+    "https://randonneurs-austria.at/brevet-300km": "2026-11-29T13:39:34.516574+00:00",
+    "https://randonneurs-austria.at/brevet-400-km": "2026-11-29T13:39:34.516574+00:00",
+    "https://randonneurscroatie.hr/brm/brm-200-km-cakovec-2/": "2026-11-29T13:39:34.516574+00:00",
+    "https://www.randonneurs.si/brevet-detail/?slug=1000km-si-2026": "2026-11-29T13:39:34.516574+00:00",
+    "https://randonneurscroatie.hr/brm/brm-200-km-gracac-3/": "2026-11-29T13:39:34.516574+00:00",
+    "https://www.randonneurs.si/brevet-detail/?slug=15-let-portnega-dru-tva-randonneurs-slovenija-2026": "2026-11-29T13:39:34.516574+00:00",
+    "https://randonneurscroatie.hr/brm/brm-200-km-jurovcak/": "2026-11-29T13:39:34.516574+00:00",
+    "https://www.randonneurs.si/brevet-detail/?slug=3-prestolnice-2026": "2026-11-29T13:39:34.516574+00:00",
+    "https://randonneurscroatie.hr/brm/brm-200-km-krizevci-2/": "2026-11-29T13:39:34.516574+00:00",
+    "https://www.randonneurs.si/brevet-detail/?slug=6-prestolnic-6-capitals-2026": "2026-11-29T13:39:34.516574+00:00",
+    "https://randonneurscroatie.hr/brm/brm-200-km-samobor-3/": "2026-11-29T13:39:34.516574+00:00",
+    "https://www.randonneurs.si/brevet-detail/?slug=600_r10000_2026": "2026-11-29T13:39:34.516574+00:00",
+    "https://randonneurscroatie.hr/brm/brm-200-km-sesvete/": "2026-11-29T13:39:34.516574+00:00",
+    "https://www.randonneurs.si/brevet-detail/?slug=aa-300-2026": "2026-11-29T13:39:34.516574+00:00",
+    "https://randonneurscroatie.hr/brm/brm-200-km-slavonski-brod-3/": "2026-11-29T13:39:34.516574+00:00",
+    "https://www.randonneurs.si/brevet-detail/?slug=aa-400-2026": "2026-11-29T13:39:34.516574+00:00",
+    "https://randonneurscroatie.hr/brm/brm-200-km-sv-rok/": "2026-11-29T13:39:34.516574+00:00",
+    "https://www.randonneurs.si/brevet-detail/?slug=borisu-v-spomin-200-km": "2026-11-29T13:39:34.516574+00:00",
+    "https://randonneurscroatie.hr/brm/brm-200-km-varazdin-3/": "2026-11-29T13:39:34.516574+00:00",
+    "https://www.randonneurs.si/brevet-detail/?slug=borisu-v-spomin-300-km": "2026-11-29T13:39:34.516574+00:00",
+    "https://randonneurscroatie.hr/brm/brm-200-km-zadar/": "2026-11-29T13:39:34.516574+00:00",
+    "https://www.randonneurs.si/brevet-detail/?slug=bratislava-jutranja-2026": "2026-11-29T13:39:34.516574+00:00",
+    "https://randonneurscroatie.hr/brm/brm-200-km-zagreb-3/": "2026-11-29T13:39:34.516574+00:00",
+    "https://www.randonneurs.si/brevet-detail/?slug=bratislava-vecerna-2026": "2026-11-29T13:39:34.516574+00:00",
+    "https://randonneurscroatie.hr/brm/brm-200-km-zapresic-2/": "2026-11-29T13:39:34.516574+00:00",
+    "https://www.randonneurs.si/brevet-detail/?slug=brevet-stirih-dezel-2026": "2026-11-29T13:39:34.516574+00:00",
+    "https://randonneurscroatie.hr/brm/brm-300-km-lupoglav/": "2026-11-29T13:39:34.516574+00:00",
+    "https://www.randonneurs.si/brevet-detail/?slug=budimpesta-2026": "2026-11-29T13:39:34.516574+00:00",
+    "https://randonneurscroatie.hr/brm/brm-300-km-zapresic/": "2026-11-29T13:39:34.516574+00:00",
+    "https://www.randonneurs.si/brevet-detail/?slug=dolenjska-malo-drugace-2026": "2026-11-29T13:39:34.516574+00:00",
+    "https://randonneurscroatie.hr/brm/brm-400-km-laktec-2/": "2026-11-29T13:39:34.516574+00:00",
+    "https://www.randonneurs.si/brevet-detail/?slug=fleche-2026": "2026-11-29T13:39:34.516574+00:00",
+    "https://randonneurscroatie.hr/brm/brm-400-km-slavonski-brod-3/": "2026-11-29T13:39:34.516574+00:00",
+    "https://www.randonneurs.si/brevet-detail/?slug=gradovi-na-slovenskem-1000-km-2026": "2026-11-29T13:39:34.516574+00:00",
+    "https://randonneurscroatie.hr/brm/brm-600-km-varazdin-3/": "2026-11-29T13:39:34.516574+00:00",
+    "https://www.randonneurs.si/brevet-detail/?slug=gradovi-na-slovenskem-600-2026": "2026-11-29T13:39:34.516574+00:00",
+    "https://www.randonneurs.si/brevet-detail/?slug=istra-200": "2026-11-29T13:39:34.516574+00:00",
+    "https://www.randonneurs.si/brevet-detail/?slug=krog-okoli-gorjancev-2026": "2026-11-29T13:39:34.516574+00:00",
+    "https://www.randonneurs.si/brevet-detail/?slug=ljubljanskih-600-2026": "2026-11-29T13:39:34.516574+00:00",
+    "https://www.randonneurs.si/brevet-detail/?slug=na-mangart-2026": "2026-11-29T13:39:34.516574+00:00",
+    "https://www.randonneurs.si/brevet-detail/?slug=nedeljska-razpeljava-ob-soci-nadizi-in-vipavi-2026": "2026-11-29T13:39:34.516574+00:00",
+    "https://www.randonneurs.si/brevet-detail/?slug=ob-krki-savi-in-sotli": "2026-11-29T13:39:34.516574+00:00",
+    "https://www.randonneurs.si/brevet-detail/?slug=s-primorske-na-dolenjsko-in-nazaj-2026": "2026-11-29T13:39:34.516574+00:00",
     "https://www.randonneurs.si/brevet-detail/?slug=s-primorske-na-goricko-in-nazaj-2026": "2026-11-29T13:27:01.474289+00:00",
     "https://www.randonneurs.si/brevet-detail/?slug=s-primorske-na-goricko-in-nazaj-z-vlakom-2026": "2026-11-29T13:27:01.474289+00:00",
     "https://www.randonneurs.si/brevet-detail/?slug=skok-v-velenjsko-jezero-2026": "2026-11-29T13:27:01.474289+00:00",
@@ -506,5 +544,5 @@
   },
   "shared": 9,
   "matched": 7,
-  "monitorVersion": "4.1b"
+  "monitorVersion": "4.2"
 }
