@@ -10,13 +10,15 @@ from bs4 import BeautifulSoup
 ROOT=Path(__file__).parent
 LRM='https://www.randonneursmondiaux.org/59-Calendar.html?langue=EN'
 CSV='https://docs.google.com/spreadsheets/d/e/2PACX-1vRU8adejamxip0ue6pMMGgRjPDNrboJp6SWYlf_k7HmhLyXSjEIMqOetBS5MSiRHZ96r9K7nzgtU9uc/pub?gid=1480200001&single=true&output=csv'
-SOURCES={'HR':['https://randonneurscroatie.hr/kalendar/'],'SI':['https://www.randonneurs.si/brevets/'],'RS':['https://www.randonneurs-serbia.rs/'],'BA':['https://www.randonneurs-srpska-bih.com/','https://www.bhardultrarace.com/'],'MK':['https://web.facebook.com/RandonneursMacedonia'],'HU':['https://www.brmhungary.hu/'],'AT':['https://randonneurs-austria.at/'],'FR':['https://www.paris-brest-paris.org/en/'],'IT':['https://1001migliaitalia.it/1001-miglia-2028/'],'GB':['https://londonedinburghlondon.com/enter']}
+SOURCES={'HR':['https://randonneurscroatie.hr/kalendar/','https://randonneurscroatie.hr/brm/'],'SI':['https://www.randonneurs.si/brevets/','https://www.randonneurs.si/'],'RS':['https://www.randonneurs-serbia.rs/'],'BA':['https://www.randonneurs-srpska-bih.com/','https://www.bhardultrarace.com/'],'MK':['https://web.facebook.com/RandonneursMacedonia'],'HU':['https://www.brmhungary.hu/'],'AT':['https://randonneurs-austria.at/'],'FR':['https://www.paris-brest-paris.org/en/','https://www.paris-brest-paris.org/en/registration/','https://www.paris-brest-paris.org/en/get-ready/'],'IT':['https://1001migliaitalia.it/1001-miglia-2028/'],'GB':['https://londonedinburghlondon.com/enter']}
 MAJOR=json.loads((ROOT/'major-events.json').read_text())
-REGION=set('HR SI RS BA MK HU AT'.split()); UA='BRMCalendarMonitor/4.0 (public event links only)'; S=requests.Session();S.headers['User-Agent']=UA
+REGION=set('HR SI RS BA MK HU AT'.split()); UA='BRMCalendarMonitor/4.1 (public event links only)'; S=requests.Session();S.headers['User-Agent']=UA
 now=lambda:dt.datetime.now(dt.timezone.utc).isoformat()
 def norm(x):return ' '.join(re.sub(r'[^a-z0-9]+',' ',''.join(c for c in unicodedata.normalize('NFKD',str(x).casefold()) if not unicodedata.combining(c))).split())
 def host(u):return (urlparse(u).hostname or '').removeprefix('www.')
-def safe(u):return isinstance(u,str) and urlparse(u).scheme=='https' and bool(host(u)) and not urlparse(u).username and not urlparse(u).password and urlparse(u).port in (None,443)
+def safe(u):
+ try:return isinstance(u,str) and urlparse(u).scheme=='https' and bool(host(u)) and not urlparse(u).username and not urlparse(u).password and urlparse(u).port in (None,443)
+ except (ValueError,TypeError):return False
 def parse_date(x):
  for fmt in ('%Y-%m-%d','%d/%m/%Y','%d.%m.%Y','%d-%m-%Y','%d/%b/%Y','%d-%b-%Y','%d %b %Y','%d %B %Y','%m/%d/%Y'):
   try:return dt.datetime.strptime(x.strip(),fmt).date().isoformat()
@@ -55,7 +57,9 @@ def merge_world(old,rows):
   if major:
    result[major['id']].update(lrmConfirmed=True,lrmSource=LRM);continue
   similar=[x for x in result.values() if x.get('source')=='LRM' and x['c']==e['c'] and x['date'][:4]==e['date'][:4] and norm(x.get('lrmName',''))==n and norm(x['t'])==norm(e['t'])]
-  if len(similar)==1 and similar[0]['date']==e['date']:e['id']=similar[0]['id']
+  if len(similar)==1 and (similar[0]['date']==e['date'] or (e.get('page') and e['page']==similar[0].get('page') and len(urlparse(e['page']).path.strip('/').split('/'))>=2 and len([z for z in rows if z.get('page')==e['page']])==1)):
+   e['id']=similar[0]['id']
+   if similar[0]['date']!=e['date']:e['previousDate']=similar[0]['date'];e['changedAt']=now()
   result[e['id']]={**result.get(e['id'],{}),**e}
  return sorted(result.values(),key=lambda e:(e['date'],e['id']))
 ROBOTS={}
@@ -87,20 +91,71 @@ def fetch_one(u):
  try:return read_html(S.get(u,timeout=12,allow_redirects=False,stream=True))
  except requests.RequestException:return None
 
+# Full numeric or local-language written dates. Require exact distance and town.
+MONTHS=[
+ 'january jan sijecanj sijecnja sij januar januara januarja januarja januarja januarij januari janner jaenner janv gennaio gennaioja januar januari januarjanuari januar januarja januarius januar januara januarja januarjanuar janar',
+ 'february feb veljaca veljace velj februar februara februarja febbraio fevrier februarij februar februarius februar februarja februari',
+ 'march mar ozujak ozujka ozu mart marta marec marca marz maerz marzo mars marcius',
+ 'april apr travanj travnja tra april aprila aprile avril aprilis',
+ 'may maj maja svibanj svibnja svi mai maggio majus',
+ 'june jun lipanj lipnja lip jun juna junij junija juni juin giugno junius',
+ 'july jul srpanj srpnja srp jul jula julij julija juli juillet luglio julius',
+ 'august aug kolovoz kolovoza kol avgust avgusta august augusta agosto aout augusztus',
+ 'september sep rujan rujna ruj septembar septembra september septembra settembre septembre szeptember',
+ 'october oct listopad listopada lis oktobar oktobra oktober oktobra ottobre octobre oktober',
+ 'november nov studeni studenoga studenog stu novembar novembra november novembra novembre',
+ 'december dec prosinac prosinca pro decembar decembra december decembra dicembre decembre']
+# Hungarian month names and transliterated Macedonian are also accepted.
+for i,x in enumerate(['januar januari','februar','marcius','aprilis','majus','junius','julius','augusztus','szeptember','oktober','november','december']):MONTHS[i]+=' '+x
+for i,x in enumerate(['јануари','февруари','март','април','мај','јуни','јули','август','септември','октомври','ноември','декември']):MONTHS[i]+=' '+x
+
+def has_date(d,text):
+ raw=unicodedata.normalize('NFKD',text.casefold());raw=''.join(c for c in raw if not unicodedata.combining(c))
+ y,m,day=d.year,d.month,d.day
+ if re.search(r'(?<!\d)'+str(y)+r'[-./]\s*0?'+str(m)+r'[-./]\s*0?'+str(day)+r'(?!\d)',raw):return True
+ if re.search(r'(?<!\d)0?'+str(day)+r'\s*[./-]\s*0?'+str(m)+r'\s*[./-]\s*'+str(y)+r'(?!\d)',raw):return True
+ names='|'.join(re.escape(x) for x in set(MONTHS[m-1].split()))
+ return bool(re.search(r'(?<!\d)0?'+str(day)+r'\.?\s+(?:'+names+r')\.?\s+'+str(y)+r'(?!\d)',raw) or re.search(r'(?<!\d)'+str(y)+r'\.?\s+(?:'+names+r')\.?\s+0?'+str(day)+r'(?!\d)',raw) or re.search(r'\b(?:'+names+r')\.?\s+0?'+str(day)+r',?\s+'+str(y)+r'(?!\d)',raw))
+
 def matches(e,text):
- # Require full date (numeric ISO or day.month.year), exact distance and town on the same event page.
- d=dt.date.fromisoformat(e['date']);date_tokens=[d.isoformat(),d.strftime('%d.%m.%Y'),d.strftime('%d/%m/%Y'),f'{d.day}.{d.month}.{d.year}',f'{d.day}/{d.month}/{d.year}',f'{d.day}. {d.month}. {d.year}.',f'{d.day} {d.strftime("%B")} {d.year}']
- town=norm(re.sub(r'\s*\(.*\)','',e['t']));n=norm(text);return len(town)>=3 and re.search(r'\b'+re.escape(town)+r'\b',n) and any(tok.lower() in text.lower() for tok in date_tokens) and bool(re.search(r'(?<!\d)'+str(e['k'])+r'\s*(?:km|kilomet)',text,re.I))
+ d=dt.date.fromisoformat(e['date']);town=norm(re.sub(r'\s*\(.*\)','',e['t']));n=norm(text)
+ # Distance may be the verified actual distance; do not use a tolerance.
+ distances={str(e['k'])};actual=e.get('actual')
+ if isinstance(actual,(int,float)) and actual==int(actual):distances.add(str(int(actual)))
+ return len(town)>=3 and re.search(r'\b'+re.escape(town)+r'\b',n) and has_date(d,text) and bool(re.search(r'(?<!\d)(?:'+'|'.join(distances)+r')\s*(?:km|kilomet)',text,re.I))
 REG=re.compile(r'\b(prijav\w*|registr\w*|anmeld\w*|inscri\w*|iscri\w*|nevez\w*|register|entry form|enter now)\b',re.I)
-def registration(soup,page):
+def registration_candidates(soup,page):
  out=set()
- for a in soup.select('a[href]'):
-  label=a.get_text(' ',strip=True);u=urljoin(page,a['href']);p=urlparse(u)
+ for a in soup.select('a[href], iframe[src]'):
+  label=' '.join([a.get_text(' ',strip=True),a.get('title',''),a.get('aria-label','')]);u=urljoin(page,a.get('href') or a.get('src') or '');p=urlparse(u)
   if not safe(u) or not REG.search(label) or re.search(r'newsletter|mailing list|alert|notifi|login|log in|rules|regulations|pravila|upute|informacij',label,re.I):continue
-  # Unique form or event-specific entry path; generic organiser /anmeldung excluded.
-  if (host(u) in {'forms.gle','docs.google.com','form.jotform.com','forms.office.com'} and len(p.path.strip('/'))>5) or (host(u)==host(page) and len(p.path.strip('/').split('/'))>=2 and re.search(r'registr|prijav|entry|anmeld|iscri|nevez',p.path,re.I)):
-   out.add(u)
- return next(iter(out)) if len(out)==1 else None
+  path=p.path.strip('/')
+  isform=(host(u)=='forms.gle' and len(path)>5 or host(u)=='docs.google.com' and '/forms/' in p.path and '/viewform' in p.path or host(u) in {'form.jotform.com','forms.office.com'} and len(path)>5)
+  specific=(host(u)==host(page) and len(path.split('/'))>=2 and re.search(r'registr|prijav|entry|anmeld|iscri|nevez',path,re.I))
+  if isform or specific:out.add(u)
+ return sorted(out)
+
+def registration(soup,page):
+ out=registration_candidates(soup,page);return out[0] if len(out)==1 else None
+
+def registration_state(soup,page):
+ n=norm(soup.get_text(' ',strip=True));out=registration_candidates(soup,page)
+ # Only explicit current statements on a uniquely matched event page.
+ closed=r'\b(?:prijave su zatvorene|prijave zatvorene|prijave so zaprte|prijave zaprte|registracija je zatvorena|registration (?:is )?closed|entries (?:are )?closed|entry closed|anmeldung geschlossen|anmeldungen geschlossen|iscrizioni chiuse|inscriptions fermees|nevezes lezart)\b'
+ opened=r'\b(?:prijave su otvorene|prijave otvorene|prijave so odprte|prijave odprte|registration (?:is )?open|entries (?:are )?open|anmeldung geoffnet|iscrizioni aperte|inscriptions ouvertes|nevezes nyitva)\b'
+ if re.search(closed,n):return 'closed',None
+ if len(out)>1:return 'ambiguous',None
+ if not out:return 'missing',None
+ return ('open' if re.search(opened,n) else 'link'),out[0]
+
+def update_entry(old,page,stamp,soup):
+ status,r=registration_state(soup,page);new={**old,'page':page,'source':page,'checkedAt':stamp,'regState':status}
+ if r:new['reg']=r
+ else:
+  if old.get('reg'):new['previousReg']=old['reg']
+  new.pop('reg',None)
+ if (old.get('page'),old.get('reg'),old.get('regState'))!=(new.get('page'),new.get('reg'),new.get('regState')):new['changedAt']=stamp
+ return new
 
 def announced(soup,url,c):
  # Accept structured, dated, explicitly labelled brevet announcements only.
@@ -152,27 +207,28 @@ def main():
    u=e.get('page','');
    if safe(u) and host(u) in allowed:pages[u]=e['c']
   # bounded rotating batch, priority for events with no known direct form
-  urls=sorted(pages);start=int(reg.get('cursor',0))%max(1,len(urls));batch=(urls[start:]+urls[:start])[:48];success=0
+  urls=sorted(pages);start=int(reg.get('cursor',0))%max(1,len(urls));batch=(urls[start:]+urls[:start])[:60];success=0;changed=0;found=0
   for u in batch:
    soup=fetch(u,allowed)
-   if soup is None:continue
+   if soup is None:review.append({'page':u,'reason':'event page unavailable; previous data retained'});continue
    success+=1;main=soup.select_one('main, article') or soup;txt=main.get_text(' ',strip=True);hits=[e for e in events if e['c']==pages[u] and matches(e,txt)]
    # same event must match uniquely; generic calendar/listing pages never assigned
-   if len(hits)!=1:
-    for candidate in announced(soup,u,pages[u]):
+   if len(hits)!=1 or u in {v for urls in SOURCES.values() for v in urls}:
+    candidates=announced(soup,u,pages[u])
+    listing=u in {v for urls in SOURCES.values() for v in urls}
+    for candidate in candidates:
      similar=[e for e in events if e['c']==candidate['c'] and e['date']==candidate['date'] and e['k']==candidate['k'] and norm(e['t'])==norm(candidate['t'])]
      if len(similar)==1:continue
      if similar:review.append({'page':u,'reason':'ambiguous event identity'});continue
+     if listing or len(candidates)!=1:
+      candidate.pop('page',None);candidate['clubWeb']=u
      old=ann.get(candidate['id'],{});candidate['announcedAt']=old.get('announcedAt',stamp);ann[candidate['id']]=candidate
-     rr=registration(main,u)
-     if rr:entries[candidate['id']]={'page':u,'reg':rr,'checkedAt':stamp,'changedAt':old.get('announcedAt',stamp)}
+     if not listing and len(candidates)==1 and matches(candidate,txt):
+      prior=entries.get(candidate['id'],{});new=update_entry(prior,u,stamp,main);entries[candidate['id']]=new;changed+=int(new.get('changedAt')==stamp);found+=int(bool(new.get('reg')))
     if not hits:review.append({'page':u,'reason':'no unique date / distance / town match; manual review if needed'})
     continue
-   e=hits[0];old=entries.get(e['id'],{});new={**old,'page':u,'source':u,'checkedAt':stamp};r=registration(main,u)
-   if r:new['reg']=r
-   if (old.get('page'),old.get('reg'))!=(new.get('page'),new.get('reg')):new['changedAt']=stamp
-   entries[e['id']]=new
-  reg['events']=list(ann.values());reg.update(cursor=(start+len(batch))%max(1,len(urls)),attemptedAt=stamp,status='success' if success else 'failed',review=review,scanned=success)
+   e=hits[0];old=entries.get(e['id'],{});new=update_entry(old,u,stamp,main);entries[e['id']]=new;changed+=int(new.get('changedAt')==stamp);found+=int(bool(new.get('reg')))
+  reg['events']=list(ann.values());reg.update(cursor=(start+len(batch))%max(1,len(urls)),attemptedAt=stamp,status='success' if success else 'failed',review=review,scanned=success,changed=changed,found=found,attempted=len(batch));print('Organiser pages',success,'/',len(batch),'direct links',found,'changes',changed,'review',len(review))
   if success:reg['checkedAt']=stamp
  for name,z in [('international.json',world),('registrations.json',reg)]: (d/name).write_text(json.dumps(z,ensure_ascii=False,indent=2)+'\n')
 if __name__=='__main__':main()
