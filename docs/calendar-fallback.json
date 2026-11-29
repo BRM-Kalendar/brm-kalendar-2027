@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "season": "2027",
-  "checkedAt": "2026-11-28T19:56:19.591031+00:00",
+  "checkedAt": "2026-11-29T08:47:16.552545+00:00",
   "source": "ACP + existing organizer/LRM entries",
   "events": [
     {
@@ -3811,7 +3811,7 @@
   },
   "missingFromACP": [],
   "added": 0,
-  "lrmCheckedAt": "2026-11-28T19:56:21.031105+00:00",
+  "lrmCheckedAt": "2026-11-29T08:47:17.546090+00:00",
   "lrmReview": [],
   "lrmAdded": 0,
   "lrmStatus": "success",
@@ -3839,5 +3839,6 @@
       ]
     }
   ],
-  "organizerEnriched": 15
+  "organizerEnriched": 15,
+  "changes": {}
 }

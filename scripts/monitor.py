@@ -12,7 +12,7 @@ LRM='https://www.randonneursmondiaux.org/59-Calendar.html?langue=EN'
 CSV='https://docs.google.com/spreadsheets/d/e/2PACX-1vRU8adejamxip0ue6pMMGgRjPDNrboJp6SWYlf_k7HmhLyXSjEIMqOetBS5MSiRHZ96r9K7nzgtU9uc/pub?gid=1480200001&single=true&output=csv'
 SOURCES={'HR':['https://randonneurscroatie.hr/kalendar/','https://randonneurscroatie.hr/'],'SI':['https://www.randonneurs.si/brevets/','https://www.randonneurs.si/'],'RS':['https://www.randonneurs-serbia.rs/'],'BA':['https://www.randonneurs-srpska-bih.com/kalendar','https://www.randonneurs-srpska-bih.com/','https://www.bhardultrarace.com/'],'MK':['https://web.facebook.com/RandonneursMacedonia'],'HU':['https://www.brmhungary.hu/rendezvenyek/','https://www.brmhungary.hu/'],'AT':['https://randonneurs-austria.at/'],'FR':['https://www.paris-brest-paris.org/en/','https://www.paris-brest-paris.org/en/registration/','https://www.paris-brest-paris.org/en/get-ready/'],'IT':['https://1001migliaitalia.it/1001-miglia-2028/'],'GB':['https://londonedinburghlondon.com/enter']}
 MAJOR=json.loads((ROOT/'major-events.json').read_text())
-REGION=set('HR SI RS BA MK HU AT'.split()); UA='BRMCalendarMonitor/4.1b (public event links only)'; S=requests.Session();S.headers['User-Agent']=UA
+REGION=set('HR SI RS BA MK HU AT'.split()); UA='BRMCalendarMonitor/4.2 (public event links only)'; S=requests.Session();S.headers['User-Agent']=UA
 now=lambda:dt.datetime.now(dt.timezone.utc).isoformat()
 def norm(x):return ' '.join(re.sub(r'[^a-z0-9]+',' ',''.join(c for c in unicodedata.normalize('NFKD',str(x).casefold()) if not unicodedata.combining(c))).split())
 def host(u):return (urlparse(u).hostname or '').removeprefix('www.')
@@ -109,7 +109,7 @@ MONTHS=[
 for i,x in enumerate(['januar januari','februar','marcius','aprilis','majus','junius','julius','augusztus','szeptember','oktober','november','december']):MONTHS[i]+=' '+x
 for i,x in enumerate(['јануари','февруари','март','април','мај','јуни','јули','август','септември','октомври','ноември','декември']):MONTHS[i]+=' '+x
 
-MONTHS[3]+=' apr'; MONTHS[4]+=' maj'; MONTHS[5]+=' jun'; MONTHS[6]+=' jul'; MONTHS[7]+=' augusztus'; MONTHS[8]+=' szept'; MONTHS[9]+=' okt'; MONTHS[10]+=' nov'; MONTHS[11]+=' dec'
+MONTHS[0]+=' januar'; MONTHS[1]+=' februar'; MONTHS[2]+=' marec'; MONTHS[5]+=' junij'; MONTHS[6]+=' julij'; MONTHS[7]+=' avgust'; MONTHS[11]+=' december'; MONTHS[3]+=' apr'; MONTHS[4]+=' maj'; MONTHS[5]+=' jun'; MONTHS[6]+=' jul'; MONTHS[7]+=' augusztus'; MONTHS[8]+=' szept'; MONTHS[9]+=' okt'; MONTHS[10]+=' nov'; MONTHS[11]+=' dec'
 
 def has_date(d,text):
  raw=unicodedata.normalize('NFKD',text.casefold());raw=''.join(c for c in raw if not unicodedata.combining(c))
@@ -203,8 +203,11 @@ def is_archive(u,label,today):
  if re.search(r'/20\d{2}(?:/(?:0[1-9]|1[0-2]))?/?$',path):return True
  n=norm(path+' '+label)
  if re.search(r'\b(?:starterlisten?\w*|finisher\w*|ergebnisse|results|resultati|rezultati|rezultat\w*|homologacije|arhiv\w*|archive\w*|galerij\w*|permanent\w*|newsletter|ruckblick|bericht\w*)\b',n):return True
- years=[int(x) for x in re.findall(r'(?<!\d)(20\d{2})(?!\d)',path+' '+label)]
+ years=[int(x) for x in re.findall(r'(?<!\d)(20\d{2})(?!\d)',unquote(u)+' '+label)]
  if years and max(years)<today.year:return True
+ # Slovenian detail slugs identify individual editions; old-year pages in
+ # a previous year's calendar may still contain future December events, so
+ # only reject older explicit years here. Known future URLs are exempt.
  # Explicit past date in URL slug; avoid treating publication dates in paths as event dates.
  slug=path.rstrip('/').split('/')[-1]
  for m in re.finditer(r'(?<!\d)(\d{1,2})[.-](\d{1,2})[.-](20\d{2})(?!\d)',slug):
@@ -319,13 +322,59 @@ def verified_reg(body,page,e):
  return ('open' if re.search(r'\b(?:prijave su otvorene|prijave otvorene|prijave so odprte|prijave odprte|registration (?:is )?open|entries (?:are )?open)\b',n) else 'link'),r
 
 def save_entry(old,page,stamp,status,r=None,kind=None):
- new={**old,'page':page,'source':page,'checkedAt':stamp,'regState':status}
- if r:new['reg']=r;new['regKind']=kind or 'direct'
- else:
+ # checkedAt is an attempt; regVerifiedAt is evidence for the last positive match.
+ new={**old,'page':page,'source':page,'checkedAt':stamp,'pageVerified':True}
+ if r:
+  new.update(reg=r,regKind=kind or 'direct',regState=status,regVerifiedAt=stamp)
+ elif status=='closed':
   if old.get('reg'):new['previousReg']=old['reg']
-  new.pop('reg',None);new.pop('regKind',None)
+  new.pop('reg',None);new.pop('regKind',None);new.pop('regVerifiedAt',None);new['regState']='closed'
+ else:
+  # Missing or ambiguous markup is not evidence of withdrawal. Preserve a
+  # previous link, but explicitly mark it unconfirmed, never as freshly open.
+  if old.get('reg') and not old.get('regVerifiedAt') and old.get('regState') in ('link','open'):
+   new['regVerifiedAt']=old.get('checkedAt')
+  if old.get('regState')!='closed':new['regState']='unconfirmed'
+  new['lastObservation']=status
+ if r or status=='closed':new.pop('lastObservation',None)
  if any(old.get(k)!=new.get(k) for k in ('page','reg','regState','regKind')):new['changedAt']=stamp
  return new
+
+def slovenia_fields(body,page,e):
+ # Read only the event page after identity is confirmed. Dates use labels,
+ # not arbitrary dates in long route descriptions or related-event lists.
+ if host(page)!='randonneurs.si':return {}
+ txt=body.get_text(' ',strip=True); out={}
+ def labelled_date(labels):
+  m=re.search(labels+r'\s*:?\s*(\d{1,2})\.\s*([\wčšž]+)\.?\s*(20\d{2})(?:\s+(\d{1,2}:\d{2}))?',txt,re.I)
+  if not m:return None,None
+  word=norm(m[2]); months=[i for i,x in enumerate(MONTHS,1) if word in x.split()]
+  if len(months)!=1:return None,None
+  try:return dt.date(int(m[3]),months[0],int(m[1])).isoformat(),m[4]
+  except ValueError:return None,None
+ for key,labels in [('regOpen',r'Odprtje prijav'),('regClose',r'Zaključek prijav'),('endDate',r'Zaključek(?!\s+prijav)')]:
+  d,tm=labelled_date(labels)
+  if d:out[key]=d
+ d,tm=labelled_date(r'Štart')
+ if d==e['date'] and tm:out['time']=tm
+ m=re.search(r'Razdalja\s+(\d{2,5}(?:[.,]\d+)?)\s*km',txt,re.I)
+ if m:
+  val=float(m[1].replace(',','.'))
+  if e['k']<=val<=e['k']*1.25:out['actual']=val
+ m=re.search(r'Višinska razlika\s+([\d .\u00a0]+)\s*m\b',txt,re.I)
+ if m:
+  val=int(re.sub(r'\D','',m[1]))
+  if 0<val<40000:out.update(elev=val,elevSource='Randonneurs Slovenija')
+ m=re.search(r'Časovna omejitev\s+(\d{1,3})h\s*(\d{1,2})m',txt,re.I)
+ if m and int(m[2])<60:out['timeLimit']=f'{int(m[1])}:{int(m[2]):02d}'
+ m=re.search(r'Cena breveta:\s*(\d+(?:[.,]\d{1,2})?)\s*€',txt,re.I)
+ if m:out['fee']=m[1]+' €'
+ routes=set()
+ for a in body.select('a[href]'):
+  u=urljoin(page,a['href']); p=urlparse(u)
+  if safe(u) and host(u)=='ridewithgps.com' and re.fullmatch(r'/routes/\d+/?',p.path):routes.add('https://ridewithgps.com'+p.path.rstrip('/'))
+ if len(routes)==1:out.update(route=next(iter(routes)),routeKind='direct')
+ return out
 
 AT_FORM='https://randonneurs-austria.at/anmeldung'
 def austria_rows(soup):
@@ -392,9 +441,12 @@ def main():
     return
    seen_keys[key]=u;pages[u]={'c':c,'rank':rank,'date':date}
   for e in events:
-   u=e.get('page','')
-   if safe(u) and host(u) in allowed and event_url(u,e['c']):
-    known.setdefault(page_key(u),[]).append(e);add_page(u,e['c'],0,e['date'])
+   old=entries.get(e['id'],{}); urls=list(dict.fromkeys([e.get('page',''),old.get('page','')]))
+   for u in urls:
+    if safe(u) and host(u) in allowed and event_url(u,e['c']):
+     bucket=known.setdefault(page_key(u),[])
+     if not any(x['id']==e['id'] for x in bucket):bucket.append(e)
+     add_page(u,e['c'],0,e['date'])
   for c,urls in SOURCES.items():
    for u in urls:
     if 'facebook.com' in host(u):root_checks[u]='manual social network';review.append({'page':u,'reason':'manual review: social network'});continue
@@ -434,6 +486,7 @@ def main():
    if len(hits)!=1:
     review.append({'page':u,'reason':'event identity not confirmed in event content','candidateIds':[e['id'] for e in own]});continue
    e=hits[0];eid=e['id'];matched+=1;old=entries.get(eid,{})
+   if not old.get('reg') and old.get('regState')!='closed' and safe(e.get('reg')):old={**old,'reg':e['reg']}
    if eid in checked_ids:continue
    checked_ids.add(eid)
    if c=='AT':
@@ -443,9 +496,17 @@ def main():
     else:new=save_entry(old,u,stamp,'missing')
    else:
     status,r=verified_reg(body,u,e)
+    if c=='SI' and status in ('missing','ambiguous'):
+     # Match an existing official form URL if it is the unique labelled registration link.
+     exact=[]
+     for a in soup.select('a[href],iframe[src]'):
+      link=urldefrag(urljoin(u,a.get('href') or a.get('src') or ''))[0]
+      if safe(link) and link==e.get('reg') and host(link) in {'forms.gle','docs.google.com'} and REG.search(a.get_text(' ',strip=True)+' '+a.get('aria-label','')+' '+a.get('title','')):exact.append(link)
+     if exact and status=='missing':status,r='link',exact[0]
     # B-HARD portal covers different event categories; a shared portal
     # does not qualify as a specific direct form.
     new=save_entry(old,u,stamp,status,r)
+    if c=='SI':new.update(slovenia_fields(soup,u,e))
     if r:confirmed.add(eid)
    entries[eid]=new;changed+=int(new.get('changedAt')==stamp and old.get('changedAt')!=stamp)
   # Separate Austria shared-form adapter: only exact per-option matches.
@@ -458,11 +519,11 @@ def main():
     if not status:continue
     eid=e['id'];old=entries.get(eid,{});detail=old.get('page') or e.get('page')
     if not detail or not event_url(detail,'AT'):detail=AT_FORM
-    new=save_entry(old,detail,stamp,status,AT_FORM if status=='link' else None,'shared');new['source']=AT_FORM
+    new=save_entry(old,detail,stamp,status,AT_FORM if status=='link' else None,'shared');new['source']=AT_FORM;new['pageVerified']=detail!=AT_FORM
     entries[eid]=new;shared+=int(status=='link');changed+=int(new.get('changedAt')==stamp and old.get('changedAt')!=stamp)
   else:review.append({'page':AT_FORM,'reason':'shared form unavailable; previous data retained'})
   found=len(confirmed)
-  reg['events']=list(ann.values());reg.update(cursor=0,pageChecks=checks,byCountry=per_country,archiveSkipped=skipped,excludedPages=excluded,eligiblePages=len(pages),sourceChecks=root_checks,attemptedAt=stamp,status='success' if success else 'failed',review=review,scanned=success,changed=changed,found=found,shared=shared,matched=matched,attempted=len(batch)+1,monitorVersion='4.1b');print('Organiser pages',success,'/',len(batch)+1,'direct links',found,'shared form events',shared,'matched pages',matched,'changes',changed,'review',len(review));print('Eligible pages',len(pages),'archive links skipped',skipped,'non-event links skipped',excluded,'by country',json.dumps(per_country,sort_keys=True));print('Source checks',json.dumps(root_checks,ensure_ascii=False))
+  reg['events']=list(ann.values());reg.update(cursor=0,pageChecks=checks,byCountry=per_country,archiveSkipped=skipped,excludedPages=excluded,eligiblePages=len(pages),sourceChecks=root_checks,attemptedAt=stamp,status='success' if success else 'failed',review=review,scanned=success,changed=changed,found=found,shared=shared,matched=matched,attempted=len(batch)+1,monitorVersion='4.2');print('Organiser pages',success,'/',len(batch)+1,'direct links',found,'shared form events',shared,'matched pages',matched,'changes',changed,'review',len(review));print('Eligible pages',len(pages),'archive links skipped',skipped,'non-event links skipped',excluded,'by country',json.dumps(per_country,sort_keys=True));print('Source checks',json.dumps(root_checks,ensure_ascii=False))
   if success:reg['checkedAt']=stamp
  for name,z in [('international.json',world),('registrations.json',reg)]: (d/name).write_text(json.dumps(z,ensure_ascii=False,indent=2)+'\n')
 if __name__=='__main__':main()

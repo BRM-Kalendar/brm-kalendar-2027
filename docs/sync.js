@@ -2,7 +2,7 @@ window.BRM_SYNC={status:'local',data:null};
 window.loadBRMFeed=async function(){
  const initial=window.BRM_SYNC; const url=window.BRM_FEED_URL;
  if(!url)return initial;
- const cacheKey='brm2027.shared.v1'; const valid=d=>d&&d.schema===1&&Array.isArray(d.events)&&d.events.length>=200&&d.events.every(e=>['HR','SI','RS','BA','MK','HU','AT'].includes(e.c)&&typeof e.id==='string'&&typeof e.t==='string'&&typeof e.p==='string'&&/^20\d{2}-\d{2}-\d{2}$/.test(e.date)&&Number.isInteger(e.k)&&e.k>=200&&e.k<=3000)&&new Set(d.events.map(e=>e.id)).size===d.events.length;
+ const cacheKey='brm2027.shared.v1'; const valid=d=>d&&d.schema===1&&Array.isArray(d.events)&&d.events.length>0&&new Set(d.events.map(e=>e.c)).size===7&&d.events.every(e=>['HR','SI','RS','BA','MK','HU','AT'].includes(e.c)&&typeof e.id==='string'&&typeof e.t==='string'&&typeof e.p==='string'&&/^20\d{2}-\d{2}-\d{2}$/.test(e.date)&&Number.isInteger(e.k)&&e.k>=200&&e.k<=3000)&&new Set(d.events.map(e=>e.id)).size===d.events.length;
  try{const response=await fetch(url,{cache:'no-cache',signal:AbortSignal.timeout(10000)});if(!response.ok)throw Error('HTTP '+response.status);const d=await response.json();if(!valid(d))throw Error('Invalid calendar');try{localStorage.setItem(cacheKey,JSON.stringify(d))}catch{}return window.BRM_SYNC={status:d.checkedAt?'online':'initial',data:d};}catch{try{const d=JSON.parse(localStorage.getItem(cacheKey));if(valid(d))return window.BRM_SYNC={status:'cached',data:d}}catch{}try{const response=await fetch('calendar-fallback.json',{signal:AbortSignal.timeout(5000)});if(response.ok){const d=await response.json();if(valid(d))return window.BRM_SYNC={status:'snapshot',data:d}}}catch{}return window.BRM_SYNC={status:'failed',data:null};}
 };
 

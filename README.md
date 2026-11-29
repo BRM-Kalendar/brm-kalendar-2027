@@ -4,7 +4,9 @@ Regionalni i međunarodni kalendar breveta, osobno planiranje, evidencija rezult
 
 **[Otvori aplikaciju / Open the app](https://brm-kalendar.github.io/brm-kalendar-2027/)**
 
-Aktualna verzija aplikacije: **v4.1**. Robot za prijave: **v4.1b**.
+Aktualna verzija aplikacije: **v4.2**. Robot za prijave: **v4.2**.
+
+Pričuvna aplikacija: [Netlify](https://brm-kalendar-2027-pro.netlify.app/).
 
 ## Funkcionalnosti
 
@@ -37,10 +39,12 @@ Prijavne poveznice, trase, termini i statusi mogu se promijeniti. Provjeri infor
 
 - Grana `main`, mapa `docs/`: javna aplikacija na GitHub Pagesu. Zadržati `docs/.nojekyll`.
 - `scripts/sync.py` i `scripts/changes.py`: regionalna sinkronizacija i praćenje promjena.
-- `scripts/monitor.py`: međunarodni kalendar i praćenje prijava (v4.1b).
+- `scripts/monitor.py`: međunarodni kalendar i praćenje prijava (v4.2).
 - Grana `calendar-data`: aktualne zajedničke datoteke `calendar.json`, `international.json` i `registrations.json`. Ne prepisivati ih starim pričuvnim kopijama.
 - Netlify: pričuvni hosting; nadogradnju objaviti nakon provjere glavnog izdanja.
 
-Testiranje v4.1: potvrđeni su prikazi glavnih odjeljaka, ručna izvršavanja robota, detaljna karta, instalacija i izvanmrežni rad na testiranom Android uređaju. Preostaju potpuna provjera izračuna priznanja i osobnih zapisa na stvarnim podacima, iOS test i poboljšanje pokrivenosti koordinata i izravnih prijava.
+Testiranje v4.2: 30 lokalnih provjera sučelja i 23 provjere robota na testnim podacima. Nakon objave provjeriti stvarnu sinkronizaciju, prijave, PWA, izvanmrežni rad i analitiku. Nisu iscrpno testirane sve kombinacije priznanja. Dinamičko sučelje Srbije, ograničeni pristup Mađarskoj i 1001 Miglia te Facebook objave zahtijevaju dodatnu provjeru.
+
+Izravni i zajednički prijavni obrasci vode se odvojeno. Neuspješno očitanje ne uklanja prethodnu prijavu; ona se označuje kao nepotvrđena. Prisutnost poveznice nije dokaz otvorene prijave. Kvalifikacijski rokovi budućih PBP izdanja unose se nakon službene objave.
 
 Geografska podloga: Natural Earth (public domain). Detaljna mrežna karta: Leaflet 1.9.4 i © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
