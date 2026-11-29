@@ -4,27 +4,49 @@
     "major:lel:2029": {
       "page": "https://londonedinburghlondon.com/faq",
       "source": "https://londonedinburghlondon.com/faq",
-      "checkedAt": "2026-11-29T08:52:22.779184+00:00",
-      "changedAt": "2026-11-29T08:52:22.779184+00:00"
+      "checkedAt": "2026-11-29T10:35:38.142546+00:00",
+      "changedAt": "2026-11-29T10:35:38.142546+00:00",
+      "regState": "missing"
     },
     "AT|2027-06-12|600|Haid|Ferdinand Jung": {
       "page": "https://randonneurs-austria.at/600-km-kaernten",
       "source": "https://randonneurs-austria.at/600-km-kaernten",
-      "checkedAt": "2026-11-29T10:04:20.491546+00:00",
+      "checkedAt": "2026-11-29T10:35:38.142546+00:00",
       "regState": "missing",
       "changedAt": "2026-11-29T10:04:20.491546+00:00"
     },
     "AT|2027-06-05|600|Haid|Ferdinand Jung": {
       "page": "https://randonneurs-austria.at/600km-brevet",
       "source": "https://randonneurs-austria.at/600km-brevet",
-      "checkedAt": "2026-11-29T10:04:20.491546+00:00",
+      "checkedAt": "2026-11-29T10:35:38.142546+00:00",
       "regState": "missing",
       "changedAt": "2026-11-29T10:04:20.491546+00:00"
+    },
+    "AT|2027-04-24|300|St. Georgen im Attergau|Ferdinand Jung": {
+      "page": "https://randonneurs-austria.at/brevet-300-km-st-georgen",
+      "source": "https://randonneurs-austria.at/brevet-300-km-st-georgen",
+      "checkedAt": "2026-11-29T10:35:38.142546+00:00",
+      "regState": "missing",
+      "changedAt": "2026-11-29T10:35:38.142546+00:00"
+    },
+    "AT|2027-04-25|200|St. Georgen im Attergau|Ferdinand Jung": {
+      "page": "https://randonneurs-austria.at/brevet-200-km-st-georgen",
+      "source": "https://randonneurs-austria.at/brevet-200-km-st-georgen",
+      "checkedAt": "2026-11-29T10:35:38.142546+00:00",
+      "regState": "missing",
+      "changedAt": "2026-11-29T10:35:38.142546+00:00"
+    },
+    "AT|2027-09-11|200|Haid|Ferdinand Jung": {
+      "page": "https://randonneurs-austria.at/pbp-2027",
+      "source": "https://randonneurs-austria.at/pbp-2027",
+      "checkedAt": "2026-11-29T10:35:38.142546+00:00",
+      "regState": "missing",
+      "changedAt": "2026-11-29T10:35:38.142546+00:00"
     }
   },
   "events": [],
-  "cursor": 108,
-  "attemptedAt": "2026-11-29T10:04:20.491546+00:00",
+  "cursor": 0,
+  "attemptedAt": "2026-11-29T10:35:38.142546+00:00",
   "status": "success",
   "review": [
     {
@@ -36,163 +58,107 @@
       "reason": "unavailable or robots policy"
     },
     {
-      "page": "https://randonneurs-austria.at/2022/07",
+      "page": "https://www.bhardultrarace.com/cp/about-bhard/",
       "reason": "no unique date / distance / town match; manual review if needed"
     },
     {
-      "page": "https://randonneurs-austria.at/2022/09",
+      "page": "https://www.paris-brest-paris.org/en/actualites/2027-brm-calendar-france/",
       "reason": "no unique date / distance / town match; manual review if needed"
     },
     {
-      "page": "https://randonneurs-austria.at/2022/12",
+      "page": "https://randonneurscroatie.hr/brm/brm-200-km-pozega-najduza-noc-2026/",
       "reason": "no unique date / distance / town match; manual review if needed"
     },
     {
-      "page": "https://randonneurs-austria.at/2023/03",
+      "page": "https://www.randonneurs.si/brevet-detail/?slug=nocna-za-najdaljso-noc-2026",
       "reason": "no unique date / distance / town match; manual review if needed"
     },
     {
-      "page": "https://randonneurs-austria.at/2023/04",
+      "page": "https://www.bhardultrarace.com/cp/845-km-cp8/",
       "reason": "no unique date / distance / town match; manual review if needed"
     },
     {
-      "page": "https://randonneurs-austria.at/2023/05",
+      "page": "https://www.paris-brest-paris.org/en/rules-and-regulations-of-paris-brest-paris-randonneur/",
       "reason": "no unique date / distance / town match; manual review if needed"
     },
     {
-      "page": "https://randonneurs-austria.at/2023/06",
+      "page": "https://randonneurscroatie.hr/brm/brm-200-km-ivaic-grad/",
       "reason": "no unique date / distance / town match; manual review if needed"
     },
     {
-      "page": "https://randonneurs-austria.at/2023/09",
+      "page": "https://www.randonneurs.si/brevet-detail/?slug=novoletna-2027",
       "reason": "no unique date / distance / town match; manual review if needed"
     },
     {
-      "page": "https://randonneurs-austria.at/2023/12",
+      "page": "https://www.bhardultrarace.com/cp/cp10-vlasic/",
       "reason": "no unique date / distance / town match; manual review if needed"
     },
     {
-      "page": "https://randonneurs-austria.at/2024/04",
+      "page": "https://randonneurscroatie.hr/brm/brm-360-km-toplice-sv-martin/",
       "reason": "no unique date / distance / town match; manual review if needed"
     },
     {
-      "page": "https://randonneurs-austria.at/2024/05",
+      "page": "https://www.randonneurs.si/brevet-detail/?slug=istra-200-2027",
       "reason": "no unique date / distance / town match; manual review if needed"
     },
     {
-      "page": "https://randonneurs-austria.at/2024/06",
+      "page": "https://www.bhardultrarace.com/cp/cp2-jajce/",
       "reason": "no unique date / distance / town match; manual review if needed"
     },
     {
-      "page": "https://randonneurs-austria.at/2024/09",
+      "page": "https://randonneurs-austria.at/1000-km-brevet-2026",
       "reason": "no unique date / distance / town match; manual review if needed"
     },
     {
-      "page": "https://randonneurs-austria.at/2024/12",
+      "page": "https://www.bhardultrarace.com/cp/cp3-kupres/",
       "reason": "no unique date / distance / town match; manual review if needed"
     },
     {
-      "page": "https://randonneurs-austria.at/2025/03",
+      "page": "https://randonneurs-austria.at/1000km-brevet-ab-2026",
       "reason": "no unique date / distance / town match; manual review if needed"
     },
     {
-      "page": "https://randonneurs-austria.at/2025/04",
+      "page": "https://www.bhardultrarace.com/cp/cp4-mostar/",
       "reason": "no unique date / distance / town match; manual review if needed"
     },
     {
-      "page": "https://randonneurs-austria.at/2025/05",
+      "page": "https://randonneurs-austria.at/200km-abschlussbrevet-ehrungen",
       "reason": "no unique date / distance / town match; manual review if needed"
     },
     {
-      "page": "https://randonneurs-austria.at/2025/06",
+      "page": "https://www.bhardultrarace.com/cp/cp5-trebinje/",
       "reason": "no unique date / distance / town match; manual review if needed"
     },
     {
-      "page": "https://randonneurs-austria.at/2025/09",
+      "page": "https://randonneurs-austria.at/200km-abschlussbrevet-mv-mit-ehrungen-superrandonneure-100-jahre-200-km-brevet",
       "reason": "no unique date / distance / town match; manual review if needed"
     },
     {
-      "page": "https://randonneurs-austria.at/2025/12",
+      "page": "https://www.bhardultrarace.com/cp/cp6-sutjeska/",
       "reason": "no unique date / distance / town match; manual review if needed"
     },
     {
-      "page": "https://randonneurs-austria.at/2026/04",
+      "page": "https://randonneurs-austria.at/200km-brevet-27-03-10-04-21",
       "reason": "no unique date / distance / town match; manual review if needed"
     },
     {
-      "page": "https://randonneurs-austria.at/2026/05",
+      "page": "https://www.bhardultrarace.com/cp/cp7-visegrad/",
       "reason": "no unique date / distance / town match; manual review if needed"
     },
     {
-      "page": "https://randonneurs-austria.at/2026/06",
+      "page": "https://randonneurs-austria.at/200km-brevet-weiden-am-see",
       "reason": "no unique date / distance / town match; manual review if needed"
     },
     {
-      "page": "https://randonneurs-austria.at/2026/10",
-      "reason": "no unique date / distance / town match; manual review if needed"
-    },
-    {
-      "page": "https://randonneurs-austria.at/300-200-km-brevet-haid-ansfelden",
-      "reason": "no unique date / distance / town match; manual review if needed"
-    },
-    {
-      "page": "https://randonneurs-austria.at/300-km-brevet-1-mai-2009",
-      "reason": "no unique date / distance / town match; manual review if needed"
-    },
-    {
-      "page": "https://randonneurs-austria.at/300-km-brevet-kaindorf-19-4-2015",
-      "reason": "no unique date / distance / town match; manual review if needed"
-    },
-    {
-      "page": "https://randonneurs-austria.at/300-und-200-km-brevet-26-4-2025",
-      "reason": "no unique date / distance / town match; manual review if needed"
-    },
-    {
-      "page": "https://randonneurs-austria.at/300km-brevet-12-05-2008",
-      "reason": "no unique date / distance / town match; manual review if needed"
-    },
-    {
-      "page": "https://randonneurs-austria.at/300km-brevet-18-5-2024",
-      "reason": "no unique date / distance / town match; manual review if needed"
-    },
-    {
-      "page": "https://randonneurs-austria.at/300km-brevet-24-04-2021",
-      "reason": "no unique date / distance / town match; manual review if needed"
-    },
-    {
-      "page": "https://randonneurs-austria.at/300km-brevet-st-georgen-09-05-2015",
-      "reason": "no unique date / distance / town match; manual review if needed"
+      "page": "https://www.bhardultrarace.com/cp/cp8-jahorina/",
+      "reason": "event page unavailable; previous data retained"
     },
     {
       "page": "https://randonneurs-austria.at/32-starter-beim-1000km-brevet-haid-glockner-haid",
       "reason": "no unique date / distance / town match; manual review if needed"
     },
     {
-      "page": "https://randonneurs-austria.at/400-km-brevet-04-07-2020",
-      "reason": "no unique date / distance / town match; manual review if needed"
-    },
-    {
-      "page": "https://randonneurs-austria.at/400-km-brevet-23-05-2026",
-      "reason": "no unique date / distance / town match; manual review if needed"
-    },
-    {
-      "page": "https://randonneurs-austria.at/400km-brevet-14-05-2015",
-      "reason": "no unique date / distance / town match; manual review if needed"
-    },
-    {
-      "page": "https://randonneurs-austria.at/400km-brevet-2006",
-      "reason": "no unique date / distance / town match; manual review if needed"
-    },
-    {
-      "page": "https://randonneurs-austria.at/400km-brevet-22-05-2008",
-      "reason": "no unique date / distance / town match; manual review if needed"
-    },
-    {
-      "page": "https://randonneurs-austria.at/400km-brevet-25-5-2024",
-      "reason": "no unique date / distance / town match; manual review if needed"
-    },
-    {
-      "page": "https://randonneurs-austria.at/400km-brevet-9-05-2009",
+      "page": "https://www.bhardultrarace.com/cp/cp9-konjic/",
       "reason": "no unique date / distance / town match; manual review if needed"
     },
     {
@@ -200,19 +166,15 @@
       "reason": "no unique date / distance / town match; manual review if needed"
     },
     {
+      "page": "https://www.bhardultrarace.com/cp/finish-banjaluka/",
+      "reason": "no unique date / distance / town match; manual review if needed"
+    },
+    {
       "page": "https://randonneurs-austria.at/600km-8-000hm-rando-10000",
       "reason": "no unique date / distance / town match; manual review if needed"
     },
     {
-      "page": "https://randonneurs-austria.at/600km-brevet-12-06-2009",
-      "reason": "no unique date / distance / town match; manual review if needed"
-    },
-    {
-      "page": "https://randonneurs-austria.at/600km-brevet-25-07-2008",
-      "reason": "no unique date / distance / town match; manual review if needed"
-    },
-    {
-      "page": "https://randonneurs-austria.at/600km-brevet-8-6-2024",
+      "page": "https://www.randonneurs-srpska-bih.com/kako-i-šta",
       "reason": "no unique date / distance / town match; manual review if needed"
     },
     {
@@ -220,53 +182,157 @@
       "reason": "no unique date / distance / town match; manual review if needed"
     },
     {
+      "page": "https://www.randonneurs-srpska-bih.com/najava-5-decembar-2026-orašje",
+      "reason": "no unique date / distance / town match; manual review if needed"
+    },
+    {
       "page": "https://randonneurs-austria.at/600km-west-ost-brevet",
       "reason": "no unique date / distance / town match; manual review if needed"
     },
     {
-      "page": "https://randonneurs-austria.at/87-finisher-beim-200-km-brevet-am-6-4-2019",
+      "page": "https://www.randonneurs-srpska-bih.com/početna",
       "reason": "no unique date / distance / town match; manual review if needed"
     },
     {
-      "page": "https://randonneurs-austria.at/anmeldung/starterlisten-2011",
+      "page": "https://www.randonneurs-srpska-bih.com/pravila",
       "reason": "no unique date / distance / town match; manual review if needed"
     },
     {
-      "page": "https://randonneurs-austria.at/anmeldung/starterlisten-2012",
+      "page": "https://randonneurs-austria.at/anreise-und-unterkuenfte",
       "reason": "no unique date / distance / town match; manual review if needed"
     },
     {
-      "page": "https://randonneurs-austria.at/anmeldung/starterlisten-2013",
+      "page": "https://www.randonneurs-srpska-bih.com/šta-očekivati",
       "reason": "no unique date / distance / town match; manual review if needed"
     },
     {
-      "page": "https://randonneurs-austria.at/anmeldung/starterlisten-2018",
+      "page": "https://randonneurs-austria.at/brevet-200-km-weiden",
       "reason": "no unique date / distance / town match; manual review if needed"
     },
     {
-      "page": "https://randonneurs-austria.at/anmeldung/starterlisten-2019",
+      "page": "https://randonneurs-austria.at/brevet-200km-muehl4tel",
       "reason": "no unique date / distance / town match; manual review if needed"
     },
     {
-      "page": "https://randonneurs-austria.at/anmeldung/starterlisten-2019-2",
+      "page": "https://randonneurs-austria.at/brevet-300-km-jubilaeum-100-jahre",
       "reason": "no unique date / distance / town match; manual review if needed"
     },
     {
-      "page": "https://randonneurs-austria.at/anmeldung/starterlisten-2021",
+      "page": "https://randonneurs-austria.at/brevetneulinge-infos",
       "reason": "no unique date / distance / town match; manual review if needed"
     },
     {
-      "page": "https://randonneurs-austria.at/anmeldung/starterlisten-2022",
+      "page": "https://randonneurs-austria.at/category/allgemein",
       "reason": "no unique date / distance / town match; manual review if needed"
     },
     {
-      "page": "https://randonneurs-austria.at/anmeldung/starterlisten-2023",
+      "page": "https://randonneurs-austria.at/category/brevets",
+      "reason": "no unique date / distance / town match; manual review if needed"
+    },
+    {
+      "page": "https://randonneurs-austria.at/comments/feed",
+      "reason": "event page unavailable; previous data retained"
+    },
+    {
+      "page": "https://randonneurs-austria.at/ferdinand.jung@liwest.at",
+      "reason": "event page unavailable; previous data retained"
+    },
+    {
+      "page": "https://randonneurs-austria.at/impressum",
+      "reason": "no unique date / distance / town match; manual review if needed"
+    },
+    {
+      "page": "https://randonneurs-austria.at/paris-brest-paris",
+      "reason": "no unique date / distance / town match; manual review if needed"
+    },
+    {
+      "page": "https://randonneurs-austria.at/pbp-1995",
+      "reason": "no unique date / distance / town match; manual review if needed"
+    },
+    {
+      "page": "https://randonneurs-austria.at/pbp-1999",
+      "reason": "no unique date / distance / town match; manual review if needed"
+    },
+    {
+      "page": "https://randonneurs-austria.at/radbekleidung-randonneurs-autriche",
       "reason": "no unique date / distance / town match; manual review if needed"
     }
   ],
-  "scanned": 60,
-  "checkedAt": "2026-11-29T10:04:20.491546+00:00",
-  "changed": 2,
+  "scanned": 57,
+  "checkedAt": "2026-11-29T10:35:38.142546+00:00",
+  "changed": 4,
   "found": 0,
-  "attempted": 60
+  "attempted": 60,
+  "pageChecks": {
+    "https://randonneurs-austria.at/brevet-300-km-st-georgen": "2026-11-29T10:35:38.142546+00:00",
+    "https://www.bhardultrarace.com/cp/about-bhard/": "2026-11-29T10:35:38.142546+00:00",
+    "https://www.paris-brest-paris.org/en/actualites/2027-brm-calendar-france/": "2026-11-29T10:35:38.142546+00:00",
+    "https://londonedinburghlondon.com/faq": "2026-11-29T10:35:38.142546+00:00",
+    "https://randonneurscroatie.hr/brm/brm-200-km-pozega-najduza-noc-2026/": "2026-11-29T10:35:38.142546+00:00",
+    "https://www.randonneurs.si/brevet-detail/?slug=nocna-za-najdaljso-noc-2026": "2026-11-29T10:35:38.142546+00:00",
+    "https://randonneurs-austria.at/brevet-200-km-st-georgen": "2026-11-29T10:35:38.142546+00:00",
+    "https://www.bhardultrarace.com/cp/845-km-cp8/": "2026-11-29T10:35:38.142546+00:00",
+    "https://www.paris-brest-paris.org/en/rules-and-regulations-of-paris-brest-paris-randonneur/": "2026-11-29T10:35:38.142546+00:00",
+    "https://randonneurscroatie.hr/brm/brm-200-km-ivaic-grad/": "2026-11-29T10:35:38.142546+00:00",
+    "https://www.randonneurs.si/brevet-detail/?slug=novoletna-2027": "2026-11-29T10:35:38.142546+00:00",
+    "https://randonneurs-austria.at/600km-brevet": "2026-11-29T10:35:38.142546+00:00",
+    "https://www.bhardultrarace.com/cp/cp10-vlasic/": "2026-11-29T10:35:38.142546+00:00",
+    "https://randonneurscroatie.hr/brm/brm-360-km-toplice-sv-martin/": "2026-11-29T10:35:38.142546+00:00",
+    "https://www.randonneurs.si/brevet-detail/?slug=istra-200-2027": "2026-11-29T10:35:38.142546+00:00",
+    "https://randonneurs-austria.at/600-km-kaernten": "2026-11-29T10:35:38.142546+00:00",
+    "https://www.bhardultrarace.com/cp/cp2-jajce/": "2026-11-29T10:35:38.142546+00:00",
+    "https://randonneurs-austria.at/1000-km-brevet-2026": "2026-11-29T10:35:38.142546+00:00",
+    "https://www.bhardultrarace.com/cp/cp3-kupres/": "2026-11-29T10:35:38.142546+00:00",
+    "https://randonneurs-austria.at/1000km-brevet-ab-2026": "2026-11-29T10:35:38.142546+00:00",
+    "https://www.bhardultrarace.com/cp/cp4-mostar/": "2026-11-29T10:35:38.142546+00:00",
+    "https://randonneurs-austria.at/200km-abschlussbrevet-ehrungen": "2026-11-29T10:35:38.142546+00:00",
+    "https://www.bhardultrarace.com/cp/cp5-trebinje/": "2026-11-29T10:35:38.142546+00:00",
+    "https://randonneurs-austria.at/200km-abschlussbrevet-mv-mit-ehrungen-superrandonneure-100-jahre-200-km-brevet": "2026-11-29T10:35:38.142546+00:00",
+    "https://www.bhardultrarace.com/cp/cp6-sutjeska/": "2026-11-29T10:35:38.142546+00:00",
+    "https://randonneurs-austria.at/200km-brevet-27-03-10-04-21": "2026-11-29T10:35:38.142546+00:00",
+    "https://www.bhardultrarace.com/cp/cp7-visegrad/": "2026-11-29T10:35:38.142546+00:00",
+    "https://randonneurs-austria.at/200km-brevet-weiden-am-see": "2026-11-29T10:35:38.142546+00:00",
+    "https://www.bhardultrarace.com/cp/cp8-jahorina/": "2026-11-29T10:35:38.142546+00:00",
+    "https://randonneurs-austria.at/32-starter-beim-1000km-brevet-haid-glockner-haid": "2026-11-29T10:35:38.142546+00:00",
+    "https://www.bhardultrarace.com/cp/cp9-konjic/": "2026-11-29T10:35:38.142546+00:00",
+    "https://randonneurs-austria.at/600-km-brevet-juni-2026": "2026-11-29T10:35:38.142546+00:00",
+    "https://www.bhardultrarace.com/cp/finish-banjaluka/": "2026-11-29T10:35:38.142546+00:00",
+    "https://randonneurs-austria.at/600km-8-000hm-rando-10000": "2026-11-29T10:35:38.142546+00:00",
+    "https://www.randonneurs-srpska-bih.com/kako-i-šta": "2026-11-29T10:35:38.142546+00:00",
+    "https://randonneurs-austria.at/600km-kaerntner-brevet-runde-32-starter": "2026-11-29T10:35:38.142546+00:00",
+    "https://www.randonneurs-srpska-bih.com/najava-5-decembar-2026-orašje": "2026-11-29T10:35:38.142546+00:00",
+    "https://randonneurs-austria.at/600km-west-ost-brevet": "2026-11-29T10:35:38.142546+00:00",
+    "https://www.randonneurs-srpska-bih.com/početna": "2026-11-29T10:35:38.142546+00:00",
+    "https://randonneurs-austria.at/anmeldung": "2026-11-29T10:35:38.142546+00:00",
+    "https://www.randonneurs-srpska-bih.com/pravila": "2026-11-29T10:35:38.142546+00:00",
+    "https://randonneurs-austria.at/anreise-und-unterkuenfte": "2026-11-29T10:35:38.142546+00:00",
+    "https://www.randonneurs-srpska-bih.com/šta-očekivati": "2026-11-29T10:35:38.142546+00:00",
+    "https://randonneurs-austria.at/brevet-200-km": "2026-11-29T10:35:38.142546+00:00",
+    "https://randonneurs-austria.at/brevet-200-km-weiden": "2026-11-29T10:35:38.142546+00:00",
+    "https://randonneurs-austria.at/brevet-200km-muehl4tel": "2026-11-29T10:35:38.142546+00:00",
+    "https://randonneurs-austria.at/brevet-300-km-jubilaeum-100-jahre": "2026-11-29T10:35:38.142546+00:00",
+    "https://randonneurs-austria.at/brevet-300km": "2026-11-29T10:35:38.142546+00:00",
+    "https://randonneurs-austria.at/brevet-400-km": "2026-11-29T10:35:38.142546+00:00",
+    "https://randonneurs-austria.at/brevetneulinge-infos": "2026-11-29T10:35:38.142546+00:00",
+    "https://randonneurs-austria.at/category/allgemein": "2026-11-29T10:35:38.142546+00:00",
+    "https://randonneurs-austria.at/category/brevets": "2026-11-29T10:35:38.142546+00:00",
+    "https://randonneurs-austria.at/comments/feed": "2026-11-29T10:35:38.142546+00:00",
+    "https://randonneurs-austria.at/ferdinand.jung@liwest.at": "2026-11-29T10:35:38.142546+00:00",
+    "https://randonneurs-austria.at/impressum": "2026-11-29T10:35:38.142546+00:00",
+    "https://randonneurs-austria.at/paris-brest-paris": "2026-11-29T10:35:38.142546+00:00",
+    "https://randonneurs-austria.at/pbp-1995": "2026-11-29T10:35:38.142546+00:00",
+    "https://randonneurs-austria.at/pbp-1999": "2026-11-29T10:35:38.142546+00:00",
+    "https://randonneurs-austria.at/pbp-2027": "2026-11-29T10:35:38.142546+00:00",
+    "https://randonneurs-austria.at/radbekleidung-randonneurs-autriche": "2026-11-29T10:35:38.142546+00:00"
+  },
+  "byCountry": {
+    "AT": 34,
+    "BA": 17,
+    "FR": 2,
+    "GB": 1,
+    "HR": 3,
+    "SI": 3
+  },
+  "archiveSkipped": 176,
+  "eligiblePages": 65
 }
