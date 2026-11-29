@@ -6,11 +6,25 @@
       "source": "https://londonedinburghlondon.com/faq",
       "checkedAt": "2026-11-29T08:52:22.779184+00:00",
       "changedAt": "2026-11-29T08:52:22.779184+00:00"
+    },
+    "AT|2027-06-12|600|Haid|Ferdinand Jung": {
+      "page": "https://randonneurs-austria.at/600-km-kaernten",
+      "source": "https://randonneurs-austria.at/600-km-kaernten",
+      "checkedAt": "2026-11-29T10:04:20.491546+00:00",
+      "regState": "missing",
+      "changedAt": "2026-11-29T10:04:20.491546+00:00"
+    },
+    "AT|2027-06-05|600|Haid|Ferdinand Jung": {
+      "page": "https://randonneurs-austria.at/600km-brevet",
+      "source": "https://randonneurs-austria.at/600km-brevet",
+      "checkedAt": "2026-11-29T10:04:20.491546+00:00",
+      "regState": "missing",
+      "changedAt": "2026-11-29T10:04:20.491546+00:00"
     }
   },
   "events": [],
-  "cursor": 48,
-  "attemptedAt": "2026-11-29T08:52:22.779184+00:00",
+  "cursor": 108,
+  "attemptedAt": "2026-11-29T10:04:20.491546+00:00",
   "status": "success",
   "review": [
     {
@@ -22,194 +36,237 @@
       "reason": "unavailable or robots policy"
     },
     {
-      "page": "https://1001migliaitalia.it/1001-miglia-2028/",
+      "page": "https://randonneurs-austria.at/2022/07",
       "reason": "no unique date / distance / town match; manual review if needed"
     },
     {
-      "page": "https://randonneurs-austria.at/100-jahre-300-km-brevet",
+      "page": "https://randonneurs-austria.at/2022/09",
       "reason": "no unique date / distance / town match; manual review if needed"
     },
     {
-      "page": "https://randonneurs-austria.at/1000-km-brevet-18-06-21-06-2021",
+      "page": "https://randonneurs-austria.at/2022/12",
       "reason": "no unique date / distance / town match; manual review if needed"
     },
     {
-      "page": "https://randonneurs-austria.at/1000-km-brevet-2026",
+      "page": "https://randonneurs-austria.at/2023/03",
       "reason": "no unique date / distance / town match; manual review if needed"
     },
     {
-      "page": "https://randonneurs-austria.at/1000km-brevet",
+      "page": "https://randonneurs-austria.at/2023/04",
       "reason": "no unique date / distance / town match; manual review if needed"
     },
     {
-      "page": "https://randonneurs-austria.at/1000km-brevet-ab-2026",
+      "page": "https://randonneurs-austria.at/2023/05",
       "reason": "no unique date / distance / town match; manual review if needed"
     },
     {
-      "page": "https://randonneurs-austria.at/2-400km-brevet-1-6-2024",
+      "page": "https://randonneurs-austria.at/2023/06",
       "reason": "no unique date / distance / town match; manual review if needed"
     },
     {
-      "page": "https://randonneurs-austria.at/200-km-abschlussbrevet-anno-2024",
+      "page": "https://randonneurs-austria.at/2023/09",
       "reason": "no unique date / distance / town match; manual review if needed"
     },
     {
-      "page": "https://randonneurs-austria.at/200-km-brevet-04-04-2015",
+      "page": "https://randonneurs-austria.at/2023/12",
       "reason": "no unique date / distance / town match; manual review if needed"
     },
     {
-      "page": "https://randonneurs-austria.at/200-km-brevet-11-04-2009",
+      "page": "https://randonneurs-austria.at/2024/04",
       "reason": "no unique date / distance / town match; manual review if needed"
     },
     {
-      "page": "https://randonneurs-austria.at/200-km-brevet-11-04-2015",
+      "page": "https://randonneurs-austria.at/2024/05",
       "reason": "no unique date / distance / town match; manual review if needed"
     },
     {
-      "page": "https://randonneurs-austria.at/200-km-eroeffnungsbrevet-in-haid",
+      "page": "https://randonneurs-austria.at/2024/06",
       "reason": "no unique date / distance / town match; manual review if needed"
     },
     {
-      "page": "https://randonneurs-austria.at/200er-eroeffnungsbrevet-2025",
+      "page": "https://randonneurs-austria.at/2024/09",
       "reason": "no unique date / distance / town match; manual review if needed"
     },
     {
-      "page": "https://randonneurs-austria.at/200km-abschlussbrevet-2020",
+      "page": "https://randonneurs-austria.at/2024/12",
       "reason": "no unique date / distance / town match; manual review if needed"
     },
     {
-      "page": "https://randonneurs-austria.at/200km-abschlussbrevet-ehrungen",
+      "page": "https://randonneurs-austria.at/2025/03",
       "reason": "no unique date / distance / town match; manual review if needed"
     },
     {
-      "page": "https://randonneurs-austria.at/200km-abschlussbrevet-mv-mit-ehrungen-superrandonneure-100-jahre-200-km-brevet",
+      "page": "https://randonneurs-austria.at/2025/04",
       "reason": "no unique date / distance / town match; manual review if needed"
     },
     {
-      "page": "https://randonneurs-austria.at/200km-brevet-19-4-2008",
+      "page": "https://randonneurs-austria.at/2025/05",
       "reason": "no unique date / distance / town match; manual review if needed"
     },
     {
-      "page": "https://randonneurs-austria.at/200km-brevet-2006-bericht",
+      "page": "https://randonneurs-austria.at/2025/06",
       "reason": "no unique date / distance / town match; manual review if needed"
     },
     {
-      "page": "https://randonneurs-austria.at/200km-brevet-27-03-10-04-21",
+      "page": "https://randonneurs-austria.at/2025/09",
       "reason": "no unique date / distance / town match; manual review if needed"
     },
     {
-      "page": "https://randonneurs-austria.at/200km-brevet-weiden-am-see",
+      "page": "https://randonneurs-austria.at/2025/12",
       "reason": "no unique date / distance / town match; manual review if needed"
     },
     {
-      "page": "https://randonneurs-austria.at/2019/01",
+      "page": "https://randonneurs-austria.at/2026/04",
       "reason": "no unique date / distance / town match; manual review if needed"
     },
     {
-      "page": "https://randonneurs-austria.at/2019/03",
+      "page": "https://randonneurs-austria.at/2026/05",
       "reason": "no unique date / distance / town match; manual review if needed"
     },
     {
-      "page": "https://randonneurs-austria.at/2019/04",
+      "page": "https://randonneurs-austria.at/2026/06",
       "reason": "no unique date / distance / town match; manual review if needed"
     },
     {
-      "page": "https://randonneurs-austria.at/2019/05",
+      "page": "https://randonneurs-austria.at/2026/10",
       "reason": "no unique date / distance / town match; manual review if needed"
     },
     {
-      "page": "https://randonneurs-austria.at/2019/06",
+      "page": "https://randonneurs-austria.at/300-200-km-brevet-haid-ansfelden",
       "reason": "no unique date / distance / town match; manual review if needed"
     },
     {
-      "page": "https://randonneurs-austria.at/2019/08",
+      "page": "https://randonneurs-austria.at/300-km-brevet-1-mai-2009",
       "reason": "no unique date / distance / town match; manual review if needed"
     },
     {
-      "page": "https://randonneurs-austria.at/2019/09",
+      "page": "https://randonneurs-austria.at/300-km-brevet-kaindorf-19-4-2015",
       "reason": "no unique date / distance / town match; manual review if needed"
     },
     {
-      "page": "https://randonneurs-austria.at/2019/11",
+      "page": "https://randonneurs-austria.at/300-und-200-km-brevet-26-4-2025",
       "reason": "no unique date / distance / town match; manual review if needed"
     },
     {
-      "page": "https://randonneurs-austria.at/2020/03",
+      "page": "https://randonneurs-austria.at/300km-brevet-12-05-2008",
       "reason": "no unique date / distance / town match; manual review if needed"
     },
     {
-      "page": "https://randonneurs-austria.at/2020/04",
+      "page": "https://randonneurs-austria.at/300km-brevet-18-5-2024",
       "reason": "no unique date / distance / town match; manual review if needed"
     },
     {
-      "page": "https://randonneurs-austria.at/2020/06",
+      "page": "https://randonneurs-austria.at/300km-brevet-24-04-2021",
       "reason": "no unique date / distance / town match; manual review if needed"
     },
     {
-      "page": "https://randonneurs-austria.at/2020/07",
+      "page": "https://randonneurs-austria.at/300km-brevet-st-georgen-09-05-2015",
       "reason": "no unique date / distance / town match; manual review if needed"
     },
     {
-      "page": "https://randonneurs-austria.at/2020/08",
+      "page": "https://randonneurs-austria.at/32-starter-beim-1000km-brevet-haid-glockner-haid",
       "reason": "no unique date / distance / town match; manual review if needed"
     },
     {
-      "page": "https://randonneurs-austria.at/2020/09",
+      "page": "https://randonneurs-austria.at/400-km-brevet-04-07-2020",
       "reason": "no unique date / distance / town match; manual review if needed"
     },
     {
-      "page": "https://randonneurs-austria.at/2020/11",
+      "page": "https://randonneurs-austria.at/400-km-brevet-23-05-2026",
       "reason": "no unique date / distance / town match; manual review if needed"
     },
     {
-      "page": "https://randonneurs-austria.at/2020/12",
+      "page": "https://randonneurs-austria.at/400km-brevet-14-05-2015",
       "reason": "no unique date / distance / town match; manual review if needed"
     },
     {
-      "page": "https://randonneurs-austria.at/2021/02",
+      "page": "https://randonneurs-austria.at/400km-brevet-2006",
       "reason": "no unique date / distance / town match; manual review if needed"
     },
     {
-      "page": "https://randonneurs-austria.at/2021/03",
+      "page": "https://randonneurs-austria.at/400km-brevet-22-05-2008",
       "reason": "no unique date / distance / town match; manual review if needed"
     },
     {
-      "page": "https://randonneurs-austria.at/2021/04",
+      "page": "https://randonneurs-austria.at/400km-brevet-25-5-2024",
       "reason": "no unique date / distance / town match; manual review if needed"
     },
     {
-      "page": "https://randonneurs-austria.at/2021/05",
+      "page": "https://randonneurs-austria.at/400km-brevet-9-05-2009",
       "reason": "no unique date / distance / town match; manual review if needed"
     },
     {
-      "page": "https://randonneurs-austria.at/2021/06",
+      "page": "https://randonneurs-austria.at/600-km-brevet-juni-2026",
       "reason": "no unique date / distance / town match; manual review if needed"
     },
     {
-      "page": "https://randonneurs-austria.at/2021/08",
+      "page": "https://randonneurs-austria.at/600km-8-000hm-rando-10000",
       "reason": "no unique date / distance / town match; manual review if needed"
     },
     {
-      "page": "https://randonneurs-austria.at/2021/09",
+      "page": "https://randonneurs-austria.at/600km-brevet-12-06-2009",
       "reason": "no unique date / distance / town match; manual review if needed"
     },
     {
-      "page": "https://randonneurs-austria.at/2021/12",
+      "page": "https://randonneurs-austria.at/600km-brevet-25-07-2008",
       "reason": "no unique date / distance / town match; manual review if needed"
     },
     {
-      "page": "https://randonneurs-austria.at/2022/04",
+      "page": "https://randonneurs-austria.at/600km-brevet-8-6-2024",
       "reason": "no unique date / distance / town match; manual review if needed"
     },
     {
-      "page": "https://randonneurs-austria.at/2022/05",
+      "page": "https://randonneurs-austria.at/600km-kaerntner-brevet-runde-32-starter",
       "reason": "no unique date / distance / town match; manual review if needed"
     },
     {
-      "page": "https://randonneurs-austria.at/2022/06",
+      "page": "https://randonneurs-austria.at/600km-west-ost-brevet",
+      "reason": "no unique date / distance / town match; manual review if needed"
+    },
+    {
+      "page": "https://randonneurs-austria.at/87-finisher-beim-200-km-brevet-am-6-4-2019",
+      "reason": "no unique date / distance / town match; manual review if needed"
+    },
+    {
+      "page": "https://randonneurs-austria.at/anmeldung/starterlisten-2011",
+      "reason": "no unique date / distance / town match; manual review if needed"
+    },
+    {
+      "page": "https://randonneurs-austria.at/anmeldung/starterlisten-2012",
+      "reason": "no unique date / distance / town match; manual review if needed"
+    },
+    {
+      "page": "https://randonneurs-austria.at/anmeldung/starterlisten-2013",
+      "reason": "no unique date / distance / town match; manual review if needed"
+    },
+    {
+      "page": "https://randonneurs-austria.at/anmeldung/starterlisten-2018",
+      "reason": "no unique date / distance / town match; manual review if needed"
+    },
+    {
+      "page": "https://randonneurs-austria.at/anmeldung/starterlisten-2019",
+      "reason": "no unique date / distance / town match; manual review if needed"
+    },
+    {
+      "page": "https://randonneurs-austria.at/anmeldung/starterlisten-2019-2",
+      "reason": "no unique date / distance / town match; manual review if needed"
+    },
+    {
+      "page": "https://randonneurs-austria.at/anmeldung/starterlisten-2021",
+      "reason": "no unique date / distance / town match; manual review if needed"
+    },
+    {
+      "page": "https://randonneurs-austria.at/anmeldung/starterlisten-2022",
+      "reason": "no unique date / distance / town match; manual review if needed"
+    },
+    {
+      "page": "https://randonneurs-austria.at/anmeldung/starterlisten-2023",
       "reason": "no unique date / distance / town match; manual review if needed"
     }
   ],
-  "scanned": 48,
-  "checkedAt": "2026-11-29T08:52:22.779184+00:00"
+  "scanned": 60,
+  "checkedAt": "2026-11-29T10:04:20.491546+00:00",
+  "changed": 2,
+  "found": 0,
+  "attempted": 60
 }
