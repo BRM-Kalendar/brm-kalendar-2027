@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "events": [
+    {
+      "id": "major:pbp:2027",
+      "c": "FR",
+      "date": "2027-08-22",
+      "endDate": "2027-08-26",
+      "k": 1200,
+      "actual": 1220,
+      "elev": 11000,
+      "t": "Rambouillet – Paris–Brest–Paris",
+      "p": "Audax Club Parisien",
+      "type": "pbp",
+      "major": "pbp",
+      "surface": "road",
+      "page": "https://www.paris-brest-paris.org/en/",
+      "registrationInfo": "https://www.paris-brest-paris.org/en/get-ready/",
+      "regOpen": "2027-05-29",
+      "regClose": "2027-07-04",
+      "preOpen": "2027-01-16",
+      "source": "organizer",
+      "elevSource": "PBP (EN)"
+    },
+    {
+      "id": "major:miglia:2028",
+      "c": "IT",
+      "date": "2028-08-16",
+      "endDate": "2028-08-21",
+      "k": 1600,
+      "t": "1001 Miglia Italia",
+      "p": "1001 Miglia Italia",
+      "type": "lrm",
+      "major": "miglia",
+      "surface": "unknown",
+      "page": "https://1001migliaitalia.it/1001-miglia-2028/",
+      "registrationInfo": "https://1001migliaitalia.it/1001-miglia-2028/",
+      "source": "organizer",
+      "dateSource": "https://1001migliaitalia.it/road-to-2028/"
+    },
+    {
+      "id": "major:lel:2029",
+      "c": "GB",
+      "date": "2029-08-05",
+      "k": 1530,
+      "t": "London–Edinburgh–London",
+      "p": "London Edinburgh London",
+      "type": "lrm",
+      "major": "lel",
+      "surface": "road",
+      "page": "https://londonedinburghlondon.com/faq",
+      "registrationInfo": "https://londonedinburghlondon.com/enter",
+      "preOpen": "2027-11-05",
+      "regOpen": "2029-01-05",
+      "source": "organizer"
+    }
+  ],
+  "checkedAt": null
+}

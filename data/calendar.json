@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "season": "2027",
-  "checkedAt": null,
-  "source": "initial",
+  "checkedAt": "2026-11-28T19:56:19.591031+00:00",
+  "source": "ACP + existing organizer/LRM entries",
   "events": [
     {
       "c": "MK",
@@ -12,7 +12,11 @@
       "k": 200,
       "id": "MK|2026-11-01|200|Skoplje|Igor Talevski",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Macedonia",
+      "elev": 2000,
+      "elevSource": "ACP",
+      "source": "ACP"
     },
     {
       "c": "HR",
@@ -36,13 +40,17 @@
     },
     {
       "c": "BA",
-      "t": "Šamac",
+      "t": "Samac",
       "p": "Zivkovic Jovan",
       "date": "2026-12-05",
       "k": 200,
       "id": "BA|2026-12-05|200|Šamac|Zivkovic Jovan",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Srpska",
+      "page": "https://www.randonneurs-srpska-bih.com",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-srpska-bih.com"
     },
     {
       "c": "RS",
@@ -52,7 +60,15 @@
       "k": 200,
       "id": "RS|2026-12-05|200|Beograd|Milos Milunovic",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Serbia",
+      "elev": 640,
+      "elevSource": "ACP",
+      "page": "https://www.randonneurs-serbia.rs",
+      "route": "https://ridewithgps.com/routes/56418217",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-serbia.rs",
+      "routeKind": "direct"
     },
     {
       "c": "RS",
@@ -62,7 +78,13 @@
       "k": 300,
       "id": "RS|2026-12-12|300|Beograd|Milos Milunovic",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Serbia",
+      "page": "https://www.randonneurs-serbia.rs",
+      "route": "https://ridewithgps.com/routes/57536092",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-serbia.rs",
+      "routeKind": "direct"
     },
     {
       "c": "RS",
@@ -72,7 +94,15 @@
       "k": 200,
       "id": "RS|2026-12-13|200|Mali Zvornik|Dragiša Glišić",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Serbia",
+      "elev": 520,
+      "elevSource": "ACP",
+      "page": "https://www.randonneurs-serbia.rs",
+      "route": "https://ridewithgps.com/routes/57131565",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-serbia.rs",
+      "routeKind": "direct"
     },
     {
       "c": "HR",
@@ -89,7 +119,9 @@
       "routeKind": "page",
       "time": "16:00",
       "end": "2026-12-20T05:30",
-      "actual": 214
+      "actual": 214,
+      "clubName": "Randonneurs Croatia",
+      "source": "ACP"
     },
     {
       "c": "SI",
@@ -99,7 +131,19 @@
       "k": 200,
       "id": "SI|2026-12-19|200|Nova Gorica|Andrej Zaman",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "ŠD Bikepacking",
+      "elev": 1450,
+      "elevSource": "Randonneurs Slovenija",
+      "page": "https://www.randonneurs.si/brevet-detail/?slug=nocna-za-najdaljso-noc-2026",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs.si/",
+      "actual": 200.4,
+      "time": "10:00",
+      "route": "https://ridewithgps.com/routes/57640457",
+      "routeKind": "direct",
+      "reg": "https://forms.gle/WzxmW57GJeiadDrw9",
+      "detailSource": "https://www.randonneurs.si/brevet-detail/?slug=nocna-za-najdaljso-noc-2026"
     },
     {
       "c": "RS",
@@ -109,7 +153,11 @@
       "k": 200,
       "id": "RS|2026-12-26|200|Beograd|Igor Jerosimovic",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Serbia",
+      "page": "https://www.randonneurs-serbia.rs",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-serbia.rs"
     },
     {
       "c": "RS",
@@ -119,7 +167,13 @@
       "k": 200,
       "id": "RS|2027-01-01|200|Beograd|Natalija Popović",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Serbia",
+      "page": "https://www.randonneurs-serbia.rs",
+      "route": "https://ridewithgps.com/routes/57395508",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-serbia.rs",
+      "routeKind": "direct"
     },
     {
       "c": "HR",
@@ -130,7 +184,10 @@
       "id": "HR|2027-01-02|200|Čakovec|Ksenija Oletić",
       "type": "brm",
       "surface": "unknown",
-      "page": "https://randonneurscroatie.hr/brm/brm-200-km-cakovec-2/"
+      "page": "https://randonneurscroatie.hr/",
+      "clubName": "Randonneurs Croatia",
+      "source": "ACP",
+      "clubWeb": "https://randonneurscroatie.hr/"
     },
     {
       "c": "SI",
@@ -140,7 +197,16 @@
       "k": 200,
       "id": "SI|2027-01-02|200|Nova Gorica|Andrej Zaman",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "ŠD Bikepacking",
+      "elev": 1300,
+      "elevSource": "Randonneurs Slovenija",
+      "page": "https://www.randonneurs.si/brevet-detail/?slug=novoletna-2027",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs.si/",
+      "actual": 203.5,
+      "time": "08:00",
+      "detailSource": "https://www.randonneurs.si/"
     },
     {
       "c": "RS",
@@ -150,7 +216,13 @@
       "k": 300,
       "id": "RS|2027-01-07|300|Beograd|Natalija Popović",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Serbia",
+      "page": "https://www.randonneurs-serbia.rs",
+      "route": "https://ridewithgps.com/routes/57395562",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-serbia.rs",
+      "routeKind": "direct"
     },
     {
       "c": "SI",
@@ -160,7 +232,15 @@
       "k": 200,
       "id": "SI|2027-01-16|200|Lucija|Matej Činkole",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Slovenija",
+      "elev": 2000,
+      "elevSource": "ACP",
+      "page": "https://www.randonneurs.si/brevet-detail/?slug=istra-200-2027",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs.si/",
+      "time": "08:00",
+      "detailSource": "https://www.randonneurs.si/"
     },
     {
       "c": "HR",
@@ -171,7 +251,10 @@
       "id": "HR|2027-01-23|200|Zagreb|Ivan Perak",
       "type": "brm",
       "surface": "unknown",
-      "page": "https://randonneurscroatie.hr/brm/brm-200-km-zagreb-3/"
+      "page": "https://randonneurscroatie.hr/",
+      "clubName": "Randonneurs Croatia",
+      "source": "ACP",
+      "clubWeb": "https://randonneurscroatie.hr/"
     },
     {
       "c": "SI",
@@ -181,7 +264,13 @@
       "k": 200,
       "id": "SI|2027-02-06|200|Prvačina|Andrej Zaman",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "ŠD Bikepacking",
+      "elev": 1500,
+      "elevSource": "ACP",
+      "page": "https://www.randonneurs.si/",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs.si/"
     },
     {
       "c": "MK",
@@ -191,7 +280,11 @@
       "k": 200,
       "id": "MK|2027-02-14|200|Skoplje|Igor Talevski",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Macedonia",
+      "elev": 2100,
+      "elevSource": "ACP",
+      "source": "ACP"
     },
     {
       "c": "RS",
@@ -201,7 +294,15 @@
       "k": 200,
       "id": "RS|2027-02-20|200|Mali Zvornik|Dragiša Glišić",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Serbia",
+      "elev": 1657,
+      "elevSource": "ACP",
+      "page": "https://www.randonneurs-serbia.rs",
+      "route": "https://ridewithgps.com/routes/57381689",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-serbia.rs",
+      "routeKind": "direct"
     },
     {
       "c": "BA",
@@ -211,7 +312,11 @@
       "k": 200,
       "id": "BA|2027-03-06|200|Herceg Novi|Bobic Branka",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Srpska",
+      "page": "https://www.randonneurs-srpska-bih.com",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-srpska-bih.com"
     },
     {
       "c": "SI",
@@ -221,7 +326,13 @@
       "k": 300,
       "id": "SI|2027-03-06|300|Prvačina|Andrej Zaman",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "ŠD Bikepacking",
+      "elev": 2200,
+      "elevSource": "ACP",
+      "page": "https://www.randonneurs.si/",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs.si/"
     },
     {
       "c": "BA",
@@ -231,7 +342,11 @@
       "k": 200,
       "id": "BA|2027-03-13|200|Laktasi|Bobic Branka",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Srpska",
+      "page": "https://www.randonneurs-srpska-bih.com",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-srpska-bih.com"
     },
     {
       "c": "HR",
@@ -242,7 +357,10 @@
       "id": "HR|2027-03-13|200|Zadar|Renato Majić",
       "type": "brm",
       "surface": "unknown",
-      "page": "https://randonneurscroatie.hr/brm/brm-200-km-zadar/"
+      "page": "https://randonneurscroatie.hr/",
+      "clubName": "Randonneurs Croatia",
+      "source": "ACP",
+      "clubWeb": "https://randonneurscroatie.hr/"
     },
     {
       "c": "RS",
@@ -252,7 +370,13 @@
       "k": 200,
       "id": "RS|2027-03-13|200|Beograd|Milos Milunovic",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Serbia",
+      "page": "https://www.randonneurs-serbia.rs",
+      "route": "https://ridewithgps.com/routes/35916239",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-serbia.rs",
+      "routeKind": "direct"
     },
     {
       "c": "MK",
@@ -262,7 +386,11 @@
       "k": 200,
       "id": "MK|2027-03-14|200|Skoplje|Igor Talevski",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Macedonia",
+      "elev": 2200,
+      "elevSource": "ACP",
+      "source": "ACP"
     },
     {
       "c": "RS",
@@ -272,7 +400,13 @@
       "k": 300,
       "id": "RS|2027-03-14|300|Beograd|Natalija Popović",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Serbia",
+      "page": "https://www.randonneurs-serbia.rs",
+      "route": "https://ridewithgps.com/routes/57395562",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-serbia.rs",
+      "routeKind": "direct"
     },
     {
       "c": "HR",
@@ -283,7 +417,10 @@
       "id": "HR|2027-03-20|200|Sesvete|Nikola Tojčić",
       "type": "brm",
       "surface": "unknown",
-      "page": "https://randonneurscroatie.hr/brm/brm-200-km-sesvete/"
+      "page": "https://randonneurscroatie.hr/",
+      "clubName": "Randonneurs Croatia",
+      "source": "ACP",
+      "clubWeb": "https://randonneurscroatie.hr/"
     },
     {
       "c": "RS",
@@ -293,7 +430,15 @@
       "k": 300,
       "id": "RS|2027-03-20|300|Mali Zvornik|Dragiša Glišić",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Serbia",
+      "elev": 1300,
+      "elevSource": "ACP",
+      "page": "https://www.randonneurs-serbia.rs",
+      "route": "https://ridewithgps.com/routes/57381992",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-serbia.rs",
+      "routeKind": "direct"
     },
     {
       "c": "RS",
@@ -303,7 +448,13 @@
       "k": 400,
       "id": "RS|2027-03-20|400|Beograd|Natalija Popović",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Serbia",
+      "page": "https://www.randonneurs-serbia.rs",
+      "route": "https://ridewithgps.com/routes/57396081",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-serbia.rs",
+      "routeKind": "direct"
     },
     {
       "c": "SI",
@@ -313,7 +464,13 @@
       "k": 200,
       "id": "SI|2027-03-20|200|Kostanjevica na Krki|Matej Činkole",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Slovenija",
+      "elev": 2100,
+      "elevSource": "ACP",
+      "page": "https://www.randonneurs.si/",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs.si/"
     },
     {
       "c": "RS",
@@ -323,7 +480,11 @@
       "k": 200,
       "id": "RS|2027-03-21|200|Beograd|Igor Jerosimovic",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Serbia",
+      "page": "https://www.randonneurs-serbia.rs",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-serbia.rs"
     },
     {
       "c": "RS",
@@ -333,7 +494,15 @@
       "k": 200,
       "id": "RS|2027-03-21|200|Niš|Marko Herman",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Serbia",
+      "elev": 1340,
+      "elevSource": "ACP",
+      "page": "https://www.randonneurs-serbia.rs",
+      "route": "https://ridewithgps.com/routes/57314539",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-serbia.rs",
+      "routeKind": "direct"
     },
     {
       "c": "RS",
@@ -343,7 +512,15 @@
       "k": 200,
       "id": "RS|2027-03-21|200|Novi Sad|Zoran Kačavenda",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Serbia",
+      "elev": 1465,
+      "elevSource": "ACP",
+      "page": "https://www.randonneurs-serbia.rs",
+      "route": "https://ridewithgps.com/routes/57475402",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-serbia.rs",
+      "routeKind": "direct"
     },
     {
       "c": "BA",
@@ -353,7 +530,11 @@
       "k": 200,
       "id": "BA|2027-03-27|200|Banja Luka|Medic Stevan",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Srpska",
+      "page": "https://www.randonneurs-srpska-bih.com",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-srpska-bih.com"
     },
     {
       "c": "BA",
@@ -363,7 +544,11 @@
       "k": 300,
       "id": "BA|2027-03-27|300|Banja Luka|Medic Stevan",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Srpska",
+      "page": "https://www.randonneurs-srpska-bih.com",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-srpska-bih.com"
     },
     {
       "c": "AT",
@@ -374,7 +559,14 @@
       "id": "AT|2027-04-03|200|Haid|Ferdinand Jung",
       "type": "brm",
       "surface": "unknown",
-      "note": "full"
+      "note": "full",
+      "clubName": "Audax Randonneurs Austria",
+      "clubWeb": "https://www.randonneurs-austria.at",
+      "elev": 2174,
+      "elevSource": "ACP",
+      "source": "ACP",
+      "time": "08:00",
+      "detailSource": "https://randonneurs-austria.at/"
     },
     {
       "c": "BA",
@@ -384,7 +576,11 @@
       "k": 200,
       "id": "BA|2027-04-03|200|Derventa|Sarenac Sasa",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Srpska",
+      "page": "https://www.randonneurs-srpska-bih.com",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-srpska-bih.com"
     },
     {
       "c": "HR",
@@ -395,7 +591,10 @@
       "id": "HR|2027-04-03|200|Ivanić Grad|Renato Tučkorić",
       "type": "brm",
       "surface": "unknown",
-      "page": "https://randonneurscroatie.hr/brm/brm-200-km-ivaic-grad/"
+      "page": "https://randonneurscroatie.hr/brm/brm-200-km-ivaic-grad/",
+      "clubName": "Randonneurs Croatia",
+      "clubWeb": "https://randonneurscroatie.hr/",
+      "source": "ACP"
     },
     {
       "c": "MK",
@@ -405,7 +604,11 @@
       "k": 300,
       "id": "MK|2027-04-03|300|Skoplje|Igor Talevski",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Macedonia",
+      "elev": 3300,
+      "elevSource": "ACP",
+      "source": "ACP"
     },
     {
       "c": "RS",
@@ -415,7 +618,13 @@
       "k": 300,
       "id": "RS|2027-04-03|300|Beograd|Igor Jerosimovic",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Serbia",
+      "page": "https://www.randonneurs-serbia.rs",
+      "route": "https://ridewithgps.com/routes/56880253",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-serbia.rs",
+      "routeKind": "direct"
     },
     {
       "c": "RS",
@@ -425,7 +634,15 @@
       "k": 400,
       "id": "RS|2027-04-03|400|Mali Zvornik|Dragiša Glišić",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Serbia",
+      "elev": 1400,
+      "elevSource": "ACP",
+      "page": "https://www.randonneurs-serbia.rs",
+      "route": "https://ridewithgps.com/routes/57379182",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-serbia.rs",
+      "routeKind": "direct"
     },
     {
       "c": "RS",
@@ -435,7 +652,15 @@
       "k": 200,
       "id": "RS|2027-04-04|200|Niš|Marko Herman",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Serbia",
+      "elev": 1570,
+      "elevSource": "ACP",
+      "page": "https://www.randonneurs-serbia.rs",
+      "route": "https://ridewithgps.com/routes/57258172",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-serbia.rs",
+      "routeKind": "direct"
     },
     {
       "c": "RS",
@@ -445,7 +670,15 @@
       "k": 300,
       "id": "RS|2027-04-04|300|Niš|Marko Herman",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Serbia",
+      "elev": 2050,
+      "elevSource": "ACP",
+      "page": "https://www.randonneurs-serbia.rs",
+      "route": "https://ridewithgps.com/routes/57315011",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-serbia.rs",
+      "routeKind": "direct"
     },
     {
       "c": "BA",
@@ -455,7 +688,11 @@
       "k": 200,
       "id": "BA|2027-04-10|200|Obudovac|Zivkovic Jovan",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Srpska",
+      "page": "https://www.randonneurs-srpska-bih.com",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-srpska-bih.com"
     },
     {
       "c": "HR",
@@ -466,7 +703,10 @@
       "id": "HR|2027-04-10|300|Lupoglav|Ivana Štukelj",
       "type": "brm",
       "surface": "unknown",
-      "page": "https://randonneurscroatie.hr/brm/brm-300-km-lupoglav/"
+      "page": "https://randonneurscroatie.hr/",
+      "clubName": "Randonneurs Croatia",
+      "source": "ACP",
+      "clubWeb": "https://randonneurscroatie.hr/"
     },
     {
       "c": "HU",
@@ -478,7 +718,11 @@
       "type": "brm",
       "surface": "unknown",
       "elev": 829,
-      "elevSource": "Excel / ACP (24.11.2026.)"
+      "elevSource": "ACP",
+      "clubName": "Randonneurs Hungary",
+      "page": "https://www.brmhungary.hu",
+      "source": "ACP",
+      "clubWeb": "https://www.brmhungary.hu"
     },
     {
       "c": "RS",
@@ -488,7 +732,15 @@
       "k": 200,
       "id": "RS|2027-04-10|200|Vršac|Boris Stefanovic",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Serbia",
+      "elev": 1497,
+      "elevSource": "ACP",
+      "page": "https://www.randonneurs-serbia.rs",
+      "route": "https://ridewithgps.com/routes/54861951",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-serbia.rs",
+      "routeKind": "direct"
     },
     {
       "c": "RS",
@@ -498,7 +750,15 @@
       "k": 300,
       "id": "RS|2027-04-10|300|Novi Sad|Milos Bekric",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Serbia",
+      "elev": 971,
+      "elevSource": "ACP",
+      "page": "https://www.randonneurs-serbia.rs",
+      "route": "https://ridewithgps.com/routes/53006708",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-serbia.rs",
+      "routeKind": "direct"
     },
     {
       "c": "RS",
@@ -508,7 +768,13 @@
       "k": 400,
       "id": "RS|2027-04-10|400|Beograd|Igor Jerosimovic",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Serbia",
+      "page": "https://www.randonneurs-serbia.rs",
+      "route": "https://ridewithgps.com/routes/56986007",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-serbia.rs",
+      "routeKind": "direct"
     },
     {
       "c": "RS",
@@ -518,7 +784,13 @@
       "k": 600,
       "id": "RS|2027-04-10|600|Beograd|Natalija Popović",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Serbia",
+      "page": "https://www.randonneurs-serbia.rs",
+      "route": "https://ridewithgps.com/routes/57396248",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-serbia.rs",
+      "routeKind": "direct"
     },
     {
       "c": "SI",
@@ -528,7 +800,13 @@
       "k": 400,
       "id": "SI|2027-04-10|400|Prvačina|Andrej Zaman",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "ŠD Bikepacking",
+      "elev": 3400,
+      "elevSource": "ACP",
+      "page": "https://www.randonneurs.si/",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs.si/"
     },
     {
       "c": "BA",
@@ -538,7 +816,11 @@
       "k": 200,
       "id": "BA|2027-04-17|200|Mostar|Dominkovic Tunjo",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Srpska",
+      "page": "https://www.randonneurs-srpska-bih.com",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-srpska-bih.com"
     },
     {
       "c": "BA",
@@ -548,7 +830,11 @@
       "k": 300,
       "id": "BA|2027-04-17|300|Mostar|Dominkovic Tunjo",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Srpska",
+      "page": "https://www.randonneurs-srpska-bih.com",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-srpska-bih.com"
     },
     {
       "c": "HR",
@@ -559,7 +845,10 @@
       "id": "HR|2027-04-17|200|Zaprešić|Krešimir Brleković",
       "type": "brm",
       "surface": "unknown",
-      "page": "https://randonneurscroatie.hr/brm/brm-200-km-zapresic-2/"
+      "page": "https://randonneurscroatie.hr/",
+      "clubName": "Randonneurs Croatia",
+      "source": "ACP",
+      "clubWeb": "https://randonneurscroatie.hr/"
     },
     {
       "c": "HR",
@@ -570,7 +859,10 @@
       "id": "HR|2027-04-17|300|Zaprešić|Krešimir Brleković",
       "type": "brm",
       "surface": "unknown",
-      "page": "https://randonneurscroatie.hr/brm/brm-300-km-zapresic/"
+      "page": "https://randonneurscroatie.hr/",
+      "clubName": "Randonneurs Croatia",
+      "source": "ACP",
+      "clubWeb": "https://randonneurscroatie.hr/"
     },
     {
       "c": "RS",
@@ -580,7 +872,15 @@
       "k": 200,
       "id": "RS|2027-04-17|200|Beograd|Rastko Grujić",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Serbia",
+      "elev": 1160,
+      "elevSource": "ACP",
+      "page": "https://www.randonneurs-serbia.rs",
+      "route": "https://ridewithgps.com/routes/57123642",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-serbia.rs",
+      "routeKind": "direct"
     },
     {
       "c": "RS",
@@ -590,7 +890,15 @@
       "k": 600,
       "id": "RS|2027-04-17|600|Beograd|David Buzgo",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Serbia",
+      "elev": 3220,
+      "elevSource": "ACP",
+      "page": "https://www.randonneurs-serbia.rs",
+      "route": "https://ridewithgps.com/routes/57411105",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-serbia.rs",
+      "routeKind": "direct"
     },
     {
       "c": "RS",
@@ -600,7 +908,15 @@
       "k": 600,
       "id": "RS|2027-04-17|600|Mali Zvornik|Dragiša Glišić",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Serbia",
+      "elev": 1600,
+      "elevSource": "ACP",
+      "page": "https://www.randonneurs-serbia.rs",
+      "route": "https://ridewithgps.com/routes/57379651",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-serbia.rs",
+      "routeKind": "direct"
     },
     {
       "c": "RS",
@@ -610,7 +926,11 @@
       "k": 200,
       "id": "RS|2027-04-18|200|Beograd|Igor Jerosimovic",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Serbia",
+      "page": "https://www.randonneurs-serbia.rs",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-serbia.rs"
     },
     {
       "c": "AT",
@@ -624,7 +944,14 @@
       "page": "https://randonneurs-austria.at/brevet-300-km-st-georgen",
       "route": "https://randonneurs-austria.at/brevet-300-km-st-georgen",
       "routeKind": "page",
-      "reg": "https://randonneurs-austria.at/anmeldung"
+      "reg": "https://randonneurs-austria.at/anmeldung",
+      "clubName": "Audax Randonneurs Austria",
+      "clubWeb": "https://www.randonneurs-austria.at",
+      "elev": 3600,
+      "elevSource": "ACP",
+      "source": "ACP",
+      "time": "07:00",
+      "detailSource": "https://randonneurs-austria.at/"
     },
     {
       "c": "BA",
@@ -634,7 +961,11 @@
       "k": 200,
       "id": "BA|2027-04-24|200|Srbac|Savic Zivko",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Srpska",
+      "page": "https://www.randonneurs-srpska-bih.com",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-srpska-bih.com"
     },
     {
       "c": "HR",
@@ -655,7 +986,13 @@
       "k": 300,
       "id": "HU|2027-04-24|300|Esztergom|Béla Kuzler",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Hungary",
+      "elev": 2923,
+      "elevSource": "ACP",
+      "page": "https://www.brmhungary.hu",
+      "source": "ACP",
+      "clubWeb": "https://www.brmhungary.hu"
     },
     {
       "c": "RS",
@@ -665,7 +1002,15 @@
       "k": 300,
       "id": "RS|2027-04-24|300|Vršac|Boris Stefanovic",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Serbia",
+      "elev": 2143,
+      "elevSource": "ACP",
+      "page": "https://www.randonneurs-serbia.rs",
+      "route": "https://ridewithgps.com/routes/56873382",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-serbia.rs",
+      "routeKind": "direct"
     },
     {
       "c": "RS",
@@ -675,7 +1020,13 @@
       "k": 600,
       "id": "RS|2027-04-24|600|Beograd|Igor Jerosimovic",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Serbia",
+      "page": "https://www.randonneurs-serbia.rs",
+      "route": "https://ridewithgps.com/routes/57095677",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-serbia.rs",
+      "routeKind": "direct"
     },
     {
       "c": "RS",
@@ -685,7 +1036,13 @@
       "k": 600,
       "id": "RS|2027-04-24|600|Beograd|Natalija Popović",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Serbia",
+      "page": "https://www.randonneurs-serbia.rs",
+      "route": "https://ridewithgps.com/routes/57396248",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-serbia.rs",
+      "routeKind": "direct"
     },
     {
       "c": "SI",
@@ -695,7 +1052,13 @@
       "k": 600,
       "id": "SI|2027-04-24|600|Novo mesto|Andrej Zaman",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "ŠD Bikepacking",
+      "elev": 5050,
+      "elevSource": "ACP",
+      "page": "https://www.randonneurs.si/",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs.si/"
     },
     {
       "c": "SI",
@@ -705,7 +1068,13 @@
       "k": 1000,
       "id": "SI|2027-04-24|1000|Novo mesto|Andrej Zaman",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "ŠD Bikepacking",
+      "elev": 9800,
+      "elevSource": "ACP",
+      "page": "https://www.randonneurs.si/",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs.si/"
     },
     {
       "c": "AT",
@@ -720,7 +1089,12 @@
       "route": "https://randonneurs-austria.at/brevet-200-km-st-georgen",
       "routeKind": "page",
       "time": "07:30",
-      "reg": "https://randonneurs-austria.at/anmeldung"
+      "reg": "https://randonneurs-austria.at/anmeldung",
+      "clubName": "Audax Randonneurs Austria",
+      "elev": 2030,
+      "elevSource": "ACP",
+      "source": "ACP",
+      "detailSource": "https://randonneurs-austria.at/"
     },
     {
       "c": "MK",
@@ -730,7 +1104,11 @@
       "k": 200,
       "id": "MK|2027-04-25|200|Ohrid|Igor Talevski",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Macedonia",
+      "elev": 2700,
+      "elevSource": "ACP",
+      "source": "ACP"
     },
     {
       "c": "SI",
@@ -740,7 +1118,13 @@
       "k": 200,
       "id": "SI|2027-04-27|200|Novo mesto|Andrej Zaman",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "ŠD Bikepacking",
+      "elev": 1800,
+      "elevSource": "ACP",
+      "page": "https://www.randonneurs.si/",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs.si/"
     },
     {
       "c": "SI",
@@ -750,7 +1134,13 @@
       "k": 300,
       "id": "SI|2027-04-29|300|Novo mesto|Andrej Zaman",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "ŠD Bikepacking",
+      "elev": 2300,
+      "elevSource": "ACP",
+      "page": "https://www.randonneurs.si/",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs.si/"
     },
     {
       "c": "AT",
@@ -761,7 +1151,14 @@
       "id": "AT|2027-05-01|200|Haid|Ferdinand Jung",
       "type": "brm",
       "surface": "unknown",
-      "reg": "https://randonneurs-austria.at/anmeldung"
+      "reg": "https://randonneurs-austria.at/anmeldung",
+      "clubName": "Audax Randonneurs Austria",
+      "clubWeb": "https://www.randonneurs-austria.at",
+      "elev": 2200,
+      "elevSource": "ACP",
+      "source": "ACP",
+      "time": "08:30",
+      "detailSource": "https://randonneurs-austria.at/"
     },
     {
       "c": "AT",
@@ -772,7 +1169,14 @@
       "id": "AT|2027-05-01|300|Haid|Ferdinand Jung",
       "type": "brm",
       "surface": "unknown",
-      "reg": "https://randonneurs-austria.at/anmeldung"
+      "reg": "https://randonneurs-austria.at/anmeldung",
+      "clubName": "Audax Randonneurs Austria",
+      "clubWeb": "https://www.randonneurs-austria.at",
+      "elev": 3250,
+      "elevSource": "ACP",
+      "source": "ACP",
+      "time": "07:00",
+      "detailSource": "https://randonneurs-austria.at/"
     },
     {
       "c": "SI",
@@ -782,7 +1186,13 @@
       "k": 400,
       "id": "SI|2027-05-01|400|Novo mesto|Andrej Zaman",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "ŠD Bikepacking",
+      "elev": 3100,
+      "elevSource": "ACP",
+      "page": "https://www.randonneurs.si/",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs.si/"
     },
     {
       "c": "BA",
@@ -792,7 +1202,11 @@
       "k": 200,
       "id": "BA|2027-05-08|200|Bijeljina|Brcin Radovan",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Srpska",
+      "page": "https://www.randonneurs-srpska-bih.com",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-srpska-bih.com"
     },
     {
       "c": "BA",
@@ -802,7 +1216,11 @@
       "k": 300,
       "id": "BA|2027-05-08|300|Bijeljina|Brcin Radovan",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Srpska",
+      "page": "https://www.randonneurs-srpska-bih.com",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-srpska-bih.com"
     },
     {
       "c": "BA",
@@ -812,7 +1230,11 @@
       "k": 400,
       "id": "BA|2027-05-08|400|Šamac|Zivkovic Jovan",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Srpska",
+      "page": "https://www.randonneurs-srpska-bih.com",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-srpska-bih.com"
     },
     {
       "c": "BA",
@@ -822,7 +1244,11 @@
       "k": 600,
       "id": "BA|2027-05-08|600|Šamac|Zivkovic Jovan",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Srpska",
+      "page": "https://www.randonneurs-srpska-bih.com",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-srpska-bih.com"
     },
     {
       "c": "HR",
@@ -832,7 +1258,11 @@
       "k": 200,
       "id": "HR|2027-05-08|200|Slavonski Brod|Tijana Čižmek",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Croatia",
+      "page": "https://randonneurscroatie.hr/",
+      "source": "ACP",
+      "clubWeb": "https://randonneurscroatie.hr/"
     },
     {
       "c": "HR",
@@ -842,7 +1272,11 @@
       "k": 400,
       "id": "HR|2027-05-08|400|Slavonski Brod|Tijana Čižmek",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Croatia",
+      "page": "https://randonneurscroatie.hr/",
+      "source": "ACP",
+      "clubWeb": "https://randonneurscroatie.hr/"
     },
     {
       "c": "HR",
@@ -852,7 +1286,11 @@
       "k": 600,
       "id": "HR|2027-05-08|600|Varaždin|Marko Banac",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Croatia",
+      "page": "https://randonneurscroatie.hr/",
+      "source": "ACP",
+      "clubWeb": "https://randonneurscroatie.hr/"
     },
     {
       "c": "HU",
@@ -862,7 +1300,13 @@
       "k": 200,
       "id": "HU|2027-05-08|200|Szekszárd|Béla Kuzler",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Hungary",
+      "elev": 2108,
+      "elevSource": "ACP",
+      "page": "https://www.brmhungary.hu",
+      "source": "ACP",
+      "clubWeb": "https://www.brmhungary.hu"
     },
     {
       "c": "RS",
@@ -872,7 +1316,15 @@
       "k": 300,
       "id": "RS|2027-05-08|300|Beograd|Rastko Grujić",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Serbia",
+      "elev": 1060,
+      "elevSource": "ACP",
+      "page": "https://www.randonneurs-serbia.rs",
+      "route": "https://ridewithgps.com/routes/57388363",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-serbia.rs",
+      "routeKind": "direct"
     },
     {
       "c": "RS",
@@ -882,7 +1334,15 @@
       "k": 300,
       "id": "RS|2027-05-08|300|Niš|Marko Herman",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Serbia",
+      "elev": 1960,
+      "elevSource": "ACP",
+      "page": "https://www.randonneurs-serbia.rs",
+      "route": "https://ridewithgps.com/routes/57258368",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-serbia.rs",
+      "routeKind": "direct"
     },
     {
       "c": "RS",
@@ -892,7 +1352,13 @@
       "k": 400,
       "id": "RS|2027-05-08|400|Beograd|Igor Jerosimovic",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Serbia",
+      "page": "https://www.randonneurs-serbia.rs",
+      "route": "https://ridewithgps.com/routes/56986007",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-serbia.rs",
+      "routeKind": "direct"
     },
     {
       "c": "RS",
@@ -902,7 +1368,15 @@
       "k": 400,
       "id": "RS|2027-05-08|400|Indjija|Zoran Kačavenda",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Serbia",
+      "elev": 4196,
+      "elevSource": "ACP",
+      "page": "https://www.randonneurs-serbia.rs",
+      "route": "https://ridewithgps.com/routes/57475767",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-serbia.rs",
+      "routeKind": "direct"
     },
     {
       "c": "RS",
@@ -912,7 +1386,15 @@
       "k": 400,
       "id": "RS|2027-05-08|400|Niš|Marko Herman",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Serbia",
+      "elev": 2830,
+      "elevSource": "ACP",
+      "page": "https://www.randonneurs-serbia.rs",
+      "route": "https://ridewithgps.com/routes/57321266",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-serbia.rs",
+      "routeKind": "direct"
     },
     {
       "c": "RS",
@@ -922,7 +1404,15 @@
       "k": 400,
       "id": "RS|2027-05-08|400|Vršac|Boris Stefanovic",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Serbia",
+      "elev": 2397,
+      "elevSource": "ACP",
+      "page": "https://www.randonneurs-serbia.rs",
+      "route": "https://ridewithgps.com/routes/56887190",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-serbia.rs",
+      "routeKind": "direct"
     },
     {
       "c": "SI",
@@ -932,7 +1422,13 @@
       "k": 200,
       "id": "SI|2027-05-08|200|Novo mesto|Rok Popovič",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Slovenija",
+      "elev": 2000,
+      "elevSource": "ACP",
+      "page": "https://www.randonneurs.si/",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs.si/"
     },
     {
       "c": "SI",
@@ -942,7 +1438,13 @@
       "k": 300,
       "id": "SI|2027-05-08|300|Novo mesto|Andrej Zaman",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "ŠD Bikepacking",
+      "elev": 3400,
+      "elevSource": "ACP",
+      "page": "https://www.randonneurs.si/",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs.si/"
     },
     {
       "c": "SI",
@@ -952,7 +1454,13 @@
       "k": 400,
       "id": "SI|2027-05-08|400|Novo mesto|Andrej Zaman",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "ŠD Bikepacking",
+      "elev": 3000,
+      "elevSource": "ACP",
+      "page": "https://www.randonneurs.si/",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs.si/"
     },
     {
       "c": "HR",
@@ -962,7 +1470,11 @@
       "k": 200,
       "id": "HR|2027-05-09|200|Varaždin|Marko Banac",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Croatia",
+      "page": "https://randonneurscroatie.hr/",
+      "source": "ACP",
+      "clubWeb": "https://randonneurscroatie.hr/"
     },
     {
       "c": "MK",
@@ -972,7 +1484,11 @@
       "k": 200,
       "id": "MK|2027-05-09|200|Skoplje|Igor Talevski",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Macedonia",
+      "elev": 2400,
+      "elevSource": "ACP",
+      "source": "ACP"
     },
     {
       "c": "RS",
@@ -982,7 +1498,13 @@
       "k": 200,
       "id": "RS|2027-05-09|200|Lazarevac|Vladimir Jovanović",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Serbia",
+      "page": "https://www.randonneurs-serbia.rs",
+      "route": "https://ridewithgps.com/routes/21006579",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-serbia.rs",
+      "routeKind": "direct"
     },
     {
       "c": "HR",
@@ -992,7 +1514,11 @@
       "k": 400,
       "id": "HR|2027-05-14|400|Laktec|Ivana Štukelj",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Croatia",
+      "page": "https://randonneurscroatie.hr/",
+      "source": "ACP",
+      "clubWeb": "https://randonneurscroatie.hr/"
     },
     {
       "c": "AT",
@@ -1003,7 +1529,14 @@
       "id": "AT|2027-05-15|400|Haid|Ferdinand Jung",
       "type": "brm",
       "surface": "unknown",
-      "reg": "https://randonneurs-austria.at/anmeldung"
+      "reg": "https://randonneurs-austria.at/anmeldung",
+      "clubName": "Audax Randonneurs Austria",
+      "clubWeb": "https://www.randonneurs-austria.at",
+      "elev": 3500,
+      "elevSource": "ACP",
+      "source": "ACP",
+      "time": "06:00",
+      "detailSource": "https://randonneurs-austria.at/"
     },
     {
       "c": "BA",
@@ -1013,7 +1546,11 @@
       "k": 200,
       "id": "BA|2027-05-15|200|Zvornik|Kojic Aleksandar",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Srpska",
+      "page": "https://www.randonneurs-srpska-bih.com",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-srpska-bih.com"
     },
     {
       "c": "HR",
@@ -1023,7 +1560,11 @@
       "k": 200,
       "id": "HR|2027-05-15|200|Križevci|Ozren Komlenac",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Croatia",
+      "page": "https://randonneurscroatie.hr/",
+      "source": "ACP",
+      "clubWeb": "https://randonneurscroatie.hr/"
     },
     {
       "c": "RS",
@@ -1033,7 +1574,13 @@
       "k": 200,
       "id": "RS|2027-05-15|200|Beograd|Amir Zahirovic",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Serbia",
+      "page": "https://www.randonneurs-serbia.rs",
+      "route": "https://ridewithgps.com/routes/57523405",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-serbia.rs",
+      "routeKind": "direct"
     },
     {
       "c": "RS",
@@ -1043,7 +1590,13 @@
       "k": 300,
       "id": "RS|2027-05-15|300|Beograd|Amir Zahirovic",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Serbia",
+      "page": "https://www.randonneurs-serbia.rs",
+      "route": "https://ridewithgps.com/routes/57523462",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-serbia.rs",
+      "routeKind": "direct"
     },
     {
       "c": "RS",
@@ -1053,7 +1606,13 @@
       "k": 400,
       "id": "RS|2027-05-15|400|Beograd|Amir Zahirovic",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Serbia",
+      "page": "https://www.randonneurs-serbia.rs",
+      "route": "https://ridewithgps.com/routes/57523458",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-serbia.rs",
+      "routeKind": "direct"
     },
     {
       "c": "RS",
@@ -1063,7 +1622,13 @@
       "k": 600,
       "id": "RS|2027-05-15|600|Beograd|Amir Zahirovic",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Serbia",
+      "page": "https://www.randonneurs-serbia.rs",
+      "route": "https://ridewithgps.com/routes/57523489",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-serbia.rs",
+      "routeKind": "direct"
     },
     {
       "c": "AT",
@@ -1074,7 +1639,14 @@
       "id": "AT|2027-05-22|400|Haid|Ferdinand Jung",
       "type": "brm",
       "surface": "unknown",
-      "reg": "https://randonneurs-austria.at/anmeldung"
+      "reg": "https://randonneurs-austria.at/anmeldung",
+      "clubName": "Audax Randonneurs Austria",
+      "clubWeb": "https://www.randonneurs-austria.at",
+      "elev": 3500,
+      "elevSource": "ACP",
+      "source": "ACP",
+      "time": "06:00",
+      "detailSource": "https://randonneurs-austria.at/"
     },
     {
       "c": "BA",
@@ -1084,7 +1656,11 @@
       "k": 200,
       "id": "BA|2027-05-22|200|Tesanj|Krdzalic Mensur",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Srpska",
+      "page": "https://www.randonneurs-srpska-bih.com",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-srpska-bih.com"
     },
     {
       "c": "HR",
@@ -1094,7 +1670,11 @@
       "k": 200,
       "id": "HR|2027-05-22|200|Gračac|Renato Majić",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Croatia",
+      "page": "https://randonneurscroatie.hr/",
+      "source": "ACP",
+      "clubWeb": "https://randonneurscroatie.hr/"
     },
     {
       "c": "HR",
@@ -1104,7 +1684,11 @@
       "k": 200,
       "id": "HR|2027-05-22|200|Samobor|Mario Greč",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Croatia",
+      "page": "https://randonneurscroatie.hr/",
+      "source": "ACP",
+      "clubWeb": "https://randonneurscroatie.hr/"
     },
     {
       "c": "HU",
@@ -1114,7 +1698,13 @@
       "k": 400,
       "id": "HU|2027-05-22|400|Fonyód|Béla Kuzler",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Hungary",
+      "elev": 3226,
+      "elevSource": "ACP",
+      "page": "https://www.brmhungary.hu",
+      "source": "ACP",
+      "clubWeb": "https://www.brmhungary.hu"
     },
     {
       "c": "MK",
@@ -1124,7 +1714,11 @@
       "k": 400,
       "id": "MK|2027-05-22|400|Veles|Igor Talevski",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Macedonia",
+      "elev": 4300,
+      "elevSource": "ACP",
+      "source": "ACP"
     },
     {
       "c": "RS",
@@ -1134,7 +1728,13 @@
       "k": 200,
       "id": "RS|2027-05-22|200|Negotin|Dalibor Ivkovic",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Serbia",
+      "page": "https://www.randonneurs-serbia.rs",
+      "route": "https://ridewithgps.com/routes/57496533",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-serbia.rs",
+      "routeKind": "direct"
     },
     {
       "c": "RS",
@@ -1144,7 +1744,15 @@
       "k": 600,
       "id": "RS|2027-05-22|600|Beograd|Igor Jerosimovic",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Serbia",
+      "elev": 9800,
+      "elevSource": "ACP",
+      "page": "https://www.randonneurs-serbia.rs",
+      "route": "https://ridewithgps.com/routes/49253660",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-serbia.rs",
+      "routeKind": "direct"
     },
     {
       "c": "SI",
@@ -1154,7 +1762,13 @@
       "k": 200,
       "id": "SI|2027-05-22|200|Murska Sobota|Damjan Zupanc",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Slovenija",
+      "elev": 1080,
+      "elevSource": "ACP",
+      "page": "https://www.randonneurs.si/",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs.si/"
     },
     {
       "c": "BA",
@@ -1164,7 +1778,11 @@
       "k": 300,
       "id": "BA|2027-05-23|300|Šamac|Zivkovic Jovan",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Srpska",
+      "page": "https://www.randonneurs-srpska-bih.com",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-srpska-bih.com"
     },
     {
       "c": "RS",
@@ -1174,7 +1792,15 @@
       "k": 200,
       "id": "RS|2027-05-23|200|Novi Sad|Sinisa Alacevic",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Serbia",
+      "elev": 2663,
+      "elevSource": "ACP",
+      "page": "https://www.randonneurs-serbia.rs",
+      "route": "https://ridewithgps.com/routes/57394510",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-serbia.rs",
+      "routeKind": "direct"
     },
     {
       "c": "BA",
@@ -1184,7 +1810,11 @@
       "k": 400,
       "id": "BA|2027-05-25|400|Šamac|Zivkovic Jovan",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Srpska",
+      "page": "https://www.randonneurs-srpska-bih.com",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-srpska-bih.com"
     },
     {
       "c": "BA",
@@ -1194,7 +1824,11 @@
       "k": 600,
       "id": "BA|2027-05-27|600|Šamac|Zivkovic Jovan",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Srpska",
+      "page": "https://www.randonneurs-srpska-bih.com",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-srpska-bih.com"
     },
     {
       "c": "BA",
@@ -1204,7 +1838,11 @@
       "k": 300,
       "id": "BA|2027-05-29|300|Srbac|Savic Zivko",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Srpska",
+      "page": "https://www.randonneurs-srpska-bih.com",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-srpska-bih.com"
     },
     {
       "c": "HR",
@@ -1214,7 +1852,11 @@
       "k": 200,
       "id": "HR|2027-05-29|200|Sv. Rok|Roman Avdagić",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Croatia",
+      "page": "https://randonneurscroatie.hr/",
+      "source": "ACP",
+      "clubWeb": "https://randonneurscroatie.hr/"
     },
     {
       "c": "HR",
@@ -1224,7 +1866,15 @@
       "k": 600,
       "id": "HR|2027-05-29|600|Laktec|Ivana Štukelj",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Croatia",
+      "elev": 8800,
+      "elevSource": "ACP",
+      "page": "https://randonneurscroatie.hr/",
+      "route": "https://www.openrunner.com/en/route-details/25568838",
+      "source": "ACP",
+      "clubWeb": "https://randonneurscroatie.hr/",
+      "routeKind": "direct"
     },
     {
       "c": "RS",
@@ -1234,7 +1884,13 @@
       "k": 200,
       "id": "RS|2027-05-29|200|Beograd|Amir Zahirovic",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Serbia",
+      "page": "https://www.randonneurs-serbia.rs",
+      "route": "https://ridewithgps.com/routes/57523476",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-serbia.rs",
+      "routeKind": "direct"
     },
     {
       "c": "RS",
@@ -1244,7 +1900,15 @@
       "k": 200,
       "id": "RS|2027-05-29|200|Valjevo|Igor Pralica",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Serbia",
+      "elev": 5090,
+      "elevSource": "ACP",
+      "page": "https://www.randonneurs-serbia.rs",
+      "route": "https://www.komoot.com/tour/2825882256?ref=itd&t_s=referral&t_cid=route_share&t_ref_username=4062963553541",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-serbia.rs",
+      "routeKind": "direct"
     },
     {
       "c": "RS",
@@ -1254,7 +1918,13 @@
       "k": 300,
       "id": "RS|2027-05-29|300|Beograd|Amir Zahirovic",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Serbia",
+      "page": "https://www.randonneurs-serbia.rs",
+      "route": "https://ridewithgps.com/routes/57523464",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-serbia.rs",
+      "routeKind": "direct"
     },
     {
       "c": "RS",
@@ -1264,7 +1934,15 @@
       "k": 400,
       "id": "RS|2027-05-29|400|Beograd|Rastko Grujić",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Serbia",
+      "elev": 1380,
+      "elevSource": "ACP",
+      "page": "https://www.randonneurs-serbia.rs",
+      "route": "https://ridewithgps.com/routes/57122344",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-serbia.rs",
+      "routeKind": "direct"
     },
     {
       "c": "RS",
@@ -1274,7 +1952,15 @@
       "k": 400,
       "id": "RS|2027-05-29|400|Niš|Marko Herman",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Serbia",
+      "elev": 3030,
+      "elevSource": "ACP",
+      "page": "https://www.randonneurs-serbia.rs",
+      "route": "https://ridewithgps.com/routes/52374275",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-serbia.rs",
+      "routeKind": "direct"
     },
     {
       "c": "RS",
@@ -1284,7 +1970,15 @@
       "k": 600,
       "id": "RS|2027-05-29|600|Niš|Marko Herman",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Serbia",
+      "elev": 4270,
+      "elevSource": "ACP",
+      "page": "https://www.randonneurs-serbia.rs",
+      "route": "https://ridewithgps.com/routes/57320972",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-serbia.rs",
+      "routeKind": "direct"
     },
     {
       "c": "RS",
@@ -1294,7 +1988,15 @@
       "k": 600,
       "id": "RS|2027-05-29|600|Vršac|Boris Stefanovic",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Serbia",
+      "elev": 4061,
+      "elevSource": "ACP",
+      "page": "https://www.randonneurs-serbia.rs",
+      "route": "https://ridewithgps.com/routes/56628196",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-serbia.rs",
+      "routeKind": "direct"
     },
     {
       "c": "SI",
@@ -1304,7 +2006,13 @@
       "k": 200,
       "id": "SI|2027-05-29|200|Prvačina|Andrej Zaman",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "ŠD Bikepacking",
+      "elev": 2200,
+      "elevSource": "ACP",
+      "page": "https://www.randonneurs.si/",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs.si/"
     },
     {
       "c": "SI",
@@ -1314,7 +2022,13 @@
       "k": 300,
       "id": "SI|2027-05-29|300|Prvačina|Andrej Zaman",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "ŠD Bikepacking",
+      "elev": 2750,
+      "elevSource": "ACP",
+      "page": "https://www.randonneurs.si/",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs.si/"
     },
     {
       "c": "SI",
@@ -1324,7 +2038,13 @@
       "k": 400,
       "id": "SI|2027-05-29|400|Prvačina|Andrej Zaman",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "ŠD Bikepacking",
+      "elev": 3400,
+      "elevSource": "ACP",
+      "page": "https://www.randonneurs.si/",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs.si/"
     },
     {
       "c": "SI",
@@ -1334,7 +2054,13 @@
       "k": 200,
       "id": "SI|2027-05-30|200|Prvačina|Andrej Zaman",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "ŠD Bikepacking",
+      "elev": 1250,
+      "elevSource": "ACP",
+      "page": "https://www.randonneurs.si/",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs.si/"
     },
     {
       "c": "AT",
@@ -1348,7 +2074,14 @@
       "page": "https://randonneurs-austria.at/600km-brevet",
       "route": "https://randonneurs-austria.at/600km-brevet",
       "routeKind": "page",
-      "reg": "https://randonneurs-austria.at/anmeldung"
+      "reg": "https://randonneurs-austria.at/anmeldung",
+      "clubName": "Audax Randonneurs Austria",
+      "clubWeb": "https://www.randonneurs-austria.at",
+      "elev": 5900,
+      "elevSource": "ACP",
+      "source": "ACP",
+      "time": "06:00",
+      "detailSource": "https://randonneurs-austria.at/"
     },
     {
       "c": "BA",
@@ -1358,7 +2091,11 @@
       "k": 200,
       "id": "BA|2027-06-05|200|Gradiska|Keser Nemanja",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Srpska",
+      "page": "https://www.randonneurs-srpska-bih.com",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-srpska-bih.com"
     },
     {
       "c": "BA",
@@ -1368,7 +2105,11 @@
       "k": 400,
       "id": "BA|2027-06-05|400|Gradiska|Keser Nemanja",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Srpska",
+      "page": "https://www.randonneurs-srpska-bih.com",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-srpska-bih.com"
     },
     {
       "c": "HR",
@@ -1378,7 +2119,11 @@
       "k": 200,
       "id": "HR|2027-06-05|200|Jurovčak|Ksenija Oletić",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Croatia",
+      "page": "https://randonneurscroatie.hr/",
+      "source": "ACP",
+      "clubWeb": "https://randonneurscroatie.hr/"
     },
     {
       "c": "HR",
@@ -1388,7 +2133,11 @@
       "k": 300,
       "id": "HR|2027-06-05|300|Slavonski Brod|Tijana Čižmek",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Croatia",
+      "page": "https://randonneurscroatie.hr/",
+      "source": "ACP",
+      "clubWeb": "https://randonneurscroatie.hr/"
     },
     {
       "c": "HR",
@@ -1398,7 +2147,11 @@
       "k": 600,
       "id": "HR|2027-06-05|600|Slavonski Brod|Tijana Čižmek",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Croatia",
+      "page": "https://randonneurscroatie.hr/",
+      "source": "ACP",
+      "clubWeb": "https://randonneurscroatie.hr/"
     },
     {
       "c": "HU",
@@ -1408,7 +2161,13 @@
       "k": 200,
       "id": "HU|2027-06-05|200|Kaposvár|Miklós Hubai",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Hungary",
+      "elev": 1304,
+      "elevSource": "ACP",
+      "page": "https://www.brmhungary.hu",
+      "source": "ACP",
+      "clubWeb": "https://www.brmhungary.hu"
     },
     {
       "c": "RS",
@@ -1418,7 +2177,13 @@
       "k": 200,
       "id": "RS|2027-06-05|200|Beograd|Amir Zahirovic",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Serbia",
+      "page": "https://www.randonneurs-serbia.rs",
+      "route": "https://ridewithgps.com/routes/57523477",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-serbia.rs",
+      "routeKind": "direct"
     },
     {
       "c": "RS",
@@ -1428,7 +2193,13 @@
       "k": 300,
       "id": "RS|2027-06-05|300|Beograd|Amir Zahirovic",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Serbia",
+      "page": "https://www.randonneurs-serbia.rs",
+      "route": "https://ridewithgps.com/routes/57523469",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-serbia.rs",
+      "routeKind": "direct"
     },
     {
       "c": "RS",
@@ -1438,7 +2209,13 @@
       "k": 400,
       "id": "RS|2027-06-05|400|Beograd|Amir Zahirovic",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Serbia",
+      "page": "https://www.randonneurs-serbia.rs",
+      "route": "https://ridewithgps.com/routes/57523459",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-serbia.rs",
+      "routeKind": "direct"
     },
     {
       "c": "RS",
@@ -1448,7 +2225,13 @@
       "k": 600,
       "id": "RS|2027-06-05|600|Beograd|Amir Zahirovic",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Serbia",
+      "page": "https://www.randonneurs-serbia.rs",
+      "route": "https://ridewithgps.com/routes/57523491",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-serbia.rs",
+      "routeKind": "direct"
     },
     {
       "c": "RS",
@@ -1458,7 +2241,15 @@
       "k": 600,
       "id": "RS|2027-06-05|600|Novi Sad|Zoran Kačavenda",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Serbia",
+      "elev": 4046,
+      "elevSource": "ACP",
+      "page": "https://www.randonneurs-serbia.rs",
+      "route": "https://ridewithgps.com/routes/57475437",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-serbia.rs",
+      "routeKind": "direct"
     },
     {
       "c": "SI",
@@ -1468,7 +2259,13 @@
       "k": 300,
       "id": "SI|2027-06-05|300|Hodoš|Andrej Zaman",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "ŠD Bikepacking",
+      "elev": 1750,
+      "elevSource": "ACP",
+      "page": "https://www.randonneurs.si/",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs.si/"
     },
     {
       "c": "SI",
@@ -1478,7 +2275,13 @@
       "k": 600,
       "id": "SI|2027-06-05|600|Hodoš|Andrej Zaman",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "ŠD Bikepacking",
+      "elev": 3500,
+      "elevSource": "ACP",
+      "page": "https://www.randonneurs.si/",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs.si/"
     },
     {
       "c": "MK",
@@ -1488,7 +2291,11 @@
       "k": 200,
       "id": "MK|2027-06-06|200|Bitola|Igor Talevski",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Macedonia",
+      "elev": 2100,
+      "elevSource": "ACP",
+      "source": "ACP"
     },
     {
       "c": "BA",
@@ -1499,14 +2306,16 @@
       "id": "BA|2027-06-10|1200|Banja Luka (B-HARD)|Center for Better Quality of Life",
       "type": "lrm",
       "surface": "road",
-      "page": "https://www.bhardultrarace.com/",
+      "page": "https://www.bhardultrarace.com/cp/about-bhard/",
       "route": "https://www.bhardultrarace.com/cp/route-synopsis/",
       "routeKind": "page",
       "reg": "https://my.bhardultrarace.com/",
       "elev": 16500,
-      "elevSource": "B-HARD: nominal route / okvirno",
+      "elevSource": "B-HARD – nominalni uspon, okvirno",
       "time": "05:00",
-      "actual": 1215
+      "actual": 1220,
+      "clubWeb": "https://www.bhardultrarace.com/",
+      "detailSource": "https://www.bhardultrarace.com/cp/about-bhard/"
     },
     {
       "c": "AT",
@@ -1520,7 +2329,14 @@
       "page": "https://randonneurs-austria.at/600-km-kaernten",
       "route": "https://randonneurs-austria.at/600-km-kaernten",
       "routeKind": "page",
-      "reg": "https://randonneurs-austria.at/anmeldung"
+      "reg": "https://randonneurs-austria.at/anmeldung",
+      "clubName": "Audax Randonneurs Austria",
+      "clubWeb": "https://www.randonneurs-austria.at",
+      "elev": 5900,
+      "elevSource": "ACP",
+      "source": "ACP",
+      "time": "06:00",
+      "detailSource": "https://randonneurs-austria.at/"
     },
     {
       "c": "BA",
@@ -1530,7 +2346,11 @@
       "k": 200,
       "id": "BA|2027-06-12|200|Banja Luka|Zivkovic Jovan",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Srpska",
+      "page": "https://www.randonneurs-srpska-bih.com",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-srpska-bih.com"
     },
     {
       "c": "BA",
@@ -1540,7 +2360,15 @@
       "k": 600,
       "id": "BA|2027-06-12|600|Banja Luka|Atlagic Nikica",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Srpska",
+      "elev": 8764,
+      "elevSource": "ACP",
+      "page": "https://www.randonneurs-srpska-bih.com",
+      "route": "https://ridewithgps.com/routes/46991773",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-srpska-bih.com",
+      "routeKind": "direct"
     },
     {
       "c": "HR",
@@ -1550,7 +2378,11 @@
       "k": 200,
       "id": "HR|2027-06-12|200|Lipik|Tomislav Nuić",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Croatia",
+      "page": "https://randonneurscroatie.hr/",
+      "source": "ACP",
+      "clubWeb": "https://randonneurscroatie.hr/"
     },
     {
       "c": "HR",
@@ -1560,7 +2392,11 @@
       "k": 200,
       "id": "HR|2027-06-12|200|Severin na Kupi|Boris Brezović",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Croatia",
+      "page": "https://randonneurscroatie.hr/",
+      "source": "ACP",
+      "clubWeb": "https://randonneurscroatie.hr/"
     },
     {
       "c": "RS",
@@ -1570,7 +2406,15 @@
       "k": 300,
       "id": "RS|2027-06-12|300|Lazarevac|David Buzgo",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Serbia",
+      "elev": 5200,
+      "elevSource": "ACP",
+      "page": "https://www.randonneurs-serbia.rs",
+      "route": "https://ridewithgps.com/routes/57411332",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-serbia.rs",
+      "routeKind": "direct"
     },
     {
       "c": "RS",
@@ -1580,7 +2424,15 @@
       "k": 600,
       "id": "RS|2027-06-12|600|Beograd|Rastko Grujić",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Serbia",
+      "elev": 2460,
+      "elevSource": "ACP",
+      "page": "https://www.randonneurs-serbia.rs",
+      "route": "https://ridewithgps.com/routes/57117934",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-serbia.rs",
+      "routeKind": "direct"
     },
     {
       "c": "RS",
@@ -1590,7 +2442,15 @@
       "k": 600,
       "id": "RS|2027-06-12|600|Niš|Marko Herman",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Serbia",
+      "elev": 4670,
+      "elevSource": "ACP",
+      "page": "https://www.randonneurs-serbia.rs",
+      "route": "https://ridewithgps.com/routes/57267438",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-serbia.rs",
+      "routeKind": "direct"
     },
     {
       "c": "RS",
@@ -1600,7 +2460,15 @@
       "k": 600,
       "id": "RS|2027-06-12|600|Požega|Natalija Popović",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Serbia",
+      "elev": 8056,
+      "elevSource": "ACP",
+      "page": "https://www.randonneurs-serbia.rs",
+      "route": "https://connect.garmin.com/app/course/523550770",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-serbia.rs",
+      "routeKind": "direct"
     },
     {
       "c": "BA",
@@ -1610,7 +2478,11 @@
       "k": 300,
       "id": "BA|2027-06-13|300|Banja Luka|Zivkovic Jovan",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Srpska",
+      "page": "https://www.randonneurs-srpska-bih.com",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-srpska-bih.com"
     },
     {
       "c": "BA",
@@ -1620,7 +2492,11 @@
       "k": 400,
       "id": "BA|2027-06-15|400|Banja Luka|Zivkovic Jovan",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Srpska",
+      "page": "https://www.randonneurs-srpska-bih.com",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-srpska-bih.com"
     },
     {
       "c": "BA",
@@ -1630,7 +2506,11 @@
       "k": 600,
       "id": "BA|2027-06-17|600|Banja Luka|Zivkovic Jovan",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Srpska",
+      "page": "https://www.randonneurs-srpska-bih.com",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-srpska-bih.com"
     },
     {
       "c": "RS",
@@ -1640,7 +2520,13 @@
       "k": 1000,
       "id": "RS|2027-06-18|1000|Beograd|Igor Jerosimovic",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Serbia",
+      "page": "https://www.randonneurs-serbia.rs",
+      "route": "https://ridewithgps.com/routes/57281596",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-serbia.rs",
+      "routeKind": "direct"
     },
     {
       "c": "BA",
@@ -1650,7 +2536,11 @@
       "k": 200,
       "id": "BA|2027-06-19|200|Banja Luka|Vrbovcan Zeljko",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Srpska",
+      "page": "https://www.randonneurs-srpska-bih.com",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-srpska-bih.com"
     },
     {
       "c": "BA",
@@ -1660,7 +2550,11 @@
       "k": 300,
       "id": "BA|2027-06-19|300|Banja Luka|Vrbovcan Zeljko",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Srpska",
+      "page": "https://www.randonneurs-srpska-bih.com",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-srpska-bih.com"
     },
     {
       "c": "HR",
@@ -1670,7 +2564,11 @@
       "k": 200,
       "id": "HR|2027-06-19|200|Đakovo|Vjekoslav Ditrih",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Croatia",
+      "page": "https://randonneurscroatie.hr/",
+      "source": "ACP",
+      "clubWeb": "https://randonneurscroatie.hr/"
     },
     {
       "c": "HR",
@@ -1680,7 +2578,11 @@
       "k": 300,
       "id": "HR|2027-06-19|300|Đakovo|Vjekoslav Ditrih",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Croatia",
+      "page": "https://randonneurscroatie.hr/",
+      "source": "ACP",
+      "clubWeb": "https://randonneurscroatie.hr/"
     },
     {
       "c": "HR",
@@ -1690,7 +2592,11 @@
       "k": 400,
       "id": "HR|2027-06-19|400|Đakovo|Vjekoslav Ditrih",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Croatia",
+      "page": "https://randonneurscroatie.hr/",
+      "source": "ACP",
+      "clubWeb": "https://randonneurscroatie.hr/"
     },
     {
       "c": "HU",
@@ -1700,7 +2606,13 @@
       "k": 600,
       "id": "HU|2027-06-19|600|Mátrafüred|Béla Kuzler",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Hungary",
+      "elev": 5442,
+      "elevSource": "ACP",
+      "page": "https://www.brmhungary.hu",
+      "source": "ACP",
+      "clubWeb": "https://www.brmhungary.hu"
     },
     {
       "c": "MK",
@@ -1710,7 +2622,11 @@
       "k": 600,
       "id": "MK|2027-06-19|600|Skoplje|Igor Talevski",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Macedonia",
+      "elev": 6900,
+      "elevSource": "ACP",
+      "source": "ACP"
     },
     {
       "c": "RS",
@@ -1720,7 +2636,13 @@
       "k": 600,
       "id": "RS|2027-06-19|600|Beograd|Igor Jerosimovic",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Serbia",
+      "page": "https://www.randonneurs-serbia.rs",
+      "route": "https://ridewithgps.com/routes/57095677",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-serbia.rs",
+      "routeKind": "direct"
     },
     {
       "c": "RS",
@@ -1730,7 +2652,15 @@
       "k": 600,
       "id": "RS|2027-06-19|600|Vršac|Boris Stefanovic",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Serbia",
+      "elev": 1917,
+      "elevSource": "ACP",
+      "page": "https://www.randonneurs-serbia.rs",
+      "route": "https://ridewithgps.com/routes/57049411",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-serbia.rs",
+      "routeKind": "direct"
     },
     {
       "c": "HR",
@@ -1740,7 +2670,16 @@
       "k": 1400,
       "id": "HR|2027-06-22|1400|Ilok|Ivan Perak",
       "type": "lrm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "lrmConfirmed": true,
+      "lrmName": "Four Corners of Croatia (4CC)",
+      "lrmSource": "https://www.randonneursmondiaux.org/59-Calendar.html?langue=EN",
+      "lrmDistance": 1457,
+      "actual": 1457,
+      "lrmTimeLimit": "121:25",
+      "lrmElev": 13100,
+      "elev": 13100,
+      "elevSource": "LRM"
     },
     {
       "c": "SI",
@@ -1750,7 +2689,13 @@
       "k": 1000,
       "id": "SI|2027-06-23|1000|Prvačina|Andrej Zaman",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "ŠD Bikepacking",
+      "elev": 9500,
+      "elevSource": "ACP",
+      "page": "https://www.randonneurs.si/",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs.si/"
     },
     {
       "c": "SI",
@@ -1760,7 +2705,13 @@
       "k": 300,
       "id": "SI|2027-06-24|300|Ajdovščina|Andrej Zaman",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "ŠD Bikepacking",
+      "elev": 2400,
+      "elevSource": "ACP",
+      "page": "https://www.randonneurs.si/",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs.si/"
     },
     {
       "c": "SI",
@@ -1770,7 +2721,13 @@
       "k": 600,
       "id": "SI|2027-06-24|600|Ajdovščina|Andrej Zaman",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "ŠD Bikepacking",
+      "elev": 5100,
+      "elevSource": "ACP",
+      "page": "https://www.randonneurs.si/",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs.si/"
     },
     {
       "c": "SI",
@@ -1780,7 +2737,13 @@
       "k": 600,
       "id": "SI|2027-06-24|600|Hodoš|Andrej Zaman",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "ŠD Bikepacking",
+      "elev": 3900,
+      "elevSource": "ACP",
+      "page": "https://www.randonneurs.si/",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs.si/"
     },
     {
       "c": "HR",
@@ -1790,7 +2753,11 @@
       "k": 200,
       "id": "HR|2027-06-26|200|Luka|Damir Šipek",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Croatia",
+      "page": "https://randonneurscroatie.hr/",
+      "source": "ACP",
+      "clubWeb": "https://randonneurscroatie.hr/"
     },
     {
       "c": "RS",
@@ -1800,7 +2767,13 @@
       "k": 200,
       "id": "RS|2027-06-26|200|Jagodina|Milos Milunovic",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Serbia",
+      "page": "https://www.randonneurs-serbia.rs",
+      "route": "https://ridewithgps.com/routes/52773106",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-serbia.rs",
+      "routeKind": "direct"
     },
     {
       "c": "RS",
@@ -1810,7 +2783,13 @@
       "k": 300,
       "id": "RS|2027-06-26|300|Jagodina|Milos Milunovic",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Serbia",
+      "page": "https://www.randonneurs-serbia.rs",
+      "route": "https://ridewithgps.com/routes/52773149",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-serbia.rs",
+      "routeKind": "direct"
     },
     {
       "c": "RS",
@@ -1820,17 +2799,27 @@
       "k": 400,
       "id": "RS|2027-06-26|400|Jagodina|Milos Milunovic",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Serbia",
+      "page": "https://www.randonneurs-serbia.rs",
+      "route": "https://ridewithgps.com/routes/48600919",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-serbia.rs",
+      "routeKind": "direct"
     },
     {
       "c": "BA",
-      "t": "Plužine",
+      "t": "Pluzine",
       "p": "Dominkovic Tunjo",
       "date": "2027-06-27",
       "k": 200,
       "id": "BA|2027-06-27|200|Pluzine|Dominkovic Tunjo",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Srpska",
+      "page": "https://www.randonneurs-srpska-bih.com",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-srpska-bih.com"
     },
     {
       "c": "HR",
@@ -1840,7 +2829,11 @@
       "k": 200,
       "id": "HR|2027-07-03|200|Novi Zagreb|Ratko Štibrić",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Croatia",
+      "page": "https://randonneurscroatie.hr/",
+      "source": "ACP",
+      "clubWeb": "https://randonneurscroatie.hr/"
     },
     {
       "c": "HU",
@@ -1850,7 +2843,13 @@
       "k": 200,
       "id": "HU|2027-07-03|200|Ajka|Béla Kuzler",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Hungary",
+      "elev": 1448,
+      "elevSource": "ACP",
+      "page": "https://www.brmhungary.hu",
+      "source": "ACP",
+      "clubWeb": "https://www.brmhungary.hu"
     },
     {
       "c": "SI",
@@ -1860,7 +2859,13 @@
       "k": 400,
       "id": "SI|2027-07-03|400|Hodoš|Andrej Zaman",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "ŠD Bikepacking",
+      "elev": 1900,
+      "elevSource": "ACP",
+      "page": "https://www.randonneurs.si/",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs.si/"
     },
     {
       "c": "MK",
@@ -1870,7 +2875,11 @@
       "k": 200,
       "id": "MK|2027-07-04|200|Štip|Igor Talevski",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Macedonia",
+      "elev": 2200,
+      "elevSource": "ACP",
+      "source": "ACP"
     },
     {
       "c": "HR",
@@ -1880,7 +2889,10 @@
       "k": 200,
       "id": "HR|2027-07-10|200|Osijek|Igor Prevendar",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Croatia",
+      "clubWeb": "https://randonneurscroatie.hr/",
+      "acpListed": true
     },
     {
       "c": "HR",
@@ -1890,7 +2902,10 @@
       "k": 200,
       "id": "HR|2027-07-10|200|Osijek (Gravel)|Igor Prevendar",
       "type": "brm",
-      "surface": "gravel"
+      "surface": "gravel",
+      "clubName": "Randonneurs Croatia",
+      "clubWeb": "https://randonneurscroatie.hr/",
+      "acpListed": true
     },
     {
       "c": "HR",
@@ -1900,7 +2915,10 @@
       "k": 300,
       "id": "HR|2027-07-10|300|Osijek|Igor Prevendar",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Croatia",
+      "clubWeb": "https://randonneurscroatie.hr/",
+      "acpListed": true
     },
     {
       "c": "HR",
@@ -1910,7 +2928,10 @@
       "k": 300,
       "id": "HR|2027-07-10|300|Osijek (Gravel)|Igor Prevendar",
       "type": "brm",
-      "surface": "gravel"
+      "surface": "gravel",
+      "clubName": "Randonneurs Croatia",
+      "clubWeb": "https://randonneurscroatie.hr/",
+      "acpListed": true
     },
     {
       "c": "RS",
@@ -1920,7 +2941,13 @@
       "k": 200,
       "id": "RS|2027-07-10|200|Jagodina|Milos Milunovic",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Serbia",
+      "page": "https://www.randonneurs-serbia.rs",
+      "route": "https://ridewithgps.com/routes/53030662",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-serbia.rs",
+      "routeKind": "direct"
     },
     {
       "c": "RS",
@@ -1930,7 +2957,13 @@
       "k": 400,
       "id": "RS|2027-07-10|400|Jagodina|Milos Milunovic",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Serbia",
+      "page": "https://www.randonneurs-serbia.rs",
+      "route": "https://ridewithgps.com/routes/53030681",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-serbia.rs",
+      "routeKind": "direct"
     },
     {
       "c": "RS",
@@ -1940,7 +2973,15 @@
       "k": 600,
       "id": "RS|2027-07-10|600|Beograd|David Buzgo",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Serbia",
+      "elev": 5000,
+      "elevSource": "ACP",
+      "page": "https://www.randonneurs-serbia.rs",
+      "route": "https://ridewithgps.com/routes/57411223",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-serbia.rs",
+      "routeKind": "direct"
     },
     {
       "c": "SI",
@@ -1950,7 +2991,13 @@
       "k": 300,
       "id": "SI|2027-07-10|300|Škofja Loka|Andrej Zaman",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "ŠD Bikepacking",
+      "elev": 3550,
+      "elevSource": "ACP",
+      "page": "https://www.randonneurs.si/",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs.si/"
     },
     {
       "c": "HU",
@@ -1960,7 +3007,13 @@
       "k": 1000,
       "id": "HU|2027-07-15|1000|Nagykanizsa|Béla Kuzler",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Hungary",
+      "elev": 14000,
+      "elevSource": "ACP",
+      "page": "https://www.brmhungary.hu",
+      "source": "ACP",
+      "clubWeb": "https://www.brmhungary.hu"
     },
     {
       "c": "MK",
@@ -1970,7 +3023,11 @@
       "k": 300,
       "id": "MK|2027-07-17|300|Skoplje|Igor Talevski",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Macedonia",
+      "elev": 3100,
+      "elevSource": "ACP",
+      "source": "ACP"
     },
     {
       "c": "RS",
@@ -1980,7 +3037,15 @@
       "k": 400,
       "id": "RS|2027-07-17|400|Vršac|David Buzgo",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Serbia",
+      "elev": 3260,
+      "elevSource": "ACP",
+      "page": "https://www.randonneurs-serbia.rs",
+      "route": "https://ridewithgps.com/routes/57411309",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-serbia.rs",
+      "routeKind": "direct"
     },
     {
       "c": "RS",
@@ -1990,7 +3055,15 @@
       "k": 200,
       "id": "RS|2027-07-18|200|Kragujevac|Predrag Cvetkovic",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Serbia",
+      "elev": 2141,
+      "elevSource": "ACP",
+      "page": "https://www.randonneurs-serbia.rs",
+      "route": "https://ridewithgps.com/routes/57445184",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-serbia.rs",
+      "routeKind": "direct"
     },
     {
       "c": "BA",
@@ -2000,7 +3073,9 @@
       "k": 1000,
       "id": "BA|2027-07-24|1000|Banja Luka|Zivkovic Jovan",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Srpska",
+      "source": "ACP"
     },
     {
       "c": "BA",
@@ -2010,7 +3085,11 @@
       "k": 200,
       "id": "BA|2027-07-31|200|Orasje|Dominkovic Tunjo",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Srpska",
+      "page": "https://www.randonneurs-srpska-bih.com",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-srpska-bih.com"
     },
     {
       "c": "HR",
@@ -2020,7 +3099,11 @@
       "k": 200,
       "id": "HR|2027-07-31|200|Kutina|Ivica Arbanas",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Croatia",
+      "page": "https://randonneurscroatie.hr/",
+      "source": "ACP",
+      "clubWeb": "https://randonneurscroatie.hr/"
     },
     {
       "c": "HU",
@@ -2030,7 +3113,13 @@
       "k": 200,
       "id": "HU|2027-07-31|200|Szombathely|Béla Kuzler",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Hungary",
+      "elev": 3115,
+      "elevSource": "ACP",
+      "page": "https://www.brmhungary.hu",
+      "source": "ACP",
+      "clubWeb": "https://www.brmhungary.hu"
     },
     {
       "c": "BA",
@@ -2040,7 +3129,9 @@
       "k": 1000,
       "id": "BA|2027-08-07|1000|Samac|Zivkovic Jovan",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Srpska",
+      "source": "ACP"
     },
     {
       "c": "HR",
@@ -2050,7 +3141,11 @@
       "k": 200,
       "id": "HR|2027-08-07|200|Grabovac|Milan Špehar",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Croatia",
+      "page": "https://randonneurscroatie.hr/",
+      "source": "ACP",
+      "clubWeb": "https://randonneurscroatie.hr/"
     },
     {
       "c": "BA",
@@ -2060,7 +3155,9 @@
       "k": 200,
       "id": "BA|2027-08-14|200|Banja Luka|Medic Stevan",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Srpska",
+      "source": "ACP"
     },
     {
       "c": "HR",
@@ -2070,7 +3167,11 @@
       "k": 200,
       "id": "HR|2027-08-21|200|Vinkovci|Nedeljko Pelarini",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Croatia",
+      "page": "https://randonneurscroatie.hr/",
+      "source": "ACP",
+      "clubWeb": "https://randonneurscroatie.hr/"
     },
     {
       "c": "HR",
@@ -2080,7 +3181,11 @@
       "k": 300,
       "id": "HR|2027-08-21|300|Vinkovci|Nedeljko Pelarini",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Croatia",
+      "page": "https://randonneurscroatie.hr/",
+      "source": "ACP",
+      "clubWeb": "https://randonneurscroatie.hr/"
     },
     {
       "c": "SI",
@@ -2090,7 +3195,13 @@
       "k": 200,
       "id": "SI|2027-08-21|200|Velenje|Ahmet Alić",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Slovenija",
+      "elev": 2175,
+      "elevSource": "ACP",
+      "page": "https://www.randonneurs.si/",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs.si/"
     },
     {
       "c": "HR",
@@ -2100,7 +3211,11 @@
       "k": 200,
       "id": "HR|2027-08-28|200|Karlovac|Dario Matanić",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Croatia",
+      "page": "https://randonneurscroatie.hr/",
+      "source": "ACP",
+      "clubWeb": "https://randonneurscroatie.hr/"
     },
     {
       "c": "BA",
@@ -2110,7 +3225,9 @@
       "k": 200,
       "id": "BA|2027-09-04|200|Derventa|Sarenac Sasa",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Srpska",
+      "source": "ACP"
     },
     {
       "c": "HU",
@@ -2120,7 +3237,13 @@
       "k": 200,
       "id": "HU|2027-09-04|200|Dorog|Attila Báthori",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Hungary",
+      "elev": 2143,
+      "elevSource": "ACP",
+      "page": "https://www.brmhungary.hu",
+      "source": "ACP",
+      "clubWeb": "https://www.brmhungary.hu"
     },
     {
       "c": "RS",
@@ -2130,7 +3253,13 @@
       "k": 200,
       "id": "RS|2027-09-04|200|Bezdan|Nenad Pekić",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Serbia",
+      "page": "https://www.randonneurs-serbia.rs",
+      "route": "https://ridewithgps.com/routes/52955720",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-serbia.rs",
+      "routeKind": "direct"
     },
     {
       "c": "SI",
@@ -2140,7 +3269,13 @@
       "k": 200,
       "id": "SI|2027-09-04|200|Novo mesto|Andrej Zaman",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "ŠD Bikepacking",
+      "elev": 1750,
+      "elevSource": "ACP",
+      "page": "https://www.randonneurs.si/",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs.si/"
     },
     {
       "c": "MK",
@@ -2150,7 +3285,11 @@
       "k": 200,
       "id": "MK|2027-09-05|200|Veles|Igor Talevski",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Macedonia",
+      "elev": 2300,
+      "elevSource": "ACP",
+      "source": "ACP"
     },
     {
       "c": "AT",
@@ -2161,7 +3300,14 @@
       "id": "AT|2027-09-11|200|Haid|Ferdinand Jung",
       "type": "brm",
       "surface": "unknown",
-      "reg": "https://randonneurs-austria.at/anmeldung"
+      "reg": "https://randonneurs-austria.at/anmeldung",
+      "clubName": "Audax Randonneurs Austria",
+      "clubWeb": "https://www.randonneurs-austria.at",
+      "elev": 2400,
+      "elevSource": "ACP",
+      "source": "ACP",
+      "time": "08:00",
+      "detailSource": "https://randonneurs-austria.at/"
     },
     {
       "c": "BA",
@@ -2171,7 +3317,9 @@
       "k": 200,
       "id": "BA|2027-09-11|200|Trebinje|Bobic Branka",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Srpska",
+      "source": "ACP"
     },
     {
       "c": "BA",
@@ -2181,7 +3329,9 @@
       "k": 300,
       "id": "BA|2027-09-11|300|Trebinje|Bobic Branka",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Srpska",
+      "source": "ACP"
     },
     {
       "c": "HR",
@@ -2191,7 +3341,10 @@
       "k": 200,
       "id": "HR|2027-09-11|200|Županja|Zoran Filipović",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Croatia",
+      "clubWeb": "https://randonneurscroatie.hr/",
+      "acpListed": true
     },
     {
       "c": "HR",
@@ -2201,7 +3354,10 @@
       "k": 200,
       "id": "HR|2027-09-11|200|Županja (Gravel)|Zoran Filipović",
       "type": "brm",
-      "surface": "gravel"
+      "surface": "gravel",
+      "clubName": "Randonneurs Croatia",
+      "clubWeb": "https://randonneurscroatie.hr/",
+      "acpListed": true
     },
     {
       "c": "HR",
@@ -2211,7 +3367,11 @@
       "k": 300,
       "id": "HR|2027-09-11|300|Županja|Zoran Filipović",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Croatia",
+      "page": "https://randonneurscroatie.hr/",
+      "source": "ACP",
+      "clubWeb": "https://randonneurscroatie.hr/"
     },
     {
       "c": "HR",
@@ -2221,7 +3381,11 @@
       "k": 400,
       "id": "HR|2027-09-11|400|Županja|Zoran Filipović",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Croatia",
+      "page": "https://randonneurscroatie.hr/",
+      "source": "ACP",
+      "clubWeb": "https://randonneurscroatie.hr/"
     },
     {
       "c": "HR",
@@ -2231,7 +3395,11 @@
       "k": 600,
       "id": "HR|2027-09-11|600|Županja|Zoran Filipović",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Croatia",
+      "page": "https://randonneurscroatie.hr/",
+      "source": "ACP",
+      "clubWeb": "https://randonneurscroatie.hr/"
     },
     {
       "c": "RS",
@@ -2241,7 +3409,15 @@
       "k": 200,
       "id": "RS|2027-09-11|200|Sombor|Dragan Trkulja",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Serbia",
+      "elev": 600,
+      "elevSource": "ACP",
+      "page": "https://www.randonneurs-serbia.rs",
+      "route": "https://ridewithgps.com/routes/57348181",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-serbia.rs",
+      "routeKind": "direct"
     },
     {
       "c": "RS",
@@ -2251,7 +3427,15 @@
       "k": 300,
       "id": "RS|2027-09-11|300|Valjevo|David Buzgo",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Serbia",
+      "elev": 6100,
+      "elevSource": "ACP",
+      "page": "https://www.randonneurs-serbia.rs",
+      "route": "https://ridewithgps.com/routes/57411455",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-serbia.rs",
+      "routeKind": "direct"
     },
     {
       "c": "RS",
@@ -2261,7 +3445,15 @@
       "k": 600,
       "id": "RS|2027-09-11|600|Valjevo|David Buzgo",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Serbia",
+      "elev": 9400,
+      "elevSource": "ACP",
+      "page": "https://www.randonneurs-serbia.rs",
+      "route": "https://ridewithgps.com/routes/57411585",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-serbia.rs",
+      "routeKind": "direct"
     },
     {
       "c": "SI",
@@ -2271,7 +3463,13 @@
       "k": 200,
       "id": "SI|2027-09-11|200|Semič|Rok Popovič",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Slovenija",
+      "elev": 2200,
+      "elevSource": "ACP",
+      "page": "https://www.randonneurs.si/",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs.si/"
     },
     {
       "c": "HR",
@@ -2281,7 +3479,10 @@
       "k": 400,
       "id": "HR|2027-09-17|400|Ivanić Grad|Renato Tučkorić",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Croatia",
+      "clubWeb": "https://randonneurscroatie.hr/",
+      "source": "ACP"
     },
     {
       "c": "BA",
@@ -2291,7 +3492,9 @@
       "k": 200,
       "id": "BA|2027-09-18|200|Banja Luka|Dobrijevic Ninoslav",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Srpska",
+      "source": "ACP"
     },
     {
       "c": "HR",
@@ -2301,7 +3504,10 @@
       "k": 200,
       "id": "HR|2027-09-18|200|Ivanić Grad|Renato Tučkorić",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Croatia",
+      "clubWeb": "https://randonneurscroatie.hr/",
+      "source": "ACP"
     },
     {
       "c": "RS",
@@ -2311,7 +3517,13 @@
       "k": 200,
       "id": "RS|2027-09-18|200|Kladovo|Dalibor Ivkovic",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Serbia",
+      "page": "https://www.randonneurs-serbia.rs",
+      "route": "https://ridewithgps.com/routes/57523688",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-serbia.rs",
+      "routeKind": "direct"
     },
     {
       "c": "RS",
@@ -2321,7 +3533,13 @@
       "k": 600,
       "id": "RS|2027-09-18|600|Beograd|Igor Jerosimovic",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Serbia",
+      "page": "https://www.randonneurs-serbia.rs",
+      "route": "https://ridewithgps.com/routes/57095677",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-serbia.rs",
+      "routeKind": "direct"
     },
     {
       "c": "MK",
@@ -2331,7 +3549,11 @@
       "k": 200,
       "id": "MK|2027-09-19|200|Bitola|Igor Talevski",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Macedonia",
+      "elev": 2300,
+      "elevSource": "ACP",
+      "source": "ACP"
     },
     {
       "c": "HR",
@@ -2341,7 +3563,16 @@
       "k": 600,
       "id": "HR|2027-09-25|600|Otočac|Siniša Babić",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Croatia",
+      "elev": 8267,
+      "elevSource": "ACP",
+      "page": "https://randonneurscroatie.hr/",
+      "route": "https://www.openrunner.com/en/route-details/24166237",
+      "source": "ACP",
+      "clubWeb": "https://randonneurscroatie.hr/",
+      "routeKind": "direct",
+      "detailSource": "https://franckymobile.com/brm-audax/randonneurs-croatia-2027-09-25-600-8267/"
     },
     {
       "c": "RS",
@@ -2351,7 +3582,15 @@
       "k": 200,
       "id": "RS|2027-09-25|200|Niš|Marko Herman",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Serbia",
+      "elev": 1650,
+      "elevSource": "ACP",
+      "page": "https://www.randonneurs-serbia.rs",
+      "route": "https://ridewithgps.com/routes/57321092",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-serbia.rs",
+      "routeKind": "direct"
     },
     {
       "c": "BA",
@@ -2361,7 +3600,9 @@
       "k": 200,
       "id": "BA|2027-10-02|200|Laktasi|Bobic Branka",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Srpska",
+      "source": "ACP"
     },
     {
       "c": "MK",
@@ -2371,7 +3612,11 @@
       "k": 200,
       "id": "MK|2027-10-02|200|Ohrid|Igor Talevski",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Macedonia",
+      "elev": 2900,
+      "elevSource": "ACP",
+      "source": "ACP"
     },
     {
       "c": "MK",
@@ -2381,7 +3626,11 @@
       "k": 300,
       "id": "MK|2027-10-02|300|Ohrid|Igor Talevski",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Macedonia",
+      "elev": 3600,
+      "elevSource": "ACP",
+      "source": "ACP"
     },
     {
       "c": "SI",
@@ -2391,7 +3640,13 @@
       "k": 200,
       "id": "SI|2027-10-02|200|Ljubljana|Andrej Zaman",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Slovenija",
+      "elev": 1800,
+      "elevSource": "ACP",
+      "page": "https://www.randonneurs.si/",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs.si/"
     },
     {
       "c": "RS",
@@ -2401,7 +3656,13 @@
       "k": 200,
       "id": "RS|2027-10-03|200|Indjija|Amir Zahirovic",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Serbia",
+      "page": "https://www.randonneurs-serbia.rs",
+      "route": "https://ridewithgps.com/routes/57523416",
+      "source": "ACP",
+      "clubWeb": "https://www.randonneurs-serbia.rs",
+      "routeKind": "direct"
     },
     {
       "c": "HR",
@@ -2411,7 +3672,11 @@
       "k": 200,
       "id": "HR|2027-10-09|200|Novi Vinodolski|Ivan Maričić",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Croatia",
+      "page": "https://randonneurscroatie.hr/",
+      "source": "ACP",
+      "clubWeb": "https://randonneurscroatie.hr/"
     },
     {
       "c": "HR",
@@ -2421,7 +3686,11 @@
       "k": 200,
       "id": "HR|2027-10-16|200|Zaprešić|Krešimir Brleković",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Croatia",
+      "page": "https://randonneurscroatie.hr/",
+      "source": "ACP",
+      "clubWeb": "https://randonneurscroatie.hr/"
     },
     {
       "c": "MK",
@@ -2431,7 +3700,11 @@
       "k": 200,
       "id": "MK|2027-10-17|200|Skoplje|Igor Talevski",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Macedonia",
+      "elev": 2200,
+      "elevSource": "ACP",
+      "source": "ACP"
     },
     {
       "c": "HR",
@@ -2441,7 +3714,11 @@
       "k": 200,
       "id": "HR|2027-10-23|200|Benkovac|Renato Majić",
       "type": "brm",
-      "surface": "unknown"
+      "surface": "unknown",
+      "clubName": "Randonneurs Croatia",
+      "page": "https://randonneurscroatie.hr/",
+      "source": "ACP",
+      "clubWeb": "https://randonneurscroatie.hr/"
     },
     {
       "c": "HR",
@@ -2464,5 +3741,103 @@
       "surface": "unknown"
     }
   ],
-  "review": []
+  "review": [],
+  "resolvedReview": [
+    {
+      "reason": "confirmed spelling duplicate",
+      "removedId": "acp:69def01756be0c26256769cc",
+      "retainedId": "MK|2026-11-01|200|Skoplje|Igor Talevski"
+    },
+    {
+      "reason": "confirmed spelling duplicate",
+      "removedId": "acp:11e9d64388dc5b7a969008f4",
+      "retainedId": "MK|2027-02-14|200|Skoplje|Igor Talevski"
+    },
+    {
+      "reason": "confirmed spelling duplicate",
+      "removedId": "acp:3e47611d562753b577d4cc39",
+      "retainedId": "MK|2027-04-03|300|Skoplje|Igor Talevski"
+    },
+    {
+      "reason": "confirmed spelling duplicate",
+      "removedId": "acp:5e79abcc020a16d6faa3fa9c",
+      "retainedId": "MK|2027-05-09|200|Skoplje|Igor Talevski"
+    },
+    {
+      "reason": "confirmed spelling duplicate",
+      "removedId": "acp:b60554ebc412ed1389ca305e",
+      "retainedId": "MK|2027-06-19|600|Skoplje|Igor Talevski"
+    },
+    {
+      "reason": "confirmed spelling duplicate",
+      "removedId": "acp:bf69c0147b7df4a1c9c78d6e",
+      "retainedId": "MK|2027-07-17|300|Skoplje|Igor Talevski"
+    },
+    {
+      "reason": "confirmed spelling duplicate",
+      "removedId": "acp:d6931848b4d45c0506faabd8",
+      "retainedId": "MK|2027-10-17|200|Skoplje|Igor Talevski"
+    },
+    {
+      "reason": "road/gravel pair preserved; ACP rows indistinguishable",
+      "existingIds": [
+        "HR|2027-07-10|200|Osijek|Igor Prevendar",
+        "HR|2027-07-10|200|Osijek (Gravel)|Igor Prevendar"
+      ]
+    },
+    {
+      "reason": "road/gravel pair preserved; ACP rows indistinguishable",
+      "existingIds": [
+        "HR|2027-07-10|300|Osijek|Igor Prevendar",
+        "HR|2027-07-10|300|Osijek (Gravel)|Igor Prevendar"
+      ]
+    },
+    {
+      "reason": "road/gravel pair preserved; ACP rows indistinguishable",
+      "existingIds": [
+        "HR|2027-09-11|200|Županja|Zoran Filipović",
+        "HR|2027-09-11|200|Županja (Gravel)|Zoran Filipović"
+      ]
+    }
+  ],
+  "idAliases": {
+    "acp:69def01756be0c26256769cc": "MK|2026-11-01|200|Skoplje|Igor Talevski",
+    "acp:11e9d64388dc5b7a969008f4": "MK|2027-02-14|200|Skoplje|Igor Talevski",
+    "acp:3e47611d562753b577d4cc39": "MK|2027-04-03|300|Skoplje|Igor Talevski",
+    "acp:5e79abcc020a16d6faa3fa9c": "MK|2027-05-09|200|Skoplje|Igor Talevski",
+    "acp:b60554ebc412ed1389ca305e": "MK|2027-06-19|600|Skoplje|Igor Talevski",
+    "acp:bf69c0147b7df4a1c9c78d6e": "MK|2027-07-17|300|Skoplje|Igor Talevski",
+    "acp:d6931848b4d45c0506faabd8": "MK|2027-10-17|200|Skoplje|Igor Talevski"
+  },
+  "missingFromACP": [],
+  "added": 0,
+  "lrmCheckedAt": "2026-11-28T19:56:21.031105+00:00",
+  "lrmReview": [],
+  "lrmAdded": 0,
+  "lrmStatus": "success",
+  "lrmSource": "https://www.randonneursmondiaux.org/59-Calendar.html?langue=EN",
+  "organizerReview": [
+    {
+      "reason": "B-HARD B-600 confirmed by organizer; reconcile ACP identity before adding",
+      "source": {
+        "c": "BA",
+        "date": "2027-06-10",
+        "k": 600,
+        "t": "Banja Luka (B-HARD)",
+        "p": "Center for Better Quality of Life",
+        "type": "brm",
+        "surface": "road",
+        "actual": 620,
+        "time": "05:00",
+        "page": "https://www.bhardultrarace.com/cp/about-bhard/",
+        "reg": "https://my.bhardultrarace.com/",
+        "detailSource": "https://www.bhardultrarace.com/cp/about-bhard/",
+        "source": "organizer"
+      },
+      "existingIds": [
+        "BA|2027-06-12|600|Banja Luka|Atlagic Nikica"
+      ]
+    }
+  ],
+  "organizerEnriched": 15
 }

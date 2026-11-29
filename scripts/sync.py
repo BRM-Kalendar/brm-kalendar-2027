@@ -7,7 +7,10 @@ from urllib.parse import urlparse, urljoin
 from playwright.sync_api import sync_playwright
 ACP='https://www.audax-club-parisien.com/en/our-organizations/brm-world/'
 COUNTRIES={'HR':['croatia','croatie','hrvatska'],'SI':['slovenia','slovenie','slovenija'],'RS':['serbia','serbie','srbija'],'BA':['bosnia and herzegovina','bosnia & herzegovina','bosnie herzegovine','bosnia-herzegovina','bosnia herzegovina','bosnia','bosna i hercegovina'],'MK':['north macedonia','macedonia','macedoine du nord','macedoine','macedonia north'],'HU':['hungary','hongrie','magyarorszag'],'AT':['austria','autriche','osterreich']}
-START,END='2026-11-01','2027-11-06'
+from zoneinfo import ZoneInfo
+TODAY=dt.datetime.now(ZoneInfo('Europe/Zagreb')).date()
+SEASON=TODAY.year+(TODAY.month>=11)
+START,END=f'{SEASON-1}-11-01',f'{SEASON}-11-06'
 DISTS={200,300,400,600,1000}
 def norm(x):
  s=''.join(c for c in unicodedata.normalize('NFKD',str(x).casefold()) if not unicodedata.combining(c));return ' '.join(re.sub(r'[^a-z0-9]+',' ',s).split())
@@ -275,9 +278,9 @@ def merge(old,incoming):
    review.append({'reason':'possible date change or additional event','source':e,'existingIds':[x['id'] for x in similar]});continue
   eid='acp:'+hashlib.sha256(repr(key(e)).encode()).hexdigest()[:24]
   events.append(clean_links(dict(e,id=eid,source='ACP')));matched.add(eid);additions+=1
- missing=[x['id'] for x in events if x.get('source')=='ACP' and x['id'] not in matched]
+ missing=[x['id'] for x in events if x.get('source')=='ACP' and START<=x['date']<=END and x['id'] not in matched]
  events.sort(key=lambda x:(x['date'],x['c'],x['k'],x['t'],x['id']))
- return {'schema':1,'season':'2027','checkedAt':dt.datetime.now(dt.timezone.utc).isoformat(),'source':'ACP + existing organizer/LRM entries','events':events,'review':review,'resolvedReview':old.get('resolvedReview',[])+[x for x in resolved if x not in old.get('resolvedReview',[])],'idAliases':old.get('idAliases',{}),'missingFromACP':missing,'added':additions}
+ return {'schema':1,'season':str(SEASON),'checkedAt':dt.datetime.now(dt.timezone.utc).isoformat(),'source':'ACP + existing organizer/LRM entries','events':events,'review':review,'resolvedReview':old.get('resolvedReview',[])+[x for x in resolved if x not in old.get('resolvedReview',[])],'idAliases':old.get('idAliases',{}),'missingFromACP':missing,'added':additions}
 # LRM and verified organiser supplement (2026-11-28).
 LRM_PAGE='https://www.randonneursmondiaux.org/59-Calendar.html?langue=EN'
 LRM_CSV='https://docs.google.com/spreadsheets/d/e/2PACX-1vRU8adejamxip0ue6pMMGgRjPDNrboJp6SWYlf_k7HmhLyXSjEIMqOetBS5MSiRHZ96r9K7nzgtU9uc/pub?gid=1480200001&single=true&output=csv'
@@ -301,7 +304,7 @@ def parse_lrm_csv(text):
   except ValueError:
    if cc:raise ValueError('LRM regional date unrecognized: '+repr(row))
    continue
-  if not (d.startswith('2027-') and 1200<=k<=3000):continue
+  if not (START<=d<=END and 1200<=k<=3000):continue
   worldwide+=1
   if not cc:continue
   e={'c':cc,'date':d,'k':k,'name':get('name'),'t':get('t'),'p':get('p'),'type':'lrm','surface':'unknown'}
@@ -314,7 +317,7 @@ def parse_lrm_csv(text):
    val=int(re.sub(r'\D','',v) or 0)
    if 0<val<40000:e.update(elev=val,elevSource='LRM')
   result.append(e)
- if worldwide<1:raise ValueError('No valid 2027 LRM events in published sheet; keeping old LRM data')
+ if worldwide<1:raise ValueError('No valid seasonal LRM events in published sheet; keeping old LRM data')
  return result,worldwide
 
 def merge_lrm(out, rows):
@@ -342,7 +345,7 @@ def merge_lrm(out, rows):
     x['lrmElev']=e['elev']; x['elev']=e['elev']; x['elevSource']='LRM'
    for f in ('page','route','reg'):
     if e.get(f) and not x.get(f):x[f]=e[f]
-  elif same or not all(e.get(k) for k in ('name','t','p')) or any(x.get('type')=='lrm' and x['c']==e['c'] and (norm(x['t'])==norm(e['t']) or norm(x.get('lrmName',''))==norm(e['name'])) for x in events):
+  elif same or not all(e.get(k) for k in ('name','t','p')) or any(x.get('type')=='lrm' and x['c']==e['c'] and x['date'][:4]==e['date'][:4] and (norm(x['t'])==norm(e['t']) or norm(x.get('lrmName',''))==norm(e['name'])) for x in events):
    review.append({'reason':'LRM identity or incomplete row','source':e,'existingIds':[x['id'] for x in same]})
   else:
    eid='lrm:'+hashlib.sha256(repr((e['c'],e['date'],e['k'],norm(e['name']),norm(e['t']))).encode()).hexdigest()[:24]
@@ -425,7 +428,7 @@ def main():
    page.on('console',lambda message: print('ACP browser console:',message.type,message.text[:500],flush=True) if message.type in ('error','warning') else None)
    incoming=[]
    for c in COUNTRIES:
-    r=collect(page,c);base=sum(x['c']==c and x['k'] in DISTS for x in old['events']);print(c,len(r),flush=True)
+    r=collect(page,c);base=sum(x['c']==c and x['k'] in DISTS and START<=x['date']<=END for x in old['events']);print(c,len(r),flush=True)
     if len(r)<max(1,int(base*.65)):raise RuntimeError(f'Incomplete scan for {c}: {len(r)} vs {base}')
     incoming+=r
    browser.close()

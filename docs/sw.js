@@ -1,0 +1,6 @@
+const VERSION='randonneur-v40-1', PREFIX='brm2027:'+self.registration.scope+':', CACHE=PREFIX+VERSION;
+const URLS=["./", "index.html", "pwa.js", "pwa.css", "changes.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "calendar-fallback.json", "international-fallback.json", "v4-data.js", "v4.css", "standard/", "pro/", "standard/index.html", "pro/index.html", "data.js", "sync.js", "feed-config.js", "app.js", "rc12.js", "BRM_2027_Korisnicke_upute.pdf", "rc12.css", "rc12-template.js", "style.css"].map(x=>new URL(x,self.registration.scope).href), ALLOWED=new Set(URLS);
+self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(URLS.map(u=>new Request(u,{cache:'reload'}))))));
+self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith(PREFIX)&&k!==CACHE)await caches.delete(k);await self.clients.claim()})()));
+self.addEventListener('message',e=>{if(e.data==='SKIP_WAITING')self.skipWaiting()});
+self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;const u=new URL(e.request.url);u.search='';u.hash='';if(!ALLOWED.has(u.href))return;e.respondWith((async()=>{const c=await caches.open(CACHE);return await c.match(u.href)||fetch(e.request)})())});
