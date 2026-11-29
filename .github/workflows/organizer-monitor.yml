@@ -1,0 +1,35 @@
+name: LRM worldwide and organiser links
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 */6 * * *'
+permissions:
+  contents: write
+concurrency:
+  group: brm-calendar-sync
+  cancel-in-progress: false
+jobs:
+  monitor:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install requests==2.32.5 beautifulsoup4==4.14.2 pycountry==24.6.1
+      - name: Load shared feed
+        run: |
+          git fetch origin calendar-data
+          git worktree add --detach /tmp/brm-feed FETCH_HEAD
+      - name: Monitor public organisers and LRM
+        run: python scripts/monitor.py --calendar /tmp/brm-feed/calendar.json --directory /tmp/brm-feed
+      - name: Publish sidecars only
+        run: |
+          cd /tmp/brm-feed
+          git config user.name 'BRM calendar updater'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
+          git add international.json registrations.json
+          git diff --cached --quiet && exit 0
+          git commit -m 'LRM and organiser link check'
+          git push origin HEAD:calendar-data

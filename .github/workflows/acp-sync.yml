@@ -39,6 +39,9 @@ jobs:
       - name: Read ACP public calendar
         if: steps.clock.outputs.run == 'yes'
         run: python scripts/sync.py --input /tmp/previous.json --output /tmp/calendar.json
+      - name: Compare verified calendar snapshots
+        if: steps.clock.outputs.run == 'yes'
+        run: python scripts/changes.py /tmp/previous.json /tmp/calendar.json
       - name: Publish verified result to data branch only
         if: steps.clock.outputs.run == 'yes'
         run: |
