@@ -4,7 +4,7 @@ Regionalni i međunarodni kalendar breveta, osobno planiranje, evidencija rezult
 
 **[Otvori aplikaciju / Open the app](https://brm-kalendar.github.io/brm-kalendar-2027/)**
 
-Aktualna verzija aplikacije: **v4.4.2**. Robot za prijave: **v4.3**.
+Aktualna verzija aplikacije: **v4.4.2c**. Robot za prijave: **v4.3**.
 
 Pričuvna aplikacija: [Netlify](https://brm-kalendar-2027-pro.netlify.app/).
 
@@ -55,7 +55,7 @@ Geografska podloga: Natural Earth (public domain). Detaljna mrežna karta: Leafl
 
 ## Hrvatski breveti u v4.4
 
-U odjeljku **Statistika** odaberi **Hrvatski breveti**. Godišnji ACP-ovi izvještaji obuhvaćaju BRM od 200 do 1000 km u organizaciji Randonneurs Croatie od 2009. do 2025. Od 2026. prikazuju se dosad obrađene objave. Rezultate možeš pretražiti po brevetu, vozaču i homologacijskom broju. Klik na naziv otvara poimeničnu tablicu.
+U odjeljku **Statistika** odaberi **Hrvatski breveti**. Godišnji ACP-ovi izvještaji obuhvaćaju BRM od 200 do 1000 km u organizaciji Randonneurs Croatie od 2009. do 2025. U izdanju v4.4.2 prikazivali su se dosad obrađene objave. Rezultate možeš pretražiti po brevetu, vozaču i homologacijskom broju. Klik na naziv otvara poimeničnu tablicu.
 
 U granu `main` dodaj sadržaj paketa uz zadržavanje strukture mapa, uključujući `.github/workflows/hr-results.yml`. Prva provjera pokreće se pri dodavanju postupka u granu `main`. Može se pokrenuti i ručno kroz **Actions → Croatian brevet homologations → Run workflow**. Postupak sam stvara granu `hr-results` i osvježava datoteku `hr-results.json`. Potrebna su omogućena Actions i dozvola za pisanje u sadržaj repozitorija. Sljedeći su termini svakih šest sati. Na objavljenoj stranici u hrvatskoj statistici provjeri datum zadnje provjere.
 
@@ -66,3 +66,23 @@ Postupak svakih šest sati provjerava nove objave. U jednom prolazu čita do 18 
 U izdanju v4.4.2 otvori **Statistika → Hrvatski breveti → Poredak vozača**. Dvije zasebne ljestvice prikazuju vozače s najviše homologiranih kilometara i vozače s najviše završenih breveta. Godina, distanca i pretraga imena vrijede za obje ljestvice. Dodirni ime vozača za pregled njegovih homologacija i raspodjelu po distancama.
 
 Pregled je u testnoj fazi. U ukupnu kilometražu i broj završenih breveta ulaze samo hrvatski breveti iz evidencije Randonneurs Croatie.
+
+## Statistika u v4.4.2a
+
+U odjeljku **Statistika → Serije vozača** odaberi Super Randonneur ili RC12 i godinu završetka. Za RC12 možeš izabrati i završni mjesec. Otvori ime za popis vožnji i obrazac. Uključi **Prikaži i nepotpune serije** za pregled dionica ili mjeseci koji nedostaju. Obrazac RC12 možeš dopuniti i potom izvesti u Word. Za potpunu SR seriju možeš preuzeti zahtjev za medalju. Vozač pregledava i šalje zahtjev. RC zasebno objavljuje dodijeljena priznanja.
+
+Hrvatski poredak obuhvaća domaće završetke s javnim rezultatom. U starijim godinama pojedini zapisi imaju samo vrijeme vožnje. Za priznanja se koriste datumi i osobni brojevi homologacije. **RC u inozemstvu** prikazuje provjerene zapise iz godišnjih pregleda članova RC-a i rezultata organizatora. Pregled je djelomičan. PBP je zasebna vrsta breveta. Ostale ultra vožnje imaju zaseban zbroj. Domaći rezultati osvježavaju se kroz postojeći GitHub Actions postupak. Međunarodni pregled i popis dodijeljenih priznanja ovog izdanja ugrađene su snimke objavljenih rezultata.
+
+Za ažuriranje GitHub Pages raspakiraj ZIP i prenesi sadržaj mape **Randonneur_v4.4.2c** u korijen postojećeg repozitorija, zadržavajući isti raspored mapa. Verziju možeš provjeriti u Postavkama.
+
+U v4.4.2b odaberi **Preuzmi zahtjev (.docx)** za spremanje zahtjeva Super Randonneur. U podržanim preglednicima **Spremi kao…** omogućuje odabir mape. U ugrađenom pregledu možeš otvoriti isti zahtjev u zasebnoj kartici.
+
+## Hrvatska arhiva 2025. u v4.4.2c
+
+U prikazu **Statistika → Hrvatski breveti → Po brevetima** odaberi godinu. Uz ukupan broj završetaka sada je vidljivo koliko ih ima objavljen broj homologacije. Godina 2025. obuhvaća 51 hrvatski brevet i 1.334 pojedinačne homologacije, uključujući 24 s Flèche Croatie. Jurovčak je evidentiran 7. lipnja. Za BRM Zagreb Bonk uzet je datum iz objave i naziva službene tablice, 25. siječnja 2025.
+
+Za Flèche su provjereni pojedinačni brojevi i kilometri iz službenih rezultata ACP-a. U obrascu RC-a za Davorina Mancea stoji „Favorin”, a ACP uz broj HR-2025-1022 navodi Davorin. [Rezultati RC-a](https://randonneurscroatie.hr/fleche-2025-rezultati/) · [Godišnjak ACP-a](https://www.audax-club-parisien.com/wp-content/uploads/2026/07/Brochure-Resultats-Organisation-2025.pdf#page=30)
+
+[Izravni pregled 2025. nakon objave v4.4.2c](https://brm-kalendar.github.io/brm-kalendar-2027/?statistika=hr&godina=2025)
+
+U istom prikazu otvori **Godišnjaci Randonneurs Croatie**. Za svaku godinu od 2020. do 2025. dostupna su dva izvorna PDF-a, s vožnjama i kilometrima članova te s klupskim titulama, rekordima i statistikom. Godišnji zbrojevi članova uključuju i međunarodne vožnje.
