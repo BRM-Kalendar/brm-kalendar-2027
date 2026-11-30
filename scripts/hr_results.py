@@ -13,7 +13,7 @@ from playwright.sync_api import sync_playwright
 
 HOME = 'https://randonneurscroatie.hr'
 CATEGORY = HOME + '/kategorija/homologacije/'
-START = '2026-01-01'
+START = '2024-01-01'
 LIMIT = 18
 HOSTS = {'randonneurscroatie.hr', 'www.randonneurscroatie.hr'}
 
@@ -147,7 +147,7 @@ def parse_tables(tables, post):
                     continue
                 if not name or not re.fullmatch(r'(?=.*\d)[A-Za-z0-9./_-]{1,45}',hom):
                     raise ValueError('Incomplete homologation row')
-                when = date_value(get('date')) if cols['date'] >= 0 else post['date']
+                when = date_value(get('date')) if cols['date'] >= 0 else (post['date'] if post['date'] >= '2026-01-01' else '')
                 if not when or not date_value(when):
                     raise ValueError('Missing event date')
                 if when < START:
