@@ -55,7 +55,7 @@ function hrRiderResults(rider) {
   const distances=new Map();
   const rows=rider.rides.map(({event,result})=>{
     distances.set(result.km,1+(distances.get(result.km)||0));
-    return [esc(fullDate(event.date)),link(event.url,event.title),fmt(result.km),esc(result.time||'—'),esc(result.hom)];
+    return [esc(fullDate(event.date)),link(event.url,event.title),fmt(result.km),esc(result.time||'—'),esc(result.hom||'—')];
   });
   const breakdown=[...distances].sort((a,b)=>a[0]-b[0]).map(([km,n])=>fmt(n)+' × '+fmt(km)+' km').join(' · ');
   return '<div class="hr-rider-log"><b>'+esc(rider.name)+'</b><p>'+breakdown+'</p>'+

@@ -1,5 +1,5 @@
 /* Public results are independent of the rider's private log. */
-const hrStats = {scope:'personal', view:'events', year:'', query:'', event:'', feed:null, loading:false, tried:0, source:''};
+const hrStats = {scope:'personal', view:'events', year:null, query:'', event:'', feed:null, loading:false, tried:0, source:''};
 const hrClasses = [200,300,400,600,1000];
 const hrCache = 'randonneur.public.hr-results.v1';
 
@@ -37,7 +37,7 @@ function hrMerge(base, incoming) {
   return {schema:1,checkedAt,posts:[...byUrl.values()]};
 }
 function hrRedraw() {
-  if (tab==='statistics' && hrStats.scope==='hr') renderStatistics();
+  if (tab==='statistics' && ['hr','series'].includes(hrStats.scope)) renderStatistics();
 }
 async function hrLoad(force=false) {
   if (hrStats.loading || (!force && Date.now()-hrStats.tried<300000)) return;
@@ -65,15 +65,15 @@ async function hrLoad(force=false) {
 }
 function hrSwitcher() {
   return '<div class="hr-switch" role="group" aria-label="'+esc(t('Pregled statistike','Statistics view'))+'">'+
-    [['personal',t('Osobna statistika','Personal statistics')],['hr',t('Hrvatski breveti','Croatian brevets')]].map(([key,label])=>
+    [['personal',t('Osobna statistika','Personal statistics')],['hr',t('Hrvatski breveti','Croatian brevets')],['abroad',t('RC u inozemstvu','RC abroad')],['series',t('Serije vozača','Rider series')]].map(([key,label])=>
       '<button type="button" data-hr-scope="'+key+'" aria-pressed="'+(hrStats.scope===key)+'">'+esc(label)+'</button>').join('')+'</div>';
 }
 function hrPublicEvents() {
   const seen=new Set(), events=[];
   const posts=[...(hrStats.feed?.posts||[])].sort((a,b)=>(b.verifiedAt||'').localeCompare(a.verifiedAt||'') || a.url.localeCompare(b.url));
-  for (const p of posts) for (const e of p.events) {
+  for (const p of [...posts,...RC_ARCHIVE]) for (const e of p.events) {
     const riders=e.riders.filter(r=>{
-      const key=JSON.stringify([e.kind,e.kind==='fleche'?e.date:r.km,r.hom,e.kind==='fleche'?r.name:'']);
+      const key=!r.hom?JSON.stringify([e.date,e.kind,e.place,r.km,r.name]):JSON.stringify([e.kind,e.kind==='fleche'?e.date:r.km,r.hom,e.kind==='fleche'?r.name:'']);
       if(seen.has(key))return false;
       seen.add(key);return true;
     });
@@ -108,18 +108,19 @@ function hrRecords(events) {
   const km=entries.reduce((a,e)=>a+e.visible.reduce((n,r)=>n+r.km,0),0);
   const data=entries.map(e=>{
     const open=e.key===hrStats.event || !!q;
-    const row=e.visible.map(r=>[esc(r.name),fmt(r.km),esc(r.time||'—'),esc(r.hom)]);
+    const row=e.visible.map(r=>[esc(r.name),fmt(r.km),esc(r.time||'—'),esc(r.hom||'—')]);
     return '<details class="hr-event" data-hr-event="'+esc(e.key)+'" '+(open?'open':'')+'><summary><b>'+esc(e.title)+'</b> <span>'+
-      esc(fullDate(e.date))+' · '+t('Homologacije','Homologations')+' ('+fmt(e.visible.length)+')'+'</span></summary>'+
+      esc(fullDate(e.date))+' · '+t('Završeci','Finishes')+' ('+fmt(e.visible.length)+')'+'</span></summary>'+
       '<p>'+link(e.url,t('Službeni rezultati','Official results'))+(e.pending?' · '+t('U tijeku je provjera izmjene.','Update awaiting verification.'):'')+'</p>'+
       hrTable([t('Vozač','Rider'),'km',t('Vrijeme','Time'),t('Homologacija','Homologation')],row)+'</details>';
   }).join('');
   return '<p class="muted" role="status">'+t('Prikazani breveti','Brevet entries shown')+' · '+fmt(entries.length)+' &nbsp; | &nbsp; '+
-    t('Homologacije','Homologations')+' · '+fmt(sum)+' &nbsp; | &nbsp; '+fmt(km)+' km</p>'+
+    t('Završeci','Finishes')+' · '+fmt(sum)+' &nbsp; | &nbsp; '+fmt(km)+' km</p>'+
     (data||'<p>'+t('Nema rezultata za ovaj odabir.','No results for this selection.')+'</p>');
 }
 function hrPage() {
   const events=hrPublicEvents(), feed=hrStats.feed, years=[...new Set(events.map(e=>e.date.slice(0,4)))].sort().reverse();
+  if(hrStats.year===null && feed && years.length)hrStats.year=years[0];
   const pending=(feed?.posts||[]).filter(p=>!p.events.length && (!hrStats.year || !p.date || p.date.startsWith(hrStats.year)));
   const source=hrStats.source==='seed'?t('Ugrađena evidencija hrvatskih breveta.','Bundled Croatian brevet results.'):
     hrStats.source==='cached'?t('Spremljena kopija objavljenih rezultata.','Saved copy of published results.'):'';
@@ -139,9 +140,9 @@ function hrPage() {
     return;
   }
   other.innerHTML=heading+hrHistory()+
-    '<div class="panel"><h3>'+t('Objavljene homologacije od 2026.','Published homologations from 2026')+'</h3>'+
+    '<div class="panel"><h3>'+t('Objavljeni rezultati po vozačima','Published rider results')+'</h3>'+
     '<p class="muted">'+esc(source)+(stamp?' '+t('Zadnja provjera objava','Publication list checked')+' · '+esc(stamp)+' (Zagreb).':'')+
-    ' '+t('Zbroj obuhvaća dosad učitane rezultate.','Totals cover the results loaded so far.')+'</p>'+
+    ' '+t('Zbroj obuhvaća dosad učitane rezultate. U starijoj arhivi crtica označava završetak s objavljenim vremenom bez broja homologacije.','Totals cover the results loaded so far. A dash in the older archive means a published finish time without a homologation number.')+'</p>'+
     '<div class="hr-filters">'+yearSelect+
     '<label>'+t('Brevet, vozač ili homologacija','Brevet, rider or homologation')+'<input type="search" id="hr-query" value="'+esc(hrStats.query)+'"></label>'+
     '<button type="button" id="hr-refresh" '+(hrStats.loading?'disabled':'')+'>'+t(hrStats.loading?'Učitavanje…':'Osvježi rezultate',hrStats.loading?'Loading…':'Refresh results')+'</button></div>'+
@@ -152,12 +153,15 @@ function hrPage() {
 function renderPublicStatistics() {
   const target=$('other');
   const searchInput=document.activeElement;
-  const searchId=['hr-query','hr-rank-search'].includes(searchInput?.id)?searchInput.id:'';
+  const searchId=['hr-query','hr-rank-search','series-search'].includes(searchInput?.id)?searchInput.id:'';
   const caret=searchId?[searchInput.selectionStart,searchInput.selectionEnd]:null;
   const historyOpen=!!target.querySelector('.hr-history[open]');
   if (hrStats.scope==='personal') renderPersonalStatistics();
+  else if(hrStats.scope==='series')seriesPage();
+  else if(hrStats.scope==='abroad')rcAbroadPage();
   else hrPage();
   target.insertAdjacentHTML('afterbegin',hrSwitcher());
+  if(hrStats.scope==='series')void hrLoad();
   if(hrStats.scope==='hr') {
     const history=target.querySelector('.hr-history');if(history)history.open=historyOpen;
     if(searchId && $(searchId)){

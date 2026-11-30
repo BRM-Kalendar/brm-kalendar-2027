@@ -1,0 +1,165 @@
+/* Award series are calculated from the published rides on each device. */
+const seriesState = {kind:'sr', year:'', ending:'', search:'', progress:false};
+const seriesDistances = [200, 300, 400, 600];
+const seriesRules = 'https://randonneurscroatie.hr/titule/';
+let visibleSeries = [];
+
+function seriesMonth(month, shift) {
+  const [y,m] = month.split('-').map(Number);
+  return new Date(Date.UTC(y,m-1+shift,1)).toISOString().slice(0,7);
+}
+function seriesLabel(month) {
+  return new Date(month+'-15T12:00:00Z').toLocaleDateString(t('hr-HR','en-GB'),{year:'numeric',month:'long'});
+}
+function seriesSlots(kind, period) {
+  return kind==='sr' ? seriesDistances : Array.from({length:12},(_,i)=>seriesMonth(period,i-11));
+}
+function seriesCandidates(events, kind, yr, end, asOf) {
+  const riders = new Map(), periods = [];
+  if(kind==='sr') periods.push(yr);
+  else for(let i=1;i<=12;i++) {
+    const m=yr+'-'+String(i).padStart(2,'0');
+    if(m>='2024-12' && m<=asOf.slice(0,7) && (!end||end===m)) periods.push(m);
+  }
+  for(const e of events) {
+    if(!['brm','lrm'].includes(e.kind)||e.date>asOf) continue;
+    const month=(e.originalDate||e.date).slice(0,7);
+    for(const r of e.riders) {
+      if(!r.hom||r.km<200) continue;
+      const slot=kind==='sr'?r.km:month;
+      if(kind==='sr' && (e.kind!=='brm'||!seriesDistances.includes(slot)||!e.date.startsWith(yr)))continue;
+      if(kind==='rc12' && (!periods.length||slot<seriesMonth(periods[0],-11)||slot>periods.at(-1)))continue;
+      const raw=r.name.normalize('NFC').trim().replace(/\s+/g,' '), name=hrNameSpellings.get(raw.toLocaleLowerCase('hr'))||raw;
+      const key=name.toLocaleLowerCase('hr');
+      if(!riders.has(key)) riders.set(key,{name,slots:new Map()});
+      const rider=riders.get(key), prior=rider.slots.get(slot);
+      if(!prior||e.date<prior.event.date) rider.slots.set(slot,{event:e,result:r});
+    }
+  }
+  const out=[];
+  for(const rider of riders.values()) {
+    let best;
+    for(const period of periods) {
+      const slots=seriesSlots(kind,period), rides=slots.map(s=>rider.slots.get(s)),count=rides.filter(Boolean).length;
+      if(!best||count>=best.count)best={name:rider.name,period,slots,rides,count,kind};
+    }
+    if(best?.count)out.push(best);
+  }
+  return out.sort((a,b)=>b.count-a.count || a.name.localeCompare(b.name,'hr'));
+}
+function seriesRideTable(series) {
+  return hrTable([t('Dionica / mjesec','Distance / month'),t('Start','Start'),t('Brevet','Brevet'),'km',t('Homologacija','Homologation')],series.slots.map((slot,i)=>{
+    const row=series.rides[i], label=series.kind==='sr'?slot+' km':seriesLabel(slot);
+    return row ? [esc(label),esc(fullDate(row.event.date)),link(row.event.url,row.event.title),fmt(row.result.km),esc(row.result.hom)] :
+      [esc(label),'—',t('Nedostaje homologacija','Missing homologation'),'—','—'];
+  }));
+}
+function seriesRenderList() {
+  const e=seriesState, kind=e.kind, clock=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Zagreb'});
+  const events=[...hrPublicEvents(),...rcAbroadAwardEvents()];
+  visibleSeries=seriesCandidates(events,kind,e.year,e.ending,clock);
+  const target=$('series-list'); if(!target)return;
+  const full=kind==='sr'?4:12, q=hrSearchText(e.search);
+  const count=visibleSeries.filter(s=>s.count===full).length;
+  const official=(RC_AWARDED[kind]||[]).filter(([yr,name])=>yr===e.year && hrSearchText(name).includes(q));
+  const awarded='<details class="panel"><summary>'+t('Priznanja koja je objavio RC','Awards published by RC')+' ('+fmt(official.length)+')</summary>'+
+    (official.length?'<p>'+official.map(([,name])=>esc(name)).sort((a,b)=>a.localeCompare(b,'hr')).join(' · ')+'</p>':'<p>'+t('U preuzetom popisu RC-a nema podudaranja za ovaj odabir.','No match in the downloaded RC list for this selection.')+'</p>')+
+    link(seriesRules,t('Službeni popis','Official list'))+'</details>';
+  target.innerHTML=awarded+'<p><b>'+fmt(count)+'</b> '+t('vozača s potpunom serijom u dostupnoj evidenciji.','riders with a complete series in the available records.')+'</p>'+
+    visibleSeries.map((s,i)=>{
+      if((!e.progress&&s.count<full)||!hrSearchText(s.name).includes(q))return '';
+      const interval=kind==='sr'?s.period:seriesLabel(s.slots[0])+' – '+seriesLabel(s.period);
+      const button=kind==='rc12'||s.count===full?'<button type="button" data-series-form="'+i+'">'+
+        (kind==='rc12'?t('Popuni obrazac RC12','Fill RC12 form'):t('Pripremi zahtjev za medalju','Prepare medal request'))+'</button>':'';
+      return '<details class="panel"><summary><strong>'+esc(s.name)+'</strong> · '+s.count+'/'+full+' · '+esc(interval)+'</summary>'+seriesRideTable(s)+button+'</details>';
+    }).join('')+(!visibleSeries.some(s=>(e.progress||s.count===full)&&hrSearchText(s.name).includes(q))?'<p>'+t('Nema serija za ovaj odabir.','No series match this selection.')+'</p>':'');
+}
+function seriesPage() {
+  const years=[...new Set([String(new Date().getFullYear()),...hrPublicEvents().map(e=>e.date.slice(0,4)),...rcAbroadAwardEvents().map(e=>e.date.slice(0,4))])].sort().reverse();
+  if(!years.includes(seriesState.year))seriesState.year=years[0]||String(new Date().getFullYear());
+  const e=seriesState;
+  const endings=Array.from({length:12},(_,i)=>e.year+'-'+String(i+1).padStart(2,'0'))
+    .filter(m=>m>='2024-12'&&m<=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Zagreb'}).slice(0,7));
+  $('other').innerHTML='<h2>'+t('Serije vozača','Rider series')+'</h2><p class="hr-scope-note">'+
+    t('Testna faza. Prikaz obuhvaća hrvatske homologacije i inozemne rezultate RC-a s potvrđenim datumom i brojem. Članstvo i dodjelu priznanja potvrđuje RC.','Test phase. Covers Croatian homologations and RC rides abroad with a verified date and number. RC confirms membership and awards.')+'</p>'+
+    '<div class="hr-filters"><label>'+t('Serija','Series')+'<select id="series-kind"><option value="sr">Super Randonneur (RC)</option><option value="rc12" '+(e.kind==='rc12'?'selected':'')+'>RC12</option></select></label>'+
+    '<label>'+t('Godina završetka','Ending year')+'<select id="series-year">'+years.map(y=>'<option '+(e.year===y?'selected':'')+'>'+y+'</option>').join('')+'</select></label>'+
+    (e.kind==='rc12'?'<label>'+t('Završni mjesec','Ending month')+'<select id="series-ending"><option value="">'+t('Najpotpunija serija u godini','Best series in year')+'</option>'+endings.map(m=>'<option value="'+m+'" '+(m===e.ending?'selected':'')+'>'+esc(seriesLabel(m))+'</option>').join('')+'</select></label>':'')+
+    '<label>'+t('Vozač','Rider')+'<input type="search" id="series-search" value="'+esc(e.search)+'"></label></div>'+
+    '<label><input type="checkbox" id="series-progress" '+(e.progress?'checked':'')+'> '+t('Prikaži i nepotpune serije','Include incomplete series')+'</label>'+
+    '<p class="muted">'+(e.kind==='sr'?t('Po jedan BRM od 200, 300, 400 i 600 km u kalendarskoj godini.','One BRM of 200, 300, 400 and 600 km in the calendar year.'):t('Jedan odabrani brevet mjesečno kroz 12 uzastopnih mjeseci, od siječnja 2024. Prihvaćeni permanent i prvotni datum odgođene vožnje možeš dopuniti u obrascu.','One selected ride per month for 12 consecutive months, starting January 2024 or later. An accepted permanent or the original date of a postponed ride can be entered in the form.'))+' '+link(seriesRules,t('Pravila RC-a','RC rules'))+'</p><div id="series-list"></div>';
+  seriesRenderList();
+  if(pendingSRRequest){
+    const match=visibleSeries.find(s=>s.kind==='sr' && s.period===pendingSRRequest.year && s.name===pendingSRRequest.name && s.count===4);
+    if(match){pendingSRRequest=null;openSRRequest(match);}
+  }
+}
+document.addEventListener('change',ev=>{
+  const id=ev.target.id,e=seriesState;
+  if(id==='series-kind')e.kind=ev.target.value;
+  else if(id==='series-year'){e.year=ev.target.value;e.ending='';}
+  else if(id==='series-ending')e.ending=ev.target.value;
+  else if(id==='series-progress'){e.progress=ev.target.checked;seriesRenderList();return;}
+  else return;
+  seriesPage();document.querySelector('#other').insertAdjacentHTML('afterbegin',hrSwitcher());
+});
+document.addEventListener('input',ev=>{if(ev.target.id==='series-search'){seriesState.search=ev.target.value;seriesRenderList();}});
+document.addEventListener('click',ev=>{
+  const button=ev.target.closest('[data-series-form]');if(!button)return;
+  const s=visibleSeries[Number(button.dataset.seriesForm)];if(!s)return;
+  if(s.kind==='rc12')window.openPublicRC12(s);else openSRRequest(s);
+});
+function openSRRequest(s) {
+  const dlg=document.createElement('dialog');dlg.className='rc12-dialog';
+  const rides=s.rides.map(({event,result})=>[result.km+' km',fullDate(event.date),event.title,result.hom]);
+  const canChooseFile=window.self===window.top && typeof window.showSaveFilePicker==='function';
+  dlg.innerHTML='<form><div class="rc12-head"><h2>'+t('Zahtjev za medalju Super Randonneur','Super Randonneur medal request')+'</h2></div><p>'+t('RC prima zahtjeve e-poštom do 1. prosinca tekuće godine. Pregledaj podatke i preuzmi nacrt za slanje.','RC accepts medal requests by email by 1 December of the current year. Review the data and download the draft.')+'</p><label>'+t('Ime i prezime','Rider name')+'<input name="rider" required value="'+esc(s.name)+'"></label>'+seriesRideTable(s)+'<div class="rc12-actions"><a data-download class="sr-download" download>'+t('Preuzmi zahtjev (.docx)','Download request (.docx)')+'</a>'+(canChooseFile?'<button type="button" data-save>'+t('Spremi kao…','Save as…')+'</button>':'')+'<button type="button" data-close>'+t('Zatvori','Close')+'</button></div><p role="status"></p></form>';
+  document.body.appendChild(dlg);dlg.querySelector('[data-close]').onclick=()=>dlg.close();
+  const form=dlg.querySelector('form'), nameInput=form.elements.rider, download=form.querySelector('[data-download]');
+  const status=form.querySelector('[role=status]'), saveButton=form.querySelector('[data-save]');
+  let objectUrl='', file=null, filename='';
+  function prepare(){
+    if(objectUrl)URL.revokeObjectURL(objectUrl);
+    objectUrl='';file=null;download.removeAttribute('href');download.setAttribute('aria-disabled','true');
+    status.textContent='';if(saveButton)saveButton.disabled=true;
+    const name=nameInput.value.trim();if(!name)return;
+    try{
+      file=window.makeSRDocument(name,s.period,rides);
+      filename='Super-Randonneur-'+s.period+'-'+name.replace(/[^\p{L}\p{N}-]+/gu,'-')+'.docx';
+      objectUrl=URL.createObjectURL(file);download.href=objectUrl;download.download=filename;
+      download.removeAttribute('aria-disabled');if(saveButton)saveButton.disabled=false;
+    }catch{status.textContent=t('Izrada Word datoteke nije uspjela. Ponovno otvori zahtjev.','The Word file could not be created. Reopen the request.');}
+  }
+  nameInput.addEventListener('input',prepare);
+  download.addEventListener('click',ev=>{
+    if(!file){ev.preventDefault();nameInput.focus();return;}
+    status.textContent=t('Provjeri preuzimanja u pregledniku. Datoteka se zove ','Check your browser downloads for ')+filename+'.';
+  });
+  form.addEventListener('submit',ev=>{ev.preventDefault();if(file)download.focus();});
+  if(saveButton)saveButton.addEventListener('click',async()=>{
+    if(!file)return;
+    const selected=file;saveButton.disabled=true;
+    try{
+      const handle=await window.showSaveFilePicker({suggestedName:filename,types:[{description:'Word (.docx)',accept:{'application/vnd.openxmlformats-officedocument.wordprocessingml.document':['.docx']}}]});
+      const stream=await handle.createWritable();await stream.write(selected);await stream.close();
+      status.textContent=t('Datoteka je spremljena. ','File saved. ')+handle.name;
+    }catch(error){
+      status.textContent=error.name==='AbortError'?t('Spremanje je otkazano.','Saving was cancelled.'):t('Spremanje nije uspjelo. Upotrijebi poveznicu Preuzmi zahtjev (.docx).','Saving was unsuccessful. Use Download request (.docx).');
+    }finally{saveButton.disabled=!file;}
+  });
+  if(window.self!==window.top){
+    const outside=document.createElement('a');outside.href=location.href.split('#')[0]+'#'+new URLSearchParams({sr:s.period,rider:s.name});
+    outside.target='_blank';outside.rel='noopener';outside.textContent=t('Otvori zahtjev u zasebnoj kartici','Open request in a separate tab');
+    form.querySelector('.rc12-actions').append(outside);
+  }
+  dlg.addEventListener('close',()=>{if(objectUrl)URL.revokeObjectURL(objectUrl);dlg.remove();},{once:true});
+  prepare();dlg.showModal();
+}
+let pendingSRRequest=null;
+function openSRFromLink(){
+  const params=new URLSearchParams(location.hash.slice(1)), year=params.get('sr'), name=params.get('rider');
+  if(!/^\d{4}$/.test(year||'')||!name)return;
+  tab='statistics';hrStats.scope='series';seriesState.kind='sr';seriesState.year=year;
+  pendingSRRequest={year,name};render();
+}
+window.addEventListener('load',openSRFromLink,{once:true});
