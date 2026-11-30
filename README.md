@@ -4,7 +4,7 @@ Regionalni i međunarodni kalendar breveta, osobno planiranje, evidencija rezult
 
 **[Otvori aplikaciju / Open the app](https://brm-kalendar.github.io/brm-kalendar-2027/)**
 
-Aktualna verzija aplikacije: **v4.2**. Robot za prijave: **v4.2**.
+Aktualna verzija aplikacije: **v4.4.2**. Robot za prijave: **v4.3**.
 
 Pričuvna aplikacija: [Netlify](https://brm-kalendar-2027-pro.netlify.app/).
 
@@ -13,6 +13,8 @@ Pričuvna aplikacija: [Netlify](https://brm-kalendar-2027-pro.netlify.app/).
 - Regionalni BRM/LRM kalendar: Hrvatska, Slovenija, Srbija, Bosna i Hercegovina, Sjeverna Makedonija, Mađarska i Austrija.
 - Međunarodni LRM kalendar, Paris–Brest–Paris, 1001 Miglia Italia i London–Edinburgh–London.
 - Pretraživanje, filtri, osnovna i detaljna karta startnih mjesta te osobni plan.
+- Novosti s brojem nepročitanih breveta, potvrđene otvorene prijave, rokovi prijava i obavijesti u Mojem planu.
+- Dijeljenje javnog breveta, dodavanje roka prijave u Google Calendar i .ics podsjetnik (dan prije). Verzija aplikacije u Postavkama.
 - Evidencija rezultata i homologacija, osobna statistika, uvoz i izvoz CSV-a te sigurnosne kopije u JSON formatu.
 - Praćenje SR, RC12, Randonneur 5000, Randonneur 10000, ECR, ISR i Challenge Lepertel te kvalifikacija za PBP.
 - Hrvatsko i englesko sučelje, svijetli i tamni prikaz, instalacija kao web-aplikacija (PWA) i pregled spremljene baze bez interneta.
@@ -26,8 +28,9 @@ Glavni izvori: [Audax Club Parisien (ACP)](https://www.audax-club-parisien.com/)
 | --- | --- | --- |
 | ACP daily calendar | Regionalni kalendar i promjene | Dnevno, oko 07:00 po zagrebačkom vremenu |
 | LRM worldwide and organiser links | Međunarodni LRM kalendar i prijavne poveznice | Svakih šest sati |
+| Croatian brevet homologations | Objavljeni rezultati hrvatskih breveta | Svakih šest sati (41. minuta UTC) |
 
-Termini stvarnog izvršavanja ovise o GitHub Actions. Oba robota mogu se pokrenuti i ručno. Uspješno izvršavanje ne znači da su svi vanjski izvori dostupni ili svi podaci potpuni.
+Termini stvarnog izvršavanja ovise o GitHub Actions. Svaki se postupak može pokrenuti i ručno. Uspješno izvršavanje ne znači da su svi vanjski izvori dostupni ili svi podaci potpuni.
 
 ## Podaci i privatnost
 
@@ -39,12 +42,27 @@ Prijavne poveznice, trase, termini i statusi mogu se promijeniti. Provjeri infor
 
 - Grana `main`, mapa `docs/`: javna aplikacija na GitHub Pagesu. Zadržati `docs/.nojekyll`.
 - `scripts/sync.py` i `scripts/changes.py`: regionalna sinkronizacija i praćenje promjena.
-- `scripts/monitor.py`: međunarodni kalendar i praćenje prijava (v4.2).
+- `scripts/monitor.py`: međunarodni kalendar i praćenje prijava (v4.3).
+- `scripts/organizer_overrides.json`: potvrđeni ispravci; `python scripts/organizer_overrides.py` generira `docs/organizer-overrides.js`. Prvi zapis je Orašje (ID sačuvan).
 - Grana `calendar-data`: aktualne zajedničke datoteke `calendar.json`, `international.json` i `registrations.json`. Ne prepisivati ih starim pričuvnim kopijama.
 - Netlify: pričuvni hosting; nadogradnju objaviti nakon provjere glavnog izdanja.
 
-Testiranje v4.2: 30 lokalnih provjera sučelja i 23 provjere robota na testnim podacima. Nakon objave provjeriti stvarnu sinkronizaciju, prijave, PWA, izvanmrežni rad i analitiku. Nisu iscrpno testirane sve kombinacije priznanja. Dinamičko sučelje Srbije, ograničeni pristup Mađarskoj i 1001 Miglia te Facebook objave zahtijevaju dodatnu provjeru.
+Testiranje v4.3: 36 provjera sučelja u Chromiumu s izravno učitanim HTML-om i simuliranim bazama te 17 programskih provjera robota. Sačuvano svih 241 regionalnih identifikatora. Produkcijski deployment, roboti, dijeljenje, stvarni PWA i Google Calendar uvoz te analitika zahtijevaju provjeru nakon objave.
 
 Izravni i zajednički prijavni obrasci vode se odvojeno. Neuspješno očitanje ne uklanja prethodnu prijavu; ona se označuje kao nepotvrđena. Prisutnost poveznice nije dokaz otvorene prijave. Kvalifikacijski rokovi budućih PBP izdanja unose se nakon službene objave.
 
 Geografska podloga: Natural Earth (public domain). Detaljna mrežna karta: Leaflet 1.9.4 i © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
+
+## Hrvatski breveti u v4.4
+
+U odjeljku **Statistika** odaberi **Hrvatski breveti**. Godišnji ACP-ovi izvještaji obuhvaćaju BRM od 200 do 1000 km u organizaciji Randonneurs Croatie od 2009. do 2025. Od 2026. prikazuju se dosad obrađene objave. Rezultate možeš pretražiti po brevetu, vozaču i homologacijskom broju. Klik na naziv otvara poimeničnu tablicu.
+
+U granu `main` dodaj sadržaj paketa uz zadržavanje strukture mapa, uključujući `.github/workflows/hr-results.yml`. Prva provjera pokreće se pri dodavanju postupka u granu `main`. Može se pokrenuti i ručno kroz **Actions → Croatian brevet homologations → Run workflow**. Postupak sam stvara granu `hr-results` i osvježava datoteku `hr-results.json`. Potrebna su omogućena Actions i dozvola za pisanje u sadržaj repozitorija. Sljedeći su termini svakih šest sati. Na objavljenoj stranici u hrvatskoj statistici provjeri datum zadnje provjere.
+
+Izdanje v4.4.1 sadrži 1.482 poimenične homologacije sa svih 44 održana hrvatska breveta do 30. studenoga 2026. U kalendaru je u tom razdoblju još osam otkazanih vožnji. Pretraga koristi zapise iz službenih tablica, uključujući homologacijske brojeve i objavljeno vrijeme vožnje. Kada se datum u kalendaru i tablici razlikuju, statistika prikazuje datum iz homologacije.
+
+Postupak svakih šest sati provjerava nove objave. U jednom prolazu čita do 18 novih ili izmijenjenih tablica, uključujući sve stranice dužih popisa. Nedostupnom izvoru pristupa ponovno pri sljedećim provjerama. Prikaz koristi ugrađene rezultate dok čeka novije podatke.
+
+U izdanju v4.4.2 otvori **Statistika → Hrvatski breveti → Poredak vozača**. Dvije zasebne ljestvice prikazuju vozače s najviše homologiranih kilometara i vozače s najviše završenih breveta. Godina, distanca i pretraga imena vrijede za obje ljestvice. Dodirni ime vozača za pregled njegovih homologacija i raspodjelu po distancama.
+
+Pregled je u testnoj fazi. U ukupnu kilometražu i broj završenih breveta ulaze samo hrvatski breveti iz evidencije Randonneurs Croatie.

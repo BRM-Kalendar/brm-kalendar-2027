@@ -1,0 +1,105 @@
+/* Ranked finishes from the public Croatian homologation tables. */
+const hrRank = {
+  distance:'', search:'',
+  boards:{km:{limit:5,rider:''}, count:{limit:5,rider:''}}
+};
+
+function hrResetBoards() {
+  for (const board of Object.values(hrRank.boards)) {
+    board.limit=5; board.rider='';
+  }
+}
+const hrNameSpellings = new Map([
+  ['sinisa babić','Siniša Babić'],
+  ['kresimir brleković','Krešimir Brleković']
+]);
+
+function hrRiderTotals(events, year, distance) {
+  const riders=new Map();
+  for (const event of events) {
+    if (year && event.date.slice(0,4)!==year) continue;
+    for (const result of event.riders) {
+      if (distance && result.km!==Number(distance)) continue;
+      const sourceName=result.name.normalize('NFC').trim().replace(/\s+/g,' ');
+      const name=hrNameSpellings.get(sourceName.toLocaleLowerCase('hr'))||sourceName;
+      const key=name.toLocaleLowerCase('hr');
+      if (!key) continue;
+      if (!riders.has(key)) riders.set(key,{key,name,km:0,count:0,rides:[]});
+      const rider=riders.get(key);
+      if (/[A-ZČĆĐŠŽ]{3}/u.test(rider.name) && !/[A-ZČĆĐŠŽ]{3}/u.test(name)) rider.name=name;
+      rider.km+=result.km;
+      rider.count++;
+      rider.rides.push({event,result});
+    }
+  }
+  return [...riders.values()];
+}
+
+function hrRankedRiders(totals, metric) {
+  const sorted=[...totals].sort((a,b)=>b[metric]-a[metric] || a.name.localeCompare(b.name,'hr'));
+  let rank=0;
+  return sorted.map((r,i)=>{
+    if (!i || r[metric]!==sorted[i-1][metric]) rank=i+1;
+    return {...r,rank};
+  });
+}
+
+function hrRankDistances(events, year) {
+  const values=new Set();
+  for (const event of events) if (!year || event.date.startsWith(year))
+    for (const rider of event.riders) values.add(rider.km);
+  return [...values].sort((a,b)=>a-b);
+}
+
+function hrRiderResults(rider) {
+  const distances=new Map();
+  const rows=rider.rides.map(({event,result})=>{
+    distances.set(result.km,1+(distances.get(result.km)||0));
+    return [esc(fullDate(event.date)),link(event.url,event.title),fmt(result.km),esc(result.time||'—'),esc(result.hom)];
+  });
+  const breakdown=[...distances].sort((a,b)=>a[0]-b[0]).map(([km,n])=>fmt(n)+' × '+fmt(km)+' km').join(' · ');
+  return '<div class="hr-rider-log"><b>'+esc(rider.name)+'</b><p>'+breakdown+'</p>'+
+    hrTable([t('Datum','Date'),t('Brevet','Brevet'),'km',t('Vrijeme','Time'),t('Homologacija','Homologation')],rows)+'</div>';
+}
+
+function hrRankBoard(totals, metric) {
+  const board=hrRank.boards[metric];
+  const ranked=hrRankedRiders(totals,metric);
+  const term=hrSearchText(hrRank.search);
+  const matches=term?ranked.filter(r=>hrSearchText(r.name).includes(term)):ranked;
+  const byKm=metric==='km';
+  const heading=byKm?t('Najviše kilometara','Most kilometres'):t('Najviše završenih breveta','Most brevet finishes');
+  const headingId='hr-board-'+metric;
+  const start='<section class="hr-board" aria-labelledby="'+headingId+'"><h4 id="'+headingId+'">'+heading+'</h4>';
+  if (!matches.length) return start+'<p role="status">'+t('Nema vozača za odabrane uvjete.','No riders match these filters.')+'</p></section>';
+  const last=matches[Math.min(board.limit,matches.length)-1][metric];
+  const shown=matches.filter(r=>r[metric]>=last);
+  const rows=shown.map(r=>{
+    const open=r.key===board.rider;
+    const name='<button class="hr-rider" type="button" data-hr-board="'+metric+'" data-hr-rider="'+esc(r.key)+'" aria-expanded="'+open+'">'+esc(r.name)+'</button>';
+    return '<tr><td>'+fmt(r.rank)+'.</td><td>'+name+'</td><td>'+fmt(r[metric])+'</td></tr>'+
+      (open?'<tr><td class="hr-rider-detail" colspan="3">'+hrRiderResults(r)+'</td></tr>':'');
+  }).join('');
+  return start+'<div class="hr-rank-table"><table><thead><tr><th scope="col">'+t('Mjesto','Rank')+'</th><th scope="col">'+
+    t('Vozač','Rider')+'</th><th scope="col">'+(byKm?'km':t('Breveti','Brevets'))+'</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
+    (shown.length<matches.length?'<button class="hr-more" type="button" data-hr-board="'+metric+'" data-hr-more="'+shown.length+'">'+t('Prikaži još vozača','Show more riders')+'</button>':'')+'</section>';
+}
+
+function hrRankRows(events) {
+  const totals=hrRiderTotals(events,hrStats.year,hrRank.distance);
+  return hrRankBoard(totals,'km')+hrRankBoard(totals,'count');
+}
+
+function hrRankPanel(events, yearSelect) {
+  const distances=hrRankDistances(events,hrStats.year);
+  if (hrRank.distance && !distances.includes(Number(hrRank.distance))) hrRank.distance='';
+  const distanceOpts=distances.map(k=>'<option value="'+k+'" '+(hrRank.distance===String(k)?'selected':'')+'>'+fmt(k)+' km</option>').join('');
+  return '<section class="panel hr-ranking"><h3>'+t('Poredak vozača','Rider standings')+'</h3>'+
+    '<div class="hr-rank-filters">'+yearSelect+
+    '<label>'+t('Distanca','Distance')+'<select id="hr-rank-distance"><option value="">'+t('Sve distance','All distances')+'</option>'+distanceOpts+'</select></label>'+
+    '<label>'+t('Pronađi vozača','Find a rider')+'<input type="search" id="hr-rank-search" value="'+esc(hrRank.search)+'"></label></div>'+
+    '<p class="muted">'+t('Kilometri se zbrajaju prema homologiranoj distanci. Vozači s jednakim rezultatom dijele mjesto. Odaberi ime za pregled vožnji.',
+      'Kilometres use homologated distances. Riders with equal results share a rank. Select a name to see the rides.')+'</p>'+
+    '<div id="hr-rank-results">'+(hrStats.feed?hrRankRows(events):'<p role="status">'+
+    t(hrStats.loading?'Učitavanje rezultata…':'Rezultati trenutačno nisu dostupni.',hrStats.loading?'Loading results…':'Results are unavailable.')+'</p>')+'</div></section>';
+}

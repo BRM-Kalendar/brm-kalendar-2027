@@ -1,0 +1,209 @@
+/* Public results are independent of the rider's private log. */
+const hrStats = {scope:'personal', view:'events', year:'', query:'', event:'', feed:null, loading:false, tried:0, source:''};
+const hrClasses = [200,300,400,600,1000];
+const hrCache = 'randonneur.public.hr-results.v1';
+
+function hrTrusted(url, hosts) {
+  try { const u=new URL(url);return u.protocol==='https:' && hosts.includes(u.hostname); } catch { return false; }
+}
+function hrValid(feed) {
+  const isoDay=s=>typeof s==='string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
+  return feed?.schema===1 && Array.isArray(feed.posts) && feed.posts.length>0 &&
+    feed.posts.every(p=>p && hrTrusted(p.url,['randonneurscroatie.hr','www.randonneurscroatie.hr']) &&
+      typeof p.title==='string' && Array.isArray(p.events) && p.events.every(e=>e &&
+        isoDay(e.date) && ['brm','lrm','fleche'].includes(e.kind) && Number.isInteger(e.km) &&
+        Array.isArray(e.riders) && e.riders.length>0 && e.riders.every(r=>r &&
+          typeof r.name==='string' && typeof r.hom==='string' && typeof r.time==='string' && Number.isInteger(r.km) && r.km>0)));
+}
+async function hrFetch(url) {
+  const r=await fetch(url,{cache:'no-cache',signal:AbortSignal.timeout(12000)});
+  if (!r.ok) throw Error('HTTP '+r.status);
+  const feed=await r.json();
+  if (!hrValid(feed)) throw Error('Invalid public results');
+  return feed;
+}
+function hrMerge(base, incoming) {
+  if (!hrValid(base)) return incoming;
+  const byUrl=new Map(base.posts.map(p=>[p.url,p]));
+  for (const post of incoming.posts) {
+    const previous=byUrl.get(post.url);
+    if (!previous || !previous.events.length ||
+        (post.events.length && Date.parse(post.verifiedAt||0)>=Date.parse(previous.verifiedAt||0))) {
+      byUrl.set(post.url,post);
+    }
+  }
+  const checkedAt=[base.checkedAt,incoming.checkedAt].filter(Boolean)
+    .sort((a,b)=>Date.parse(b)-Date.parse(a))[0]||null;
+  return {schema:1,checkedAt,posts:[...byUrl.values()]};
+}
+function hrRedraw() {
+  if (tab==='statistics' && hrStats.scope==='hr') renderStatistics();
+}
+async function hrLoad(force=false) {
+  if (hrStats.loading || (!force && Date.now()-hrStats.tried<300000)) return;
+  hrStats.loading=true; hrStats.tried=Date.now();
+  try {
+    if (!hrStats.feed) {
+      const previous=read(hrCache,null);
+      if (hrValid(previous)) { hrStats.feed=previous; hrStats.source='cached'; }
+      try {
+        const bundled=await hrFetch('hr-results-fallback.json');
+        hrStats.feed=hrMerge(bundled,hrStats.feed||bundled);
+        if (!previous || hrStats.feed.checkedAt===bundled.checkedAt) hrStats.source='seed';
+      } catch {}
+      hrRedraw();
+    }
+    const url=new URL(window.BRM_FEED_URL);
+    if (!url.pathname.endsWith('/calendar-data/calendar.json')) throw Error('Unknown feed location');
+    url.pathname=url.pathname.replace(/\/calendar-data\/calendar\.json$/,'/hr-results/hr-results.json');
+    const fresh=await hrFetch(url.href);
+    hrStats.feed=hrMerge(hrStats.feed,fresh);hrStats.source='live';
+    try {localStorage.setItem(hrCache,JSON.stringify(hrStats.feed));} catch {}
+  } catch {
+    if (hrStats.source==='live') hrStats.source='cached';
+  } finally {hrStats.loading=false;hrRedraw();}
+}
+function hrSwitcher() {
+  return '<div class="hr-switch" role="group" aria-label="'+esc(t('Pregled statistike','Statistics view'))+'">'+
+    [['personal',t('Osobna statistika','Personal statistics')],['hr',t('Hrvatski breveti','Croatian brevets')]].map(([key,label])=>
+      '<button type="button" data-hr-scope="'+key+'" aria-pressed="'+(hrStats.scope===key)+'">'+esc(label)+'</button>').join('')+'</div>';
+}
+function hrPublicEvents() {
+  const seen=new Set(), events=[];
+  const posts=[...(hrStats.feed?.posts||[])].sort((a,b)=>(b.verifiedAt||'').localeCompare(a.verifiedAt||'') || a.url.localeCompare(b.url));
+  for (const p of posts) for (const e of p.events) {
+    const riders=e.riders.filter(r=>{
+      const key=JSON.stringify([e.kind,e.kind==='fleche'?e.date:r.km,r.hom,e.kind==='fleche'?r.name:'']);
+      if(seen.has(key))return false;
+      seen.add(key);return true;
+    });
+    if(riders.length)events.push({...e,riders,title:p.title,url:p.url,key:JSON.stringify([p.url,e.date,e.kind,e.km,e.place]),pending:!!p.pending});
+  }
+  return events.sort((a,b)=>b.date.localeCompare(a.date)||a.title.localeCompare(b.title));
+}
+function hrTable(cols, rows) {
+  return '<div class="hr-table"><table><thead><tr>'+cols.map(s=>'<th scope="col">'+esc(s)+'</th>').join('')+
+    '</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(cell=>'<td>'+cell+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+}
+function hrHistory() {
+  const total=hrClasses.map((_,i)=>HR_ANNUAL.reduce((n,r)=>n+r.distances[i],0));
+  function row(label,distances) {
+    return [label,...distances.map(fmt),fmt(distances.reduce((a,b)=>a+b,0)),fmt(distances.reduce((n,v,i)=>n+v*hrClasses[i],0))];
+  }
+  const rows=[...HR_ANNUAL].reverse().map(r=>row(link(r.source,String(r.year)),r.distances));
+  rows.push(row('<b>'+t('Ukupno','Total')+'</b>',total));
+  return '<details class="panel hr-history"><summary><b>'+t('Godišnji pregled BRM 2009.–2025.','Annual BRM totals 2009–2025')+'</b></summary><p class="muted">'+
+    t('ACP-ova evidencija organizatora Randonneurs Croatie. Odaberi godinu za izvorni izvještaj.','ACP totals for organiser Randonneurs Croatie. Select a year for its original report.')+'</p>'+
+    hrTable([t('Godina','Year'),...hrClasses.map(k=>k+' km'),t('Završeci','Finishes'),'km'],rows)+'</details>';
+}
+function hrSearchText(s) { return norm(s).replace(/[^\p{L}\p{N}]+/gu,' ').trim(); }
+function hrRecords(events) {
+  const q=hrSearchText(hrStats.query);
+  const entries=events.filter(e=>!hrStats.year || e.date.startsWith(hrStats.year)).map(e=>{
+    const info=hrSearchText([e.title,e.place,e.date,fullDate(e.date),e.kind,e.km].join(' '));
+    const riders=(!q || info.includes(q))?e.riders:e.riders.filter(r=>hrSearchText(r.name+' '+r.hom).includes(q));
+    return {...e,visible:riders};
+  }).filter(e=>e.visible.length);
+  const sum=entries.reduce((a,e)=>a+e.visible.length,0);
+  const km=entries.reduce((a,e)=>a+e.visible.reduce((n,r)=>n+r.km,0),0);
+  const data=entries.map(e=>{
+    const open=e.key===hrStats.event || !!q;
+    const row=e.visible.map(r=>[esc(r.name),fmt(r.km),esc(r.time||'—'),esc(r.hom)]);
+    return '<details class="hr-event" data-hr-event="'+esc(e.key)+'" '+(open?'open':'')+'><summary><b>'+esc(e.title)+'</b> <span>'+
+      esc(fullDate(e.date))+' · '+t('Homologacije','Homologations')+' ('+fmt(e.visible.length)+')'+'</span></summary>'+
+      '<p>'+link(e.url,t('Službeni rezultati','Official results'))+(e.pending?' · '+t('U tijeku je provjera izmjene.','Update awaiting verification.'):'')+'</p>'+
+      hrTable([t('Vozač','Rider'),'km',t('Vrijeme','Time'),t('Homologacija','Homologation')],row)+'</details>';
+  }).join('');
+  return '<p class="muted" role="status">'+t('Prikazani breveti','Brevet entries shown')+' · '+fmt(entries.length)+' &nbsp; | &nbsp; '+
+    t('Homologacije','Homologations')+' · '+fmt(sum)+' &nbsp; | &nbsp; '+fmt(km)+' km</p>'+
+    (data||'<p>'+t('Nema rezultata za ovaj odabir.','No results for this selection.')+'</p>');
+}
+function hrPage() {
+  const events=hrPublicEvents(), feed=hrStats.feed, years=[...new Set(events.map(e=>e.date.slice(0,4)))].sort().reverse();
+  const pending=(feed?.posts||[]).filter(p=>!p.events.length && (!hrStats.year || !p.date || p.date.startsWith(hrStats.year)));
+  const source=hrStats.source==='seed'?t('Ugrađena evidencija hrvatskih breveta.','Bundled Croatian brevet results.'):
+    hrStats.source==='cached'?t('Spremljena kopija objavljenih rezultata.','Saved copy of published results.'):'';
+  const stamp=feed?.checkedAt && Number.isFinite(Date.parse(feed.checkedAt))?new Date(feed.checkedAt).toLocaleString(t('hr-HR','en-GB'),{timeZone:'Europe/Zagreb'}):'';
+  const other=$('other');
+  const yearSelect='<label>'+t('Godina','Year')+'<select id="hr-year"><option value="">'+t('Sve godine','All years')+'</option>'+
+    years.map(y=>'<option '+(hrStats.year===y?'selected':'')+'>'+y+'</option>').join('')+'</select></label>';
+  const viewButtons=[['events',t('Po brevetima','By brevet')],['riders',t('Poredak vozača','Rider standings')]];
+  const views='<div class="hr-views" role="group" aria-label="'+t('Prikaz hrvatskih rezultata','Croatian results view')+'">'+
+    viewButtons.map(([key,label])=>'<button type="button" data-hr-view="'+key+'" aria-pressed="'+(hrStats.view===key)+'">'+label+'</button>').join('')+'</div>';
+  const scopeNote='<aside class="hr-scope-note"><strong>'+t('Napomena','Note')+'</strong> '+
+    t('Pregled je u testnoj fazi. U ukupnu kilometražu i broj završenih breveta ubrajaju se samo hrvatski breveti iz evidencije Randonneurs Croatie.',
+      'This view is in testing. Total kilometres and finish counts include only Croatian brevets recorded by Randonneurs Croatie.')+'</aside>';
+  const heading='<h2>'+t('Hrvatski breveti','Croatian brevets')+'</h2>'+views+scopeNote;
+  if (hrStats.view==='riders') {
+    other.innerHTML=heading+hrRankPanel(events,yearSelect);
+    return;
+  }
+  other.innerHTML=heading+hrHistory()+
+    '<div class="panel"><h3>'+t('Objavljene homologacije od 2026.','Published homologations from 2026')+'</h3>'+
+    '<p class="muted">'+esc(source)+(stamp?' '+t('Zadnja provjera objava','Publication list checked')+' · '+esc(stamp)+' (Zagreb).':'')+
+    ' '+t('Zbroj obuhvaća dosad učitane rezultate.','Totals cover the results loaded so far.')+'</p>'+
+    '<div class="hr-filters">'+yearSelect+
+    '<label>'+t('Brevet, vozač ili homologacija','Brevet, rider or homologation')+'<input type="search" id="hr-query" value="'+esc(hrStats.query)+'"></label>'+
+    '<button type="button" id="hr-refresh" '+(hrStats.loading?'disabled':'')+'>'+t(hrStats.loading?'Učitavanje…':'Osvježi rezultate',hrStats.loading?'Loading…':'Refresh results')+'</button></div>'+
+    '<div id="hr-entries">'+(feed?hrRecords(events):'<p role="status">'+t(hrStats.loading?'Učitavanje rezultata…':'Rezultati trenutačno nisu dostupni.',hrStats.loading?'Loading results…':'Results are unavailable.')+'</p>')+'</div></div>'+
+    (pending.length?'<details class="panel"><summary>'+t('Objave koje čekaju obradu','Publications awaiting import')+' ('+pending.length+')</summary>'+
+    pending.map(p=>'<p>'+link(p.url,p.title)+'</p>').join('')+'</details>':'');
+}
+function renderPublicStatistics() {
+  const target=$('other');
+  const searchInput=document.activeElement;
+  const searchId=['hr-query','hr-rank-search'].includes(searchInput?.id)?searchInput.id:'';
+  const caret=searchId?[searchInput.selectionStart,searchInput.selectionEnd]:null;
+  const historyOpen=!!target.querySelector('.hr-history[open]');
+  if (hrStats.scope==='personal') renderPersonalStatistics();
+  else hrPage();
+  target.insertAdjacentHTML('afterbegin',hrSwitcher());
+  if(hrStats.scope==='hr') {
+    const history=target.querySelector('.hr-history');if(history)history.open=historyOpen;
+    if(searchId && $(searchId)){
+      $(searchId).focus({preventScroll:true});
+      $(searchId).setSelectionRange(...caret);
+    }
+    void hrLoad();
+  }
+}
+document.addEventListener('click',ev=>{
+  const b=ev.target.closest('button');
+  if(b?.dataset.hrScope){hrStats.scope=b.dataset.hrScope;renderStatistics();}
+  if(b?.dataset.hrView){
+    hrStats.view=b.dataset.hrView;
+    if(hrStats.view==='riders' && !hrStats.year) hrStats.year=hrPublicEvents()[0]?.date.slice(0,4)||'';
+    hrRedraw();
+    document.querySelector('[data-hr-view="'+hrStats.view+'"]')?.focus({preventScroll:true});
+  }
+  if(b?.dataset.hrRider){
+    const board=hrRank.boards[b.dataset.hrBoard];
+    board.rider=board.rider===b.dataset.hrRider?'':b.dataset.hrRider;
+    $('hr-rank-results').innerHTML=hrRankRows(hrPublicEvents());
+    document.querySelector('[data-hr-board="'+b.dataset.hrBoard+'"][data-hr-rider="'+CSS.escape(b.dataset.hrRider)+'"]')?.focus({preventScroll:true});
+  }
+  if(b?.dataset.hrMore){
+    hrRank.boards[b.dataset.hrBoard].limit=Number(b.dataset.hrMore)+20;
+    $('hr-rank-results').innerHTML=hrRankRows(hrPublicEvents());
+  }
+  if(b?.id==='hr-refresh'){void hrLoad(true);hrRedraw();}
+});
+document.addEventListener('change',ev=>{
+  if(ev.target.id==='hr-rank-distance'){
+    hrRank.distance=ev.target.value;hrResetBoards();
+    $('hr-rank-results').innerHTML=hrRankRows(hrPublicEvents());
+  }
+  if(ev.target.id==='hr-year'){hrStats.year=ev.target.value;hrStats.event='';hrResetBoards();hrRedraw();}
+});
+document.addEventListener('input',ev=>{
+  if(ev.target.id==='hr-rank-search'){
+    hrRank.search=ev.target.value;hrResetBoards();
+    $('hr-rank-results').innerHTML=hrRankRows(hrPublicEvents());
+  }
+  if(ev.target.id==='hr-query'){hrStats.query=ev.target.value;$('hr-entries').innerHTML=hrRecords(hrPublicEvents());}
+});
+document.addEventListener('toggle',ev=>{
+  if(ev.target.dataset?.hrEvent && ev.target.open && !hrStats.query)hrStats.event=ev.target.dataset.hrEvent;
+  if(ev.target.dataset?.hrEvent===hrStats.event && !ev.target.open)hrStats.event='';
+},true);
+

@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "season": "2027",
-  "checkedAt": "2026-11-28T19:56:19.591031+00:00",
+  "checkedAt": "2026-11-29T08:47:16.552545+00:00",
   "source": "ACP + existing organizer/LRM entries",
   "events": [
     {
@@ -40,7 +40,7 @@
     },
     {
       "c": "BA",
-      "t": "Samac",
+      "t": "Orašje",
       "p": "Zivkovic Jovan",
       "date": "2026-12-05",
       "k": 200,
@@ -48,9 +48,34 @@
       "type": "brm",
       "surface": "unknown",
       "clubName": "Randonneurs Srpska",
-      "page": "https://www.randonneurs-srpska-bih.com",
+      "page": "https://www.randonneurs-srpska-bih.com/najava-5-decembar-2026-ora%C5%A1je",
       "source": "ACP",
-      "clubWeb": "https://www.randonneurs-srpska-bih.com"
+      "clubWeb": "https://www.randonneurs-srpska-bih.com",
+      "detailSource": "https://www.randonneurs-srpska-bih.com/najava-5-decembar-2026-ora%C5%A1je",
+      "originalAcpTown": "Šamac",
+      "eventName": "Najduža noć",
+      "startLocation": "Pizzerija La Casa / bazeni, Orašje",
+      "regClose": "2026-12-03",
+      "regCloseTime": "23:59",
+      "regCloseTimezone": "Europe/Sarajevo",
+      "fee": "30 KM",
+      "registrationInfo": "https://www.randonneurs-srpska-bih.com/prijava-5-decembar-2026-ora%C5%A1je",
+      "actual": 210.1,
+      "elev": 1215,
+      "elevSource": "Randonneurs Srpska / BiH (Ride with GPS)",
+      "time": "14:00",
+      "timeLimit": "13:30",
+      "end": "2026-12-06T03:30",
+      "endDate": "2026-12-06",
+      "route": "https://ridewithgps.com/routes/57948405",
+      "routeKind": "direct",
+      "reg": "https://docs.google.com/forms/d/e/1FAIpQLSe7cUVl35PmGi5kMMrQTW6FvvuBv8-TMNpfrYoJAisULC8OBQ/viewform",
+      "regKind": "direct",
+      "regState": "link",
+      "regVerified": true,
+      "regVerifiedAt": "2026-11-29",
+      "regSource": "https://www.randonneurs-srpska-bih.com/prijava-5-decembar-2026-ora%C5%A1je",
+      "regVerificationSource": "manual: administrator confirmed embedded Google Forms link"
     },
     {
       "c": "RS",
@@ -3811,7 +3836,7 @@
   },
   "missingFromACP": [],
   "added": 0,
-  "lrmCheckedAt": "2026-11-28T19:56:21.031105+00:00",
+  "lrmCheckedAt": "2026-11-29T08:47:17.546090+00:00",
   "lrmReview": [],
   "lrmAdded": 0,
   "lrmStatus": "success",
@@ -3839,5 +3864,6 @@
       ]
     }
   ],
-  "organizerEnriched": 15
+  "organizerEnriched": 15,
+  "changes": {}
 }

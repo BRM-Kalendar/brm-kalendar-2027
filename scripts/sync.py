@@ -5,6 +5,7 @@ import argparse, collections, datetime as dt, hashlib, json, re, unicodedata
 from pathlib import Path
 from urllib.parse import urlparse, urljoin
 from playwright.sync_api import sync_playwright
+from organizer_overrides import apply as apply_override
 ACP='https://www.audax-club-parisien.com/en/our-organizations/brm-world/'
 COUNTRIES={'HR':['croatia','croatie','hrvatska'],'SI':['slovenia','slovenie','slovenija'],'RS':['serbia','serbie','srbija'],'BA':['bosnia and herzegovina','bosnia & herzegovina','bosnie herzegovine','bosnia-herzegovina','bosnia herzegovina','bosnia','bosna i hercegovina'],'MK':['north macedonia','macedonia','macedoine du nord','macedoine','macedonia north'],'HU':['hungary','hongrie','magyarorszag'],'AT':['austria','autriche','osterreich']}
 from zoneinfo import ZoneInfo
@@ -367,7 +368,7 @@ def supplement(out):
  # Exact event identity, not merely country/date. No inferred elevation.
  si='https://www.randonneurs.si/brevet-detail/?slug='
  bh='https://www.bhardultrarace.com/cp/about-bhard/'
- entries=[('BA','2026-12-05',200,'Orašje','Zivkovic Jovan',dict(t='Orašje',page=ORASJE_2026_PAGE,detailSource=ORASJE_2026_PAGE,originalAcpTown='Šamac',eventName='Najduža noć',startLocation='Pizzerija La Casa / bazeni, Orašje',regClose='2026-12-03',regCloseTime='23:59',regCloseTimezone='Europe/Sarajevo',fee='30 KM',registrationInfo='https://www.randonneurs-srpska-bih.com/prijava-5-decembar-2026-ora%C5%A1je',reg='https://docs.google.com/forms/d/e/1FAIpQLSe7cUVl35PmGi5kMMrQTW6FvvuBv8-TMNpfrYoJAisULC8OBQ/viewform',regKind='direct',regState='link',regVerified=True,regVerifiedAt='2026-11-29',regSource='https://www.randonneurs-srpska-bih.com/prijava-5-decembar-2026-ora%C5%A1je',regVerificationSource='manual: administrator confirmed embedded Google Forms link',actual=210.1,elev=1215,elevSource='Randonneurs Srpska / BiH (Ride with GPS)',time='14:00',timeLimit='13:30',end='2026-12-06T03:30',endDate='2026-12-06',route='https://ridewithgps.com/routes/57948405',routeKind='direct')),
+ entries=[
  ('SI','2026-12-19',200,'Nova Gorica','Andrej Zaman',dict(elev=1450,elevSource='Randonneurs Slovenija',actual=200.4,time='10:00',page=si+'nocna-za-najdaljso-noc-2026',route='https://ridewithgps.com/routes/57640457',routeKind='direct',reg='https://forms.gle/WzxmW57GJeiadDrw9',detailSource=si+'nocna-za-najdaljso-noc-2026')),
  ('SI','2027-01-02',200,'Nova Gorica','Andrej Zaman',dict(elev=1300,elevSource='Randonneurs Slovenija',actual=203.5,time='08:00',page=si+'novoletna-2027',detailSource='https://www.randonneurs.si/')),
  ('SI','2027-01-16',200,'Lucija','Matej Činkole',dict(time='08:00',page=si+'istra-200-2027',detailSource='https://www.randonneurs.si/')),
@@ -399,6 +400,8 @@ def supplement(out):
  exact=[x for x in candidates if x['date']==e['date'] and ('b hard' in norm(x['t']) or norm(x['p'])==norm(e['p']))]
  if len(exact)==1:exact[0].update({k:v for k,v in e.items() if k not in ('t','p','source')})
  else:out['organizerReview']=[{'reason':'B-HARD B-600 confirmed by organizer; reconcile ACP identity before adding','source':e,'existingIds':[x['id'] for x in candidates]}]
+ for x in out['events']:
+  before=dict(x);apply_override(x);count+=int(x!=before)
  out['organizerEnriched']=count
  return out
 

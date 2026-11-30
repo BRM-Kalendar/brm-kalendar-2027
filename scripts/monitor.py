@@ -7,12 +7,13 @@ from pathlib import Path
 from urllib.parse import urlparse,urljoin,urldefrag,parse_qs,unquote
 import requests,pycountry
 from bs4 import BeautifulSoup
+from organizer_overrides import correction, apply as apply_override
 ROOT=Path(__file__).parent
 LRM='https://www.randonneursmondiaux.org/59-Calendar.html?langue=EN'
 CSV='https://docs.google.com/spreadsheets/d/e/2PACX-1vRU8adejamxip0ue6pMMGgRjPDNrboJp6SWYlf_k7HmhLyXSjEIMqOetBS5MSiRHZ96r9K7nzgtU9uc/pub?gid=1480200001&single=true&output=csv'
 SOURCES={'HR':['https://randonneurscroatie.hr/kalendar/','https://randonneurscroatie.hr/'],'SI':['https://www.randonneurs.si/brevets/','https://www.randonneurs.si/'],'RS':['https://www.randonneurs-serbia.rs/'],'BA':['https://www.randonneurs-srpska-bih.com/kalendar','https://www.randonneurs-srpska-bih.com/','https://www.bhardultrarace.com/'],'MK':['https://web.facebook.com/RandonneursMacedonia'],'HU':['https://www.brmhungary.hu/rendezvenyek/','https://www.brmhungary.hu/'],'AT':['https://randonneurs-austria.at/'],'FR':['https://www.paris-brest-paris.org/en/','https://www.paris-brest-paris.org/en/registration/','https://www.paris-brest-paris.org/en/get-ready/'],'IT':['https://1001migliaitalia.it/1001-miglia-2028/'],'GB':['https://londonedinburghlondon.com/enter']}
 MAJOR=json.loads((ROOT/'major-events.json').read_text())
-REGION=set('HR SI RS BA MK HU AT'.split()); UA='BRMCalendarMonitor/4.2 (public event links only)'; S=requests.Session();S.headers['User-Agent']=UA
+REGION=set('HR SI RS BA MK HU AT'.split()); UA='BRMCalendarMonitor/4.3 (public event links only)'; S=requests.Session();S.headers['User-Agent']=UA
 now=lambda:dt.datetime.now(dt.timezone.utc).isoformat()
 def norm(x):return ' '.join(re.sub(r'[^a-z0-9]+',' ',''.join(c for c in unicodedata.normalize('NFKD',str(x).casefold()) if not unicodedata.combining(c))).split())
 def host(u):return (urlparse(u).hostname or '').removeprefix('www.')
@@ -298,6 +299,8 @@ def verified_reg(body,page,e):
  # enrichment. Confirm that the exact form URL is present on the official
  # event page; do not accept an unrelated existing URL or generic link.
  existing=e.get('reg','');candidates=set(registration_candidates(body,page))
+ x=correction(e)
+ if x:candidates.discard(x['fields'].get('registrationInfo'))
  for el in body.select('a[href],iframe[src]'):
   u=urldefrag(urljoin(page,el.get('href') or el.get('src') or ''))[0]
   if not safe(u):continue
@@ -319,7 +322,37 @@ def verified_reg(body,page,e):
  if len(candidates)>1:return 'ambiguous',None
  if not candidates:return 'missing',None
  r=next(iter(candidates))
- return ('open' if re.search(r'\b(?:prijave su otvorene|prijave otvorene|prijave so odprte|prijave odprte|registration (?:is )?open|entries (?:are )?open)\b',n) else 'link'),r
+ return ('open' if host(r) in {'forms.gle','docs.google.com','form.jotform.com','forms.office.com'} and re.search(r'\b(?:prijave su otvorene|prijave otvorene|prijave so odprte|prijave odprte|registration (?:is )?open|entries (?:are )?open)\b',n) else 'link'),r
+
+def form_identity(u):
+ p=urlparse(u); m=re.fullmatch(r'/forms/d/(?:e/)?([^/]+)/(?:viewform|formResponse)/?',p.path)
+ if host(u)=='docs.google.com' and m:return ('google',m[1])
+ return ('url',urldefrag(u)[0]) if safe(u) else None
+
+def follow_confirmed_registration(e,body,page,allowed):
+ """Only the exact confirmed organizer info page and exact embedded form.
+ Never infer openness from the presence of the form; no form submission.
+ """
+ x=correction(e)
+ if not x:return None
+ info=x['fields'].get('registrationInfo'); expected=x['registration'].get('reg')
+ if not info or not expected or host(info)!=host(page) or page_key(page)!=page_key(x['fields']['page']):return None
+ status,_=registration_state(body,page)
+ if status=='closed':return ('closed',None,info)
+ soup=fetch(info,allowed)
+ if soup is None:return ('unconfirmed',None,info)
+ b=event_body(soup); status,_=registration_state(b,info)
+ if status=='closed':return ('closed',None,info)
+ matches=set(); others=set()
+ for el in b.select('a[href],iframe[src]'):
+  u=urljoin(info,el.get('href') or el.get('src') or '')
+  if host(u) not in {'docs.google.com','forms.gle','form.jotform.com','forms.office.com'}:continue
+  if form_identity(u)==form_identity(expected):matches.add(u)
+  elif host(u)!='docs.google.com' or '/forms/' in urlparse(u).path:others.add(u)
+ if not matches or others:return ('unconfirmed',None,info)
+ n=norm(b.get_text(' ',strip=True))+' '+norm(body.get_text(' ',strip=True))
+ opened=bool(re.search(r'\b(?:prijave su otvorene|prijave otvorene|prijave so odprte|prijave odprte|registration (?:is )?open|entries (?:are )?open)\b',n))
+ return ('open' if opened else 'link',expected,info)
 
 def save_entry(old,page,stamp,status,r=None,kind=None):
  # checkedAt is an attempt; regVerifiedAt is evidence for the last positive match.
@@ -354,7 +387,10 @@ def slovenia_fields(body,page,e):
   except ValueError:return None,None
  for key,labels in [('regOpen',r'Odprtje prijav'),('regClose',r'Zaključek prijav'),('endDate',r'Zaključek(?!\s+prijav)')]:
   d,tm=labelled_date(labels)
-  if d:out[key]=d
+  if d:
+   out[key]=d
+   if key in ('regOpen','regClose') and tm:
+    out[key+'Time']=tm.zfill(5);out[key+'Timezone']='Europe/Ljubljana'
  d,tm=labelled_date(r'Štart')
  if d==e['date'] and tm:out['time']=tm
  m=re.search(r'Razdalja\s+(\d{2,5}(?:[.,]\d+)?)\s*km',txt,re.I)
@@ -429,7 +465,7 @@ def main():
  world['events']=merge_world(world,[])
  if not args.no_web:
   allowed={host(u) for urls in SOURCES.values() for u in urls}
-  today=dt.date.today();events=[e for e in calendar['events']+world['events'] if e['date']>=today.isoformat()]
+  today=dt.date.today();events=[apply_override(dict(e)) for e in calendar['events']+world['events'] if e['date']>=today.isoformat()]
   pages={};review=[];entries=reg['entries'];ann={x['id']:x for x in reg.get('events',[])}
   clean_prior(entries,events)
   roots={page_key(u) for urls in SOURCES.values() for u in urls};seen_keys={};known={};skipped=0;excluded=0;root_checks={}
@@ -496,6 +532,8 @@ def main():
     else:new=save_entry(old,u,stamp,'missing')
    else:
     status,r=verified_reg(body,u,e)
+    follow=follow_confirmed_registration(e,body,u,allowed)
+    if follow:status,r,reg_source=follow
     if c=='SI' and status in ('missing','ambiguous'):
      # Match an existing official form URL if it is the unique labelled registration link.
      exact=[]
@@ -506,6 +544,10 @@ def main():
     # B-HARD portal covers different event categories; a shared portal
     # does not qualify as a specific direct form.
     new=save_entry(old,u,stamp,status,r)
+    if follow:
+     new.update(regSource=reg_source,registrationInfo=reg_source)
+     for f in ('regClose','regCloseTime','regCloseTimezone'):
+      if e.get(f):new[f]=e[f]
     if c=='SI':new.update(slovenia_fields(soup,u,e))
     if r:confirmed.add(eid)
    entries[eid]=new;changed+=int(new.get('changedAt')==stamp and old.get('changedAt')!=stamp)
@@ -523,7 +565,7 @@ def main():
     entries[eid]=new;shared+=int(status=='link');changed+=int(new.get('changedAt')==stamp and old.get('changedAt')!=stamp)
   else:review.append({'page':AT_FORM,'reason':'shared form unavailable; previous data retained'})
   found=len(confirmed)
-  reg['events']=list(ann.values());reg.update(cursor=0,pageChecks=checks,byCountry=per_country,archiveSkipped=skipped,excludedPages=excluded,eligiblePages=len(pages),sourceChecks=root_checks,attemptedAt=stamp,status='success' if success else 'failed',review=review,scanned=success,changed=changed,found=found,shared=shared,matched=matched,attempted=len(batch)+1,monitorVersion='4.2');print('Organiser pages',success,'/',len(batch)+1,'direct links',found,'shared form events',shared,'matched pages',matched,'changes',changed,'review',len(review));print('Eligible pages',len(pages),'archive links skipped',skipped,'non-event links skipped',excluded,'by country',json.dumps(per_country,sort_keys=True));print('Source checks',json.dumps(root_checks,ensure_ascii=False))
+  reg['events']=list(ann.values());reg.update(cursor=0,pageChecks=checks,byCountry=per_country,archiveSkipped=skipped,excludedPages=excluded,eligiblePages=len(pages),sourceChecks=root_checks,attemptedAt=stamp,status='success' if success else 'failed',review=review,scanned=success,changed=changed,found=found,shared=shared,matched=matched,attempted=len(batch)+1,monitorVersion='4.3');print('Organiser pages',success,'/',len(batch)+1,'direct links',found,'shared form events',shared,'matched pages',matched,'changes',changed,'review',len(review));print('Eligible pages',len(pages),'archive links skipped',skipped,'non-event links skipped',excluded,'by country',json.dumps(per_country,sort_keys=True));print('Source checks',json.dumps(root_checks,ensure_ascii=False))
   if success:reg['checkedAt']=stamp
  for name,z in [('international.json',world),('registrations.json',reg)]: (d/name).write_text(json.dumps(z,ensure_ascii=False,indent=2)+'\n')
 if __name__=='__main__':main()
