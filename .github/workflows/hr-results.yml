@@ -1,0 +1,55 @@
+name: Croatian brevet homologations
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/hr-results.yml'
+      - 'scripts/hr_results.py'
+      - 'docs/hr-results-fallback.json'
+  workflow_dispatch:
+  schedule:
+    - cron: '41 */6 * * *'
+permissions:
+  contents: write
+concurrency:
+  group: croatian-brevet-homologations
+  cancel-in-progress: false
+jobs:
+  results:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install reader
+        run: |
+          pip install playwright==1.55.0
+          python -m playwright install --with-deps chromium
+      - name: Load latest published results or initialise from the bundled results
+        shell: bash
+        run: |
+          set -euo pipefail
+          branch=$(git ls-remote --heads origin refs/heads/hr-results)
+          if [[ -n "$branch" ]]; then
+            git fetch --no-tags origin refs/heads/hr-results
+            git worktree add --detach /tmp/results-feed FETCH_HEAD
+            cp /tmp/results-feed/hr-results.json /tmp/previous-results.json
+          else
+            git worktree add --detach /tmp/results-feed HEAD
+            git -C /tmp/results-feed switch --orphan hr-results
+            cp docs/hr-results-fallback.json /tmp/previous-results.json
+          fi
+      - name: Read the public homologations
+        run: python scripts/hr_results.py --input /tmp/previous-results.json --output /tmp/results-feed/hr-results.json
+      - name: Publish verified data
+        working-directory: /tmp/results-feed
+        run: |
+          git config user.name 'BRM results updater'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
+          git add hr-results.json
+          git diff --cached --quiet && exit 0
+          git commit -m 'Refresh Croatian brevet homologations'
+          git push origin HEAD:refs/heads/hr-results
+
