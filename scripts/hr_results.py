@@ -148,6 +148,11 @@ def parse_tables(tables, post):
                 if not name or not re.fullmatch(r'(?=.*\d)[A-Za-z0-9./_-]{1,45}',hom):
                     raise ValueError('Incomplete homologation row')
                 when = date_value(get('date')) if cols['date'] >= 0 else (post['date'] if post['date'] >= '2026-01-01' else '')
+                # The Bonk 2025 results sheet repeats the preceding year in its date
+                # column. The dated event and its 20250125 table filename agree.
+                if (post.get('url', '').rstrip('/').endswith('/brm-200-km-zagreb-bonk-2025')
+                        and when == '2024-01-25' and post.get('date') == '2025-01-25'):
+                    when = post['date']
                 if not when or not date_value(when):
                     raise ValueError('Missing event date')
                 if when < START:
