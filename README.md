@@ -4,9 +4,13 @@ Regionalni i međunarodni kalendar breveta, osobno planiranje, evidencija rezult
 
 **[Otvori aplikaciju / Open the app](https://brm-kalendar.github.io/brm-kalendar-2027/)**
 
-Aktualna verzija aplikacije: **v4.6c**. Robot za prijave: **v4.3**.
+Aktualna verzija aplikacije: **v4.6d**. Robot za prijave: **v4.3**.
 
 Pričuvna aplikacija: [Netlify](https://brm-kalendar-2027-pro.netlify.app/).
+
+## v4.6d – Zagrebački BONK 2024.
+
+U bazu su uvrštene sve 32 homologacije za BRM 200 Zagreb – BONK od 27. siječnja 2024. U tablici stoji 20. siječnja, a organizator je potvrdio start 27. siječnja u 8 sati. Uvoz usklađuje datum samo za tu vožnju. Mario Greč završio je za 10 h 26 min, uz homologacijski broj 924576. U pregledu svih godina ima 50 hrvatskih i jedan inozemni završetak. [Homologacije](https://randonneurscroatie.hr/zagreb-200-km-2024-homologacije/) · [Obavijest organizatora o startu](https://randonneurscroatie.hr/brm/200-km-zagreb-2024/)
 
 ## v4.6c – Inozemni završeci vozača iz Hrvatske
 
@@ -50,7 +54,7 @@ Kategorije su preuzete iz odvojenih poredaka u godišnjacima Randonneurs Croatie
 
 ## Sveukupni poredak u v4.5.1
 
-Puni paket objedinjuje v4.4.2b, dopune v4.4.2c i v4.4.2d, pregled vozača iz v4.5 i sveukupni poredak iz v4.5.1. Za izravnu nadogradnju s v4.4.2b prenesi sadržaj mape `Randonneur_v4.6c` u granu `main` postojećeg repozitorija. Uključi mapu `.github/workflows` i datoteku `docs/.nojekyll`. Objavljeni rezultati i kalendar osvježavaju se kroz postojeće podatkovne grane. Na istom uređaju, u istom pregledniku i na dosadašnjoj adresi aplikacija nastavlja koristiti postojeću osobnu evidenciju.
+Puni paket objedinjuje v4.4.2b, dopune v4.4.2c i v4.4.2d, pregled vozača iz v4.5 i sveukupni poredak iz v4.5.1. Za izravnu nadogradnju s v4.4.2b prenesi sadržaj mape `Randonneur_v4.6d` u granu `main` postojećeg repozitorija. Uključi mapu `.github/workflows` i datoteku `docs/.nojekyll`. Objavljeni rezultati i kalendar osvježavaju se kroz postojeće podatkovne grane. Na istom uređaju, u istom pregledniku i na dosadašnjoj adresi aplikacija nastavlja koristiti postojeću osobnu evidenciju.
 
 U izborniku **Statistika → Pregled po vozaču** početni je odabir **Sve godine**. Prvi poredak prikazuje mjesto, vozača, hrvatske i inozemne završetke te njihov zbroj. Vozači s jednakim zbrojem dijele mjesto. Ispod je zaseban poredak po kilometrima. Odaberi ime za pregled po godinama i popis evidentiranih vožnji s izvorima. Za jednu sezonu odaberi godinu. Međunarodna evidencija je djelomična.
 

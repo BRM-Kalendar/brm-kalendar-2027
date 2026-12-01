@@ -9,13 +9,14 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urlencode, urlsplit
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import Error as PlaywrightError, sync_playwright
 
 HOME = 'https://randonneurscroatie.hr'
 CATEGORY = HOME + '/kategorija/homologacije/'
 START = '2024-01-01'
 LIMIT = 18
 HOSTS = {'randonneurscroatie.hr', 'www.randonneurscroatie.hr'}
+BONK_2024 = HOME + '/zagreb-200-km-2024-homologacije/'
 
 
 def clean(value):
@@ -39,6 +40,8 @@ def event_kind(title):
 
 def date_value(s):
     value = clean(s).strip('.')
+    if re.fullmatch(r'\d{8}', value):
+        value = f'{value[:2]}.{value[2:4]}.{value[4:]}'
     for template in ('%Y-%m-%d', '%d.%m.%Y', '%d. %m. %Y', '%d/%m/%Y'):
         try:
             return datetime.strptime(value, template).date().isoformat()
@@ -171,6 +174,10 @@ def parse_tables(tables, post):
                 if kind == 'fleche' and cols['date'] < 0:
                     dates = {e['date'] for e in post.get('events', []) if e['kind'] == 'fleche'}
                     when = dates.pop() if len(dates) == 1 else ''
+                # The sheet retains 20 January. The organiser confirms the start
+                # on 27 January at https://randonneurscroatie.hr/brm/200-km-zagreb-2024/
+                if post.get('url', '').rstrip('/') == BONK_2024.rstrip('/') and when == '2024-01-20':
+                    when = '2024-01-27'
                 # The Bonk 2025 results sheet repeats the preceding year in its date
                 # column. The dated event and its 20250125 table filename agree.
                 if (post.get('url', '').rstrip('/').endswith('/brm-200-km-zagreb-bonk-2025')
@@ -266,6 +273,23 @@ def read_post(page, url, post):
     response = page.goto(url,wait_until='domcontentloaded',timeout=25000)
     if response and not response.ok:
         raise ValueError('Post HTTP ' + str(response.status))
+    # This historical widget serves an empty HTML table until its rows load.
+    # Read its public, unpaginated dataset before trying the rendered table.
+    if url.rstrip('/') == BONK_2024.rstrip('/') and page.locator('table#footable_357957').count():
+        params = dict(action='wp_ajax_ninja_tables_public_action', table_id='357957',
+                      target_action='get-all-data', default_sorting='old_first')
+        try:
+            data = page.request.get(HOME + '/wp-admin/admin-ajax.php', params=params, timeout=20000)
+            records = data.json() if data.ok and 'json' in data.headers.get('content-type', '') else []
+        except (PlaywrightError, ValueError):
+            records = []
+        if isinstance(records, list) and records:
+            keys = ('datumbreveta', 'lokacija', 'km', 'imeiprezime', 'vrijemevonje', 'homologacija')
+            header = ['Datum breveta', 'Lokacija', 'km', 'Ime i prezime', 'Vrijeme vožnje', 'Homologacija']
+            rows = [[record['value'][key] for key in keys] for record in records]
+            groups = parse_tables([dict(rows=[header, *rows], complete=True)], post)
+            if groups:
+                return groups
     page.locator('iframe[loading="lazy"]').evaluate_all('(els) => els.forEach(e => e.loading="eager")')
     for _ in range(10):
         tables = []
