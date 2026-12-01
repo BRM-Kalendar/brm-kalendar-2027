@@ -31,9 +31,15 @@ function seriesCandidates(events, kind, yr, end, asOf) {
       if(kind==='rc12' && (!periods.length||slot<seriesMonth(periods[0],-11)||slot>periods.at(-1)))continue;
       const raw=r.name.normalize('NFC').trim().replace(/\s+/g,' '), name=hrNameSpellings.get(raw.toLocaleLowerCase('hr'))||raw;
       const key=name.toLocaleLowerCase('hr');
-      if(!riders.has(key)) riders.set(key,{name,slots:new Map()});
+      if(!riders.has(key)) riders.set(key,{name,slots:new Map(),alternatives:kind==='sr'?new Map():null});
       const rider=riders.get(key), prior=rider.slots.get(slot);
-      if(!prior||e.date<prior.event.date) rider.slots.set(slot,{event:e,result:r});
+      const row={event:e,result:r};
+      if(kind==='sr'){
+        if(!rider.alternatives.has(slot)) rider.alternatives.set(slot,new Map());
+        const options=rider.alternatives.get(slot), hom=String(r.hom).trim();
+        if(!options.has(hom)||e.date<options.get(hom).event.date) options.set(hom,row);
+      }
+      if(!prior||e.date<prior.event.date) rider.slots.set(slot,row);
     }
   }
   const out=[];
@@ -41,7 +47,7 @@ function seriesCandidates(events, kind, yr, end, asOf) {
     let best;
     for(const period of periods) {
       const slots=seriesSlots(kind,period), rides=slots.map(s=>rider.slots.get(s)),count=rides.filter(Boolean).length;
-      if(!best||count>=best.count)best={name:rider.name,period,slots,rides,count,kind};
+      if(!best||count>=best.count)best={name:rider.name,period,slots,rides,count,kind,alternatives:rider.alternatives};
     }
     if(best?.count)out.push(best);
   }
@@ -110,30 +116,83 @@ document.addEventListener('click',ev=>{
   if(s.kind==='rc12')window.openPublicRC12(s);else openSRRequest(s);
 });
 function openSRRequest(s) {
-  const dlg=document.createElement('dialog');dlg.className='rc12-dialog';
-  const rides=s.rides.map(({event,result})=>[result.km+' km',fullDate(event.date),event.title,result.hom]);
-  const canChooseFile=window.self===window.top && typeof window.showSaveFilePicker==='function';
-  dlg.innerHTML='<form><div class="rc12-head"><h2>'+t('Zahtjev za medalju Super Randonneur','Super Randonneur medal request')+'</h2></div><p>'+t('RC prima zahtjeve e-poštom do 1. prosinca tekuće godine. Pregledaj podatke i preuzmi nacrt za slanje.','RC accepts medal requests by email by 1 December of the current year. Review the data and download the draft.')+'</p><label>'+t('Ime i prezime','Rider name')+'<input name="rider" required value="'+esc(s.name)+'"></label>'+seriesRideTable(s)+'<div class="rc12-actions"><a data-download class="sr-download" download>'+t('Preuzmi zahtjev (.docx)','Download request (.docx)')+'</a>'+(canChooseFile?'<button type="button" data-save>'+t('Spremi kao…','Save as…')+'</button>':'')+'<button type="button" data-close>'+t('Zatvori','Close')+'</button></div><p role="status"></p></form>';
-  document.body.appendChild(dlg);dlg.querySelector('[data-close]').onclick=()=>dlg.close();
-  const form=dlg.querySelector('form'), nameInput=form.elements.rider, download=form.querySelector('[data-download]');
-  const status=form.querySelector('[role=status]'), saveButton=form.querySelector('[data-save]');
-  let objectUrl='', file=null, filename='';
-  function prepare(){
-    if(objectUrl)URL.revokeObjectURL(objectUrl);
-    objectUrl='';file=null;download.removeAttribute('href');download.setAttribute('aria-disabled','true');
-    status.textContent='';if(saveButton)saveButton.disabled=true;
-    const name=nameInput.value.trim();if(!name)return;
-    try{
-      file=window.makeSRDocument(name,s.period,rides);
-      filename='Super-Randonneur-'+s.period+'-'+name.replace(/[^\p{L}\p{N}-]+/gu,'-')+'.docx';
-      objectUrl=URL.createObjectURL(file);download.href=objectUrl;download.download=filename;
-      download.removeAttribute('aria-disabled');if(saveButton)saveButton.disabled=false;
-    }catch{status.textContent=t('Izrada Word datoteke nije uspjela. Ponovno otvori zahtjev.','The Word file could not be created. Reopen the request.');}
+  if (s.kind !== 'sr' || s.count !== seriesDistances.length) return;
+  const dlg = document.createElement('dialog');
+  dlg.className = 'rc12-dialog';
+  dlg.setAttribute('aria-labelledby', 'sr-request-title');
+  const [first, ...last] = s.name.trim().split(/\s+/);
+  const canChooseFile = window.self === window.top && typeof window.showSaveFilePicker === 'function';
+  function field(key, label, value='', type='text', required=false) {
+    return '<label>'+label+'<input name="'+key+'" type="'+type+'" value="'+esc(value)+'"'+
+      (required?' required':'')+'></label>';
   }
-  nameInput.addEventListener('input',prepare);
+  const choices = seriesDistances.map(distance => [...s.alternatives.get(distance).values()]
+    .sort((a,b) => a.event.date.localeCompare(b.event.date)));
+  const pickers = choices.map((options,i) => {
+    const optionTags = options.map(({event,result},index) =>
+      '<option value="'+index+'">'+esc(fullDate(event.date)+' · '+event.title+' · '+result.hom)+'</option>');
+    return '<label>'+seriesDistances[i]+' km<select name="ride'+i+'">'+optionTags.join('')+'</select></label>';
+  });
+  dlg.innerHTML = '<form autocomplete="off"><div class="rc12-head"><h2 id="sr-request-title">'+
+    t('Zahtjev za medalju Super Randonneur','Super Randonneur medal request')+' · '+esc(s.period)+'</h2></div>'+
+    '<p>'+t('Odaberi po jednu vožnju za svaku duljinu. Osobne i klupske podatke možeš dopuniti i u Wordu.',
+    'Select one ride per distance. You can also complete your personal and club details in Word.')+'</p>'+
+    '<div class="rc12-grid">'+
+      field('first',t('Ime','Given name'),first,'text',true)+field('last',t('Prezime','Surname'),last.join(' '),'text',true)+
+      field('birth',t('Datum rođenja','Date of birth'),'','date')+field('address',t('Ulica i kućni broj','Street address'))+
+      field('postal',t('Poštanski broj','Postal code'))+field('city',t('Mjesto','City or town'))+
+      field('country',t('Država','Country'))+'</div>'+
+    '<fieldset class="rc12-month"><legend>'+t('Podaci o klubu','Club details')+'</legend>'+
+      '<button type="button" data-rc>'+t('Upiši Randonneurs Croatie','Use Randonneurs Croatie')+'</button>'+
+      '<div class="rc12-grid">'+field('club',t('Puni naziv kluba','Full club name'))+
+      field('department',t('Département kluba (ako je primjenjivo)','French club département (if applicable)'))+
+      field('code',t('ACP broj kluba','ACP club code'))+'</div></fieldset>'+
+    '<fieldset class="rc12-month"><legend>'+t('Homologacije','Homologations')+'</legend>'+
+      '<div class="sr-rides">'+pickers.join('')+'</div></fieldset>'+
+    '<div class="rc12-actions"><a data-download class="sr-download" download>'+t('Preuzmi zahtjev (.docx)','Download request (.docx)')+'</a>'+
+      (canChooseFile?'<button type="button" data-save>'+t('Spremi kao…','Save as…')+'</button>':'')+
+      '<button type="button" data-close>'+t('Zatvori','Close')+'</button></div><p role="status" aria-live="polite"></p></form>';
+  document.body.appendChild(dlg);
+  const form = dlg.querySelector('form'), inputs = form.elements;
+  const download = form.querySelector('[data-download]'), saveButton = form.querySelector('[data-save]');
+  const status = form.querySelector('[role=status]');
+  inputs.birth.max = new Date().toLocaleDateString('sv-SE', {timeZone:'Europe/Zagreb'});
+  let objectUrl='', file=null, filename='';
+  function prepare() {
+    if (objectUrl) URL.revokeObjectURL(objectUrl);
+    objectUrl=''; file=null;
+    download.removeAttribute('href');
+    download.setAttribute('aria-disabled','true');
+    if (saveButton) saveButton.disabled=true;
+    status.textContent='';
+    if (!inputs.first.value.trim() || !inputs.last.value.trim() || !inputs.birth.validity.valid) return;
+    try {
+      const applicant = {};
+      for (const key of ['first','last','birth','address','postal','city','country','club','department','code']) {
+        applicant[key]=inputs.namedItem(key).value.trim();
+      }
+      const selected=choices.map((options,i)=>options[Number(inputs.namedItem('ride'+i).value)]);
+      file=window.makeSRDocument(applicant,selected);
+      const rider=(applicant.first+' '+applicant.last).replace(/[^\p{L}\p{N}-]+/gu,'-');
+      filename='Super-Randonneur-'+s.period+'-'+rider+'.docx';
+      objectUrl=URL.createObjectURL(file);
+      download.href=objectUrl; download.download=filename;
+      download.removeAttribute('aria-disabled');
+      if (saveButton) saveButton.disabled=false;
+    } catch {
+      status.textContent=t('Izrada obrasca nije uspjela. Osvježi aplikaciju i ponovno otvori zahtjev.',
+        'Could not create the form. Refresh the app and reopen the request.');
+    }
+  }
+  form.querySelector('[data-rc]').onclick=()=>{
+    inputs.club.value='Randonneurs Croatie'; inputs.code.value='230000'; inputs.department.value='—'; prepare();
+  };
+  form.addEventListener('input',prepare);
+  form.addEventListener('change',prepare);
+  form.querySelector('[data-close]').onclick=()=>dlg.close();
   download.addEventListener('click',ev=>{
-    if(!file){ev.preventDefault();nameInput.focus();return;}
-    status.textContent=t('Provjeri preuzimanja u pregledniku. Datoteka se zove ','Check your browser downloads for ')+filename+'.';
+    if(!file){ev.preventDefault();form.reportValidity();return;}
+    status.textContent=t('Preuzeti obrazac: ','Downloaded form: ')+filename;
   });
   form.addEventListener('submit',ev=>{ev.preventDefault();if(file)download.focus();});
   if(saveButton)saveButton.addEventListener('click',async()=>{

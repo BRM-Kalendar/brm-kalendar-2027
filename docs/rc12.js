@@ -43,19 +43,26 @@ function crc32(b){let c=~0;for(let x of b){c^=x;for(let i=0;i<8;i++)c=(c>>>1)^((
 function zip(entries){let local=[],central=[],off=0,cdSize=0;for(let [name,data] of entries){let n=encoder.encode(name),crc=crc32(data),h=new Uint8Array(30),v=new DataView(h.buffer);v.setUint32(0,0x04034b50,true);v.setUint16(4,20,true);v.setUint16(6,0x800,true);v.setUint16(12,33,true);v.setUint32(14,crc,true);v.setUint32(18,data.length,true);v.setUint32(22,data.length,true);v.setUint16(26,n.length,true);let c=new Uint8Array(46),w=new DataView(c.buffer);w.setUint32(0,0x02014b50,true);w.setUint16(4,20,true);w.setUint16(6,20,true);w.setUint16(8,0x800,true);w.setUint16(14,33,true);w.setUint32(16,crc,true);w.setUint32(20,data.length,true);w.setUint32(24,data.length,true);w.setUint16(28,n.length,true);w.setUint32(42,off,true);local.push(h,n,data);central.push(c,n);off+=h.length+n.length+data.length;cdSize+=c.length+n.length}let end=new Uint8Array(22),e=new DataView(end.buffer);e.setUint32(0,0x06054b50,true);e.setUint16(8,entries.length,true);e.setUint16(10,entries.length,true);e.setUint32(12,cdSize,true);e.setUint32(16,off,true);return new Blob([...local,...central,end],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'})}
 function makeDocument(z){let vals={...profile,birth:fmt(profile.birth),submitted:fmt(profile.submitted)};months(start).forEach((m,i)=>{let r=rows[m];vals[i+'_date']=fmt(r.date);vals[i+'_km']=r.km+' km';vals[i+'_name']=r.name+(r.original&&r.original!==r.date?' (prvotno '+fmt(r.original)+')':'');vals[i+'_hom']=r.hom});let xml=decoder.decode(bytes(z['word/document.xml']));xml=xml.replace(/RC12TOKEN_(\w+)_END/g,(_,k)=>esc(String(vals[k]??'').replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'')));return zip(Object.entries(z).map(([n,b])=>[n,n==='word/document.xml'?encoder.encode(xml):bytes(b)]));}
 async function exportDoc(){let count=check(),msg=$('rc12_feedback');if(count!==12||!member||!confirmAll){msg.textContent='Za završni zahtjev popuni svih 12 mjeseci, potvrdi članstvo i homologirane vožnje.';return}if(['first','last','address','city','zip'].some(k=>!profile[k])||!dateOk(profile.birth)||profile.birth>today()||!dateOk(profile.submitted)||profile.submitted>today()||months(start).some(m=>rows[m].date>profile.submitted)){msg.textContent='Popuni osobne podatke i valjane datume rođenja i podnošenja (nakon svih vožnji).';return}try{let file=makeDocument(await template());let url=URL.createObjectURL(file),a=document.createElement('a');a.href=url;a.download='RC12-Zahtjev-'+start+'.docx';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);msg.textContent='Word zahtjev preuzet. Pregledaj ga i ručno priloži e-mailu na info@randonneurscroatie.hr.';store()}catch(e){msg.textContent='Izvoz nije uspio: '+e.message}}
-window.makeSRDocument=function(rider,year,rides){
-  const para=(text,opts='',after=0)=>'<w:p><w:pPr><w:spacing w:after="'+after+'"/></w:pPr><w:r>'+opts+'<w:t xml:space="preserve">'+esc(text)+'</w:t></w:r></w:p>';
-  const emphasis='<w:rPr><w:b/></w:rPr>';
-  const widths=[1200,1750,4020,1850];
-  const row=(values,header=false)=>'<w:tr>'+values.map((text,i)=>'<w:tc><w:tcPr><w:tcW w:w="'+widths[i]+'" w:type="dxa"/>'+(header?'<w:shd w:fill="E2EBF1"/>':'')+'</w:tcPr>'+para(text,header?emphasis:'')+'</w:tc>').join('')+'</w:tr>';
-  const table='<w:tbl><w:tblPr><w:tblW w:w="8820" w:type="dxa"/><w:tblBorders>'+['top','left','bottom','right','insideH','insideV'].map(k=>'<w:'+k+' w:val="single" w:sz="4" w:color="BCCBD4"/>').join('')+'</w:tblBorders><w:tblCellMar><w:top w:w="60" w:type="dxa"/><w:bottom w:w="60" w:type="dxa"/><w:left w:w="85" w:type="dxa"/><w:right w:w="85" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>'+widths.map(n=>'<w:gridCol w:w="'+n+'"/>').join('')+'</w:tblGrid>'+row(['Dionica','Datum starta','Brevet','Homologacija'],true)+rides.map(r=>row(r)).join('')+'</w:tbl>';
-  const documentXml='<?xml version="1.0" encoding="UTF-8"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+
-    para('Randonneurs Croatie','',140)+para('Zahtjev za medalju Super Randonneur – '+year,'<w:rPr><w:b/><w:sz w:val="32"/></w:rPr>',160)+
-    para('Molim dodjelu medalje Super Randonneur za '+year+'. godinu na temelju sljedećih homologiranih breveta.','',120)+para(rider,emphasis,120)+table+
-    '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440"/></w:sectPr></w:body></w:document>';
-  const contentTypes='<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>';
-  const rels='<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>';
-  return zip([['[Content_Types].xml',encoder.encode(contentTypes)],['_rels/.rels',encoder.encode(rels)],['word/document.xml',encoder.encode(documentXml)]]);
+window.makeSRDocument = function (applicant, rides) {
+  function frenchDate(iso) {
+    return iso ? iso.split('-').reverse().join('/') : '';
+  }
+  const fields = {...applicant, birth: frenchDate(applicant.birth)};
+  for (const {event, result} of rides) {
+    const distance = result.km;
+    fields['date' + distance] = frenchDate(event.date);
+    fields['title' + distance] = event.title;
+    fields['hom' + distance] = result.hom;
+  }
+  const empty = {birth:'…. / …. / ……..', address:'………………………………', postal:'…………',
+    city:'……………………', country:'………………', club:'…………………………', department:'……', code:'…………'};
+  const xml = decoder.decode(bytes(SR_TEMPLATE['word/document.xml'])).replace(/SRTOKEN_(\w+)_END/g, (_, key) => {
+    const value = String(fields[key] || empty[key] || '').replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]/g, '');
+    return esc(value.toLocaleUpperCase('hr'));
+  });
+  return zip(Object.entries(SR_TEMPLATE).map(([name, value]) => [
+    name, name === 'word/document.xml' ? encoder.encode(xml) : bytes(value)
+  ]));
 };
 window.initRC12=function(a){adapter=a;dlg=document.createElement('dialog');dlg.id='rc12_dialog';dlg.className='rc12-dialog';document.body.append(dlg);document.addEventListener('click',e=>{let b=e.target.closest('[data-rc12-open]');if(b){e.preventDefault();open()}});dlg.addEventListener('cancel',()=>readForm());dlg.addEventListener('close',()=>{if(privateSession){({rows,profile,start,member,confirmAll,persist}=privateSession);privateSession=null;publicRider=null;}});};
 })();

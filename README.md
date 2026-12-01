@@ -4,9 +4,13 @@ Regionalni i međunarodni kalendar breveta, osobno planiranje, evidencija rezult
 
 **[Otvori aplikaciju / Open the app](https://brm-kalendar.github.io/brm-kalendar-2027/)**
 
-Aktualna verzija aplikacije: **v4.6o**. Robot za prijave: **v4.3**.
+Aktualna verzija aplikacije: **v4.6p**. Robot za prijave: **v4.3**.
 
 Pričuvna aplikacija: [Netlify](https://brm-kalendar-2027-pro.netlify.app/).
+
+## v4.6p – Službeni obrazac ACP-a za Super Randonneur
+
+U **Statistika → Serije vozača** odaberi godinu i vozača s potpunom serijom. Gumb **Pripremi zahtjev za medalju** otvara francuski obrazac ACP-a. Za svaku duljinu preuzima se prva homologirana vožnja, a drugu možeš odabrati s popisa istog vozača u toj godini. Datumi i brojevi homologacija prate odabir. Upiši osobne i klupske podatke ili ih dopuni poslije u Wordu. Gumb **Upiši Randonneurs Croatie** popunjava klub i njegov ACP broj 230000. Osobni podaci koriste se samo u otvorenom obrascu i preuzetoj Word datoteci.
 
 ## v4.6o – Autorski znak u korisničkim uputama
 

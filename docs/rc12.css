@@ -3,3 +3,6 @@
 .rc12-dialog a.sr-download{display:inline-block;padding:9px 12px;border:1px solid #173b5e;border-radius:5px;background:#173b5e;color:#fff;font-weight:700;text-decoration:none}
 .rc12-dialog a.sr-download:focus-visible{outline:3px solid #4386ac;outline-offset:2px}
 .rc12-dialog a.sr-download[aria-disabled=true]{opacity:.55}
+
+.sr-rides{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(max-width:650px){.sr-rides{grid-template-columns:1fr}}
