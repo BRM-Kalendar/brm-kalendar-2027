@@ -4,9 +4,19 @@ Regionalni i međunarodni kalendar breveta, osobno planiranje, evidencija rezult
 
 **[Otvori aplikaciju / Open the app](https://brm-kalendar.github.io/brm-kalendar-2027/)**
 
-Aktualna verzija aplikacije: **v4.6m**. Robot za prijave: **v4.3**.
+Aktualna verzija aplikacije: **v4.6o**. Robot za prijave: **v4.3**.
 
 Pričuvna aplikacija: [Netlify](https://brm-kalendar-2027-pro.netlify.app/).
+
+## v4.6o – Autorski znak u korisničkim uputama
+
+U podnožju svake stranice korisničkih uputa nalazi se autorski znak bicikla.
+
+## v4.6n – Najave breveta u Srbiji
+
+Na kartici breveta poveznica **Najava i kontrole** otvara odgovarajuću najavu organizatora. Uz **Trasa** sada je dostupna i **Garmin trasa** kada ju organizator objavi. Prijava otvara obrazac za odabranu vožnju. Kalendar prikazuje vrijeme starta, kotizaciju i rok prema lokalnom vremenu. U paketu su najave za Icebreaker Brevet i Zimsku tepsiju.
+
+Postojeći robot za organizatore provjerava javni popis iz rubrike Najave svakih šest sati. Spaja ga s jedinstvenim zapisom u kalendaru prema datumu, nominalnoj kilometraži i mjestu starta. Pri privremenom prekidu zadržava zadnju uspješnu provjeru.
 
 ## v4.6m – Sveukupni broj breveta prema evidenciji RC-a
 
