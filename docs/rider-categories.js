@@ -144,5 +144,28 @@ const hrCategorySources = [
     "M": [
       "Nikola Prprović"
     ]
+  },
+  {
+    "source": "https://www.audax-club-parisien.com/palmares-du-paris-brest-paris/palmares-paris-brest-paris-randonneur-2015/",
+    "M": [
+      "Ivan Banović",
+      "Ivan Rogić",
+      "Mijo Tvrdojević"
+    ]
+  },
+  {
+    "source": "https://www.audax-club-parisien.com/palmares-du-paris-brest-paris/palmares-paris-brest-paris-randonneur-2019/",
+    "M": [
+      "Alen Katić",
+      "Matija Petrović",
+      "Milan Štrk",
+      "Mladen Tomljanović"
+    ]
+  },
+  {
+    "source": "https://rtsk.cc/race-results-of-race-through-slovakia-2026/",
+    "M": [
+      "Hrvoje Krpan"
+    ]
   }
 ];

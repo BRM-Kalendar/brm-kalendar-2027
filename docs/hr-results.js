@@ -37,6 +37,7 @@ function hrMerge(base, incoming) {
   return {schema:1,checkedAt,posts:[...byUrl.values()]};
 }
 function hrRedraw() {
+  if (tab==='awards' && seasonUsingPublic()) renderOther();
   if (tab==='statistics' && (['hr','series','combined'].includes(hrStats.scope) || (hrStats.scope==='personal' && personalSource()==='published'))) renderStatistics();
 }
 async function hrLoad(force=false) {
@@ -68,16 +69,33 @@ function hrSwitcher() {
     [['personal',t('Osobna statistika','Personal statistics')],['hr',t('Hrvatski breveti','Croatian brevets')],['abroad',t('RC u inozemstvu','RC abroad')],['combined',t('Pregled po vozaču · M/Ž','Rider overview · M/W')],['series',t('Serije vozača','Rider series')]].map(([key,label])=>
       '<button type="button" data-hr-scope="'+key+'" aria-pressed="'+(hrStats.scope===key)+'">'+esc(label)+'</button>').join('')+'</div>';
 }
+// Verified historical team sheets also supply team and ACP references absent from the live feed.
+const hrFlecheSheets = new Map(RC_ARCHIVE.flatMap(post=>post.events
+  .filter(event=>event.kind==='fleche')
+  .map(event=>[event.date,{
+    acpSource:event.acpSource,
+    riders:new Map(event.riders.map(rider=>[rider.hom,rider]))
+  }])));
 function hrPublicEvents() {
   const seen=new Set(), events=[];
   const posts=[...(hrStats.feed?.posts||[])].sort((a,b)=>(b.verifiedAt||'').localeCompare(a.verifiedAt||'') || a.url.localeCompare(b.url));
   for (const p of [...posts,...RC_ARCHIVE]) for (const e of p.events) {
-    const riders=e.riders.filter(r=>{
-      const key=!r.hom?JSON.stringify([e.date,e.kind,e.place,r.km,r.name]):JSON.stringify([e.kind,e.kind==='fleche'?e.date:r.km,r.hom,e.kind==='fleche'?r.name:'']);
+    const sheet=e.kind==='fleche' && hrFlecheSheets.get(e.date);
+    const entries=sheet?e.riders.map(row=>{
+      const proof=sheet.riders.get(row.hom);
+      if (!proof) return row;
+      const name=(row.hom==='HR-2025-1022' && row.name==='Favorin Mance')?'Davorin Mance':hrRiderName(row.name);
+      if (name.toLocaleLowerCase('hr')!==proof.name.toLocaleLowerCase('hr')) return row;
+      return {...proof,...row,name};
+    }):e.riders;
+    const riders=entries.filter(r=>{
+      const key=e.kind==='fleche'
+        ?JSON.stringify([e.kind,e.date,hrRiderName(r.name).toLocaleLowerCase('hr')])
+        :r.hom?JSON.stringify([e.kind,r.km,r.hom]):JSON.stringify([e.date,e.kind,e.place,r.km,r.name]);
       if(seen.has(key))return false;
       seen.add(key);return true;
     });
-    if(riders.length)events.push({...e,riders,title:p.title,url:p.url,key:JSON.stringify([p.url,e.date,e.kind,e.km,e.place]),pending:!!p.pending});
+    if(riders.length)events.push({...e,acpSource:e.acpSource || sheet?.acpSource,riders,title:p.title,url:p.url,key:JSON.stringify([p.url,e.date,e.kind,e.km,e.place]),pending:!!p.pending});
   }
   return events.sort((a,b)=>b.date.localeCompare(a.date)||a.title.localeCompare(b.title));
 }
@@ -86,15 +104,36 @@ function hrTable(cols, rows) {
     '</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(cell=>'<td>'+cell+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
 }
 function hrHistory() {
-  const total=hrClasses.map((_,i)=>HR_ANNUAL.reduce((n,r)=>n+r.distances[i],0));
-  function row(label,distances) {
-    return [label,...distances.map(fmt),fmt(distances.reduce((a,b)=>a+b,0)),fmt(distances.reduce((n,v,i)=>n+v*hrClasses[i],0))];
+  const flecheByYear = new Map();
+  for (const event of hrPublicEvents()) {
+    if (event.kind !== 'fleche') continue;
+    const year = Number(event.date.slice(0,4));
+    const total = flecheByYear.get(year) || {count:0, km:0};
+    for (const rider of event.riders) {
+      total.count++;
+      total.km += rider.km;
+    }
+    flecheByYear.set(year, total);
   }
-  const rows=[...HR_ANNUAL].reverse().map(r=>row(link(r.source,String(r.year)),r.distances));
-  rows.push(row('<b>'+t('Ukupno','Total')+'</b>',total));
-  return '<details class="panel hr-history"><summary><b>'+t('Godišnji pregled BRM 2009.–2025.','Annual BRM totals 2009–2025')+'</b></summary><p class="muted">'+
-    t('ACP-ova evidencija organizatora Randonneurs Croatie. Odaberi godinu za izvorni izvještaj.','ACP totals for organiser Randonneurs Croatie. Select a year for its original report.')+'</p>'+
-    hrTable([t('Godina','Year'),...hrClasses.map(k=>k+' km'),t('Završeci','Finishes'),'km'],rows)+'</details>';
+  const years = [...HR_ANNUAL].reverse();
+  function row(label, distances, fleche) {
+    const count = distances.reduce((n,value)=>n+value,0);
+    const km = distances.reduce((n,value,i)=>n+value*hrClasses[i],0);
+    return [label,...distances.map(fmt),fmt(fleche.count),fmt(count+fleche.count),fmt(km+fleche.km)];
+  }
+  const total = {distances:hrClasses.map(()=>0),count:0,km:0};
+  const rows = years.map(year=>{
+    const f = flecheByYear.get(year.year) || {count:0,km:0};
+    year.distances.forEach((v,i)=>total.distances[i]+=v);
+    total.count+=f.count;
+    total.km+=f.km;
+    return row(link(year.source,String(year.year)),year.distances,f);
+  });
+  rows.push(row('<b>'+t('Ukupno','Total')+'</b>',total.distances,total));
+  return '<details class="panel hr-history"><summary><b>'+t('Godišnji pregled BRM-a i domaćeg Flèchea 2009.–2025.','Annual BRM and domestic Flèche totals 2009–2025')+'</b></summary><p class="muted">'+
+    t('Stupci po udaljenosti prikazuju ACP-ove rezultate BRM-a. Stupac Flèche prikazuje poimenično evidentirane završetke u Hrvatskoj. Ukupni broj i kilometri uključuju po jedan završetak za svakog člana ekipe s potvrđenim rezultatom.',
+    'Distance columns show ACP BRM results. The Flèche column shows recorded individual finishes in Croatia. The totals include one finish per confirmed team rider and the corresponding distance.')+'</p>'+
+    hrTable([t('Godina','Year'),...hrClasses.map(k=>k+' km'),'Flèche',t('Ukupno završetaka','Total finishes'),'km'],rows)+'</details>';
 }
 function hrYearbooks() {
   const years=[2025,2024,2023,2022,2021,2020];
@@ -125,11 +164,12 @@ function hrRecords(events) {
   const km=entries.reduce((a,e)=>a+e.visible.reduce((n,r)=>n+r.km,0),0);
   const data=entries.map(e=>{
     const open=e.key===hrStats.event || !!q;
-    const row=e.visible.map(r=>[esc(r.name),fmt(r.km),esc(r.time||'—'),esc(r.hom||'—')]);
+    const includeTeam=e.kind==='fleche' && e.visible.some(r=>r.team);
+    const row=e.visible.map(r=>[esc(r.name),...(includeTeam?[esc(r.team||'—')]:[]),fmt(r.km),esc(r.time||'—'),esc(r.hom||'—')+(r.acpHom && e.acpSource?' · '+link(e.acpSource,'ACP '+r.acpHom):'')]);
     return '<details class="hr-event" data-hr-event="'+esc(e.key)+'" '+(open?'open':'')+'><summary><b>'+esc(e.title)+'</b> <span>'+
       esc(fullDate(e.date))+' · '+t('Završeci','Finishes')+' ('+fmt(e.visible.length)+')'+'</span></summary>'+
       '<p>'+link(e.url,t('Službeni rezultati','Official results'))+(e.pending?' · '+t('U tijeku je provjera izmjene.','Update awaiting verification.'):'')+'</p>'+
-      hrTable([t('Vozač','Rider'),'km',t('Vrijeme','Time'),t('Homologacija','Homologation')],row)+'</details>';
+      hrTable([t('Vozač','Rider'),...(includeTeam?[t('Ekipa','Team')]:[]),'km',t('Vrijeme','Time'),t('Homologacija','Homologation')],row)+'</details>';
   }).join('');
   return '<p class="muted" role="status">'+t('Prikazani breveti','Brevet entries shown')+' · '+fmt(entries.length)+' &nbsp; | &nbsp; '+
     t('Završeci','Finishes')+' · '+fmt(sum)+' &nbsp; | &nbsp; '+
@@ -252,6 +292,19 @@ document.addEventListener('DOMContentLoaded',()=>{
     render();
     return;
   }
+  if (!sharedEventId && params.get('statistika')==='inozemstvo') {
+    hrStats.scope='abroad';
+    rcForeign.year=/^\d{4}$/.test(year)?year:'';
+    const country=(params.get('drzava')||'').toUpperCase();
+    rcForeign.country=Object.hasOwn(rcCountryNames,country)?country:'';
+    const kind=params.get('vrsta');
+    rcForeign.kind=['brm','lrm','pbp','ultra'].includes(kind)?kind:'brevets';
+    rcForeign.membership='all';
+    rcForeign.rider=params.get('pojam')||'';
+    tab='statistics';
+    render();
+    return;
+  }
   const allRiders = params.get('statistika') === 'vozac' && (year === 'sve' || year === null);
   if (sharedEventId || (!allRiders && !/^\d{4}$/.test(year))) return;
   if (params.get('statistika')==='vozac') {
@@ -261,15 +314,6 @@ document.addEventListener('DOMContentLoaded',()=>{
     const category=(params.get('kategorija')||'').toUpperCase();
     hrCategory=['M','Z','Ž'].includes(category)?(category==='M'?'M':'Z'):'';
     riderView.key=hrRiderName(params.get('vozac')||'').toLocaleLowerCase('hr');
-    tab='statistics';
-    render();
-    return;
-  }
-  if (params.get('statistika')==='inozemstvo') {
-    hrStats.scope='abroad';
-    rcForeign.year=year;
-    rcForeign.membership='all';
-    rcForeign.rider=params.get('pojam')||'';
     tab='statistics';
     render();
     return;

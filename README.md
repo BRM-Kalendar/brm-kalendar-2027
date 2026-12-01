@@ -4,9 +4,31 @@ Regionalni i međunarodni kalendar breveta, osobno planiranje, evidencija rezult
 
 **[Otvori aplikaciju / Open the app](https://brm-kalendar.github.io/brm-kalendar-2027/)**
 
-Aktualna verzija aplikacije: **v4.5.1e**. Robot za prijave: **v4.3**.
+Aktualna verzija aplikacije: **v4.6c**. Robot za prijave: **v4.3**.
 
 Pričuvna aplikacija: [Netlify](https://brm-kalendar-2027-pro.netlify.app/).
+
+## v4.6c – Inozemni završeci vozača iz Hrvatske
+
+U **Statistika → RC u inozemstvu** odaberi državu starta, godinu i vrstu vožnje. **London–Edinburgh–London** (GB) ima tri hrvatske homologacije LRM 1400. **Race Through Slovakia** (SK) ima jedan potvrđeni hrvatski solo završetak na 650 km. **NorthCape4000** vodi se pod Italijom i ostalim ultra vožnjama. Uvršteno je sedam starijih završetaka uz već evidentiranu Ivanu Štukelj. Isti se prolazak kroz više zemalja broji samo jednom.
+
+Dopunjena je baza Paris–Brest–Paris i B-HARD. PBP obuhvaća četiri hrvatska završetka iz 2011., devet iz 2015., četrnaest iz 2019. i devetnaest iz 2023. U rezultatima B-HARD-a vrsta vožnje ovisi o homologaciji konkretne izvedbe. Svaki novi završetak ima izvor. Izvori koji potvrđuju državu vozača i izvori koji potvrđuju pripadnost klubu služe za odvojene provjere.
+
+Pregled arhiva obuhvaća dostupna izdanja od 2009. do 2026. Potpunost se razlikuje po organizatoru. U Poljskoj su dostupni nacionalni poreci 2022.–2026. i rezultati pojedinih starijih ultra vožnji. U Češkoj su pregledani 1000 Miles Adventure od 2011., dostupne brnske homologacije i Czechia 1200. Slovački registar BRM-a počinje 2020. U nacionalnim i klupskim arhivima bez države vozača mogu nedostajati hrvatski završeci. Međunarodna baza ručno se dopunjuje potvrđenim rezultatima.
+
+Za domaći Flèche svaki homologirani član dobiva jedan završetak i ostvarenu udaljenost svoje ekipe. U šest izdanja od 2020. do 2025. potvrđena su 174 pojedinačna završetka i 74.542 km. Za izdanje 2024. mogu se provjeriti RC i ACP broj uz isti rezultat. Za 2026. poimenična objava zasad nije potvrđena. U profilu vozača i PDF izvješću redak **Od toga Flèche u Hrvatskoj** pokazuje već uključeni dio ukupnog broja i kilometara. U godišnjem pregledu domaćih BRM-a i Flèchea zaseban stupac prikazuje pojedinačne Flèche završetke. U Poljskoj je uvršten BRM 200 Mińskie Agate Lenarske-Praljak. Njezino prebivalište je u Hrvatskoj, a sportska oznaka u izvornom rezultatu POL.
+
+## v4.6b – Korisničke upute
+
+Gumb **Upute** u gornjoj traci otvara korisnički priručnik na računalu i mobitelu. Priručnik je dostupan i nakon pripreme aplikacije za izvanmrežni rad.
+
+## v4.6 – Planiranje sezone
+
+U Kalendaru ili u odjeljku Međunarodni označi dva ili tri breveta i odaberi **Usporedi brevete**. Tablica prikazuje datum, mjesto starta, duljinu, objavljeni uspon, stanje i rok prijava.
+
+U **Priznanjima** otvori **Pronađi** uz nedostajuću SR duljinu, RC12 mjesec ili kvalifikaciju za odabrano izdanje PBP-a. Odabranu vožnju jednim klikom spremaš u **Moj plan**. Godišnji filtar plana obuhvaća popis, zbrojeve i izvoz. Planer može koristiti osobnu evidenciju ili datirane homologacije vozača odabranog pod **Osobna statistika**. Upute za hrvatski SR i RC12 donosi [Randonneurs Croatie](https://randonneurscroatie.hr/titule/), a kvalifikacijsko razdoblje određuje [pravilnik PBP-a](https://www.paris-brest-paris.org/en/rules-and-regulations-of-paris-brest-paris-randonneur/).
+
+U **Osobnoj statistici** dostupno je preuzimanje PDF izvješća za godinu ili sve godine. Oba izvora rezultata podržavaju PDF i CSV. PDF se izrađuje na uređaju. U korisničkim uputama poglavlja o kalendaru, priznanjima i osobnoj statistici uključuju planiranje sezone i izvoz izvješća.
 
 ## Osobna statistika u v4.5.1e
 
@@ -28,7 +50,7 @@ Kategorije su preuzete iz odvojenih poredaka u godišnjacima Randonneurs Croatie
 
 ## Sveukupni poredak u v4.5.1
 
-Puni paket objedinjuje v4.4.2b, dopune v4.4.2c i v4.4.2d, pregled vozača iz v4.5 i sveukupni poredak iz v4.5.1. Za izravnu nadogradnju s v4.4.2b prenesi sadržaj mape `Randonneur_v4.5.1e` u granu `main` postojećeg repozitorija. Uključi mapu `.github/workflows` i datoteku `docs/.nojekyll`. Objavljeni rezultati i kalendar osvježavaju se kroz postojeće podatkovne grane. Na istom uređaju, u istom pregledniku i na dosadašnjoj adresi aplikacija nastavlja koristiti postojeću osobnu evidenciju.
+Puni paket objedinjuje v4.4.2b, dopune v4.4.2c i v4.4.2d, pregled vozača iz v4.5 i sveukupni poredak iz v4.5.1. Za izravnu nadogradnju s v4.4.2b prenesi sadržaj mape `Randonneur_v4.6c` u granu `main` postojećeg repozitorija. Uključi mapu `.github/workflows` i datoteku `docs/.nojekyll`. Objavljeni rezultati i kalendar osvježavaju se kroz postojeće podatkovne grane. Na istom uređaju, u istom pregledniku i na dosadašnjoj adresi aplikacija nastavlja koristiti postojeću osobnu evidenciju.
 
 U izborniku **Statistika → Pregled po vozaču** početni je odabir **Sve godine**. Prvi poredak prikazuje mjesto, vozača, hrvatske i inozemne završetke te njihov zbroj. Vozači s jednakim zbrojem dijele mjesto. Ispod je zaseban poredak po kilometrima. Odaberi ime za pregled po godinama i popis evidentiranih vožnji s izvorima. Za jednu sezonu odaberi godinu. Međunarodna evidencija je djelomična.
 
@@ -76,7 +98,7 @@ Termini stvarnog izvršavanja ovise o GitHub Actions. Svaki se postupak može po
 
 Osobna evidencija čuva se lokalno u pregledniku. Prije brisanja podataka preglednika ili prelaska na drugi uređaj odnosno hosting izvezi sigurnosnu kopiju. Automatska sinkronizacija osobnih podataka između uređaja nije uvedena. Za statistiku posjećenosti glavne stranice koristi se Cloudflare Web Analytics ([privatnost](https://www.cloudflare.com/privacypolicy/)).
 
-Prijavne poveznice, trase, termini i statusi mogu se promijeniti. Provjeri informacije kod organizatora. Prikaz napretka prema priznanjima temelji se na osobnoj evidenciji i nije službena potvrda homologacije ili ispunjavanja uvjeta. Posebne uvjete ECR ciklusa 2027.–2030. treba provjeriti prema službenim pravilima.
+Prijavne poveznice, trase, termini i statusi mogu se promijeniti. Provjeri informacije kod organizatora. Prikaz napretka prema priznanjima koristi osobnu evidenciju. Za SR, RC12 i PBP možeš odabrati i datirane objavljene homologacije spremljenog vozača. Dodjelu potvrđuje nadležna organizacija. Posebne uvjete ECR ciklusa 2027.–2030. treba provjeriti prema službenim pravilima.
 
 ## Održavanje
 
@@ -113,7 +135,7 @@ U odjeljku **Statistika → Serije vozača** odaberi Super Randonneur ili RC12 i
 
 Hrvatski poredak obuhvaća domaće završetke s javnim rezultatom. U starijim godinama pojedini zapisi imaju samo vrijeme vožnje. Za priznanja se koriste datumi i osobni brojevi homologacije. **RC u inozemstvu** prikazuje provjerene zapise iz godišnjih pregleda članova RC-a i rezultata organizatora. Pregled je djelomičan. PBP je zasebna vrsta breveta. Ostale ultra vožnje imaju zaseban zbroj. Domaći rezultati osvježavaju se kroz postojeći GitHub Actions postupak. Međunarodni pregled i popis dodijeljenih priznanja ovog izdanja ugrađene su snimke objavljenih rezultata.
 
-Za ažuriranje GitHub Pages raspakiraj ZIP i prenesi sadržaj mape **Randonneur_v4.5.1e** u korijen postojećeg repozitorija, zadržavajući isti raspored mapa. Verziju možeš provjeriti u Postavkama.
+Za ažuriranje GitHub Pages raspakiraj ZIP i prenesi sadržaj mape **Randonneur_v4.6b** u korijen postojećeg repozitorija, zadržavajući isti raspored mapa. Verziju možeš provjeriti u Postavkama.
 
 U v4.4.2b odaberi **Preuzmi zahtjev (.docx)** za spremanje zahtjeva Super Randonneur. U podržanim preglednicima **Spremi kao…** omogućuje odabir mape. U ugrađenom pregledu možeš otvoriti isti zahtjev u zasebnoj kartici.
 

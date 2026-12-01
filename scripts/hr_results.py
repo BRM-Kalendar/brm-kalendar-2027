@@ -106,14 +106,34 @@ TABLES = """() => Array.from(document.querySelectorAll('table')).map(t => {
     const vals = api.rows({search:'none'}).nodes().toArray().map(r=>Array.from(r.cells,cellText));
     return {rows:[...rows(t.tHead||{}), ...vals], complete:vals.length===info.recordsTotal};
   }
-  return {rows:rows(t),complete:true};
+  if (!t.querySelector('td[rowspan], th[rowspan], td[colspan], th[colspan]')) {
+    return {rows:rows(t),complete:true};
+  }
+  // Croatian Flèche results often print the team and its distance only once.
+  const expanded = [];
+  for (const section of [t.tHead, ...t.tBodies, t.tFoot].filter(Boolean)) {
+    const grid = Array.from(section.rows, () => []);
+    Array.from(section.rows).forEach((row, i) => {
+      let col = 0;
+      for (const cell of row.cells) {
+        while (grid[i][col] !== undefined) col++;
+        const last = cell.rowSpan ? Math.min(i + cell.rowSpan, grid.length) : grid.length;
+        for (let at = i; at < last; at++) {
+          for (let offset = 0; offset < cell.colSpan; offset++) grid[at][col + offset] = cellText(cell);
+        }
+        col += cell.colSpan;
+      }
+    });
+    expanded.push(...grid);
+  }
+  return {rows:expanded, complete:true};
 })"""
 COLS = {'date': ('datum breveta', 'datum', 'date'), 'place': ('lokacija', 'mjesto', 'location', 'town'),
-        'km': ('km', 'distanca', 'distance', 'udaljenost', 'distance km'),
+        'km': ('km', 'distanca', 'distance', 'udaljenost', 'udaljenost km', 'prijavljena trasa km', 'ostvarena udaljenost km', 'distance km'),
         'first': ('ime', 'first name', 'prenom'), 'last': ('prezime', 'last name', 'surname', 'nom'),
         'name': ('ime i prezime', 'name', 'randonneur'), 'time': ('vrijeme voznje', 'vrijeme', 'time', 'elapsed time'),
         'hom': ('homologacija', 'homologacije', 'homologation', 'homologacijski broj', 'broj homologacije', 'homologation number'),
-        'country': ('organising country', 'drzava organizatora')}
+        'team': ('ekipa', 'team'), 'country': ('organising country', 'drzava organizatora')}
 
 
 def parse_tables(tables, post):
@@ -148,6 +168,9 @@ def parse_tables(tables, post):
                 if not name or not re.fullmatch(r'(?=.*\d)[A-Za-z0-9./_-]{1,45}',hom):
                     raise ValueError('Incomplete homologation row')
                 when = date_value(get('date')) if cols['date'] >= 0 else (post['date'] if post['date'] >= '2026-01-01' else '')
+                if kind == 'fleche' and cols['date'] < 0:
+                    dates = {e['date'] for e in post.get('events', []) if e['kind'] == 'fleche'}
+                    when = dates.pop() if len(dates) == 1 else ''
                 # The Bonk 2025 results sheet repeats the preceding year in its date
                 # column. The dated event and its 20250125 table filename agree.
                 if (post.get('url', '').rstrip('/').endswith('/brm-200-km-zagreb-bonk-2025')
@@ -170,6 +193,8 @@ def parse_tables(tables, post):
                 key = (when, kind, place, km if kind != 'fleche' else 0)
                 group = groups.setdefault(key, {})
                 rider = {'name':name, 'time':clock, 'hom':hom, 'km':km}
+                if kind == 'fleche' and get('team'):
+                    rider['team'] = get('team')
                 identity = (hom, name) if kind == 'fleche' else hom
                 if identity in group and group[identity] != rider:
                     raise ValueError('Conflicting homologation rows')

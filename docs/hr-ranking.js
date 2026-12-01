@@ -10,6 +10,7 @@ function hrResetBoards() {
   }
 }
 const hrNameSpellings = new Map([
+  ['aleksander poredos','Aleksander Poredoš'],
   ['sinisa babić','Siniša Babić'],
   ['kresimir brleković','Krešimir Brleković']
 ]);

@@ -1,0 +1,17 @@
+.season-pick{display:inline-flex;align-items:center;gap:.45rem;min-height:2.6rem;cursor:pointer}
+.season-pick input{width:1.05rem;height:1.05rem}
+#season-bar:not([hidden]){display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.6rem;position:sticky;z-index:5;bottom:0;padding:.65rem .8rem max(.65rem,env(safe-area-inset-bottom));background:var(--card,#fff);color:var(--text,#20354f);border-top:2px solid #16675c;box-shadow:0 -3px 14px #0002}
+.season-find{border:1px solid currentColor;border-radius:.4rem;padding:.32rem .55rem;margin:.25rem 0 .45rem;background:transparent;color:inherit;cursor:pointer}
+.monthtile .season-find{max-width:100%;font-size:.84rem;line-height:1.25}
+#season-dialog{width:min(52rem,95vw);max-height:88vh;overflow:auto;padding:1rem}
+.season-dialog-head,.season-options li{display:flex;align-items:center;justify-content:space-between;gap:.75rem}
+.season-dialog-head h2{margin:.25rem 0}
+.season-scroll{overflow-x:auto;margin-top:1rem}
+.season-table{border-collapse:collapse;min-width:100%}
+.season-table td,.season-table th{border-bottom:1px solid #8997a277;text-align:left;padding:.6rem;vertical-align:top;min-width:7rem}
+.season-table thead th{background:#20354f;color:white}
+.season-options{padding:0;list-style:none}
+.season-options li{padding:.55rem 0;border-bottom:1px solid #8997a277}
+.season-options button{flex-shrink:0}.season-options button:disabled{opacity:.7}
+body.dark #season-bar{background:#182735;color:#f3f5f7}
+@media(max-width:600px){#season-dialog{padding:.7rem}.season-dialog-head h2{font-size:1.2rem}.season-table td,.season-table th{padding:.35rem;min-width:5rem}.season-options li{align-items:flex-start}}

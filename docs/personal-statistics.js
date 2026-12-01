@@ -58,7 +58,7 @@ function publishedPersonalStats() {
   const report=year?riderSeason(index.events,RC_ABROAD,year).get(rider.key):rider;
   html+='<div class="hr-filters">'+field(t('Kalendarska godina','Calendar year'),
     sel('personal-stat-year',[['',t('Sve godine','All years')],...years.map(y=>[y,y])],year));
-  if (report) html+=btn('personal-report-csv',t('Izvezi objavljene rezultate CSV','Export published results CSV'));
+  if (report) html+=btn('personal-report-csv',t('Izvezi objavljene rezultate CSV','Export published results CSV'))+' '+seasonReportButton('published');
   html+='</div>';
   if (!report) return html+'<p role="status">'+t('Za odabranu godinu nema objavljenih vožnji.','No published rides for the selected year.')+'</p>';
   personalView.report={rider:report,year};
