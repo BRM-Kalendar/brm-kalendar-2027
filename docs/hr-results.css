@@ -67,3 +67,41 @@
 .personal-profile>.field{max-width:28rem}
 .personal-profile>button,.personal-matches button{min-height:44px;margin:.25rem .4rem .25rem 0}
 .personal-matches{margin-top:.5rem}
+
+/* The two collapsed rankings use separate tables inside details. */
+#abroad-list > .hr-table table { table-layout: fixed; }
+#abroad-list > .hr-table :is(th, td) {
+  padding: .5rem .4rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#abroad-list > .hr-table th:nth-child(1) { width: 21.3%; }
+#abroad-list > .hr-table th:nth-child(2) { width: 12.5%; }
+#abroad-list > .hr-table th:nth-child(3) { width: 10%; }
+#abroad-list > .hr-table th:nth-child(4) { width: 21%; }
+#abroad-list > .hr-table th:nth-child(5) { width: 5%; }
+#abroad-list > .hr-table th:nth-child(6) { width: 8%; }
+#abroad-list > .hr-table th:nth-child(7) { width: 11.5%; }
+.hr-cell-label { display: none; }
+
+@media (max-width: 860px) {
+  #abroad-list > .hr-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  #abroad-list > .hr-table :is(table, tbody) { display: block; }
+  #abroad-list > .hr-table tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .55rem 1rem;
+    padding-block: .8rem;
+    border-bottom: 1px solid var(--border);
+  }
+  #abroad-list > .hr-table td { min-width: 0; padding: 0; border: 0; }
+  #abroad-list > .hr-table td:is(:first-child, :nth-child(4)) { grid-column: 1 / -1; }
+  #abroad-list > .hr-table td:first-child { font-weight: 700; }
+  .hr-cell-label { display: block; color: var(--muted); font-size: .85em; font-weight: 600; }
+}

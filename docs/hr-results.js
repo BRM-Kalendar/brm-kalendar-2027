@@ -99,9 +99,14 @@ function hrPublicEvents() {
   }
   return events.sort((a,b)=>b.date.localeCompare(a.date)||a.title.localeCompare(b.title));
 }
-function hrTable(cols, rows) {
-  return '<div class="hr-table"><table><thead><tr>'+cols.map(s=>'<th scope="col">'+esc(s)+'</th>').join('')+
-    '</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(cell=>'<td>'+cell+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+function hrTable(cols, rows, {mobileLabels = false} = {}) {
+  const headers = cols.map(label => '<th scope="col">'+esc(label)+'</th>').join('');
+  const labels = cols.map(label => mobileLabels
+    ? '<span class="hr-cell-label" aria-hidden="true">'+esc(label)+'</span>'
+    : '');
+  const body = rows.map(row => '<tr>'+row.map((cell, index) =>
+    '<td>'+(labels[index] || '')+cell+'</td>').join('')+'</tr>').join('');
+  return '<div class="hr-table"><table><thead><tr>'+headers+'</tr></thead><tbody>'+body+'</tbody></table></div>';
 }
 function hrHistory() {
   const flecheByYear = new Map();

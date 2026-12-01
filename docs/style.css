@@ -11,15 +11,17 @@
 
 .nav .nav-guide{display:inline-block;background:transparent;color:var(--ink);font-weight:700;font-size:inherit;padding:10px 13px;border-radius:7px;text-decoration:none}.nav .nav-guide:hover,.nav .nav-guide:focus-visible{background:var(--soft);text-decoration:underline}@media(max-width:690px){.nav .nav-guide{font-size:12px;padding:8px 7px}}
 
-/* The author's bicycle closes the footer on each screen. */
+/* Keep the author’s mark centred under the privacy link at every screen size. */
 .author-signature {
-  grid-column: 1 / -1;
-  display: flex;
-  justify-content: flex-end;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  max-width: 100%;
 }
 .author-signature img {
   display: block;
-  width: 7rem;
+  width: 3.5rem;
   max-width: 100%;
   height: auto;
 }
@@ -27,9 +29,8 @@ body.dark .author-signature img {
   filter: drop-shadow(0 0 1px rgba(235, 244, 255, .9));
 }
 @media (max-width: 690px) {
-  .author-signature { justify-content: center; }
-  .author-signature img { width: 6rem; }
+  .author-signature img { width: 3rem; }
 }
 @media print {
-  .sync-footer .author-signature { display: none; }
+  .sync-footer .author-signature img { display: none; }
 }
