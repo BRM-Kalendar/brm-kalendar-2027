@@ -9,3 +9,438 @@ RC_ARCHIVE.push({
     riders: [{name: 'Siniša Babić', km: 200, hom: '', time: ''}]
   }]
 });
+
+RC_ARCHIVE.push({
+  "url": "https://randonneurscroatie.hr/brm-200-km-strigova-2017-rezultati/",
+  "title": "BRM 200 km Štrigova 2017",
+  "events": [
+    {
+      "date": "2017-04-08",
+      "kind": "brm",
+      "place": "Štrigova",
+      "km": 200,
+      "riders": [
+        {
+          "name": "Jurica Antić",
+          "km": 200,
+          "hom": "557702",
+          "time": "10:45"
+        },
+        {
+          "name": "Siniša Babić",
+          "km": 200,
+          "hom": "557703",
+          "time": "10:25"
+        },
+        {
+          "name": "Kristina Bećirović",
+          "km": 200,
+          "hom": "557704",
+          "time": "10:45"
+        },
+        {
+          "name": "Damir Benkus",
+          "km": 200,
+          "hom": "557705",
+          "time": "11:50"
+        },
+        {
+          "name": "Tomislav Bermanec",
+          "km": 200,
+          "hom": "557706",
+          "time": "10:55"
+        },
+        {
+          "name": "Robert Bogdanić",
+          "km": 200,
+          "hom": "557707",
+          "time": "10:00"
+        },
+        {
+          "name": "Tihomir Bogomolec",
+          "km": 200,
+          "hom": "557708",
+          "time": "10:55"
+        },
+        {
+          "name": "Nenad Ciglar",
+          "km": 200,
+          "hom": "557709",
+          "time": "09:50"
+        },
+        {
+          "name": "Antonio Ciler",
+          "km": 200,
+          "hom": "557710",
+          "time": "11:45"
+        },
+        {
+          "name": "Karla Čović",
+          "km": 200,
+          "hom": "557711",
+          "time": "10:50"
+        },
+        {
+          "name": "Ivan Ćirović",
+          "km": 200,
+          "hom": "557712",
+          "time": "08:50"
+        },
+        {
+          "name": "Damir Ćurić",
+          "km": 200,
+          "hom": "557713",
+          "time": "13:29"
+        },
+        {
+          "name": "Ivica Dodlek",
+          "km": 200,
+          "hom": "557714",
+          "time": "09:55"
+        },
+        {
+          "name": "Darko Dominić",
+          "km": 200,
+          "hom": "557715",
+          "time": "10:00"
+        },
+        {
+          "name": "Tomislav Drvoderić",
+          "km": 200,
+          "hom": "557716",
+          "time": "09:55"
+        },
+        {
+          "name": "Denis Eisenkohl",
+          "km": 200,
+          "hom": "557717",
+          "time": "11:35"
+        },
+        {
+          "name": "Goran Galović",
+          "km": 200,
+          "hom": "557718",
+          "time": "08:50"
+        },
+        {
+          "name": "Robert Gašparić",
+          "km": 200,
+          "hom": "557719",
+          "time": "09:40"
+        },
+        {
+          "name": "Hrvoje Gradečak",
+          "km": 200,
+          "hom": "557720",
+          "time": "12:30"
+        },
+        {
+          "name": "Aleksandar Grebenar",
+          "km": 200,
+          "hom": "557721",
+          "time": "11:15"
+        },
+        {
+          "name": "Tatjana Hažić",
+          "km": 200,
+          "hom": "557722",
+          "time": "12:30"
+        },
+        {
+          "name": "Ivan Heged",
+          "km": 200,
+          "hom": "557723",
+          "time": "10:45"
+        },
+        {
+          "name": "Daria Hergotić",
+          "km": 200,
+          "hom": "557724",
+          "time": "10:45"
+        },
+        {
+          "name": "Krešimir Hodak",
+          "km": 200,
+          "hom": "557725",
+          "time": "11:35"
+        },
+        {
+          "name": "Danijel Horvat",
+          "km": 200,
+          "hom": "557726",
+          "time": "11:35"
+        },
+        {
+          "name": "Tomica Horvat",
+          "km": 200,
+          "hom": "557727",
+          "time": "08:50"
+        },
+        {
+          "name": "Gerald Hubner",
+          "km": 200,
+          "hom": "557728",
+          "time": "10:30"
+        },
+        {
+          "name": "Andrea Husajina",
+          "km": 200,
+          "hom": "557729",
+          "time": "10:45"
+        },
+        {
+          "name": "Vedran Husremović",
+          "km": 200,
+          "hom": "557730",
+          "time": "13:29"
+        },
+        {
+          "name": "Bernarda Jurič",
+          "km": 200,
+          "hom": "557731",
+          "time": "09:55"
+        },
+        {
+          "name": "Darko Jurman",
+          "km": 200,
+          "hom": "557732",
+          "time": "09:55"
+        },
+        {
+          "name": "Marko Kelecčić",
+          "km": 200,
+          "hom": "557733",
+          "time": "09:55"
+        },
+        {
+          "name": "Marijan Klujber",
+          "km": 200,
+          "hom": "557734",
+          "time": "10:05"
+        },
+        {
+          "name": "Hrvoje Knezek",
+          "km": 200,
+          "hom": "557735",
+          "time": "11:30"
+        },
+        {
+          "name": "Zvonimir Knežević",
+          "km": 200,
+          "hom": "557736",
+          "time": "10:00"
+        },
+        {
+          "name": "Antun Kolar",
+          "km": 200,
+          "hom": "557737",
+          "time": "10:25"
+        },
+        {
+          "name": "Marko Kosmačin",
+          "km": 200,
+          "hom": "557738",
+          "time": "10:05"
+        },
+        {
+          "name": "Matija Kovačević",
+          "km": 200,
+          "hom": "557739",
+          "time": "12:30"
+        },
+        {
+          "name": "Ivo Krajnović",
+          "km": 200,
+          "hom": "557740",
+          "time": "10:55"
+        },
+        {
+          "name": "Darko Kriković",
+          "km": 200,
+          "hom": "557741",
+          "time": "08:50"
+        },
+        {
+          "name": "Domagoj Kruhak",
+          "km": 200,
+          "hom": "557742",
+          "time": "11:10"
+        },
+        {
+          "name": "Filip Lučin",
+          "km": 200,
+          "hom": "557743",
+          "time": "10:00"
+        },
+        {
+          "name": "Davor Malčić",
+          "km": 200,
+          "hom": "557744",
+          "time": "11:50"
+        },
+        {
+          "name": "Robert Mesarić",
+          "km": 200,
+          "hom": "557745",
+          "time": "11:50"
+        },
+        {
+          "name": "Domagoj Milaković",
+          "km": 200,
+          "hom": "557746",
+          "time": "08:50"
+        },
+        {
+          "name": "Hrvoje Mintas",
+          "km": 200,
+          "hom": "557747",
+          "time": "10:55"
+        },
+        {
+          "name": "Sven Miroslav",
+          "km": 200,
+          "hom": "557748",
+          "time": "11:10"
+        },
+        {
+          "name": "Hrvoje Novak",
+          "km": 200,
+          "hom": "557749",
+          "time": "11:45"
+        },
+        {
+          "name": "Danijel Ojvan",
+          "km": 200,
+          "hom": "557750",
+          "time": "09:14"
+        },
+        {
+          "name": "Silvijo Pale-Halić",
+          "km": 200,
+          "hom": "557751",
+          "time": "11:10"
+        },
+        {
+          "name": "Miroslav Pasarić",
+          "km": 200,
+          "hom": "557752",
+          "time": "09:55"
+        },
+        {
+          "name": "Vlado Petković",
+          "km": 200,
+          "hom": "557753",
+          "time": "11:30"
+        },
+        {
+          "name": "Davor Popijač",
+          "km": 200,
+          "hom": "557754",
+          "time": "11:50"
+        },
+        {
+          "name": "Arnold Pristernik",
+          "km": 200,
+          "hom": "557755",
+          "time": "10:30"
+        },
+        {
+          "name": "Wolfgang Reich",
+          "km": 200,
+          "hom": "557756",
+          "time": "09:40"
+        },
+        {
+          "name": "Walter Reiterer",
+          "km": 200,
+          "hom": "557757",
+          "time": "09:40"
+        },
+        {
+          "name": "Ivan Ružman",
+          "km": 200,
+          "hom": "557758",
+          "time": "08:50"
+        },
+        {
+          "name": "Günter Schweiger",
+          "km": 200,
+          "hom": "557759",
+          "time": "09:41"
+        },
+        {
+          "name": "Armin Sovar",
+          "km": 200,
+          "hom": "557760",
+          "time": "11:45"
+        },
+        {
+          "name": "Robert Strgar",
+          "km": 200,
+          "hom": "557761",
+          "time": "11:10"
+        },
+        {
+          "name": "Tihomir Šaško",
+          "km": 200,
+          "hom": "557762",
+          "time": "11:05"
+        },
+        {
+          "name": "Ozren Šimić",
+          "km": 200,
+          "hom": "557763",
+          "time": "09:55"
+        },
+        {
+          "name": "Matija Šimunić",
+          "km": 200,
+          "hom": "557764",
+          "time": "11:35"
+        },
+        {
+          "name": "Luka Šprajc",
+          "km": 200,
+          "hom": "557765",
+          "time": "08:50"
+        },
+        {
+          "name": "Branko Tomac",
+          "km": 200,
+          "hom": "557766",
+          "time": "11:15"
+        },
+        {
+          "name": "Valerije Tomašković",
+          "km": 200,
+          "hom": "557767",
+          "time": "09:50"
+        },
+        {
+          "name": "Tomislav Tomičić",
+          "km": 200,
+          "hom": "557768",
+          "time": "09:55"
+        },
+        {
+          "name": "Tereza Vuković",
+          "km": 200,
+          "hom": "557769",
+          "time": "13:29"
+        },
+        {
+          "name": "Andrej Zaman",
+          "km": 200,
+          "hom": "557770",
+          "time": "09:55"
+        },
+        {
+          "name": "Goran Zec",
+          "km": 200,
+          "hom": "557771",
+          "time": "11:30"
+        }
+      ]
+    }
+  ]
+});

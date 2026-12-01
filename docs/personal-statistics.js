@@ -52,7 +52,7 @@ function personalRiderPicker(rider) {
 function publishedPersonalStats() {
   const index=personalDirectory();
   const saved=state.prefs.statisticsRider || '';
-  const rider=index.riders.get(saved.toLocaleLowerCase('hr'));
+  const rider=index.riders.get(hrRiderName(saved).toLocaleLowerCase('hr'));
   personalView.report=null;
   let html=personalRiderPicker(rider);
   if (!rider || personalView.editing) return html;

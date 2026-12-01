@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="hr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Osvježavanje · Randonneur Kalendar</title>
+  <style>body{font:1rem/1.5 system-ui,sans-serif;max-width:36rem;margin:10vh auto;padding:1rem;color:#153247}a{color:#145575}</style>
+</head>
+<body>
+  <h1>Randonneur Kalendar</h1>
+  <p id="status" role="status">Provjeravam je li dostupno novo izdanje…</p>
+  <a id="open" href="./">Otvori aplikaciju</a>
+  <script>
+    const next=new URL('./',location.href);
+    next.search=location.search;
+    next.hash=location.hash;
+    document.getElementById('open').href=next.href;
+
+    async function openLatest() {
+      if ('serviceWorker' in navigator) {
+        const registration=await navigator.serviceWorker.getRegistration(next.href);
+        if (registration) {
+          await registration.update();
+          const worker=registration.installing||registration.waiting;
+          if (worker) {
+            await new Promise((resolve,reject)=>{
+              function checkState() {
+                if (worker.state==='installed') worker.postMessage('SKIP_WAITING');
+                if (worker.state==='activated' || worker.state==='redundant') {
+                  worker.removeEventListener('statechange',checkState);
+                  if (worker.state==='activated') resolve();
+                  else reject(new Error('update'));
+                }
+              }
+              worker.addEventListener('statechange',checkState);
+              checkState();
+            });
+          }
+        }
+      }
+      location.replace(next.href);
+    }
+    openLatest().catch(()=>{
+      document.getElementById('status').textContent='Osvježavanje nije uspjelo. Za ponovni pokušaj učitaj ovu stranicu ili otvori spremljenu aplikaciju.';
+    });
+  </script>
+</body>
+</html>

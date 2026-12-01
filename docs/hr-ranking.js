@@ -10,6 +10,8 @@ function hrResetBoards() {
   }
 }
 const hrNameSpellings = new Map([
+  // Sveta Nedelja, homologacija 1012058; RC 2025, str. 22.
+  ['marjan klujber','Marijan Klujber'],
   ['aleksander poredos','Aleksander Poredoš'],
   ['sinisa babić','Siniša Babić'],
   ['kresimir brleković','Krešimir Brleković']

@@ -147,7 +147,7 @@ function riderReport(rider,year) {
   const entries=[...rider.rides,...rider.ultraRides].sort((a,b)=>String(b.date||b.year).localeCompare(String(a.date||a.year))||a.title.localeCompare(b.title,'hr'));
   const details=entries.map(r=>[
     esc(r.date?fullDate(r.date)+(r.endDate?' – '+fullDate(r.endDate):''):String(r.year)),esc(r.country==='HR'?t('Hrvatska','Croatia'):rcCountry(r.country)),
-    esc(r.title)+(r.team?' · '+esc(r.team):''),esc(r.kind==='perm'?'Permanent':r.kind==='fleche'?'Flèche':r.kind.toUpperCase()),fmt(r.km),esc(r.hom||'—')+(r.acpHom && r.acpSource?' · '+link(r.acpSource,'ACP '+r.acpHom):''),
+    esc(rcRideTitle(r))+(r.team?' · '+esc(r.team):''),esc(r.kind==='perm'?'Permanent':r.kind==='fleche'?'Flèche':r.kind.toUpperCase()),fmt(r.km),esc(r.hom||'—')+(r.acpHom && r.acpSource?' · '+link(r.acpSource,'ACP '+r.acpHom):''),
     r.country==='HR'?link(r.url,t('RC rezultati','RC results')):rcAbroadSources(r)
   ]);
   return '<section class="panel rider-summary"><h3 tabindex="-1" id="rider-summary-title">'+esc(rider.name)+' · '+esc(year || t('Sve godine','All years'))+'</h3>'+

@@ -4,9 +4,21 @@ Regionalni i međunarodni kalendar breveta, osobno planiranje, evidencija rezult
 
 **[Otvori aplikaciju / Open the app](https://brm-kalendar.github.io/brm-kalendar-2027/)**
 
-Aktualna verzija aplikacije: **v4.6q**. Robot za prijave: **v4.3**.
+Aktualna verzija aplikacije: **v4.6s**. Robot za prijave: **v4.3**.
 
 Pričuvna aplikacija: [Netlify](https://brm-kalendar-2027-pro.netlify.app/).
+
+## v4.6s – Zajednički pregled inozemnih vožnji
+
+Pod Statistika → RC u inozemstvu početni odabir Sve vožnje uključuje brevete i ultra vožnje. Za Aresa Buršića u sezoni 2026. vidi se talijanski LRM od 1.200 km i poljska ultra vožnja od 3.600 km, ukupno 4.800 km u inozemstvu. Statistika koristi službenu duljinu discipline. U završnoj listi organizator bilježi 3.599 prijeđenih kilometara. Zasebni filtri dostupni su za svaku vrstu vožnje.
+
+Poveznica preko `osvjezi.html` provjerava novu verziju aplikacije prije otvaranja odabranog pregleda. Možeš je koristiti i kada postojećom instalacijom još upravlja izvanmrežna verzija.
+
+## v4.6r – Dopuna rezultata vozača
+
+Uvezeno je 70 homologacija BRM 200 km Štrigova od 8. travnja 2017. [Izvorna lista RC-a](https://randonneurscroatie.hr/brm-200-km-strigova-2017-rezultati/). Marijanu Klujberu pripisana je i Sveta Nedelja 2025., upisana kao „Marjan” pod brojem 1012058. Godišnjak RC-a za 2025., str. 22, navodi istu vožnju pod punim imenom. Do Benkovca 24. listopada 2026. evidencija sadrži 94 BRM-a i šest slovenskih permanenata, ukupno 100 završetaka.
+
+Ares Buršić u Race Around Poland 2026. ima 3.599 km u vremenu 239:07:53. U konkurenciji solo bez pratnje zauzeo je šesto mjesto, a u kategoriji M50+ treće. U odjeljku Statistika → RC u inozemstvu odaberi Poljsku i Ostale ultra vožnje. Završna lista dostupna je uz rezultat.
 
 ## v4.6q – Priznanja i kvalifikacije
 

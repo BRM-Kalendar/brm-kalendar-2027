@@ -6,3 +6,27 @@ for (const [title, km] of [['Goriških 200', 200], ['BRM 600 km Koper', 600], ['
   RC_ABROAD.push({year: 2012, country: 'SI', kind: 'brm', title, km, name: 'Siniša Babić',
     riderCountry: 'HR', clubUnverified: true, source: 'https://randonneurscroatie.hr/merry-christmas-and-happy-new-year/'});
 }
+
+RC_ABROAD.push({
+  "year": 2026,
+  "date": "2026-06-27",
+  "country": "PL",
+  "kind": "ultra",
+  "title": "Race Around Poland 2026 – WUCA (solo unsupported)",
+  "name": "Ares Buršić",
+  "km": 3600,
+  "coveredKm": 3599,
+  "time": "239:07:53",
+  "resultFile": "Race_Around_Poland_2026.pdf",
+  "placing": {
+    "overall": 6,
+    "category": "M50+",
+    "rank": 3
+  },
+  "resultSource": "https://racearoundpoland.pl/results",
+  "riderCountry": "HR",
+  "riderSource": "https://racearoundpoland.pl/start-list",
+  "bookYear": 2025,
+  "bookPage": 2,
+  "priorRoster": true
+});

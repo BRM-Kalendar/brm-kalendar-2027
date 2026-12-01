@@ -56,14 +56,14 @@ function seasonSourceControl() {
   const source='<div class="panel">'+field(t('Rezultati za planiranje SR, RC12 i PBP','Results for SR, RC12 and PBP planning'),
     sel('season-source',choices,published?'published':'log'))+'</div>';
   if (!published) return source;
-  const key=(state.prefs.statisticsRider||'').toLocaleLowerCase('hr');
+  const key=hrRiderName(state.prefs.statisticsRider||'').toLocaleLowerCase('hr');
   return source+personalRiderPicker(personalDirectory().riders.get(key));
 }
 
 function seasonAwardResults() {
   if (!seasonUsingPublic()) return completed().filter(valid);
   hrLoad();
-  const person=personalDirectory().riders.get(state.prefs.statisticsRider.toLocaleLowerCase('hr'));
+  const person=personalDirectory().riders.get(hrRiderName(state.prefs.statisticsRider).toLocaleLowerCase('hr'));
   return (person?.rides||[]).filter(r=>r.hom && r.date && r.date<=today)
     .map(r=>({date:r.date,k:r.km,type:r.kind,c:r.country}));
 }
