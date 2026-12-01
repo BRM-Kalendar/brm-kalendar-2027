@@ -4,9 +4,30 @@ Regionalni i međunarodni kalendar breveta, osobno planiranje, evidencija rezult
 
 **[Otvori aplikaciju / Open the app](https://brm-kalendar.github.io/brm-kalendar-2027/)**
 
-Aktualna verzija aplikacije: **v4.6d**. Robot za prijave: **v4.3**.
+Aktualna verzija aplikacije: **v4.6g**. Robot za prijave: **v4.3**.
 
 Pričuvna aplikacija: [Netlify](https://brm-kalendar-2027-pro.netlify.app/).
+
+## v4.6g – Devet homologacija iz BiH za 2026.
+
+U statistiku šestorice vozača iz Hrvatske dodano je devet završenih breveta i 3.900 km. Svaki novi zapis sadrži datum, udaljenost, vrijeme, homologacijski broj i poveznicu na službenu listu.
+
+| Datum | Brevet | Vozači |
+|---|---|---|
+| 25. 4. 2026. | Brčko, 300 km | Đuro Benković, Alen Gratz, Josip Lešić, Igor Prevendar i Siniša Vojtulek |
+| 19. 6. 2026. | Multistart BiH, 1.000 km | Đuro Benković i Josip Lešić |
+| 25. 7. 2026. | Orašje, 200 km | Đuro Benković |
+| 29. 8. 2026. | Prozor, 200 km | Tomislav Stojanović |
+
+U izborniku **Statistika → Pregled po vozaču · M/Ž** odaberi **Svi**, godinu ili **Sve godine**, pa ime vozača. Popis ispod zbroja pokazuje koje su vožnje uračunate. [Službene homologacije organizatora](https://www.randonneurs-srpska-bih.com/rezultati) · [Izvještaj RBK Županja o BRM 1000](https://rbk-kotur.hr/brm-1000-biciklom-1000km-kroz-bih/)
+
+## v4.6f – Mostar, Herceg Novi i Orašje
+
+U Mostaru 18. travnja 2026. po jedan BRM 200 dodan je Darku Kosu, Blažu Skenderu, Marku Omrčenu, Tomislavu Stojanoviću i Josipu Vinkoviću. Vinkoviću su dodani i BRM 200 iz Herceg Novog 7. ožujka te BRM 200 iz Orašja 25. srpnja. Svih sedam unosa sadrži osobni homologacijski broj, vrijeme i poveznicu na službenu tablicu. U hrvatskoj statistici Vinković ima potvrđenu pripadnost RH, a članstvo u klubu Randonneurs Croatie za ovu sezonu ostaje otvoreno. [Rezultati organizatora](https://www.randonneurs-srpska-bih.com/rezultati)
+
+## v4.6e – Homologacije Marija Maršića
+
+Uvrštena su dva završetka iz kalendara Randonneurs Srpska / BiH. Mario Maršić završio je BRM 200 Herceg Novi 7. ožujka 2026. za 11 h 25 min (1038971) i BRM 200 Mostar 18. travnja za 12 h 30 min (1052573). U pregledu svih godina sada ima 53 domaća i 13 inozemnih završetaka, odnosno 16.900 km. Vožnju iz Herceg Novog možeš pronaći pod Crnom Gorom po mjestu starta i pod Bosnom i Hercegovinom po organizatoru. U ukupnom poretku računa se jednom. [Herceg Novi – rezultati](https://www.randonneurs-srpska-bih.com/rezultati#h.wllh2v1kd9fo_l) · [Mostar – rezultati](https://www.randonneurs-srpska-bih.com/rezultati#h.9nrqm7q33xaf_l)
 
 ## v4.6d – Zagrebački BONK 2024.
 
@@ -54,7 +75,7 @@ Kategorije su preuzete iz odvojenih poredaka u godišnjacima Randonneurs Croatie
 
 ## Sveukupni poredak u v4.5.1
 
-Puni paket objedinjuje v4.4.2b, dopune v4.4.2c i v4.4.2d, pregled vozača iz v4.5 i sveukupni poredak iz v4.5.1. Za izravnu nadogradnju s v4.4.2b prenesi sadržaj mape `Randonneur_v4.6d` u granu `main` postojećeg repozitorija. Uključi mapu `.github/workflows` i datoteku `docs/.nojekyll`. Objavljeni rezultati i kalendar osvježavaju se kroz postojeće podatkovne grane. Na istom uređaju, u istom pregledniku i na dosadašnjoj adresi aplikacija nastavlja koristiti postojeću osobnu evidenciju.
+Puni paket objedinjuje v4.4.2b, dopune v4.4.2c i v4.4.2d, pregled vozača iz v4.5 i sveukupni poredak iz v4.5.1. Za izravnu nadogradnju s v4.4.2b prenesi sadržaj mape `Randonneur_v4.6g` u granu `main` postojećeg repozitorija. Uključi mapu `.github/workflows` i datoteku `docs/.nojekyll`. Objavljeni rezultati i kalendar osvježavaju se kroz postojeće podatkovne grane. Na istom uređaju, u istom pregledniku i na dosadašnjoj adresi aplikacija nastavlja koristiti postojeću osobnu evidenciju.
 
 U izborniku **Statistika → Pregled po vozaču** početni je odabir **Sve godine**. Prvi poredak prikazuje mjesto, vozača, hrvatske i inozemne završetke te njihov zbroj. Vozači s jednakim zbrojem dijele mjesto. Ispod je zaseban poredak po kilometrima. Odaberi ime za pregled po godinama i popis evidentiranih vožnji s izvorima. Za jednu sezonu odaberi godinu. Međunarodna evidencija je djelomična.
 

@@ -1,4 +1,4 @@
-const rcCountryNames={SI:['Slovenija','Slovenia'],RS:['Srbija','Serbia'],BA:['Bosna i Hercegovina','Bosnia and Herzegovina'],MK:['Sjeverna Makedonija','North Macedonia'],FR:['Francuska','France'],IT:['Italija','Italy'],AU:['Australija','Australia'],AT:['Austrija','Austria'],BE:['Belgija','Belgium'],HU:['Mađarska','Hungary'],GB:['Ujedinjena Kraljevina','United Kingdom'],PL:['Poljska','Poland'],CZ:['Češka','Czechia'],SK:['Slovačka','Slovakia']};
+const rcCountryNames={SI:['Slovenija','Slovenia'],RS:['Srbija','Serbia'],BA:['Bosna i Hercegovina','Bosnia and Herzegovina'],ME:['Crna Gora','Montenegro'],MK:['Sjeverna Makedonija','North Macedonia'],FR:['Francuska','France'],IT:['Italija','Italy'],AU:['Australija','Australia'],AT:['Austrija','Austria'],BE:['Belgija','Belgium'],HU:['Mađarska','Hungary'],GB:['Ujedinjena Kraljevina','United Kingdom'],PL:['Poljska','Poland'],CZ:['Češka','Czechia'],SK:['Slovačka','Slovakia']};
 const rcForeign={year:'',country:'',kind:'brevets',rider:'',membership:'all'};
 function rcCountry(c){return rcCountryNames[c]?t(...rcCountryNames[c]):c;}
 function rcMembership(ride) {
@@ -14,9 +14,9 @@ function rcAbroadPage() {
   const all=RC_ABROAD, f=rcForeign;
   const choices=(id,caption,opts,current)=>'<label>'+caption+'<select id="'+id+'">'+opts.map(([key,label])=>'<option value="'+esc(key)+'" '+(key===current?'selected':'')+'>'+esc(label)+'</option>').join('')+'</select></label>';
   const allYears=[...new Set(all.map(r=>String(r.year)))].sort().reverse();
-  $('other').innerHTML='<h2>'+t('RC u inozemstvu','RC abroad')+'</h2><p class="hr-scope-note">'+t('Prikaz obuhvaća klupsku evidenciju RC-a i potvrđene inozemne završetke vozača iz Hrvatske. Država vožnje označava mjesto starta. Za ultra vožnje odaberi „Ostale ultra vožnje”.','Includes RC club records and verified foreign finishes by Croatian riders. The event country is the country of the start. Select “Other ultra rides” to see ultra finishes.')+'</p><div class="hr-filters">'+
+  $('other').innerHTML='<h2>'+t('RC u inozemstvu','RC abroad')+'</h2><p class="hr-scope-note">'+t('Prikaz obuhvaća klupsku evidenciju RC-a i potvrđene inozemne završetke vozača iz Hrvatske. U tablici je prikazana država starta. Herceg Novi možeš pronaći i pod Bosnom i Hercegovinom jer je vožnja u kalendaru organizatora iz BiH. Za ultra vožnje odaberi „Ostale ultra vožnje”.','Includes RC club records and verified foreign finishes by Croatian riders. The table shows the start country. You can also find Herceg Novi under Bosnia and Herzegovina, which lists the ride in its brevet calendar. Select “Other ultra rides” to see ultra finishes.')+'</p><div class="hr-filters">'+
     choices('abroad-year',t('Godina','Year'),[['',t('Sve godine','All years')],...allYears.map(y=>[y,y])],f.year)+
-    choices('abroad-country',t('Država starta','Start country'),[['',t('Sve države','All countries')],...Object.keys(rcCountryNames).map(c=>[c,rcCountry(c)])],f.country)+
+    choices('abroad-country',t('Država starta ili organizatora','Start or organiser country'),[['',t('Sve države','All countries')],...Object.keys(rcCountryNames).map(c=>[c,rcCountry(c)])],f.country)+
     choices('abroad-kind',t('Vrsta vožnje','Ride type'),[['brevets',t('Svi breveti','All brevets')],['brm','BRM'],['lrm','LRM 1200+'],['pbp','Paris–Brest–Paris'],['ultra',t('Ostale ultra vožnje','Other ultra rides')]],f.kind)+
     choices('abroad-membership',t('Evidencija RC-a','RC membership evidence'),[
       ['all',t('Svi evidentirani','All documented riders')],
@@ -40,7 +40,7 @@ function rcAbroadSources(r) {
 }
 function rcAbroadRows(){
   const f=rcForeign,q=hrSearchText(f.rider);
-  const a=RC_ABROAD.filter(r=>(f.membership==='all'||rcMembership(r)===f.membership)&&(!f.year||String(r.year)===f.year)&&(!f.country||r.country===f.country)&&
+  const a=RC_ABROAD.filter(r=>(f.membership==='all'||rcMembership(r)===f.membership)&&(!f.year||String(r.year)===f.year)&&(!f.country||r.country===f.country||r.organizerCountry===f.country)&&
     (f.kind==='brevets'?r.kind!=='ultra':r.kind===f.kind)&&hrSearchText(r.name+' '+r.title).includes(q))
     .sort((a,b)=>b.year-a.year||a.name.localeCompare(b.name,'hr')||a.title.localeCompare(b.title,'hr'));
   const riders=new Map();for(const r of a){const s=riders.get(r.name)||{name:r.name,km:0,count:0};s.km+=r.km;s.count++;riders.set(r.name,s);}
