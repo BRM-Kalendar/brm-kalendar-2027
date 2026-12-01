@@ -23,15 +23,47 @@
 .hr-rider{background:none;border:0;padding:.2rem 0;color:inherit;text-align:left;text-decoration:underline;text-underline-offset:3px}
 .hr-more{margin:.7rem 0 0}
 @media(max-width:540px){.hr-rank-filters{grid-template-columns:1fr 1fr}.hr-rank-table{font-size:.86rem}.hr-rank-table>table>thead th,.hr-rank-table>table>tbody>tr>td{padding:.48rem .2rem}}
-#hr-rank-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25rem}
+.hr-category-boards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25rem}
 .hr-board{min-width:0;border-top:3px solid var(--ink,#214d6a);padding-top:.55rem}
 .hr-board h4{font-size:1.05rem;margin:.15rem 0 .4rem}
 .hr-board table{table-layout:fixed}
 .hr-board .hr-rank-table>table>thead th:first-child{width:3.2rem}
 .hr-board .hr-rank-table>table>thead th:last-child{width:4.2rem}
 .hr-board .hr-rider-log table{table-layout:auto}
-@media(max-width:800px){#hr-rank-results{grid-template-columns:1fr;gap:1.4rem}}
+@media(max-width:800px){.hr-category-boards{grid-template-columns:1fr;gap:1.4rem}}
 @media(max-width:540px){.hr-rank-filters label:last-child{grid-column:1/-1}}
 
 .hr-scope-note{display:block;margin:.75rem 0 1rem;padding:.7rem .9rem;border-inline-start:3px solid #4b899b;background:var(--white);line-height:1.5}
 .hr-scope-note strong{margin-inline-end:.25rem}
+
+.rider-filters{margin-block:1rem}
+.rider-boards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25rem}
+.rider-boards .hr-table th:first-child{width:3.6rem}
+.rider-boards .hr-table th:last-child{width:5rem}
+.rider-summary>.hr-table:first-of-type{max-width:35rem}
+.rider-summary>.hr-table:first-of-type tbody tr:last-child{font-weight:bold}
+@media(max-width:800px){.rider-boards{grid-template-columns:1fr}}
+@media(max-width:540px){.rider-filters label:last-child{grid-column:1/-1}}
+
+/* Leave the combined five-column standings enough space for full rider names. */
+.rider-overall{grid-template-columns:1fr}
+.rider-overall .hr-table table{table-layout:auto}
+.rider-overall .hr-table th:first-child,.rider-overall .hr-table th:last-child{width:auto}
+.rider-overall .hr-table :is(th,td):nth-child(2){white-space:normal;min-width:8rem}
+.rider-overall .hr-table :is(th,td):nth-child(n+3){text-align:right}
+@media(max-width:540px){
+  .rider-overall .hr-table :is(th,td){padding:.45rem .28rem;font-size:.86rem}
+  .rider-overall .hr-table :is(th,td):nth-child(2){min-width:5.25rem}
+}
+
+.category-filters button{min-height:44px;font-weight:600}
+.category-coverage{font-weight:600;margin:.75rem 0 .25rem}
+.category-note{margin-top:0}
+
+.rider-km-switch{display:inline-flex;align-items:center;gap:.45rem;min-height:2.75rem;cursor:pointer}
+
+.personal-profile{margin-block:1rem}
+.personal-profile>p:first-child{margin-top:0}
+.personal-profile>.field{max-width:28rem}
+.personal-profile>button,.personal-matches button{min-height:44px;margin:.25rem .4rem .25rem 0}
+.personal-matches{margin-top:.5rem}

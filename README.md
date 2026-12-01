@@ -4,9 +4,49 @@ Regionalni i međunarodni kalendar breveta, osobno planiranje, evidencija rezult
 
 **[Otvori aplikaciju / Open the app](https://brm-kalendar.github.io/brm-kalendar-2027/)**
 
-Aktualna verzija aplikacije: **v4.4.2c**. Robot za prijave: **v4.3**.
+Aktualna verzija aplikacije: **v4.5.1e**. Robot za prijave: **v4.3**.
 
 Pričuvna aplikacija: [Netlify](https://brm-kalendar-2027-pro.netlify.app/).
+
+## Osobna statistika u v4.5.1e
+
+U **Statistika → Osobna statistika → Objavljeni rezultati** upiši ime ili prezime i odaberi svoje ime s popisa. Aplikacija na tom uređaju pamti tvoj odabir i izračunava statistiku iz objavljenih rezultata u svojoj bazi. Nakon odabira imena otvara se pregled **Sve godine** s ukupnim brojem breveta i kilometrima. Za pojedinu sezonu odaberi godinu u izborniku. Popis vožnji i izvoz u CSV prate odabrano razdoblje. Ime možeš promijeniti ili ukloniti.
+
+Pod **Moja evidencija** i dalje se računaju vožnje označene kao odvožene, uključujući osobno upisane kilometre, trajanje i uspon. Ista se vožnja može nalaziti u oba pregleda. Svaki pregled računa svoj zbroj. Izravna poveznica `?statistika=osobna` otvara osobnu statistiku.
+
+## Kilometri breveta i ostalih ultra vožnji u v4.5.1c
+
+U prikazu **Pregled po vozaču · M/Ž** tablica **Po kilometrima** početno prikazuje kilometre breveta, ostale ultra kilometre i njihov zbroj. Isključi **Uključi ostale ultra vožnje** za poredak po kilometrima breveta. Klik na ime otvara vožnje i izvore za odabranu sezonu ili sve godine. Ivana Štukelj u 2026. ima sedam breveta (3.164 km) te NorthCape4000 (4.000 km), ukupno osam vožnji i 7.164 km.
+
+U **RC u inozemstvu** početni filtar uključuje sve evidentirane rezultate. Pretragom po vožnji ili vozaču može se otvoriti BRM 200 km Derventa od 8. kolovoza 2026. i potvrđene homologacije Ivana Galovića, Petra Gerstmana i Vedrana Pešuta. Svakom je već uračunat jedan završetak na 200 km.
+
+## Statistika M/Ž u v4.5.1b
+
+U **Statistika → Pregled po vozaču · M/Ž** odaberi **Svi**, **Muškarci** ili **Žene** te godinu ili **Sve godine**. Oba poretka prikazuju mjesta unutar odabrane kategorije. Isti odabir dostupan je u **Hrvatski breveti → Poredak vozača**. Iznad tablica možeš vidjeti koliko vozača ima potvrđenu kategoriju i za koliko ih podatak nedostaje. U pojedinačnom pregledu vozača dostupna je poveznica na izvor kategorije.
+
+Kategorije su preuzete iz odvojenih poredaka u godišnjacima Randonneurs Croatie te iz službenih evidencija ACP-a, LRM-a i Randonneurs Serbia. Zajednički poredak obuhvaća i vozače bez potvrđene kategorije. Izravna poveznica podržava, primjerice, `?statistika=vozac&godina=2026&kategorija=z` za žene i `?statistika=vozac&godina=sve&kategorija=m` za muškarce.
+
+## Sveukupni poredak u v4.5.1
+
+Puni paket objedinjuje v4.4.2b, dopune v4.4.2c i v4.4.2d, pregled vozača iz v4.5 i sveukupni poredak iz v4.5.1. Za izravnu nadogradnju s v4.4.2b prenesi sadržaj mape `Randonneur_v4.5.1e` u granu `main` postojećeg repozitorija. Uključi mapu `.github/workflows` i datoteku `docs/.nojekyll`. Objavljeni rezultati i kalendar osvježavaju se kroz postojeće podatkovne grane. Na istom uređaju, u istom pregledniku i na dosadašnjoj adresi aplikacija nastavlja koristiti postojeću osobnu evidenciju.
+
+U izborniku **Statistika → Pregled po vozaču** početni je odabir **Sve godine**. Prvi poredak prikazuje mjesto, vozača, hrvatske i inozemne završetke te njihov zbroj. Vozači s jednakim zbrojem dijele mjesto. Ispod je zaseban poredak po kilometrima. Odaberi ime za pregled po godinama i popis evidentiranih vožnji s izvorima. Za jednu sezonu odaberi godinu. Međunarodna evidencija je djelomična.
+
+[Otvori sveukupni poredak nakon objave v4.5.1](https://brm-kalendar.github.io/brm-kalendar-2027/?statistika=vozac&godina=sve)
+
+Dopuna mađarskih rezultata od 1. prosinca 2026. U prikazu **Statistika → Pregled po vozaču → 2026.** evidentirani su Vedran Pešut (26994) i Tomislav Bačani (26973). Obojica su završila BRM 1000 Fifty-Fifty sa startom 20. kolovoza u Pečuhu za 72 h 24 min. Mađarski organizator objavljuje njihove homologacije, a pripadnost RC-u dokumentirana je u godišnjaku za 2025. [Službeni rezultati](https://www.brmhungary.hu/eredmenyek/brm1000--fiftyfifty-2026).
+
+U rubrici **RC u inozemstvu → Ostale ultra vožnje** evidentiran je i NorthCape4000 Ivane Štukelj. Odaberi 2026. i zadrži **Svi evidentirani**. Vožnja od Rovereta do Nordkappa (25. srpnja – 12. kolovoza 2026.) ulazi u statistiku ultra vožnji. Nazivna duljina iznosi 4.000 km. [Službeni popis, str. 10](https://drive.google.com/file/d/1OP83kvtQruuEgOLoYznxjTUwZnbdW0Bg/view).
+
+U dopuni **v4.5.1a** provjeren je i službeni popis sudionika NorthCape4000 za oba starta 2026. Jedina osoba s oznakom HR je Ivana Štukelj, koja je krenula iz Rovereta. Organizator je potvrdio njezin dolazak na Nordkapp 12. kolovoza. [Popis sudionika](https://northcape4000.com/it/riders/) · [Rezultati izdanja 2026.](https://www.northcape4000.com/mediacenter/)
+
+## Pregled po vozaču u v4.5
+
+U izborniku **Statistika → Pregled po vozaču** odaberi godinu i vozača ili klikni na ime u jednom od dvaju godišnjih poredaka. Prikaz donosi broj breveta i kilometre u Hrvatskoj, inozemstvu i ukupno. Svaku vožnju možeš provjeriti preko poveznice na rezultat ili stranicu godišnjaka. Poredak po kilometrima i poredak po broju breveta prikazuju se zasebno. Vozači s istim zbrojem dijele mjesto.
+
+Testna faza. Hrvatski dio obuhvaća objavljene domaće završetke. Poredak vozača uključuje evidentirane završetke BRM-a, LRM-a i PBP-a u inozemstvu, neovisno o godini dokaza klupske pripadnosti. U pregledu **RC u inozemstvu** članstvo je zaseban filtar. Tu se vode i ostale ultra vožnje. Neke su godine obrađene djelomično.
+
+Izdanja 4.4.2c i 4.4.2d uključena su u puni paket. S v4.4.2b možeš prijeći izravno na v4.5.
 
 ## Funkcionalnosti
 
@@ -73,7 +113,7 @@ U odjeljku **Statistika → Serije vozača** odaberi Super Randonneur ili RC12 i
 
 Hrvatski poredak obuhvaća domaće završetke s javnim rezultatom. U starijim godinama pojedini zapisi imaju samo vrijeme vožnje. Za priznanja se koriste datumi i osobni brojevi homologacije. **RC u inozemstvu** prikazuje provjerene zapise iz godišnjih pregleda članova RC-a i rezultata organizatora. Pregled je djelomičan. PBP je zasebna vrsta breveta. Ostale ultra vožnje imaju zaseban zbroj. Domaći rezultati osvježavaju se kroz postojeći GitHub Actions postupak. Međunarodni pregled i popis dodijeljenih priznanja ovog izdanja ugrađene su snimke objavljenih rezultata.
 
-Za ažuriranje GitHub Pages raspakiraj ZIP i prenesi sadržaj mape **Randonneur_v4.4.2c** u korijen postojećeg repozitorija, zadržavajući isti raspored mapa. Verziju možeš provjeriti u Postavkama.
+Za ažuriranje GitHub Pages raspakiraj ZIP i prenesi sadržaj mape **Randonneur_v4.5.1e** u korijen postojećeg repozitorija, zadržavajući isti raspored mapa. Verziju možeš provjeriti u Postavkama.
 
 U v4.4.2b odaberi **Preuzmi zahtjev (.docx)** za spremanje zahtjeva Super Randonneur. U podržanim preglednicima **Spremi kao…** omogućuje odabir mape. U ugrađenom pregledu možeš otvoriti isti zahtjev u zasebnoj kartici.
 
@@ -86,3 +126,11 @@ Za Flèche su provjereni pojedinačni brojevi i kilometri iz službenih rezultat
 [Izravni pregled 2025. nakon objave v4.4.2c](https://brm-kalendar.github.io/brm-kalendar-2027/?statistika=hr&godina=2025)
 
 U istom prikazu otvori **Godišnjaci Randonneurs Croatie**. Za svaku godinu od 2020. do 2025. dostupna su dva izvorna PDF-a, s vožnjama i kilometrima članova te s klupskim titulama, rekordima i statistikom. Godišnji zbrojevi članova uključuju i međunarodne vožnje.
+
+## RC u inozemstvu u v4.4.2d
+
+U **Statistika → RC u inozemstvu** izaberi godinu, državu i vrstu vožnje. Poredak po kilometrima i poredak po broju završenih breveta otvaraju se zasebno. LRM, Paris–Brest–Paris i ostale ultra vožnje imaju zasebne filtre. Kad je dostupan podatak LRM-a, prikazuju se kilometri i osobni broj iz njegove evidencije.
+
+Zadani pregled uključuje sve potvrđene rezultate vozača s evidentiranom vezom s RC-om u godini vožnje ili u ranijoj sezoni. Odabir **RC evidentiran u ranijoj sezoni** prikazuje rezultate za koje je veza vozača s RC-om dokumentirana u prethodnom razdoblju. U obrasce mogu ući datirani BRM i LRM s potvrđenim brojem homologacije i potvrđenom vezom s RC-om u godini vožnje, prema pravilima odabranog priznanja. Za dio zapisa postoji samo godišnja evidencija. Arhiva je djelomična i ugrađena u izdanje.
+
+Izvori obuhvaćaju priložene godišnjake RC-a 2020.–2025., [rezultate slovenskih breveta](https://www.randonneurs.si/brevets/), [Randonere Srbije](https://www.randonneurs-serbia.rs/), [tablice Randonneurs Srpska/BiH](https://www.randonneurs-srpska-bih.com/rezultati), [rezultate LRM-a](https://www.randonneur.me/index.html) i [B-HARD](https://www.bhardultrarace.com/2026-results/).
