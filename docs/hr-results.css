@@ -71,17 +71,33 @@
 /* The two collapsed rankings use separate tables inside details. */
 #abroad-list > .hr-table table { table-layout: fixed; }
 #abroad-list > .hr-table :is(th, td) {
-  padding: .5rem .4rem;
+  padding: .625rem .4rem;
+  line-height: 1.4;
   white-space: normal;
   overflow-wrap: anywhere;
 }
-#abroad-list > .hr-table th:nth-child(1) { width: 21.3%; }
-#abroad-list > .hr-table th:nth-child(2) { width: 12.5%; }
-#abroad-list > .hr-table th:nth-child(3) { width: 10%; }
-#abroad-list > .hr-table th:nth-child(4) { width: 21%; }
-#abroad-list > .hr-table th:nth-child(5) { width: 5%; }
-#abroad-list > .hr-table th:nth-child(6) { width: 8%; }
-#abroad-list > .hr-table th:nth-child(7) { width: 11.5%; }
+#abroad-list > .hr-table th:nth-child(1) { width: 20%; }
+#abroad-list > .hr-table th:nth-child(2) { width: 9.8rem; }
+#abroad-list > .hr-table th:nth-child(3) { width: 6.5rem; }
+#abroad-list > .hr-table th:nth-child(5) { width: 3.4rem; }
+#abroad-list > .hr-table th:nth-child(6) { width: 5.8rem; }
+#abroad-list > .hr-table th:nth-child(7) { width: 8rem; }
+#abroad-list > .hr-table th:nth-child(8) { width: 6rem; }
+#abroad-list > .hr-table td:last-child .link {
+  display: inline;
+  padding: 0;
+  background: transparent;
+  color: var(--ink);
+}
+.abroad-sources > summary {
+  cursor: pointer;
+  color: var(--ink);
+  font-size: .8125rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.abroad-sources ul { list-style: none; margin: .4rem 0 0; padding: 0; }
+.abroad-sources li + li { margin-top: .25rem; }
 .hr-cell-label { display: none; }
 
 @media (max-width: 860px) {
@@ -96,8 +112,8 @@
   #abroad-list > .hr-table tbody tr {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: .55rem 1rem;
-    padding-block: .8rem;
+    gap: .3rem .8rem;
+    padding-block: .6rem;
     border-bottom: 1px solid var(--border);
   }
   #abroad-list > .hr-table td { min-width: 0; padding: 0; border: 0; }
