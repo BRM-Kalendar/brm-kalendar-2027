@@ -2,7 +2,7 @@
 const riderView = {year:'', key:'', search:'', includeUltraKm:true, season:null, visible:[], limits:{km:10,count:10}};
 
 function isForeignBrevet(ride) {
-  return ['brm', 'lrm', 'pbp'].includes(ride.kind);
+  return ['brm', 'lrm', 'pbp', 'perm'].includes(ride.kind);
 }
 
 function riderSeason(events, foreign, year) {
@@ -18,7 +18,8 @@ function riderSeason(events, foreign, year) {
   const certificates = new Set();
   const foreignEvents = new Set();
   const certificate = (key, ride) => JSON.stringify([key, String(ride.year), ride.kind,
-    ride.kind === 'brm' ? ride.km : '', String(ride.hom).trim()]);
+    ride.kind === 'brm' ? ride.km : ride.kind === 'perm' ? ride.country : '',
+    ride.kind === 'perm' ? String(ride.hom).toUpperCase().replace(/[\s_]+/g,'') : String(ride.hom).trim()]);
   for (const rider of riders.values()) {
     for (const ride of rider.rides) {
       if (ride.hom) certificates.add(certificate(rider.key, ride));
@@ -53,6 +54,9 @@ function riderSeason(events, foreign, year) {
     rider.rides.push(ride);
   }
   for (const rider of riders.values()) {
+    const permanents=rider.rides.filter(ride=>ride.country!=='HR' && ride.kind==='perm');
+    rider.awayPermanentCount=permanents.length;
+    rider.awayPermanentKm=permanents.reduce((sum,ride)=>sum+ride.km,0);
     rider.ultraKm=rider.ultraRides.reduce((km,ride)=>km+ride.km,0);
     rider.totalKm=rider.km+rider.ultraKm;
   }
@@ -109,6 +113,9 @@ function riderReport(rider,year) {
     [t('Breveti u inozemstvu','Brevets abroad'),fmt(rider.awayKm),fmt(rider.awayCount)],
     [t('Svi breveti','All brevets'),fmt(rider.km),fmt(rider.count)]
   ];
+  if (rider.awayPermanentCount) {
+    metrics.splice(2,0,[t('Od toga permanenti u inozemstvu','Of which permanents abroad'),fmt(rider.awayPermanentKm),fmt(rider.awayPermanentCount)]);
+  }
   const fleche = rider.rides.filter(ride=>ride.country==='HR' && ride.kind==='fleche');
   if (fleche.length) {
     metrics.splice(1,0,[t('Od toga Flèche u Hrvatskoj','Of which domestic Flèche'),fmt(fleche.reduce((sum,ride)=>sum+ride.km,0)),fmt(fleche.length)]);
@@ -120,7 +127,7 @@ function riderReport(rider,year) {
   const entries=[...rider.rides,...rider.ultraRides].sort((a,b)=>String(b.date||b.year).localeCompare(String(a.date||a.year))||a.title.localeCompare(b.title,'hr'));
   const details=entries.map(r=>[
     esc(r.date?fullDate(r.date)+(r.endDate?' – '+fullDate(r.endDate):''):String(r.year)),esc(r.country==='HR'?t('Hrvatska','Croatia'):rcCountry(r.country)),
-    esc(r.title)+(r.team?' · '+esc(r.team):''),esc(r.kind==='fleche'?'Flèche':r.kind.toUpperCase()),fmt(r.km),esc(r.hom||'—')+(r.acpHom && r.acpSource?' · '+link(r.acpSource,'ACP '+r.acpHom):''),
+    esc(r.title)+(r.team?' · '+esc(r.team):''),esc(r.kind==='perm'?'Permanent':r.kind==='fleche'?'Flèche':r.kind.toUpperCase()),fmt(r.km),esc(r.hom||'—')+(r.acpHom && r.acpSource?' · '+link(r.acpSource,'ACP '+r.acpHom):''),
     r.country==='HR'?link(r.url,t('RC rezultati','RC results')):rcAbroadSources(r)
   ]);
   return '<section class="panel rider-summary"><h3 tabindex="-1" id="rider-summary-title">'+esc(rider.name)+' · '+esc(year || t('Sve godine','All years'))+'</h3>'+
@@ -169,8 +176,8 @@ function riderPage() {
   const totals=[...riderView.season.values()];
   riderView.visible=totals.filter(hrInCategory);
   $('other').innerHTML='<h2>'+t('Pregled po vozaču','Rider overview')+'</h2><p class="hr-scope-note">'+
-    t('Testna faza. Hrvatska obuhvaća završetke na hrvatskim brevetima svih evidentiranih vozača, uključujući Flèche. U poredak vozača ulaze i evidentirani inozemni završeci BRM-a, LRM-a i PBP-a iz rezultata organizatora ili godišnjih evidencija. Kilometraži se mogu pribrojiti i ostale evidentirane ultra vožnje. Broj breveta računa se zasebno.',
-      'Test phase. Croatia covers all recorded finishers of Croatian brevets, including Flèche. The rider standings also include BRM, LRM and PBP finishes abroad documented in organisers’ results or annual records. Mileage can also include other recorded ultra rides. Brevet counts are calculated separately.')+
+    t('Testna faza. Hrvatska obuhvaća završetke na hrvatskim brevetima svih evidentiranih vozača, uključujući Flèche. U poredak vozača ulaze i evidentirani inozemni završeci BRM-a, LRM-a, PBP-a i permanenata iz rezultata organizatora ili godišnjih evidencija. Kilometraži se mogu pribrojiti i ostale evidentirane ultra vožnje. Broj breveta računa se zasebno.',
+      'Test phase. Croatia covers all recorded finishers of Croatian brevets, including Flèche. The rider standings also include BRM, LRM, PBP and permanent finishes abroad documented in organisers’ results or annual records. Mileage can also include other recorded ultra rides. Brevet counts are calculated separately.')+
     '</p>'+hrCategoryFilter()+'<div class="hr-rank-filters rider-filters"><label>'+t('Godina','Year')+'<select id="rider-year"><option value="">'+t('Sve godine','All years')+'</option>'+options.map(y=>'<option'+(y===riderView.year?' selected':'')+'>'+esc(y)+'</option>').join('')+
     '</select></label><label>'+t('Pronađi vozača','Find a rider')+'<input id="rider-search" type="search" value="'+esc(riderView.search)+'"></label><label>'+t('Vozač','Rider')+
     '<select id="rider-choice">'+riderOptions()+'</select></label></div><div id="rider-summary">'+riderSummary()+'</div>'+

@@ -4,9 +4,19 @@ Regionalni i međunarodni kalendar breveta, osobno planiranje, evidencija rezult
 
 **[Otvori aplikaciju / Open the app](https://brm-kalendar.github.io/brm-kalendar-2027/)**
 
-Aktualna verzija aplikacije: **v4.6g**. Robot za prijave: **v4.3**.
+Aktualna verzija aplikacije: **v4.6i**. Robot za prijave: **v4.3**.
 
 Pričuvna aplikacija: [Netlify](https://brm-kalendar-2027-pro.netlify.app/).
+
+## v4.6i – Autorski znak
+
+U podnožju svih odjeljaka prikazan je mali cestovni bicikl u bojama autorova znaka. Na telefonu je centriran, a na širem zaslonu poravnan desno. Znak je dostupan i u instaliranoj aplikaciji bez mreže.
+
+## v4.6h – Slovenski permanenti vozača iz Hrvatske
+
+Dodano je 111 homologiranih završetaka 24 vozača iz Hrvatske od 2017. do 2026., ukupno 28.400 km. Na 2026. otpadaju 33 završetka i 8.300 km. Svaki unos ima broj homologacije, datum, vrijeme te poveznice na rezultat trase i profil vozača u evidenciji Randonneurs Slovenija.
+
+U **Statistika → RC u inozemstvu** odaberi **Slovenija → Permanenti** ili otvori [sve slovenske permanente](https://brm-kalendar.github.io/brm-kalendar-2027/?statistika=inozemstvo&drzava=SI&vrsta=perm). U pregledu vozača i osobnoj statistici objavljenih rezultata redak **Od toga permanenti u inozemstvu** pokazuje već uključeni dio ukupnog broja i kilometara. Isti se podzbroj prikazuje u PDF izvješću. Hrvoje Pezelj ima 16 slovenskih permanenata i 3.900 km, od toga 14 i 3.500 km u 2026. [Profil Hrvoja Pezelja](https://www.randonneurs.si/user/?id=7&brevet_year=)
 
 ## v4.6g – Devet homologacija iz BiH za 2026.
 
@@ -75,7 +85,7 @@ Kategorije su preuzete iz odvojenih poredaka u godišnjacima Randonneurs Croatie
 
 ## Sveukupni poredak u v4.5.1
 
-Puni paket objedinjuje v4.4.2b, dopune v4.4.2c i v4.4.2d, pregled vozača iz v4.5 i sveukupni poredak iz v4.5.1. Za izravnu nadogradnju s v4.4.2b prenesi sadržaj mape `Randonneur_v4.6g` u granu `main` postojećeg repozitorija. Uključi mapu `.github/workflows` i datoteku `docs/.nojekyll`. Objavljeni rezultati i kalendar osvježavaju se kroz postojeće podatkovne grane. Na istom uređaju, u istom pregledniku i na dosadašnjoj adresi aplikacija nastavlja koristiti postojeću osobnu evidenciju.
+Puni paket objedinjuje v4.4.2b, dopune v4.4.2c i v4.4.2d, pregled vozača iz v4.5 i sveukupni poredak iz v4.5.1. Za izravnu nadogradnju s v4.4.2b prenesi sadržaj mape `Randonneur_v4.6i` u granu `main` postojećeg repozitorija. Uključi mapu `.github/workflows` i datoteku `docs/.nojekyll`. Objavljeni rezultati i kalendar osvježavaju se kroz postojeće podatkovne grane. Na istom uređaju, u istom pregledniku i na dosadašnjoj adresi aplikacija nastavlja koristiti postojeću osobnu evidenciju.
 
 U izborniku **Statistika → Pregled po vozaču** početni je odabir **Sve godine**. Prvi poredak prikazuje mjesto, vozača, hrvatske i inozemne završetke te njihov zbroj. Vozači s jednakim zbrojem dijele mjesto. Ispod je zaseban poredak po kilometrima. Odaberi ime za pregled po godinama i popis evidentiranih vožnji s izvorima. Za jednu sezonu odaberi godinu. Međunarodna evidencija je djelomična.
 

@@ -17,6 +17,7 @@ function seasonReportData(source) {
     const summary=[t('Breveti','Brevets')+'  '+fmt(r.count)+'  ·  '+fmt(r.km)+' km'];
     const fleche=r.rides.filter(e=>e.country==='HR' && e.kind==='fleche');
     if (fleche.length) summary.push(t('Od toga Flèche u Hrvatskoj','Of which domestic Flèche')+'  '+fmt(fleche.length)+'  ·  '+fmt(fleche.reduce((sum,e)=>sum+e.km,0))+' km');
+    if (r.awayPermanentCount) summary.push(t('Od toga permanenti u inozemstvu','Of which permanents abroad')+'  '+fmt(r.awayPermanentCount)+'  ·  '+fmt(r.awayPermanentKm)+' km');
     if (r.ultraRides.length) summary.push(t('Ostale ultra vožnje','Other ultra rides')+'  '+r.ultraRides.length+'  ·  '+fmt(r.ultraKm)+' km',
       t('Sve vožnje','All rides')+'  '+(r.count+r.ultraRides.length)+'  ·  '+fmt(r.totalKm)+' km');
     return {period:report.year||allYears,name:r.name,source:t('Objavljeni rezultati','Published results'),summary,items};
