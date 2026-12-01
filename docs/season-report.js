@@ -14,7 +14,9 @@ function seasonReportData(source) {
     const r=report.rider;
     const items=[...r.rides,...r.ultraRides].map(e=>[e.date||String(e.year),e.title,
       country(e.country),typeName(e.kind),fmt(e.km),e.hom||'—']);
-    const summary=[t('Breveti','Brevets')+'  '+fmt(r.count)+'  ·  '+fmt(r.km)+' km'];
+    const summary=[t('Pojedinačno evidentirani breveti','Individually recorded brevets')+'  '+fmt(r.count)+'  ·  '+fmt(r.km)+' km'];
+    if (r.rcGap) summary.push(t('Dopuna RC-a do 2025.','RC historical adjustment through 2025')+'  '+fmt(r.rcGap),
+      t('Ukupno breveta','Total brevets')+'  '+fmt(r.overallCount)+'  ·  '+t('RC 2025., str. 18','RC 2025, p. 18'));
     const fleche=r.rides.filter(e=>e.country==='HR' && e.kind==='fleche');
     if (fleche.length) summary.push(t('Od toga Flèche u Hrvatskoj','Of which domestic Flèche')+'  '+fmt(fleche.length)+'  ·  '+fmt(fleche.reduce((sum,e)=>sum+e.km,0))+' km');
     if (r.awayPermanentCount) summary.push(t('Od toga permanenti u inozemstvu','Of which permanents abroad')+'  '+fmt(r.awayPermanentCount)+'  ·  '+fmt(r.awayPermanentKm)+' km');

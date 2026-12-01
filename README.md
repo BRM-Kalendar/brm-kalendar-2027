@@ -4,9 +4,13 @@ Regionalni i međunarodni kalendar breveta, osobno planiranje, evidencija rezult
 
 **[Otvori aplikaciju / Open the app](https://brm-kalendar.github.io/brm-kalendar-2027/)**
 
-Aktualna verzija aplikacije: **v4.6l**. Robot za prijave: **v4.3**.
+Aktualna verzija aplikacije: **v4.6m**. Robot za prijave: **v4.3**.
 
 Pričuvna aplikacija: [Netlify](https://brm-kalendar-2027-pro.netlify.app/).
+
+## v4.6m – Sveukupni broj breveta prema evidenciji RC-a
+
+U poretku **Sve godine → Po broju breveta** stupac **Dopuna RC-a** pokazuje razliku između pojedinačnih zapisa do kraja 2025. i većeg službenog zbroja s 18. stranice klupske statistike za 2025. Izvor pokriva deset vozača i deset vozačica. Kad se pronađe ranija vožnja, ona ulazi u odgovarajući stupac i dopuna se automatski smanjuje. Vožnje od 2026. uključuju se pojedinačno. Uvrštene su i četiri Babićeve vožnje prema godišnjem pregledu RC-a za 2012.
 
 ## v4.6l – Zbijeniji pregled inozemnih rezultata
 
@@ -97,7 +101,7 @@ Kategorije su preuzete iz odvojenih poredaka u godišnjacima Randonneurs Croatie
 
 ## Sveukupni poredak u v4.5.1
 
-Puni paket objedinjuje v4.4.2b, dopune v4.4.2c i v4.4.2d, pregled vozača iz v4.5 i sveukupni poredak iz v4.5.1. Za izravnu nadogradnju s v4.4.2b prenesi sadržaj mape `Randonneur_v4.6l` u granu `main` postojećeg repozitorija. Uključi mapu `.github/workflows` i datoteku `docs/.nojekyll`. Objavljeni rezultati i kalendar osvježavaju se kroz postojeće podatkovne grane. Na istom uređaju, u istom pregledniku i na dosadašnjoj adresi aplikacija nastavlja koristiti postojeću osobnu evidenciju.
+Puni paket objedinjuje v4.4.2b, dopune v4.4.2c i v4.4.2d, pregled vozača iz v4.5 i sveukupni poredak iz v4.5.1. Za izravnu nadogradnju s v4.4.2b prenesi sadržaj mape `Randonneur_v4.6m` u granu `main` postojećeg repozitorija. Uključi mapu `.github/workflows` i datoteku `docs/.nojekyll`. Objavljeni rezultati i kalendar osvježavaju se kroz postojeće podatkovne grane. Na istom uređaju, u istom pregledniku i na dosadašnjoj adresi aplikacija nastavlja koristiti postojeću osobnu evidenciju.
 
 U izborniku **Statistika → Pregled po vozaču** početni je odabir **Sve godine**. Prvi poredak prikazuje mjesto, vozača, hrvatske i inozemne završetke te njihov zbroj. Vozači s jednakim zbrojem dijele mjesto. Ispod je zaseban poredak po kilometrima. Odaberi ime za pregled po godinama i popis evidentiranih vožnji s izvorima. Za jednu sezonu odaberi godinu. Međunarodna evidencija je djelomična.
 

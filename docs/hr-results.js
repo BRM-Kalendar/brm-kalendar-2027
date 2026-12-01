@@ -77,7 +77,7 @@ const hrFlecheSheets = new Map(RC_ARCHIVE.flatMap(post=>post.events
     riders:new Map(event.riders.map(rider=>[rider.hom,rider]))
   }])));
 function hrPublicEvents() {
-  const seen=new Set(), events=[];
+  const seen=new Set(), finishesByDay=new Set(), events=[];
   const posts=[...(hrStats.feed?.posts||[])].sort((a,b)=>(b.verifiedAt||'').localeCompare(a.verifiedAt||'') || a.url.localeCompare(b.url));
   for (const p of [...posts,...RC_ARCHIVE]) for (const e of p.events) {
     const sheet=e.kind==='fleche' && hrFlecheSheets.get(e.date);
@@ -89,6 +89,9 @@ function hrPublicEvents() {
       return {...proof,...row,name};
     }):e.riders;
     const riders=entries.filter(r=>{
+      const finish=JSON.stringify([e.date,e.kind,r.km,hrRiderName(r.name).toLocaleLowerCase('hr')]);
+      if(e.annualList && finishesByDay.has(finish)) return false;
+      finishesByDay.add(finish);
       const key=e.kind==='fleche'
         ?JSON.stringify([e.kind,e.date,hrRiderName(r.name).toLocaleLowerCase('hr')])
         :r.hom?JSON.stringify([e.kind,r.km,r.hom]):JSON.stringify([e.date,e.kind,e.place,r.km,r.name]);
