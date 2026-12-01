@@ -6,7 +6,7 @@ function rcMembership(ride) {
   return ride.clubUnverified ? 'unknown' : 'season';
 }
 function rcAbroadAwardEvents(){
-  return RC_ABROAD.filter(r=>rcMembership(r)==='season' && r.date && r.hom && ['brm','lrm'].includes(r.kind)).map(r=>({
+  return RC_ABROAD.filter(r=>r.date && r.hom && ['brm','lrm'].includes(r.kind)).map(r=>({
     date:r.date,kind:r.kind,km:r.km,title:r.title,countryLabel:rcCountry(r.country),url:r.resultSource||r.source,
     riders:[{name:r.name,km:r.km,time:r.time||'',hom:r.hom}]}));
 }

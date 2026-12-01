@@ -4,13 +4,19 @@ Regionalni i međunarodni kalendar breveta, osobno planiranje, evidencija rezult
 
 **[Otvori aplikaciju / Open the app](https://brm-kalendar.github.io/brm-kalendar-2027/)**
 
-Aktualna verzija aplikacije: **v4.6p**. Robot za prijave: **v4.3**.
+Aktualna verzija aplikacije: **v4.6q**. Robot za prijave: **v4.3**.
 
 Pričuvna aplikacija: [Netlify](https://brm-kalendar-2027-pro.netlify.app/).
 
+## v4.6q – Priznanja i kvalifikacije
+
+[**Tko je ispunio uvjete**](https://brm-kalendar.github.io/brm-kalendar-2027/?priznanja=serije) otvara serije SR i RC12, pripadajuće homologacije, zahtjeve i zaseban popis priznanja koja je objavio RC. U odabir ulaze i datirane inozemne homologacije vozača iz hrvatske evidencije za koje nema potvrde članstva za tu sezonu. RC potvrđuje članstvo i dodjelu priznanja.
+
+[**Moj napredak**](https://brm-kalendar.github.io/brm-kalendar-2027/?planiranje=priznanja) omogućuje izravan odabir vozača iz objavljenih rezultata ili rad s osobnom evidencijom. Za nedostajući uvjet otvori **Pronađi** i dodaj vožnju u **Moj plan**.
+
 ## v4.6p – Službeni obrazac ACP-a za Super Randonneur
 
-U **Statistika → Serije vozača** odaberi godinu i vozača s potpunom serijom. Gumb **Pripremi zahtjev za medalju** otvara francuski obrazac ACP-a. Za svaku duljinu preuzima se prva homologirana vožnja, a drugu možeš odabrati s popisa istog vozača u toj godini. Datumi i brojevi homologacija prate odabir. Upiši osobne i klupske podatke ili ih dopuni poslije u Wordu. Gumb **Upiši Randonneurs Croatie** popunjava klub i njegov ACP broj 230000. Osobni podaci koriste se samo u otvorenom obrascu i preuzetoj Word datoteci.
+U **Priznanja i kvalifikacije → Tko je ispunio uvjete** odaberi godinu i vozača s potpunom serijom. Gumb **Pripremi zahtjev za medalju** otvara francuski obrazac ACP-a. Za svaku duljinu preuzima se prva homologirana vožnja, a drugu možeš odabrati s popisa istog vozača u toj godini. Datumi i brojevi homologacija prate odabir. Upiši osobne i klupske podatke ili ih dopuni poslije u Wordu. Gumb **Upiši Randonneurs Croatie** popunjava klub i njegov ACP broj 230000. Osobni podaci koriste se samo u otvorenom obrascu i preuzetoj Word datoteci.
 
 ## v4.6o – Autorski znak u korisničkim uputama
 
@@ -196,7 +202,7 @@ Pregled je u testnoj fazi. U ukupnu kilometražu i broj završenih breveta ulaze
 
 ## Statistika u v4.4.2a
 
-U odjeljku **Statistika → Serije vozača** odaberi Super Randonneur ili RC12 i godinu završetka. Za RC12 možeš izabrati i završni mjesec. Otvori ime za popis vožnji i obrazac. Uključi **Prikaži i nepotpune serije** za pregled dionica ili mjeseci koji nedostaju. Obrazac RC12 možeš dopuniti i potom izvesti u Word. Za potpunu SR seriju možeš preuzeti zahtjev za medalju. Vozač pregledava i šalje zahtjev. RC zasebno objavljuje dodijeljena priznanja.
+U odjeljku **Priznanja i kvalifikacije → Tko je ispunio uvjete** odaberi Super Randonneur ili RC12 i godinu završetka. Za RC12 možeš izabrati i završni mjesec. Otvori ime za popis vožnji i obrazac. Uključi **Prikaži i nepotpune serije** za pregled dionica ili mjeseci koji nedostaju. Obrazac RC12 možeš dopuniti i potom izvesti u Word. Za potpunu SR seriju možeš preuzeti zahtjev za medalju. Vozač pregledava i šalje zahtjev. RC zasebno objavljuje dodijeljena priznanja.
 
 Hrvatski poredak obuhvaća domaće završetke s javnim rezultatom. U starijim godinama pojedini zapisi imaju samo vrijeme vožnje. Za priznanja se koriste datumi i osobni brojevi homologacije. **RC u inozemstvu** prikazuje provjerene zapise iz godišnjih pregleda članova RC-a i rezultata organizatora. Pregled je djelomičan. PBP je zasebna vrsta breveta. Ostale ultra vožnje imaju zaseban zbroj. Domaći rezultati osvježavaju se kroz postojeći GitHub Actions postupak. Međunarodni pregled i popis dodijeljenih priznanja ovog izdanja ugrađene su snimke objavljenih rezultata.
 

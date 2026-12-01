@@ -3,6 +3,31 @@ const seriesState = {kind:'sr', year:'', ending:'', search:'', progress:false};
 const seriesDistances = [200, 300, 400, 600];
 const seriesRules = 'https://randonneurscroatie.hr/titule/';
 let visibleSeries = [];
+const awardsQuery = new URLSearchParams(location.search);
+const awardsLink = awardsQuery.get('priznanja') || awardsQuery.get('prikaz');
+let awardsView = awardsQuery.get('planiranje')==='priznanja' ? 'progress' : 'series';
+if (awardsLink==='rc12') seriesState.kind='rc12';
+if (['serije','rc12'].includes(awardsLink) && /^\d{4}$/.test(awardsQuery.get('godina')||'')) {
+  seriesState.year=awardsQuery.get('godina');
+}
+
+function renderAwardsSection() {
+  const views=[['series',t('Tko je ispunio uvjete','Who has qualified')],['progress',t('Moj napredak','My progress')]];
+  const title=t('Priznanja i kvalifikacije','Awards and qualifications');
+  const buttons=views.map(([key,label])=>'<button type="button" data-awards-view="'+key+'" aria-pressed="'+
+    (awardsView===key)+'">'+label+'</button>').join('');
+  if (awardsView==='series') seriesPage();
+  else {
+    $('other').innerHTML=seasonSourceControl();
+    if (state.prefs.seasonSource!=='published' || seasonUsingPublic()) {
+      renderAwardProgress();
+      renderExtraAwards();
+    }
+  }
+  $('other').insertAdjacentHTML('afterbegin','<h2>'+title+'</h2><div class="hr-switch" role="group" aria-label="'+
+    title+'">'+buttons+'</div>');
+  if (awardsView==='series' || state.prefs.seasonSource==='published') void hrLoad();
+}
 
 function seriesMonth(month, shift) {
   const [y,m] = month.split('-').map(Number);
@@ -68,7 +93,7 @@ function seriesRenderList() {
   const full=kind==='sr'?4:12, q=hrSearchText(e.search);
   const count=visibleSeries.filter(s=>s.count===full).length;
   const official=(RC_AWARDED[kind]||[]).filter(([yr,name])=>yr===e.year && hrSearchText(name).includes(q));
-  const awarded='<details class="panel"><summary>'+t('Priznanja koja je objavio RC','Awards published by RC')+' ('+fmt(official.length)+')</summary>'+
+  const awarded='<details class="panel" data-series-rider=""><summary>'+t('Priznanja koja je objavio RC','Awards published by RC')+' ('+fmt(official.length)+')</summary>'+
     (official.length?'<p>'+official.map(([,name])=>esc(name)).sort((a,b)=>a.localeCompare(b,'hr')).join(' · ')+'</p>':'<p>'+t('U preuzetom popisu RC-a nema podudaranja za ovaj odabir.','No match in the downloaded RC list for this selection.')+'</p>')+
     link(seriesRules,t('Službeni popis','Official list'))+'</details>';
   target.innerHTML=awarded+'<p><b>'+fmt(count)+'</b> '+t('vozača s potpunom serijom u dostupnoj evidenciji.','riders with a complete series in the available records.')+'</p>'+
@@ -77,7 +102,7 @@ function seriesRenderList() {
       const interval=kind==='sr'?s.period:seriesLabel(s.slots[0])+' – '+seriesLabel(s.period);
       const button=kind==='rc12'||s.count===full?'<button type="button" data-series-form="'+i+'">'+
         (kind==='rc12'?t('Popuni obrazac RC12','Fill RC12 form'):t('Pripremi zahtjev za medalju','Prepare medal request'))+'</button>':'';
-      return '<details class="panel"><summary><strong>'+esc(s.name)+'</strong> · '+s.count+'/'+full+' · '+esc(interval)+'</summary>'+seriesRideTable(s)+button+'</details>';
+      return '<details class="panel" data-series-rider="'+esc(s.name)+'"><summary><strong>'+esc(s.name)+'</strong> · '+s.count+'/'+full+' · '+esc(interval)+'</summary>'+seriesRideTable(s)+button+'</details>';
     }).join('')+(!visibleSeries.some(s=>(e.progress||s.count===full)&&hrSearchText(s.name).includes(q))?'<p>'+t('Nema serija za ovaj odabir.','No series match this selection.')+'</p>':'');
 }
 function seriesPage() {
@@ -86,8 +111,8 @@ function seriesPage() {
   const e=seriesState;
   const endings=Array.from({length:12},(_,i)=>e.year+'-'+String(i+1).padStart(2,'0'))
     .filter(m=>m>='2024-12'&&m<=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Zagreb'}).slice(0,7));
-  $('other').innerHTML='<h2>'+t('Serije vozača','Rider series')+'</h2><p class="hr-scope-note">'+
-    t('Testna faza. Prikaz obuhvaća hrvatske homologacije i inozemne rezultate RC-a s potvrđenim datumom i brojem. Članstvo i dodjelu priznanja potvrđuje RC.','Test phase. Covers Croatian homologations and RC rides abroad with a verified date and number. RC confirms membership and awards.')+'</p>'+
+  $('other').innerHTML='<p class="hr-scope-note">'+
+    t('Serije su izračunane iz domaćih i inozemnih homologacija. Članstvo i dodjelu priznanja potvrđuje RC.','Series are calculated from domestic and international homologations. RC confirms membership and awards.')+'</p>'+
     '<div class="hr-filters"><label>'+t('Serija','Series')+'<select id="series-kind"><option value="sr">Super Randonneur (RC)</option><option value="rc12" '+(e.kind==='rc12'?'selected':'')+'>RC12</option></select></label>'+
     '<label>'+t('Godina završetka','Ending year')+'<select id="series-year">'+years.map(y=>'<option '+(e.year===y?'selected':'')+'>'+y+'</option>').join('')+'</select></label>'+
     (e.kind==='rc12'?'<label>'+t('Završni mjesec','Ending month')+'<select id="series-ending"><option value="">'+t('Najpotpunija serija u godini','Best series in year')+'</option>'+endings.map(m=>'<option value="'+m+'" '+(m===e.ending?'selected':'')+'>'+esc(seriesLabel(m))+'</option>').join('')+'</select></label>':'')+
@@ -95,7 +120,7 @@ function seriesPage() {
     '<label><input type="checkbox" id="series-progress" '+(e.progress?'checked':'')+'> '+t('Prikaži i nepotpune serije','Include incomplete series')+'</label>'+
     '<p class="muted">'+(e.kind==='sr'?t('Po jedan BRM od 200, 300, 400 i 600 km u kalendarskoj godini.','One BRM of 200, 300, 400 and 600 km in the calendar year.'):t('Jedan odabrani brevet mjesečno kroz 12 uzastopnih mjeseci, od siječnja 2024. Prihvaćeni permanent i prvotni datum odgođene vožnje možeš dopuniti u obrascu.','One selected ride per month for 12 consecutive months, starting January 2024 or later. An accepted permanent or the original date of a postponed ride can be entered in the form.'))+' '+link(seriesRules,t('Pravila RC-a','RC rules'))+'</p><div id="series-list"></div>';
   seriesRenderList();
-  if(pendingSRRequest){
+  if(pendingSRRequest && !hrStats.loading && hrStats.tried){
     const match=visibleSeries.find(s=>s.kind==='sr' && s.period===pendingSRRequest.year && s.name===pendingSRRequest.name && s.count===4);
     if(match){pendingSRRequest=null;openSRRequest(match);}
   }
@@ -107,10 +132,17 @@ document.addEventListener('change',ev=>{
   else if(id==='series-ending')e.ending=ev.target.value;
   else if(id==='series-progress'){e.progress=ev.target.checked;seriesRenderList();return;}
   else return;
-  seriesPage();document.querySelector('#other').insertAdjacentHTML('afterbegin',hrSwitcher());
+  renderAwardsSection(); $(id)?.focus({preventScroll:true});
 });
 document.addEventListener('input',ev=>{if(ev.target.id==='series-search'){seriesState.search=ev.target.value;seriesRenderList();}});
 document.addEventListener('click',ev=>{
+  const view=ev.target.closest('[data-awards-view]');
+  if(view){
+    awardsView=view.dataset.awardsView;
+    renderAwardsSection();
+    document.querySelector('[data-awards-view="'+awardsView+'"]')?.focus({preventScroll:true});
+    return;
+  }
   const button=ev.target.closest('[data-series-form]');if(!button)return;
   const s=visibleSeries[Number(button.dataset.seriesForm)];if(!s)return;
   if(s.kind==='rc12')window.openPublicRC12(s);else openSRRequest(s);
@@ -218,7 +250,7 @@ let pendingSRRequest=null;
 function openSRFromLink(){
   const params=new URLSearchParams(location.hash.slice(1)), year=params.get('sr'), name=params.get('rider');
   if(!/^\d{4}$/.test(year||'')||!name)return;
-  tab='statistics';hrStats.scope='series';seriesState.kind='sr';seriesState.year=year;
+  tab='awards';awardsView='series';seriesState.kind='sr';seriesState.year=year;
   pendingSRRequest={year,name};render();
 }
 window.addEventListener('load',openSRFromLink,{once:true});

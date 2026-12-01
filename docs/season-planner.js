@@ -51,12 +51,13 @@ function seasonUsingPublic() {
 }
 
 function seasonSourceControl() {
-  const name=state.prefs.statisticsRider;
-  if (!name) return '';
-  const choices=[['log',t('Moja evidencija','My log')],['published',t('Objavljeni rezultati','Published results')+' · '+name]];
-  return '<div class="panel">'+field(t('Rezultati za planiranje SR, RC12 i PBP','Results for SR, RC12 and PBP planning'),
-    sel('season-source',choices,seasonUsingPublic()?'published':'log'))+
-    (seasonUsingPublic()?'<p class="subtle">'+t('Računaju se datirane vožnje s upisanim brojem homologacije iz odabranog izvora.','Dated rides with a homologation number from the selected source count.')+'</p>':'')+'</div>';
+  const published=state.prefs.seasonSource==='published';
+  const choices=[['log',t('Moja evidencija','My log')],['published',t('Objavljeni rezultati','Published results')]];
+  const source='<div class="panel">'+field(t('Rezultati za planiranje SR, RC12 i PBP','Results for SR, RC12 and PBP planning'),
+    sel('season-source',choices,published?'published':'log'))+'</div>';
+  if (!published) return source;
+  const key=(state.prefs.statisticsRider||'').toLocaleLowerCase('hr');
+  return source+personalRiderPicker(personalDirectory().riders.get(key));
 }
 
 function seasonAwardResults() {

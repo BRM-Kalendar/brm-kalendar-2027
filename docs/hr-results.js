@@ -37,8 +37,18 @@ function hrMerge(base, incoming) {
   return {schema:1,checkedAt,posts:[...byUrl.values()]};
 }
 function hrRedraw() {
-  if (tab==='awards' && seasonUsingPublic()) renderOther();
-  if (tab==='statistics' && (['hr','series','combined'].includes(hrStats.scope) || (hrStats.scope==='personal' && personalSource()==='published'))) renderStatistics();
+  if (tab==='awards') {
+    const active=document.activeElement, inputId=active?.id;
+    const search=['series-search','personal-rider-search'].includes(inputId);
+    const caret=search?[active.selectionStart,active.selectionEnd]:null;
+    const expanded=new Set([...document.querySelectorAll('[data-series-rider][open]')].map(el=>el.dataset.seriesRider));
+    renderAwardsSection();
+    for (const el of document.querySelectorAll('[data-series-rider]')) el.open=expanded.has(el.dataset.seriesRider);
+    if (search && $(inputId)) {
+      $(inputId).focus({preventScroll:true}); $(inputId).setSelectionRange(...caret);
+    }
+  }
+  if (tab==='statistics' && (['hr','combined'].includes(hrStats.scope) || (hrStats.scope==='personal' && personalSource()==='published'))) renderStatistics();
 }
 async function hrLoad(force=false) {
   if (hrStats.loading || (!force && Date.now()-hrStats.tried<300000)) return;
@@ -66,7 +76,7 @@ async function hrLoad(force=false) {
 }
 function hrSwitcher() {
   return '<div class="hr-switch" role="group" aria-label="'+esc(t('Pregled statistike','Statistics view'))+'">'+
-    [['personal',t('Osobna statistika','Personal statistics')],['hr',t('Hrvatski breveti','Croatian brevets')],['abroad',t('RC u inozemstvu','RC abroad')],['combined',t('Pregled po vozaču · M/Ž','Rider overview · M/W')],['series',t('Serije vozača','Rider series')]].map(([key,label])=>
+    [['personal',t('Osobna statistika','Personal statistics')],['hr',t('Hrvatski breveti','Croatian brevets')],['abroad',t('RC u inozemstvu','RC abroad')],['combined',t('Pregled po vozaču · M/Ž','Rider overview · M/W')]].map(([key,label])=>
       '<button type="button" data-hr-scope="'+key+'" aria-pressed="'+(hrStats.scope===key)+'">'+esc(label)+'</button>').join('')+'</div>';
 }
 // Verified historical team sheets also supply team and ACP references absent from the live feed.
@@ -219,17 +229,16 @@ function hrPage() {
 function renderPublicStatistics() {
   const target=$('other');
   const searchInput=document.activeElement;
-  const searchId=['hr-query','hr-rank-search','series-search','rider-search','personal-rider-search'].includes(searchInput?.id)?searchInput.id:'';
+  const searchId=['hr-query','hr-rank-search','rider-search','personal-rider-search'].includes(searchInput?.id)?searchInput.id:'';
   const caret=searchId?[searchInput.selectionStart,searchInput.selectionEnd]:null;
   const historyOpen=!!target.querySelector('.hr-history[open]');
   const yearbooksOpen=!!target.querySelector('.hr-yearbooks[open]');
   if (hrStats.scope==='personal') renderPersonalStatistics();
-  else if(hrStats.scope==='series')seriesPage();
   else if(hrStats.scope==='combined')riderPage();
   else if(hrStats.scope==='abroad')rcAbroadPage();
   else hrPage();
   target.insertAdjacentHTML('afterbegin',hrSwitcher());
-  if(['series','combined'].includes(hrStats.scope) || (hrStats.scope==='personal' && personalSource()==='published'))void hrLoad();
+  if(hrStats.scope==='combined' || (hrStats.scope==='personal' && personalSource()==='published'))void hrLoad();
   if(hrStats.scope==='hr') {
     const history=target.querySelector('.hr-history');if(history)history.open=historyOpen;
     const yearbooks=target.querySelector('.hr-yearbooks');if(yearbooks)yearbooks.open=yearbooksOpen;

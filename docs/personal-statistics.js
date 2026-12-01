@@ -29,16 +29,13 @@ function personalMatches() {
     '<button type="button" class="tool" data-personal-rider="'+esc(r.key)+'">'+esc(r.name)+'</button>').join('')+'</div>'+hint;
 }
 
-function publishedPersonalStats() {
-  const index=personalDirectory();
-  const saved=typeof state.prefs.statisticsRider==='string'?state.prefs.statisticsRider:'';
-  const rider=index.riders.get(saved.toLocaleLowerCase('hr'));
+function personalRiderPicker(rider) {
+  const saved=state.prefs.statisticsRider;
   const editing=personalView.editing || !rider;
-  personalView.report=null;
   let html='<section class="panel personal-profile">';
   if (editing) {
-    html+='<p>'+t('Upiši ime ili prezime pa odaberi svoje ime za izračun iz objavljenih rezultata. Aplikacija pamti odabir na ovom uređaju.',
-      'Search by first or last name, then select your name to see your published results. Your selection is saved on this device.')+'</p>'+
+    html+='<p>'+t('Upiši ime ili prezime i odaberi vozača. Aplikacija pamti odabir na ovom uređaju.',
+      'Search by first or last name and select a rider. Your selection is saved on this device.')+'</p>'+
       field(t('Ime i prezime','Rider name'),input('personal-rider-search',personalView.query,'search','autocomplete="off" aria-controls="personal-matches"'))+
       '<div id="personal-matches">'+personalMatches()+'</div>';
     if (saved && !rider) html+='<p role="status">'+esc(saved)+' · '+t('Čeka se podudaranje u dostupnim rezultatima.','Waiting for a match in the available results.')+'</p>';
@@ -49,7 +46,16 @@ function publishedPersonalStats() {
   if (saved) html+=btn('personal-clear',t('Ukloni odabir','Clear selection'));
   if (saveError) html+='<p role="status">'+t('Preglednik nije mogao spremiti odabir na ovom uređaju.','The browser could not save the selection on this device.')+'</p>';
   html+='</section>';
-  if (!rider || editing) return html;
+  return html;
+}
+
+function publishedPersonalStats() {
+  const index=personalDirectory();
+  const saved=state.prefs.statisticsRider || '';
+  const rider=index.riders.get(saved.toLocaleLowerCase('hr'));
+  personalView.report=null;
+  let html=personalRiderPicker(rider);
+  if (!rider || personalView.editing) return html;
 
   const rides=[...rider.rides,...rider.ultraRides];
   const years=[...new Set(rides.map(r=>String(r.year)))].sort().reverse();
@@ -133,7 +139,7 @@ document.addEventListener('click',ev=>{
     exportPersonalReport();
     return;
   } else return;
-  renderStatistics();
+  if (tab==='awards') renderAwardsSection(); else renderStatistics();
   const focus=b.dataset.personalSource?document.querySelector('[data-personal-source="'+b.dataset.personalSource+'"]'):
     $('personal-rider-search') || $('rider-summary-title');
   focus?.focus({preventScroll:true});
