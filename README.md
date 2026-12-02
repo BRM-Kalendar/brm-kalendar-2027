@@ -4,9 +4,13 @@ Regionalni i međunarodni kalendar breveta, osobno planiranje, evidencija rezult
 
 **[Otvori aplikaciju / Open the app](https://brm-kalendar.github.io/brm-kalendar-2027/)**
 
-Aktualna verzija aplikacije: **v4.7n**. Robot za prijave: **v4.3**.
+Aktualna verzija aplikacije: **v4.7o**. Robot za prijave: **v4.3**.
 
 Pričuvna aplikacija: [Netlify](https://brm-kalendar-2027-pro.netlify.app/).
+
+## v4.7o – Obrasci za medalju Super Randonneur i priznanje RC12
+
+U SR obrascu otvori **Osobni podaci za zahtjev**. Ako označiš spremanje na uređaju, aplikacija može ponovno popuniti podatke za istog vozača u SR i RC12 obrascima otvorenima iz objavljenih rezultata. Uklanjanjem oznake uklanjaš spremljeni profil tog vozača. Odaberi po jedan brevet za 200, 300, 400 i 600 km. Oba obrasca završavaju gumbima **Preuzmi obrazac**, **Pošalji RC-u** i **Zatvori**. Za SR poruka sadrži godinu i odabrane četiri homologacije u privitku. Adresu primatelja vidiš iznad gumba.
 
 ## v4.7n – Potvrđena adresa za zahtjeve RC12
 

@@ -52,13 +52,14 @@ function loadDraft() {
     const z=JSON.parse(localStorage.getItem(formKey())||'null');
     if(!z?.rows || (publicName && z.start!==start)) return;
     if(!publicName && /^\d{4}-(0[1-9]|1[0-2])$/.test(z.start||'') && z.start>='2024-01') start=z.start;
-    rows={...rows,...z.rows}; member=!!z.member; persist=!!z.persist;
-    if(persist && z.profile) profile={...profile,...z.profile};
+    rows={...rows,...z.rows}; member=!!z.member; if(!publicName)persist=!!z.persist;
+    if(!publicName && persist && z.profile) profile={...profile,...z.profile};
+    if(publicName && z.persist && z.profile?.submitted) profile.submitted=z.profile.submitted;
   } catch {}
 }
 function store() {
   try {
-    localStorage.setItem(formKey(),JSON.stringify({rows,start,member,persist,profile:persist?profile:{}}));return true;
+    localStorage.setItem(formKey(),JSON.stringify({rows,start,member,persist,profile:persist?(publicName?{submitted:profile.submitted}:profile):{}}));return true;
   } catch {return false;}
 }
 function readForm() {
@@ -97,11 +98,6 @@ function monthIssues() {
   return issues;
 }
 const rc12Email='info@randonneurscroatie.hr';
-function canShareForm() {
-  try {
-    return typeof navigator.share==='function' && navigator.canShare?.({files:[new File([''], 'RC12.docx',{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'})]});
-  }catch{return false;}
-}
 const applicantFields={first:'ime',last:'prezime',birth:'datum rođenja',address:'adresa',city:'grad',zip:'poštanski broj',submitted:'datum podnošenja'};
 function missingForSend(count) {
   const needs=[];
@@ -154,8 +150,8 @@ function monthCard(m,index,opts) {
 }
 function render() {
   const choices=monthChoices();fill(choices);
-  const mm=months(start), sharing=canShareForm();
-  dlg.innerHTML=`<div class="rc12-head"><h2>RC12 – zahtjev za priznanje${publicName?' · '+esc(publicName):''}</h2><button type="button" id="rc12_close">Zatvori</button></div>
+  const mm=months(start), sharing=awardForms.canShare();
+  dlg.innerHTML=`<div class="rc12-head"><h2>RC12 – zahtjev za priznanje${publicName?' · '+esc(publicName):''}</h2></div>
     <p class="rc12-muted">Za svaki mjesec odabire se jedan brevet. Ako ih ima više, predložen je prvi po datumu.</p>
     <div class="rc12-actions">${field('Početni mjesec serije','rc12_start',start,'month','min="2024-01" max="2099-12"')}<button type="button" id="rc12_save">Spremi nacrt</button></div>
     <details id="rc12_profile"><summary>Osobni podaci za zahtjev</summary><div class="rc12-grid">${field('Ime','rc12_first',profile.first,'text','maxlength="60"')}${field('Prezime','rc12_last',profile.last,'text','maxlength="60"')}${field('Datum rođenja','rc12_birth',profile.birth,'date')}${field('Adresa','rc12_address',profile.address,'text','maxlength="100"')}${field('Grad','rc12_city',profile.city,'text','maxlength="60"')}${field('Poštanski broj','rc12_zip',profile.zip,'text','maxlength="12"')}${field('Datum podnošenja','rc12_submitted',profile.submitted||today(),'date')}</div>
@@ -163,7 +159,7 @@ function render() {
     <p class="rc12-progress" id="rc12_progress" role="status"></p>${mm.map((m,i)=>monthCard(m,i,choices.get(m))).join('')}
     <label class="rc12-check"><input id="rc12_member" type="checkbox" ${member?'checked':''}> Član sam Randonneurs Croatie.</label>
     <label class="rc12-check"><input type="checkbox" id="rc12_confirm" ${confirmAll?'checked':''}> Potvrđujem odabrane vožnje i homologacije.</label>
-    <div class="rc12-actions rc12-submit"><button type="button" id="rc12_docx">Preuzmi obrazac</button><button type="button" id="rc12_send" data-ready-help="${sharing?'Zahtjev je spreman. Kopiraj adresu, odaberi aplikaciju za e-poštu i zalijepi adresu u polje primatelja. Word će biti u privitku.':'Zahtjev je spreman. Preuzet ćeš adresiranu poruku s privitkom. Otvori je u svojoj e-pošti i potvrdi slanje.'}" class="rc12-primary" aria-describedby="rc12_send_status">Pošalji RC-u</button></div>
+
     <p class="rc12-muted">Word obrazac možeš preuzeti i djelomično popunjen. Primatelj zahtjeva je <strong id="rc12_address_to">${rc12Email}</strong>. ${sharing?'<button type="button" class="rc12-copy" id="rc12_copy">Kopiraj adresu</button>':''}</p>
     <p id="rc12_send_status" class="rc12-muted" role="status"></p><p id="rc12_feedback" role="status"></p>
     <details id="rc12_mail_options" hidden><summary>Druge mogućnosti slanja</summary>
@@ -171,7 +167,8 @@ function render() {
     <button id="rc12_eml" type="button">Preuzmi poruku s privitkom</button>
     <p>Ako želiš upotrijebiti svoju aplikaciju za poštu, preuzmi obrazac i priloži ga poruci.</p>
     <a id="rc12_mailto" href="mailto:${rc12Email}">Otvori adresiranu poruku</a></details>
-    <details class="rc12-rules"><summary>Pravila priznanja RC12</summary><p>RC dodjeljuje priznanje svojim randonerima. Cijena medalje je 10 €.</p><a target="_blank" rel="noopener" href="https://randonneurscroatie.hr/titule/">Službena pravila</a> · <a target="_blank" rel="noopener" href="https://randonneurscroatie.hr/permanent-breveti/">Službeni popis permanenata</a></details>`;
+    <details class="rc12-rules"><summary>Pravila priznanja RC12</summary><p>RC dodjeljuje priznanje svojim randonerima. Cijena medalje je 10 €.</p><a target="_blank" rel="noopener" href="https://randonneurscroatie.hr/titule/">Službena pravila</a> · <a target="_blank" rel="noopener" href="https://randonneurscroatie.hr/permanent-breveti/">Službeni popis permanenata</a></details>
+    <div class="rc12-actions rc12-submit"><button type="button" id="rc12_docx">Preuzmi obrazac</button><button type="button" id="rc12_send" data-ready-help="${sharing?'Zahtjev je spreman. Kopiraj adresu, odaberi aplikaciju za e-poštu i zalijepi adresu u polje primatelja. Word će biti u privitku.':'Zahtjev je spreman. Preuzet ćeš adresiranu poruku s privitkom. Otvori je u svojoj e-pošti i potvrdi slanje.'}" class="rc12-primary" aria-describedby="rc12_send_status">Pošalji RC-u</button><button type="button" id="rc12_close">Zatvori</button></div>`;
   for(const m of mm) {
     const pick=$('rc12_pick_'+m), prefix='rc12_'+m+'_', options=choices.get(m);
     function replaceRow(r,keepOpen=false){
@@ -209,6 +206,12 @@ function render() {
   };
   $('rc12_close').onclick=()=>dlg.close();
   $('rc12_save').onclick=()=>{readForm();$('rc12_feedback').textContent=store()?'Nacrt spremljen na ovom uređaju.':'Spremanje nije dostupno.';};
+  function rememberProfile(){
+    readForm();
+    const saved=publicName ? awardForms.remember(publicName,persist?profile:null) : store();
+    if(!saved)$('rc12_feedback').textContent='Spremanje na ovom uređaju nije dostupno.';
+  }
+  $('rc12_profile').oninput=e=>{if(e.target.id==='rc12_persist' || $('rc12_persist').checked)rememberProfile();};
   const copy=$('rc12_copy');
   if(copy)copy.onclick=async()=>{
     try{await navigator.clipboard.writeText(rc12Email);$('rc12_feedback').textContent='Adresa primatelja je kopirana.';}
@@ -222,13 +225,16 @@ function render() {
     const {subject,body}=mailContent();
     e.currentTarget.href='mailto:'+rc12Email+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
   };
-  dlg.oninput=()=>{$('rc12_feedback').textContent='';check();};check();
+  dlg.oninput=e=>{if(!$('rc12_profile').contains(e.target))$('rc12_feedback').textContent='';check();};check();
 }
 function show(name,firstMonth,results) {
   if(dlg.open)return;
   publicName=name;publishedRows=results;rows={};start=firstMonth;
   const [first,...last]=name.split(/\s+/);profile={first,last:last.join(' '),submitted:today()};
-  member=false;confirmAll=false;persist=false;loadDraft();dlg.showModal();render();void template().catch(()=>{});
+  member=false;confirmAll=false;persist=false;
+  const saved=awardForms.load(publicName);
+  if(saved){awardForms.remember(publicName,saved);for(const k of ['first','last','birth','address','zip','city'])if(k in saved)profile[k]=saved[k];persist=true;}
+  loadDraft();dlg.showModal();render();void template().catch(()=>{});
 }
 function open() { show('',adapter.start?.()||today().slice(0,7),[]); }
 function publishedRequest(name,month,seed=[]) {
@@ -261,29 +267,6 @@ function mailContent() {
     body:'Poštovani,\r\n\r\nu privitku dostavljam zahtjev za priznanje RC12 za razdoblje od '+monthLabel(start)+' do '+monthLabel(months(start).at(-1))+'.\r\n\r\nSrdačan pozdrav,\r\n'+name
   };
 }
-function downloadFile(blob,name) {
-  const url=URL.createObjectURL(blob), a=document.createElement('a');
-  a.href=url;a.download=name;document.body.append(a);a.click();a.remove();
-  setTimeout(()=>URL.revokeObjectURL(url),60000);
-}
-function base64Lines(buffer) {
-  const data=new Uint8Array(buffer),lines=[];
-  for(let i=0;i<data.length;i+=57) lines.push(btoa(String.fromCharCode(...data.subarray(i,i+57))));
-  return lines.join('\r\n');
-}
-async function emailDraft(file,subject,body) {
-  const boundary='rc12_'+Date.now().toString(36);
-  const title=btoa(String.fromCharCode(...encoder.encode(subject)));
-  const lines=[
-    'X-Unsent: 1','To: '+rc12Email,'Subject: =?UTF-8?B?'+title+'?=','MIME-Version: 1.0',
-    'Content-Type: multipart/mixed; boundary="'+boundary+'"','',
-    '--'+boundary,'Content-Type: text/plain; charset=UTF-8','Content-Transfer-Encoding: base64','',
-    base64Lines(encoder.encode(body)),'--'+boundary,'Content-Type: '+file.type+'; name="'+file.name+'"',
-    'Content-Disposition: attachment; filename="'+file.name+'"','Content-Transfer-Encoding: base64','',
-    base64Lines(await file.arrayBuffer()),'--'+boundary+'--',''
-  ];
-  return new Blob([lines.join('\r\n')],{type:'message/rfc822'});
-}
 async function handleDocument(action) {
   const ready=missingForSend(check()).length===0;
   if(action!=='download' && !ready)return;
@@ -293,23 +276,14 @@ async function handleDocument(action) {
     const doc=makeDocument(z,ready), filename='RC12-'+(ready?'Zahtjev-':'Nacrt-')+start+'.docx';
     store();
     if(action==='download'){
-      downloadFile(doc,filename);
+      awardForms.download(doc,filename);
       msg.textContent=ready?'Word obrazac je preuzet na uređaj.':'Preuzet je nacrt. Prazna polja možeš dopuniti u Wordu.';
       return;
     }
     const file=new File([doc],filename,{type:doc.type});
     const {subject,body}=mailContent();
-    if(action==='send' && typeof navigator.share==='function' && navigator.canShare?.({files:[file]})){
-      try {
-        await navigator.share({files:[file],title:subject,text:body});
-        msg.textContent='U aplikaciji za e-poštu provjeri privitak, upiši '+rc12Email+' kao primatelja i potvrdi slanje.';
-        return;
-      } catch(e) {
-        if(e.name==='AbortError'){msg.textContent='Dijeljenje je zatvoreno. Zahtjev možeš ponovno pripremiti.';return;}
-      }
-    }
-    downloadFile(await emailDraft(file,subject,body),'RC12-Poruka-'+start+'.eml');
-    msg.textContent='Otvori preuzetu poruku .eml u programu za e-poštu. Adresa i privitak su pripremljeni. Pregledaj poruku i odaberi Pošalji. Ako se otvori samo za čitanje, odaberi Druge mogućnosti slanja.';
+    const result=await awardForms.send({file,recipient:rc12Email,subject,body,emlName:'RC12-Poruka-'+start+'.eml',forceEmail:action==='email'});
+    msg.textContent=awardForms.sendMessage(result,rc12Email);
   }catch(e){msg.textContent='Priprema datoteke nije uspjela. Pokušaj ponovo.';}
 }
 

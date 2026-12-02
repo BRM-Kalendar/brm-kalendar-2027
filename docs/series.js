@@ -153,8 +153,15 @@ function openSRRequest(s) {
   dlg.className = 'rc12-dialog';
   dlg.setAttribute('aria-labelledby', 'sr-request-title');
   const [first, ...last] = s.name.trim().split(/\s+/);
+  const recipient='acp-predstavnik@randonneurscroatie.hr';
+  const saved=awardForms.load(s.name);
+  const keys=['first','last','birth','address','postal','city','country','club','department','code'];
+  const labels={first:t('ime','given name'),last:t('prezime','surname'),birth:t('datum rođenja','date of birth'),
+    address:t('adresa','street address'),postal:t('poštanski broj','postal code'),city:t('mjesto','city'),country:t('država','country')};
+  const sharing=awardForms.canShare();
   const canChooseFile = window.self === window.top && typeof window.showSaveFilePicker === 'function';
   function field(key, label, value='', type='text', required=false) {
+    value=saved?.[key==='postal'?'zip':key] ?? value;
     return '<label>'+label+'<input name="'+key+'" type="'+type+'" value="'+esc(value)+'"'+
       (required?' required':'')+'></label>';
   }
@@ -169,11 +176,12 @@ function openSRRequest(s) {
     t('Zahtjev za medalju Super Randonneur','Super Randonneur medal request')+' · '+esc(s.period)+'</h2></div>'+
     '<p>'+t('Odaberi po jednu vožnju za svaku duljinu. Osobne i klupske podatke možeš dopuniti i u Wordu.',
     'Select one ride per distance. You can also complete your personal and club details in Word.')+'</p>'+
-    '<div class="rc12-grid">'+
+    '<details data-profile><summary>'+t('Osobni podaci za zahtjev','Personal details for the request')+'</summary><div class="rc12-grid">'+
       field('first',t('Ime','Given name'),first,'text',true)+field('last',t('Prezime','Surname'),last.join(' '),'text',true)+
       field('birth',t('Datum rođenja','Date of birth'),'','date')+field('address',t('Ulica i kućni broj','Street address'))+
       field('postal',t('Poštanski broj','Postal code'))+field('city',t('Mjesto','City or town'))+
       field('country',t('Država','Country'))+'</div>'+
+      '<label class="rc12-check"><input type="checkbox" name="remember" '+(saved?'checked':'')+'>'+t('Spremi osobne podatke na ovom uređaju.','Remember my personal details on this device.')+'</label></details>'+
     '<fieldset class="rc12-month"><legend>'+t('Podaci o klubu','Club details')+'</legend>'+
       '<button type="button" data-rc>'+t('Upiši Randonneurs Croatie','Use Randonneurs Croatie')+'</button>'+
       '<div class="rc12-grid">'+field('club',t('Puni naziv kluba','Full club name'))+
@@ -181,13 +189,33 @@ function openSRRequest(s) {
       field('code',t('ACP broj kluba','ACP club code'))+'</div></fieldset>'+
     '<fieldset class="rc12-month"><legend>'+t('Homologacije','Homologations')+'</legend>'+
       '<div class="sr-rides">'+pickers.join('')+'</div></fieldset>'+
-    '<div class="rc12-actions"><a data-download class="sr-download" download>'+t('Preuzmi zahtjev (.docx)','Download request (.docx)')+'</a>'+
-      (canChooseFile?'<button type="button" data-save>'+t('Spremi kao…','Save as…')+'</button>':'')+
-      '<button type="button" data-close>'+t('Zatvori','Close')+'</button></div><p role="status" aria-live="polite"></p></form>';
+    '<p class="rc12-muted">'+t('Primatelj zahtjeva','Recipient')+' · <strong data-recipient>'+esc(recipient)+'</strong> '+
+      (sharing?'<button type="button" class="rc12-copy" data-copy>'+t('Kopiraj adresu','Copy address')+'</button>':'')+'</p>'+
+    '<p data-ready class="rc12-muted" id="sr-send-status"></p><p data-feedback role="status" aria-live="polite"></p>'+
+    '<details data-options><summary>'+t('Druge mogućnosti slanja','Other sending options')+'</summary>'+
+      '<button type="button" data-eml>'+t('Preuzmi poruku s privitkom','Download email with attachment')+'</button> '+
+      '<a data-mailto>'+t('Otvori adresiranu poruku','Open addressed email')+'</a>'+
+      '<p class="rc12-muted">'+t('Kod adresirane poruke ručno priloži preuzeti Word obrazac.','Attach the downloaded Word form to the addressed email.')+'</p></details>'+
+    (canChooseFile?'<button type="button" data-save>'+t('Spremi kao…','Save as…')+'</button>':'')+
+    '<div data-outside></div>'+
+    '<div class="rc12-actions rc12-submit"><a data-download class="sr-download" download>'+t('Preuzmi obrazac','Download form')+'</a>'+
+      '<button type="button" class="rc12-primary" data-send aria-describedby="sr-send-status">'+t('Pošalji RC-u','Send to RC')+'</button>'+
+      '<button type="button" data-close>'+t('Zatvori','Close')+'</button></div></form>';
   document.body.appendChild(dlg);
   const form = dlg.querySelector('form'), inputs = form.elements;
   const download = form.querySelector('[data-download]'), saveButton = form.querySelector('[data-save]');
-  const status = form.querySelector('[role=status]');
+  const status=form.querySelector('[data-feedback]'),send=form.querySelector('[data-send]'),options=form.querySelector('[data-options]');
+  const ready=form.querySelector('[data-ready]'),mailto=form.querySelector('[data-mailto]');
+  function applicantData(){return Object.fromEntries(keys.map(key=>[key,inputs.namedItem(key).value.trim()]));}
+  function remember(){
+    const a=applicantData();
+    if(!awardForms.remember(s.name,inputs.remember.checked?{...a,zip:a.postal}:null))
+      status.textContent=t('Spremanje na ovom uređaju nije dostupno.','Storage is unavailable on this device.');
+  }
+  function message(a){
+    return {subject:'Super Randonneur '+s.period+' – zahtjev za medalju',
+      body:'Poštovani,\r\n\r\nu privitku dostavljam zahtjev za medalju Super Randonneur za '+s.period+'. godinu.\r\n\r\nSrdačan pozdrav,\r\n'+a.first+' '+a.last};
+  }
   inputs.birth.max = new Date().toLocaleDateString('sv-SE', {timeZone:'Europe/Zagreb'});
   let objectUrl='', file=null, filename='';
   function prepare() {
@@ -197,12 +225,15 @@ function openSRRequest(s) {
     download.setAttribute('aria-disabled','true');
     if (saveButton) saveButton.disabled=true;
     status.textContent='';
-    if (!inputs.first.value.trim() || !inputs.last.value.trim() || !inputs.birth.validity.valid) return;
+    const applicant=applicantData();
+    const missing=Object.entries(labels).filter(([key])=>!applicant[key]).map(([,label])=>label);
+    if(applicant.birth && !inputs.birth.validity.valid)missing.push(labels.birth);
+    send.disabled=true;options.hidden=true;mailto.removeAttribute('href');
+    ready.textContent=missing.length?t('Za slanje dopuni osobne podatke','To send, complete the personal details')+' ('+missing.join(', ')+').':
+      (sharing?t('Odaberi svoju poštu i upiši prikazanu adresu primatelja. Word će biti u privitku.','Choose your email app and enter the recipient shown above. The Word form will be attached.'):
+       t('Zahtjev je spreman. Otvori pripremljenu poruku s privitkom i potvrdi slanje u svojoj pošti.','The request is ready. Open the prepared email with its attachment and confirm sending in your email app.'));
+    if (!applicant.first || !applicant.last || !inputs.birth.validity.valid) return;
     try {
-      const applicant = {};
-      for (const key of ['first','last','birth','address','postal','city','country','club','department','code']) {
-        applicant[key]=inputs.namedItem(key).value.trim();
-      }
       const selected=choices.map((options,i)=>options[Number(inputs.namedItem('ride'+i).value)]);
       file=window.makeSRDocument(applicant,selected);
       const rider=(applicant.first+' '+applicant.last).replace(/[^\p{L}\p{N}-]+/gu,'-');
@@ -211,6 +242,11 @@ function openSRRequest(s) {
       download.href=objectUrl; download.download=filename;
       download.removeAttribute('aria-disabled');
       if (saveButton) saveButton.disabled=false;
+      if(!missing.length){
+        send.disabled=false;options.hidden=false;
+        const {subject,body}=message(applicant);
+        mailto.href='mailto:'+recipient+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+      }
     } catch {
       status.textContent=t('Izrada obrasca nije uspjela. Osvježi aplikaciju i ponovno otvori zahtjev.',
         'Could not create the form. Refresh the app and reopen the request.');
@@ -218,9 +254,29 @@ function openSRRequest(s) {
   }
   form.querySelector('[data-rc]').onclick=()=>{
     inputs.club.value='Randonneurs Croatie'; inputs.code.value='230000'; inputs.department.value='—'; prepare();
+    if(inputs.remember.checked)remember();
   };
-  form.addEventListener('input',prepare);
-  form.addEventListener('change',prepare);
+  form.addEventListener('input',e=>{
+    prepare();
+    if(e.target===inputs.remember || (inputs.remember.checked && keys.includes(e.target.name)))remember();
+  });
+  const copy=form.querySelector('[data-copy]');
+  if(copy)copy.onclick=async()=>{
+    try{await navigator.clipboard.writeText(recipient);status.textContent=t('Adresa primatelja je kopirana.','Recipient address copied.');}
+    catch{const range=document.createRange();range.selectNodeContents(form.querySelector('[data-recipient]'));const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);status.textContent=t('Adresa je označena. Odaberi Kopiraj.','Address selected. Choose Copy.');}
+  };
+  async function sendForm(forceEmail=false){
+    prepare();
+    if(!file || send.disabled)return;
+    try{
+      const attachment=new File([file],filename,{type:file.type});
+      const result=await awardForms.send({file:attachment,recipient,...message(applicantData()),emlName:'SR-Poruka-'+s.period+'.eml',forceEmail});
+      status.textContent=awardForms.sendMessage(result,recipient);
+    }catch{status.textContent=t('Priprema poruke nije uspjela. Preuzmi Word obrazac i priloži ga e-pošti.','Could not prepare the message. Download the Word form and attach it to an email.');}
+  }
+  send.onclick=()=>sendForm();
+  form.querySelector('[data-eml]').onclick=()=>sendForm(true);
+  form.addEventListener('change',e=>{if(e.target.tagName==='SELECT')prepare();});
   form.querySelector('[data-close]').onclick=()=>dlg.close();
   download.addEventListener('click',ev=>{
     if(!file){ev.preventDefault();form.reportValidity();return;}
@@ -241,7 +297,7 @@ function openSRRequest(s) {
   if(window.self!==window.top){
     const outside=document.createElement('a');outside.href=location.href.split('#')[0]+'#'+new URLSearchParams({sr:s.period,rider:s.name});
     outside.target='_blank';outside.rel='noopener';outside.textContent=t('Otvori zahtjev u zasebnoj kartici','Open request in a separate tab');
-    form.querySelector('.rc12-actions').append(outside);
+    form.querySelector('[data-outside]').append(outside);
   }
   dlg.addEventListener('close',()=>{if(objectUrl)URL.revokeObjectURL(objectUrl);dlg.remove();},{once:true});
   prepare();dlg.showModal();
