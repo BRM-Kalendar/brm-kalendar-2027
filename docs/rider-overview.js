@@ -25,7 +25,7 @@ function riderSeason(events, foreign, year) {
     homeKm:r.km, homeCount:r.count, awayKm:0, awayCount:0, ultraRides:[],
     rides:r.rides.map(({event,result}) => ({
       year:event.date.slice(0,4), date:event.date, originalDate:event.originalDate, rc12Month:event.rc12Month, title:event.title, country:'HR', kind:event.kind, km:result.km,
-      hom:result.hom, homSource:result.homSource, time:result.time, url:event.url, team:result.team, acpHom:result.acpHom, acpSource:event.acpSource
+      hom:result.hom, time:result.time, url:event.url, team:result.team, acpHom:result.acpHom, acpSource:event.acpSource
     }))
   }]));
   // Reuse the domestic results already reconciled by hrPublicEvents().
@@ -147,7 +147,7 @@ function riderReport(rider,year) {
   const entries=[...rider.rides,...rider.ultraRides].sort((a,b)=>String(b.date||b.year).localeCompare(String(a.date||a.year))||a.title.localeCompare(b.title,'hr'));
   const details=entries.map(r=>[
     esc(r.date?fullDate(r.date)+(r.endDate?' – '+fullDate(r.endDate):''):String(r.year)),esc(r.country==='HR'?t('Hrvatska','Croatia'):rcCountry(r.country)),
-    esc(rcRideTitle(r))+(r.team?' · '+esc(r.team):''),esc(r.kind==='perm'?'Permanent':r.kind==='fleche'?'Flèche':r.kind.toUpperCase()),fmt(r.km),hrHomLink(r)+(r.acpHom && r.acpSource?' · '+link(r.acpSource,'ACP '+r.acpHom):''),
+    esc(rcRideTitle(r))+(r.team?' · '+esc(r.team):''),esc(r.kind==='perm'?'Permanent':r.kind==='fleche'?'Flèche':r.kind.toUpperCase()),fmt(r.km),esc(r.hom||'—')+(r.acpHom && r.acpSource?' · '+link(r.acpSource,'ACP '+r.acpHom):''),
     r.country==='HR'?link(r.url,t('RC rezultati','RC results')):rcAbroadSources(r)
   ]);
   return '<section class="panel rider-summary"><h3 tabindex="-1" id="rider-summary-title">'+esc(rider.name)+' · '+esc(year || t('Sve godine','All years'))+'</h3>'+

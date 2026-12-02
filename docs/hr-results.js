@@ -86,33 +86,6 @@ const hrFlecheSheets = new Map(RC_ARCHIVE.flatMap(post=>post.events
     acpSource:event.acpSource,
     riders:new Map(event.riders.map(rider=>[rider.hom,rider]))
   }])));
-// RC published 1,200 km for Zagreb, LRM lists a route length of 1,215 km.
-const hrZagreb2023Lrm = new Map([
-  ["Boris Bitorajc","18736"],
-  ["Robert Bogdanić","18737"],
-  ["Igor Filla","18738"],
-  ["Zdenko Grgurić","18739"],
-  ["Dario Matanić","18740"],
-  ["Silvijo Pale-Halić","18741"],
-  ["Kruno Petričko","18742"],
-  ["Damir Pučar","18743"],
-  ["Ivana Štukelj","18744"],
-  ["Marko Wagner","18745"]
-]);
-function hrZagreb2023Results(event) {
-  if (event.kind !== 'lrm' || event.date !== '2023-05-24' || hrSearchText(event.place) !== 'zagreb' ||
-      ![1200,1215].includes(Number(event.km))) return event.riders;
-  return event.riders.map(row => {
-    const hom = hrZagreb2023Lrm.get(hrRiderName(row.name));
-    if (!hom) return row;
-    const search = {cert:hom, year:'2023', cid:'hr'};
-    const homSource = 'https://www.randonneur.me/index.html#' + btoa(JSON.stringify({s:search}));
-    return {...row, km:1200, hom, homSource};
-  });
-}
-function hrHomLink(row) {
-  return row.homSource ? link(row.homSource, row.hom) : esc(row.hom || '—');
-}
 function hrPublicEvents() {
   const seen=new Set(), finishesByDay=new Set(), events=[];
   const posts=[...(hrStats.feed?.posts||[])].sort((a,b)=>(b.verifiedAt||'').localeCompare(a.verifiedAt||'') || a.url.localeCompare(b.url));
@@ -124,7 +97,7 @@ function hrPublicEvents() {
       const name=(row.hom==='HR-2025-1022' && row.name==='Favorin Mance')?'Davorin Mance':hrRiderName(row.name);
       if (name.toLocaleLowerCase('hr')!==proof.name.toLocaleLowerCase('hr')) return row;
       return {...proof,...row,name};
-    }):hrZagreb2023Results(e);
+    }):e.riders;
     const riders=entries.filter(r=>{
       const finish=JSON.stringify([e.date,e.kind,r.km,hrRiderName(r.name).toLocaleLowerCase('hr')]);
       if(e.annualList && finishesByDay.has(finish)) return false;
@@ -210,7 +183,7 @@ function hrRecords(events) {
   const data=entries.map(e=>{
     const open=e.key===hrStats.event || !!q;
     const includeTeam=e.kind==='fleche' && e.visible.some(r=>r.team);
-    const row=e.visible.map(r=>[esc(r.name),...(includeTeam?[esc(r.team||'—')]:[]),fmt(r.km),esc(r.time||'—'),hrHomLink(r)+(r.acpHom && e.acpSource?' · '+link(e.acpSource,'ACP '+r.acpHom):'')]);
+    const row=e.visible.map(r=>[esc(r.name),...(includeTeam?[esc(r.team||'—')]:[]),fmt(r.km),esc(r.time||'—'),esc(r.hom||'—')+(r.acpHom && e.acpSource?' · '+link(e.acpSource,'ACP '+r.acpHom):'')]);
     return '<details class="hr-event" data-hr-event="'+esc(e.key)+'" '+(open?'open':'')+'><summary><b>'+esc(e.title)+'</b> <span>'+
       esc(fullDate(e.date))+' · '+t('Završeci','Finishes')+' ('+fmt(e.visible.length)+')'+'</span></summary>'+
       '<p>'+link(e.url,t('Službeni rezultati','Official results'))+(e.pending?' · '+t('U tijeku je provjera izmjene.','Update awaiting verification.'):'')+'</p>'+
