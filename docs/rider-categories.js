@@ -167,5 +167,13 @@ const hrCategorySources = [
     "M": [
       "Hrvoje Krpan"
     ]
+  },
+  {
+    "source": "https://prijavim.se/uploads/6202_result.pdf?tms=1779689421",
+    "M": ["Vladimir Hodak"]
+  },
+  {
+    "source": "https://www.chrono.hr/races-raw/20250921_4._gran_fondo_zlatni_papuk/2.htm",
+    "M": ["Tomislav Kremer"]
   }
 ];

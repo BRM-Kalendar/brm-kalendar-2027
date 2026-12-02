@@ -14,7 +14,7 @@ function rcAbroadPage() {
   const all=RC_ABROAD, f=rcForeign;
   const choices=(id,caption,opts,current)=>'<label>'+caption+'<select id="'+id+'">'+opts.map(([key,label])=>'<option value="'+esc(key)+'" '+(key===current?'selected':'')+'>'+esc(label)+'</option>').join('')+'</select></label>';
   const allYears=[...new Set(all.map(r=>String(r.year)))].sort().reverse();
-  $('other').innerHTML='<h2>'+t('RC u inozemstvu','RC abroad')+'</h2><p class="hr-scope-note">'+t('Prikaz obuhvaća klupsku evidenciju RC-a i potvrđene inozemne završetke vozača iz Hrvatske. U tablici je prikazana država starta. Herceg Novi možeš pronaći i pod Bosnom i Hercegovinom jer je vožnja u kalendaru organizatora iz BiH. Za zajednički prikaz breveta i ultra vožnji odaberi „Sve vožnje”.','Includes RC club records and verified foreign finishes by Croatian riders. The table shows the start country. You can also find Herceg Novi under Bosnia and Herzegovina, which lists the ride in its brevet calendar. Select “All rides” to view brevets and ultra finishes together.')+'</p><div class="hr-filters">'+
+  $('other').innerHTML='<h2>'+t('RC u inozemstvu','RC abroad')+'</h2><p class="hr-scope-note">'+t('Prikaz obuhvaća klupsku evidenciju RC-a i potvrđene inozemne završetke vozača iz Hrvatske. U tablici je prikazana država starta. Herceg Novi i Šćepan Polje možeš pronaći pod Crnom Gorom ili pod državom organizatora, Bosnom i Hercegovinom. Za zajednički prikaz breveta i ultra vožnji odaberi „Sve vožnje”.','Includes RC club records and verified foreign finishes by Croatian riders. The table shows the start country. Find Herceg Novi and Šćepan Polje under Montenegro or under the organiser’s country, Bosnia and Herzegovina. Select “All rides” to view brevets and ultra finishes together.')+'</p><div class="hr-filters">'+
     choices('abroad-year',t('Godina','Year'),[['',t('Sve godine','All years')],...allYears.map(y=>[y,y])],f.year)+
     choices('abroad-country',t('Država starta ili organizatora','Start or organiser country'),[['',t('Sve države','All countries')],...Object.keys(rcCountryNames).map(c=>[c,rcCountry(c)])],f.country)+
     choices('abroad-kind',t('Vrsta vožnje','Ride type'),[['sve',t('Sve vožnje','All rides')],['brevets',t('Svi breveti','All brevets')],['brm','BRM'],['lrm','LRM 1200+'],['pbp','Paris–Brest–Paris'],['perm',t('Permanenti','Permanents')],['ultra',t('Ostale ultra vožnje','Other ultra rides')]],f.kind)+
@@ -40,6 +40,7 @@ function rcAbroadSources(r, {compact = false} = {}) {
   if (r.riderSource && r.riderSource!==r.resultSource && (r.bookPage || r.riderSource!==r.source) && r.riderSource!==r.clubSource) links.push(link(r.riderSource,t('Dodatni izvor','Additional source')));
   if (r.sportsCountrySource) links.push(link(r.sportsCountrySource,t('Sportska oznaka','Sporting nationality')));
   if (r.clubSource && r.clubSource!==r.resultSource) links.push(link(r.clubSource,t('Klub','Club')));
+  if (r.startSource) links.push(link(r.startSource,t('Start','Start')));
   if (r.resultSource) links.push(link(r.resultSource,t('Rezultat','Result')));
   if (r.resultFile) {
     const distance=r.coveredKm ? ' · '+t('prijeđeno','distance covered')+' '+fmt(r.coveredKm)+' km' : '';
@@ -68,7 +69,9 @@ function rcAbroadRows(){
     totals.push(t('S datumom i brojem homologacije','With date and homologation number'),fmt(a.filter(r=>r.date&&r.hom).length));
   }
   totals.push(fmt(a.reduce((n,r)=>n+r.km,0))+' km');
-  $('abroad-list').innerHTML='<p>'+totals.join(' · ')+'</p>'+
+  const showBihCoverage=(!f.year||f.year==='2026')&&(!f.country||f.country==='BA');
+  const bihReport=showBihCoverage?'<p><a class="link" href="bih-2026.html?lang='+t('hr','en')+'">'+t('Obuhvat sezone BiH 2026.','Bosnia and Herzegovina · 2026 season coverage')+'</a></p>':'';
+  $('abroad-list').innerHTML='<p>'+totals.join(' · ')+'</p>'+bihReport+
     (f.membership==='prior'?'<p class="muted">'+t('Potvrđeni breveti ulaze u poredak vozača. Klupska pripadnost za ove je zapise dokumentirana u ranijoj sezoni.','Confirmed brevets count towards rider standings. For these records, RC affiliation is documented in an earlier season.')+'</p>':'')+
     (a.length?board('km',t('Po kilometrima','By kilometres'))+board('count',countTitle)+
     hrTable([t('Vozač','Rider'),t('Država','Country'),(a.some(r=>r.endDate)?t('Datum vožnje','Ride date'):t('Start / godina','Start / year')),t('Vožnja','Ride'),'km',t('Vrijeme vožnje','Ride time'),t('Homologacija','Homologation'),t('Izvor','Source')],

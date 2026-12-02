@@ -4,9 +4,39 @@ Regionalni i međunarodni kalendar breveta, osobno planiranje, evidencija rezult
 
 **[Otvori aplikaciju / Open the app](https://brm-kalendar.github.io/brm-kalendar-2027/)**
 
-Aktualna verzija aplikacije: **v4.6s**. Robot za prijave: **v4.3**.
+Aktualna verzija aplikacije: **v4.7g**. Robot za prijave: **v4.3**.
 
 Pričuvna aplikacija: [Netlify](https://brm-kalendar-2027-pro.netlify.app/).
+
+## v4.7g – Zajednička prijava vožnji
+
+U odjeljku **Rezultati → Dopune i ispravci rezultata** odaberi **Pripremi prijavu e-poštom**. U jednoj poruci navedi više vožnji koje nedostaju ili za koje predlažeš ispravak. Upiši ime vozača jednom te dodaj popis vožnji ili priloži tablicu. Starije vožnje možeš prijaviti i ako znaš samo godinu. Poruke prima randonneur.kalendar@gmail.com.
+
+## v4.7e – Datum održavanja breveta u Tešnju
+
+BRM 200 Tešanj održan je 24. svibnja 2026. i povezan sa zapisom ACP-a od 23. svibnja. Na završnoj je listi 10 homologiranih završetaka i 2 DNS.
+
+## v4.7d – Čokori 200 km i Banja Luka 1.000 km
+
+Čokori i Banja Luka od 4. travnja isti su BRM 200, s 11 homologiranih završetaka.
+
+U pregledu sezone BiH 2026. završen je pregled liste od 22. kolovoza. Jedini je završio Slaven Salji (BiH), 69 h 07 min, homologacija 27344. Jovan Živković ima oznaku DNF. Hrvatskih završetaka na ovom brevetu bilo je 0. Veza s kalendarskim zapisom za Šamac vodi se zasebno.
+
+## v4.7c – Provjera spornih stavki BiH 2026.
+
+Pregled prikazuje izvore i ishod provjere za svih osam stavki. Šćepan Polje ima državu starta Crnu Goru i organizatora iz BiH. Za dvojicu vozača lipanjskog multistarta dopisan je start u Orašju. U pregledu ostaju 43 hrvatska završetka na brevetima i 11.200 km.
+
+## v4.7b – Manji autorski bicikl
+
+Širina bicikla smanjena je za četvrtinu. Uz zadanu veličinu teksta bicikl zauzima 36 px na mobitelu i 42 px na većem zaslonu. Ista veličina vrijedi tijekom pomicanja i u podnožju.
+
+## v4.7a – Bicikl uz donji rub stranice
+
+Mali autorski bicikl prati pomicanje stranice ulijevo i udesno. Kad stigneš do podnožja, zaustavlja se ispod poveznice „Privatnost analitike”. Uz uključeno smanjeno kretanje prikazuje se na tom mjestu.
+
+## v4.7 – Provjera potpunosti homologacija, BiH 2026.
+ 
+U odjeljku Statistika → RC u inozemstvu otvori **Obuhvat sezone BiH 2026.** Pregled povezuje 38 stavki kalendara i najava s 35 pronađenih završnih lista. Za svaku vožnju vidi se izvor i broj potvrđenih hrvatskih završetaka. Banja Luka B-HARD ima zaseban pregled ultra rezultata. U zbroj su dodani Mario Balatinac, Vladimir Hodak i Tomislav Kremer u Brčkom te Josip Jozić u Prozoru, ukupno četiri homologacije i 800 km.
 
 ## v4.6s – Zajednički pregled inozemnih vožnji
 

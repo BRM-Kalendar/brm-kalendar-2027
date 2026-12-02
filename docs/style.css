@@ -11,26 +11,45 @@
 
 .nav .nav-guide{display:inline-block;background:transparent;color:var(--ink);font-weight:700;font-size:inherit;padding:10px 13px;border-radius:7px;text-decoration:none}.nav .nav-guide:hover,.nav .nav-guide:focus-visible{background:var(--soft);text-decoration:underline}@media(max-width:690px){.nav .nav-guide{font-size:12px;padding:8px 7px}}
 
-/* Keep the author’s mark centred under the privacy link at every screen size. */
+/* A fixed-size slot keeps the footer steady while its bicycle follows the scroll. */
 .author-signature {
-  display: inline-flex;
+  --author-bike-width: 2.625rem;
+  display: flex;
   flex-direction: column;
   align-items: center;
   gap: 2px;
+  width: fit-content;
   max-width: 100%;
+  margin-inline-start: auto;
 }
-.author-signature img {
+#author-bike-slot {
   display: block;
-  width: 3.5rem;
+  width: var(--author-bike-width);
   max-width: 100%;
-  height: auto;
+  aspect-ratio: 3 / 2;
+  pointer-events: none;
 }
-body.dark .author-signature img {
+#author-bike-slot img {
+  display: block;
+  width: var(--author-bike-width);
+  height: auto;
+  pointer-events: none;
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  #author-bike-slot img.riding {
+    position: fixed;
+    left: 0;
+    bottom: 4px;
+    z-index: 2;
+    transform: translateX(var(--bike-x, 4px));
+  }
+}
+body.dark #author-bike-slot img {
   filter: drop-shadow(0 0 1px rgba(235, 244, 255, .9));
 }
 @media (max-width: 690px) {
-  .author-signature img { width: 3rem; }
+  .author-signature { --author-bike-width: 2.25rem; }
 }
 @media print {
-  .sync-footer .author-signature img { display: none; }
+  #author-bike-slot { display: none; }
 }

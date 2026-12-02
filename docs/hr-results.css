@@ -121,3 +121,8 @@
   #abroad-list > .hr-table td:first-child { font-weight: 700; }
   .hr-cell-label { display: block; color: var(--muted); font-size: .85em; font-weight: 600; }
 }
+
+.result-contact h3{margin-top:0}
+.result-contact .row{align-items:center}
+.result-contact a.primary{text-decoration:none}
+.result-contact span{overflow-wrap:anywhere}
