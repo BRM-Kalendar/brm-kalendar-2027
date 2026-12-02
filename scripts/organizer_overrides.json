@@ -48,5 +48,63 @@
         "regVerificationSource": "manual: administrator confirmed embedded Google Forms link"
       }
     }
-  ]
+  ],
+  "serbiaAnnouncements": {
+    "RS|2026-12-05|200|Beograd|Milos Milunovic": {
+      "serbiaId": "179757f8-0bdb-4f29-8cf7-e8772b55ff45",
+      "page": "https://www.randonneurs-serbia.rs/?goto=najava&brevet=179757f8-0bdb-4f29-8cf7-e8772b55ff45",
+      "source": "https://www.randonneurs-serbia.rs/?goto=najava&brevet=179757f8-0bdb-4f29-8cf7-e8772b55ff45",
+      "pageVerified": true,
+      "reg": "https://www.randonneurs-serbia.rs/?goto=prijava&brevet=179757f8-0bdb-4f29-8cf7-e8772b55ff45",
+      "regKind": "direct",
+      "regState": "open",
+      "checkedAt": "2026-12-01T19:03:14+00:00",
+      "regVerifiedAt": "2026-12-01T19:03:14+00:00",
+      "eventName": "Icebreaker Brevet",
+      "time": "07:00",
+      "startLocation": "Beograd, Dekatlon Karaburma",
+      "route": "https://ridewithgps.com/routes/56418217",
+      "garminRoute": "https://connect.garmin.com/app/course/532881511",
+      "rulesUrl": "",
+      "routeKind": "direct",
+      "fee": "0 RSD",
+      "regClose": "2026-12-05",
+      "regCloseTime": "23:59",
+      "regCloseTimezone": "Europe/Belgrade",
+      "changedAt": "2026-12-01T19:03:14+00:00"
+    },
+    "RS|2026-12-13|200|Mali Zvornik|Dragiša Glišić": {
+      "serbiaId": "3724277c-e91c-4d27-a995-c0aa53e8c0c2",
+      "page": "https://www.randonneurs-serbia.rs/?goto=najava&brevet=3724277c-e91c-4d27-a995-c0aa53e8c0c2",
+      "source": "https://www.randonneurs-serbia.rs/?goto=najava&brevet=3724277c-e91c-4d27-a995-c0aa53e8c0c2",
+      "pageVerified": true,
+      "reg": "https://www.randonneurs-serbia.rs/?goto=prijava&brevet=3724277c-e91c-4d27-a995-c0aa53e8c0c2",
+      "regKind": "direct",
+      "regState": "open",
+      "checkedAt": "2026-12-01T19:03:14+00:00",
+      "regVerifiedAt": "2026-12-01T19:03:14+00:00",
+      "eventName": "Zimska tepsija",
+      "time": "08:00",
+      "startLocation": "Mali Zvornik",
+      "route": "https://ridewithgps.com/routes/57131565",
+      "garminRoute": "https://connect.garmin.com/app/course/532886273",
+      "rulesUrl": "",
+      "routeKind": "direct",
+      "fee": "400 RSD",
+      "regClose": "2026-12-11",
+      "regCloseTime": "23:59",
+      "regCloseTimezone": "Europe/Belgrade",
+      "changedAt": "2026-12-01T19:03:14+00:00"
+    }
+  },
+  "verifiedRoutes": {
+    "https://ridewithgps.com/routes/56418217": {
+      "actual": 204.3,
+      "elev": 639
+    },
+    "https://ridewithgps.com/routes/57131565": {
+      "actual": 211.7,
+      "elev": 819
+    }
+  }
 }

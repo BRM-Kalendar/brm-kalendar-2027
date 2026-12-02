@@ -6,6 +6,7 @@ import argparse,csv,datetime as dt,hashlib,io,json,re,unicodedata,time,urllib.ro
 from pathlib import Path
 from urllib.parse import urlparse,urljoin,urldefrag,parse_qs,unquote
 import requests,pycountry
+import serbia
 from bs4 import BeautifulSoup
 from organizer_overrides import correction, apply as apply_override
 ROOT=Path(__file__).parent
@@ -64,14 +65,16 @@ def merge_world(old,rows):
   result[e['id']]={**result.get(e['id'],{}),**e}
  return sorted(result.values(),key=lambda e:(e['date'],e['id']))
 ROBOTS={}
-def fetch(u,allowed):
- if not safe(u) or host(u) not in allowed:return None
+def robots_allow(u):
  if host(u) not in ROBOTS:
   try:
    root=f'https://{urlparse(u).netloc}/robots.txt';rr=S.get(root,timeout=8,allow_redirects=False);rp=urllib.robotparser.RobotFileParser();rp.parse(rr.text.splitlines() if rr.status_code==200 else []);ROBOTS[host(u)]=rp if rr.status_code in (200,404,410) else False
   except requests.RequestException:ROBOTS[host(u)]=False
  rp=ROBOTS[host(u)]
- if rp is False or not rp.can_fetch(UA,u):return None
+ return rp is not False and rp.can_fetch(UA,u)
+
+def fetch(u,allowed):
+ if not safe(u) or host(u) not in allowed or not robots_allow(u):return None
  try:
   time.sleep(.35);r=S.get(u,timeout=12,allow_redirects=False,stream=True)
   if r.is_redirect:
@@ -447,6 +450,7 @@ def clean_prior(entries,events):
  for eid,z in list(entries.items()):
   e=byid.get(eid)
   if not e:continue
+  if e['c']=='RS' and z.get('serbiaId'):continue
   u=z.get('page','')
   if u and not event_url(u,e['c']) and not (e['c']=='AT' and page_key(u)==page_key(AT_FORM)):
    entries.pop(eid,None)
@@ -488,7 +492,7 @@ def main():
     if 'facebook.com' in host(u):root_checks[u]='manual social network';review.append({'page':u,'reason':'manual review: social network'});continue
     soup=fetch(u,allowed);root_checks[u]='ok' if soup is not None else 'unavailable or robots policy'
     if soup is None:review.append({'page':u,'reason':'source unavailable or robots policy'});continue
-    if c=='RS':root_checks[u]='dynamic UI; static link discovery only'
+    if c=='RS':continue  # Najave is populated by the public announcements feed.
     for candidate in announced(soup,u,c):
      similar=[e for e in events if e['c']==candidate['c'] and e['date']==candidate['date'] and e['k']==candidate['k'] and norm(e['t'])==norm(candidate['t'])]
      if similar:continue
@@ -564,8 +568,26 @@ def main():
     new=save_entry(old,detail,stamp,status,AT_FORM if status=='link' else None,'shared');new['source']=AT_FORM;new['pageVerified']=detail!=AT_FORM
     entries[eid]=new;shared+=int(status=='link');changed+=int(new.get('changedAt')==stamp and old.get('changedAt')!=stamp)
   else:review.append({'page':AT_FORM,'reason':'shared form unavailable; previous data retained'})
+  if root_checks.get(serbia.HOME)=='ok':
+   per_country['RS']=1
+   try:
+    if not robots_allow(serbia.LIST_URL):raise ValueError('robots policy or unavailable')
+    response=S.get(serbia.LIST_URL,timeout=12,allow_redirects=False)
+    if response.status_code!=200:raise ValueError(f'HTTP {response.status_code}')
+    bundled=json.loads((ROOT/'organizer_overrides.json').read_text())['serbiaAnnouncements']
+    prior={**bundled,**entries}
+    updates,skipped_rs=serbia.read_listing(response.json(),[e for e in events if e['c']=='RS'],prior,stamp)
+   except (requests.RequestException,ValueError,TypeError,KeyError,AttributeError) as exc:
+    root_checks[serbia.HOME]='Najave unavailable'
+    review.append({'page':serbia.HOME,'reason':'Public announcements unavailable; previous data retained: '+str(exc)[:120]})
+   else:
+    review.extend(skipped_rs)
+    for eid,entry in updates.items():
+     if entry['regState']=='open':confirmed.add(eid);matched+=1
+     changed+=int(entry.get('changedAt')==stamp)
+    entries.update(updates);success+=1;root_checks[serbia.HOME]='Najave checked'
   found=len(confirmed)
-  reg['events']=list(ann.values());reg.update(cursor=0,pageChecks=checks,byCountry=per_country,archiveSkipped=skipped,excludedPages=excluded,eligiblePages=len(pages),sourceChecks=root_checks,attemptedAt=stamp,status='success' if success else 'failed',review=review,scanned=success,changed=changed,found=found,shared=shared,matched=matched,attempted=len(batch)+1,monitorVersion='4.3');print('Organiser pages',success,'/',len(batch)+1,'direct links',found,'shared form events',shared,'matched pages',matched,'changes',changed,'review',len(review));print('Eligible pages',len(pages),'archive links skipped',skipped,'non-event links skipped',excluded,'by country',json.dumps(per_country,sort_keys=True));print('Source checks',json.dumps(root_checks,ensure_ascii=False))
+  reg['events']=list(ann.values());reg.update(cursor=0,pageChecks=checks,byCountry=per_country,archiveSkipped=skipped,excludedPages=excluded,eligiblePages=len(pages),sourceChecks=root_checks,attemptedAt=stamp,status='success' if success else 'failed',review=review,scanned=success,changed=changed,found=found,shared=shared,matched=matched,attempted=len(batch)+1+int('RS' in per_country),monitorVersion='4.3');print('Organiser pages',success,'/',reg['attempted'],'direct links',found,'shared form events',shared,'matched pages',matched,'changes',changed,'review',len(review));print('Eligible pages',len(pages),'archive links skipped',skipped,'non-event links skipped',excluded,'by country',json.dumps(per_country,sort_keys=True));print('Source checks',json.dumps(root_checks,ensure_ascii=False))
   if success:reg['checkedAt']=stamp
  for name,z in [('international.json',world),('registrations.json',reg)]: (d/name).write_text(json.dumps(z,ensure_ascii=False,indent=2)+'\n')
 if __name__=='__main__':main()
