@@ -1,5 +1,19 @@
 /* Published categories in RC yearbooks and homologation records. Each group links to its evidence. */
 const hrCategorySources = [
+  {"source": "https://www.sencur.e-obcina.si/Files/eMagazine/126/1279167/Jurij_20260410_01.pdf#page=4", "Z": ["Tina Žarki"]},
+  {"source": "https://croultra.com/wp-content/uploads/2024/06/CroUltra_Results_2024.pdf#page=11", "Z": ["Vanja Varga"]},
+  {"source": "https://rc-tri-run-weiz.at/istria300-porec-2024/", "Z": ["Nicole Peßl"]},
+  {"source": "https://bk-nasice.hr/proglasenje-pobjednika-slavonsko-brdsko-biciklisticke-lige-2025/", "Z": ["Biljana Vidrić"]},
+  {"source": "https://www.zgsport.hr/vijesti/uspjesan-nastup-zagrebackih-biciklista-na-cestovnoj-brdskoj-utrci-uspon-na-sljeme", "Z": ["Marijana Marić"]},
+  {"source": "https://marathon95.hr/wp-content/uploads/2019/11/UKUPNO-2019_szh_zene.pdf#page=6", "Z": ["Dijana Radotović"]},
+  {"source": "https://triatlon.hr/wp-content/uploads/2025/10/2025-PH-OLIMPIJSKI-TRIATLON-DOBNE-SKUPINE-12-7-2025-ZAGREB-SLUZBENI-REZULTATI.pdf#page=5", "Z": ["Sanela Štrbac"]},
+  {"source": "https://triatlon.hr/wp-content/uploads/2019/06/HTS-popis-licenciranih-sporta%C5%A1a-do-12.6.2019..pdf#page=6", "Z": ["Larisa Šoln"]},
+  {"source": "https://www.podismolombardo.it/archivio/2025/risultati_gare_2025/milano_25_maggio.pdf#page=151", "Z": ["Anja Penić Domić"]},
+  {"source": "https://arhiva.stoperica.hr/include_novi/page/natjecanje/lista.php?id=159", "Z": ["Marina Štivić Kobašević"]},
+  {"source": "https://triatlon.hr/wp-content/uploads/2019/04/HTS-popis-licenciranih-sporta%C5%A1a-do-3.4.2019.-1.pdf#page=20", "Z": ["Ivana Srnec"]},
+  {"source": "https://ustanova-tigrovi.hr/programi/sport/biciklizam/483-docek-biciklista-po-povratku-iz-lourdesa", "Z": ["Lucija Andabak"]},
+  {"source": "https://srkbaraber.hr/20-osjecki-ferivi-polumaraton/", "Z": ["Jasna Pavičić"]},
+  {"source": "https://www.jastrebarsko.hr/jaska_info/obavijesti/vijesti/24h_japetica_2025_rekordni_broj_sudionika_unatoc_olujnom_vikendu/", "Z": ["Lea Matijaščić"]},
   {
     "source": "https://randonneurscroatie.hr/brm-300-km-laktec-2026/",
     "editorConfirmed": true,

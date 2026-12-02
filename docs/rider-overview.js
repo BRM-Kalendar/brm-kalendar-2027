@@ -162,7 +162,8 @@ function riderBoard(metric) {
   const breakdown=!riderView.year && !byKm;
   const field=breakdown?'overallCount':combined?'totalKm':metric;
   const ranked=hrRankedRiders(riderView.visible.filter(r=>r[field]>0),field);
-  const limit=riderView.limits[metric];
+  // Show every confirmed finisher in the annual women's standings.
+  const limit=riderView.year && hrCategory==='Z' ? ranked.length : riderView.limits[metric];
   const cutoff=ranked[Math.min(limit,ranked.length)-1]?.[field];
   const shown=ranked.filter(r=>r[field]>=cutoff);
   const columns=[t('Mjesto','Rank'),t('Vozač','Rider')];
@@ -203,7 +204,7 @@ function riderPage() {
     '</select></label><label>'+t('Pronađi vozača','Find a rider')+'<input id="rider-search" type="search" value="'+esc(riderView.search)+'"></label><label>'+t('Vozač','Rider')+
     '<select id="rider-choice">'+riderOptions()+'</select></label></div><div id="rider-summary">'+riderSummary()+'</div>'+
     hrCategoryNotice(totals)+(riderView.visible.length?'<section class="panel"><h3>'+heading+(hrCategory?' · '+hrCategoryLabel(hrCategory):'')+'</h3><div class="rider-boards rider-overall">'+
-      (overall?['count','km']:['km','count']).map(k=>'<div id="rider-board-'+k+'">'+riderBoard(k)+'</div>').join('')+'</div></section>':
+      ['count','km'].map(k=>'<div id="rider-board-'+k+'">'+riderBoard(k)+'</div>').join('')+'</div></section>':
       '<p role="status">'+(totals.length ?
         t('Za ovaj odabir nema vozača s potvrđenom kategorijom.','No riders have a confirmed category for this selection.') :
         t('Za odabranu godinu nema evidentiranih vožnji.','No recorded rides for the selected year.'))+'</p>')+
