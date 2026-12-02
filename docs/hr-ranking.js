@@ -11,6 +11,8 @@ function hrResetBoards() {
 }
 const hrNameSpellings = new Map([
   // Sveta Nedelja, homologacija 1012058; RC 2025, str. 22.
+  // Identitet potvrdio urednik: Zaprešić, 12. 4. 2025.
+  ['tereze vuković','Tereza Vuković'],
   ['marjan klujber','Marijan Klujber'],
   ['aleksander poredos','Aleksander Poredoš'],
   ['sinisa babić','Siniša Babić'],
@@ -26,7 +28,7 @@ const hrCategoryByRider = new Map();
 for (const group of hrCategorySources) {
   for (const code of ['M','Z']) {
     for (const name of group[code] || []) {
-      hrCategoryByRider.set(hrRiderName(name).toLocaleLowerCase('hr'), {code,source:group.source,editorConfirmed:group.editorConfirmed===true});
+      hrCategoryByRider.set(hrRiderName(name).toLocaleLowerCase('hr'), {code,source:group.source,editorConfirmed:group.editorConfirmed===true,editorRule:group.editorRule===true});
     }
   }
 }
@@ -55,8 +57,11 @@ function hrCategoryNotice(totals) {
     hrCategoryLabel('M')+' '+fmt(count.M)+' · '+hrCategoryLabel('Z')+' '+fmt(count.Z)+' · '+
     t('Bez potvrđene kategorije','Unconfirmed category')+' '+fmt(totals.length-count.M-count.Z)+
     '</p><p class="muted category-note">'+
-    t('Poredak M/Ž obuhvaća vozače s potvrđenom kategorijom. U prikazu Svi obuhvaćeni su svi evidentirani vozači.',
-      'The M/W standings cover riders with a documented category. All includes every recorded rider.')+'</p>';
+    (totals.some(rider=>hrCategoryByRider.get(rider.key)?.editorRule)
+      ? t('U pregledu vozača navedena je osnova kategorije. Dio arhivskih zapisa uvršten je u M prema pravilu urednika. Prikaz Svi uključuje i vozače koji čekaju provjeru.',
+          'Rider details show how each category was assigned. Some archival entries are included in Men under the editor’s rule. All includes riders awaiting review.')
+      : t('Poredak M/Ž obuhvaća vozače s potvrđenom kategorijom. U prikazu Svi obuhvaćeni su svi evidentirani vozači.',
+          'The M/W standings cover riders with a documented category. All includes every recorded rider.'))+'</p>';
 }
 
 function hrInCategory(rider) {
@@ -66,6 +71,9 @@ function hrInCategory(rider) {
 function hrCategoryEvidence(rider) {
   const entry=hrCategoryByRider.get(rider.key);
   if (!entry) return '';
+  if (entry.editorRule) {
+    return '<p class="muted">'+esc(hrCategoryLabel(entry.code))+' · '+t('arhivski zapis svrstan prema pravilu urednika','archival category assigned under the editor’s rule')+'</p>';
+  }
   if (entry.editorConfirmed) {
     return '<p class="muted">'+esc(hrCategoryLabel(entry.code))+' · '+t('kategoriju potvrdio urednik evidencije','category confirmed by the records editor')+
       (entry.source?' · <a href="'+esc(entry.source)+'" target="_blank" rel="noopener noreferrer">'+t('Rezultat RC-a','RC result')+'</a>':'')+'</p>';
