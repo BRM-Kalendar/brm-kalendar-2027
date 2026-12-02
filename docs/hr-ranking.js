@@ -10,13 +10,25 @@ function hrResetBoards() {
   }
 }
 const hrNameSpellings = new Map([
-  // Sveta Nedelja, homologacija 1012058; RC 2025, str. 22.
   // Identitet potvrdio urednik: Zaprešić, 12. 4. 2025.
   ['tereze vuković','Tereza Vuković'],
+  // Sveta Nedelja, homologacija 1012058; RC 2025, str. 22.
   ['marjan klujber','Marijan Klujber'],
   ['aleksander poredos','Aleksander Poredoš'],
   ['sinisa babić','Siniša Babić'],
-  ['kresimir brleković','Krešimir Brleković']
+  ['kresimir brleković','Krešimir Brleković'],
+  // Urednički potvrđene inačice imena u arhivskim rezultatima.
+  ['agata lenarska praljak','Agata Lenarska-Praljak'],
+  ['marina cvitkovićtropp','Marina Cvitković Tropp'],
+  ['deanjosip pende','Dean Josip Pende'],
+  ['abadžić azur','Azur Abadžić'],
+  ['adzijević zlatko','Zlatko Adžijević'],
+  ['brlek eugen','Eugen Brlek'],
+  ['novak zlatko','Zlatko Novak'],
+  ['prelić branislav','Branislav Prelić'],
+  ['skozrit mario','Mario Skozrit'],
+  ['skozrit nenad','Nenad Skozrit'],
+  ['vincetić dejan','Dejan Vincetić']
 ]);
 
 function hrRiderName(raw) {

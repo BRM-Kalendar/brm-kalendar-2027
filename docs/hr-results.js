@@ -125,12 +125,15 @@ function hrPublicEvents() {
       if (name.toLocaleLowerCase('hr')!==proof.name.toLocaleLowerCase('hr')) return row;
       return {...proof,...row,name};
     }):hrZagreb2023Results(e);
-    const riders=entries.filter(r=>{
-      const finish=JSON.stringify([e.date,e.kind,r.km,hrRiderName(r.name).toLocaleLowerCase('hr')]);
+    const riders=entries.map(row=>{
+      const name=hrRiderName(row.name);
+      return name===row.name ? row : {...row,name};
+    }).filter(r=>{
+      const finish=JSON.stringify([e.date,e.kind,r.km,r.name.toLocaleLowerCase('hr')]);
       if(e.annualList && finishesByDay.has(finish)) return false;
       finishesByDay.add(finish);
       const key=e.kind==='fleche'
-        ?JSON.stringify([e.kind,e.date,hrRiderName(r.name).toLocaleLowerCase('hr')])
+        ?JSON.stringify([e.kind,e.date,r.name.toLocaleLowerCase('hr')])
         :r.hom?JSON.stringify([e.kind,r.km,r.hom]):JSON.stringify([e.date,e.kind,e.place,r.km,r.name]);
       if(seen.has(key))return false;
       seen.add(key);return true;

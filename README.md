@@ -4,7 +4,13 @@ Regionalni i međunarodni kalendar breveta, osobno planiranje, evidencija rezult
 
 **[Otvori aplikaciju / Open the app](https://brm-kalendar.github.io/brm-kalendar-2027/)**
 
-Aktualna verzija aplikacije: **v4.7y**. Robot za prijave: **v4.3**.
+Aktualna verzija aplikacije: **v4.7aa**. Robot za prijave: **v4.3**.
+
+### v4.7aa – Arhivski poredak i BiH 2026.
+
+Spojeno je 11 potvrđenih parova vozačkih zapisa. Urednik je potvrdio 20 dodatnih zapisa u kategoriji Ž. U pregledu svih godina evidentirano je 1.883 muškarca, 159 žena i 23 osobe za koje još treba potvrditi kategoriju.
+
+Breveti od 1.000 km 19. lipnja i 22. kolovoza označeni su kao Multistart. Oba su povezana s odgovarajućom stavkom za Šamac u kalendaru ACP-a. U lipnju su Đuro Benković i Josip Lešić startali u Orašju. U kolovozu završna lista navodi Banju Luku i jednog završitelja, Slavena Saljija (BiH).
 
 ### v4.7y – Godišnji poredak
 
@@ -92,7 +98,7 @@ BRM 200 Tešanj održan je 24. svibnja 2026. i povezan sa zapisom ACP-a od 23. s
 
 Čokori i Banja Luka od 4. travnja isti su BRM 200, s 11 homologiranih završetaka.
 
-U pregledu sezone BiH 2026. završen je pregled liste od 22. kolovoza. Jedini je završio Slaven Salji (BiH), 69 h 07 min, homologacija 27344. Jovan Živković ima oznaku DNF. Hrvatskih završetaka na ovom brevetu bilo je 0. Veza s kalendarskim zapisom za Šamac vodi se zasebno.
+U pregledu sezone BiH 2026. završen je pregled liste od 22. kolovoza. Jedini je završio Slaven Salji (BiH), 69 h 07 min, homologacija 27344. Jovan Živković ima oznaku DNF. Hrvatskih završetaka na ovom brevetu bilo je 0. Veza s kalendarskim zapisom za Šamac zaključena je u v4.7aa.
 
 ## v4.7c – Provjera spornih stavki BiH 2026.
 

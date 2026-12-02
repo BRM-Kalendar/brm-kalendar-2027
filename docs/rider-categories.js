@@ -285,7 +285,17 @@ const hrCategorySources = [
     "M": [
       "Boris Zamola"
     ],
-    "editorConfirmed": true
+    "editorConfirmed": true,
+    "Z": [
+      "Verica Babić",
+      "Melinda Németh",
+      "Darija Galinec",
+      "Maja Lazić",
+      "Nel Grčić",
+      "Nika Lazić",
+      "Renata Pučar",
+      "Tanja Albreht"
+    ]
   },
   {
     "source": "",
@@ -1220,15 +1230,6 @@ const hrCategorySources = [
   {
     "source": "",
     "M": [
-      "DeanJosip Pende"
-    ],
-    "editorConfirmed": true
-  },
-  {
-    "source": "",
-    "M": [
-      "Abadžić Azur",
-      "Adzijević Zlatko",
       "Ahmet Alibabić",
       "Akos Szekely-Molnar",
       "Alan Dodig",
@@ -1330,7 +1331,6 @@ const hrCategorySources = [
       "Branko Pirc",
       "Branko Prlina",
       "Branko Tomac",
-      "Brlek Eugen",
       "Bruno Horvat",
       "Bruno Kamenić",
       "Bruno Lekić",
@@ -1972,7 +1972,6 @@ const hrCategorySources = [
       "Predrag Milosavljević",
       "Predrag Veltruski",
       "Predrag Đurđević",
-      "Prelić Branislav",
       "Primož Veber",
       "Rade Baranović",
       "Rade Branković",
@@ -2036,8 +2035,6 @@ const hrCategorySources = [
       "Siniša Perčić",
       "Siniša Vinković",
       "Siniša Vojtek",
-      "Skozrit Mario",
-      "Skozrit Nenad",
       "Slaven Dugalić Toffolini",
       "Slaven Pikija",
       "Slavko Nigović",
@@ -2139,7 +2136,6 @@ const hrCategorySources = [
       "Viktor Forian-Szabo",
       "Viktor Vojaković",
       "Vilim Babić",
-      "Vincetić Dejan",
       "Vinko Bedek",
       "Vinko Čirjak",
       "Vitomir Lazić",
@@ -2561,12 +2557,6 @@ const hrCategorySources = [
     ]
   },
   {
-    "source": "https://hrvatskatrci.hr/wp-content/uploads/2021/01/zimska-liga-hrvatska-trci-cetvrto-kolo-rekreativno-zene.pdf#page=8",
-    "Z": [
-      "Marina CvitkovićTropp"
-    ]
-  },
-  {
     "source": "https://hrvatskatrci.hr/wp-content/uploads/2021/03/proljetna-liga-1-kolo-rekreativna-kategorija4.pdf#page=15",
     "Z": [
       "Nada Pejić"
@@ -2783,15 +2773,10 @@ const hrCategorySources = [
     ]
   },
   {
-    "source": "https://prijavim.se/uploads/6540_result.pdf?tms=1781550053#page=2",
-    "Z": [
-      "Agata Lenarska Praljak"
-    ]
-  },
-  {
     "source": "https://randonneurscroatie.hr/brm-200-km-kutina-homologacije/",
     "Z": [
-      "Ana Halupa"
+      "Ana Halupa",
+      "Noa Vrbanić"
     ],
     "editorConfirmed": true
   },
@@ -3231,8 +3216,7 @@ const hrCategorySources = [
   {
     "source": "https://www.hbs.hr/wp-content/uploads/2014/05/Report_Popis_licencirani_osoba-17.10.2018..pdf#page=7",
     "M": [
-      "Lorenzo Marenzi",
-      "Novak Zlatko"
+      "Lorenzo Marenzi"
     ]
   },
   {
@@ -3576,6 +3560,77 @@ const hrCategorySources = [
     "source": "https://zadarskilist.novilist.hr/novosti/pikunic-najbrzi-na-prvom-izdanju-bibinje-summer-run/",
     "Z": [
       "Iva Karačić"
+    ]
+  },
+  {
+    "source": "https://randonneurscroatie.hr/fleche-croatie-2022-homologacija/",
+    "editorConfirmed": true,
+    "Z": [
+      "Elena Perkić"
+    ]
+  },
+  {
+    "source": "https://randonneurscroatie.hr/brm-200-km-novi-zagreb-2025/",
+    "editorConfirmed": true,
+    "Z": [
+      "Mirjana Benčić"
+    ]
+  },
+  {
+    "source": "https://randonneurscroatie.hr/brm-200-km-sveti-rok-cestolika-2024/",
+    "editorConfirmed": true,
+    "Z": [
+      "Ana-Marija Drašković"
+    ]
+  },
+  {
+    "source": "https://randonneurscroatie.hr/brm-200-km-slavonski-brod-2024/",
+    "editorConfirmed": true,
+    "Z": [
+      "Anita Tomljanović"
+    ]
+  },
+  {
+    "source": "https://randonneurscroatie.hr/brm-200-km-cakovec-2024/",
+    "editorConfirmed": true,
+    "Z": [
+      "Tamara Kancijan"
+    ]
+  },
+  {
+    "source": "https://randonneurscroatie.hr/brm/200-km-karlovac-2024/",
+    "editorConfirmed": true,
+    "Z": [
+      "Darija Pecoja"
+    ]
+  },
+  {
+    "source": "https://randonneurscroatie.hr/brm-200-km-velika-gorica-homologacije-2/",
+    "editorConfirmed": true,
+    "Z": [
+      "Jasna Hižar Škrlec",
+      "Nika Maštruko"
+    ]
+  },
+  {
+    "source": "https://randonneurscroatie.hr/rezultati-brm-200-km-strigova-2016/",
+    "editorConfirmed": true,
+    "Z": [
+      "Marija Đaić"
+    ]
+  },
+  {
+    "source": "https://randonneurscroatie.hr/brm-200-km-benkovac-zima-2024/",
+    "editorConfirmed": true,
+    "Z": [
+      "Martina Pekčec"
+    ]
+  },
+  {
+    "source": "https://randonneurscroatie.hr/brm-200-km-novi-vinodolski-2025/",
+    "editorConfirmed": true,
+    "Z": [
+      "Simona Cokan Zaman"
     ]
   }
 ];
