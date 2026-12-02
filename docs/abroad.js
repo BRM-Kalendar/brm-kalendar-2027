@@ -54,7 +54,7 @@ function rcAbroadSources(r, {compact = false} = {}) {
 function rcAbroadRows(){
   const f=rcForeign,q=hrSearchText(f.rider);
   const a=RC_ABROAD.filter(r=>(f.membership==='all'||rcMembership(r)===f.membership)&&(!f.year||String(r.year)===f.year)&&(!f.country||r.country===f.country||r.organizerCountry===f.country)&&
-    (f.kind==='sve'||(f.kind==='brevets'?r.kind!=='ultra':r.kind===f.kind))&&hrSearchText(r.name+' '+r.title).includes(q))
+    (f.kind==='sve'||(f.kind==='brevets'?r.kind!=='ultra':r.kind===f.kind))&&hrSearchText([r.name,r.title,r.pbpPlate].filter(Boolean).join(' ')).includes(q))
     .sort((a,b)=>b.year-a.year||a.name.localeCompare(b.name,'hr')||a.title.localeCompare(b.title,'hr'));
   const riders=new Map();for(const r of a){const s=riders.get(r.name)||{name:r.name,km:0,count:0};s.km+=r.km;s.count++;riders.set(r.name,s);}
   const board=(key,title)=>'<details class="panel"><summary>'+title+'</summary>'+hrTable([t('Mjesto','Rank'),t('Vozač','Rider'),title],
@@ -75,9 +75,10 @@ function rcAbroadRows(){
   $('abroad-list').innerHTML='<p>'+totals.join(' · ')+'</p>'+lrmRegister+bihReport+
     (f.membership==='prior'?'<p class="muted">'+t('Potvrđeni breveti ulaze u poredak vozača. Klupska pripadnost za ove je zapise dokumentirana u ranijoj sezoni.','Confirmed brevets count towards rider standings. For these records, RC affiliation is documented in an earlier season.')+'</p>':'')+
     (a.length?board('km',t('Po kilometrima','By kilometres'))+board('count',countTitle)+
-    hrTable([t('Vozač','Rider'),t('Država','Country'),(a.some(r=>r.endDate)?t('Datum vožnje','Ride date'):t('Start / godina','Start / year')),t('Vožnja','Ride'),'km',t('Vrijeme vožnje','Ride time'),t('Homologacija','Homologation'),t('Izvor','Source')],
-      a.map(r=>[esc(r.name)+(r.riderCountryBasis==='residence'?' <small>'+esc(r.riderSportingNationality==='PL'?'POL':r.riderSportingNationality)+' · '+t('prebivalište RH','resident of Croatia')+'</small>':''),esc(rcCountry(r.country)),r.date?esc(fullDate(r.date)+(r.endDate?' – '+fullDate(r.endDate):'')):String(r.year),esc(rcRideTitle(r))+(r.kind==='perm'?' · Permanent':''),fmt(r.km),esc(r.time||'—'),esc(r.hom||'—'),
+    hrTable([t('Vozač','Rider'),t('Država','Country'),(a.some(r=>r.endDate)?t('Datum vožnje','Ride date'):t('Start / godina','Start / year')),t('Vožnja','Ride'),'km',t('Vrijeme vožnje','Ride time'),(a.some(r=>r.pbpPlate)?t('Broj / oznaka','Number / ID'):t('Homologacija','Homologation')),t('Izvor','Source')],
+      a.map(r=>[esc(r.name)+(r.riderCountryBasis==='residence'?' <small>'+esc(r.riderSportingNationality==='PL'?'POL':r.riderSportingNationality)+' · '+t('prebivalište RH','resident of Croatia')+'</small>':''),esc(rcCountry(r.country)),r.date?esc(fullDate(r.date)+(r.endDate?' – '+fullDate(r.endDate):'')):String(r.year),esc(rcRideTitle(r))+(r.kind==='perm'?' · Permanent':''),fmt(r.km),esc(r.time||'—'),r.pbpPlate?hrHomLink(r):esc(r.hom||'—'),
         rcAbroadSources(r, {compact: true})]), {mobileLabels: true}):'<p>'+t('U bazi još nema potvrđenih završetaka za ovaj odabir.','No verified finishes for this selection have been recorded yet.')+'</p>')+
+    (a.some(r=>r.pbpPlate)?'<p class="muted">'+t('PBP prikazuje startni broj uz potvrđeni završetak. Klik na broj otvara službeni rezultat.','For PBP finishers, the bib number links to the official result.')+'</p>':'')+
     '<p class="muted">'+t('Crtica označava da izvor ne donosi osobni broj homologacije. Za takav nastup možeš pregledati izvor. U pregled serija SR i RC12 ulaze prihvatljive homologirane vožnje hrvatskih vozača. Za dodjelu priznanja RC12 vrijede pravila Randonneurs Croatie.','A dash means the source does not publish an individual homologation number. The SR and RC12 series include eligible homologated rides by Croatian riders. Randonneurs Croatie rules govern the RC12 award.')+'</p>';
 }
 document.addEventListener('change',ev=>{

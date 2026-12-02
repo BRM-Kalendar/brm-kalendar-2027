@@ -152,7 +152,7 @@ function riderReport(rider,year) {
   ]);
   return '<section class="panel rider-summary"><h3 tabindex="-1" id="rider-summary-title">'+esc(rider.name)+' · '+esc(year || t('Sve godine','All years'))+'</h3>'+
     hrCategoryEvidence(rider)+(rider.rcBase?'<p>'+rcTotalsSource()+' · '+t('Ukupno do kraja 2025.','Total through 2025')+' · '+fmt(rider.rcBase)+'</p>':'')+hrTable([t('Vrsta vožnje','Ride type'),'km',t('Broj vožnji','Rides')],metrics)+(year?'':riderYearTable(entries))+'<h4>'+t('Pojedinačno evidentirane vožnje','Individually recorded rides')+'</h4>'+
-    hrTable([t('Start / godina','Start / year'),t('Država','Country'),t('Vožnja','Ride'),t('Vrsta','Type'),'km',t('Homologacija','Homologation'),t('Izvor','Source')],details)+
+    hrTable([t('Start / godina','Start / year'),t('Država','Country'),t('Vožnja','Ride'),t('Vrsta','Type'),'km',entries.some(r=>r.pbpPlate)?t('Broj / oznaka','Number / ID'):t('Homologacija','Homologation'),t('Izvor','Source')],details)+
     '<p class="muted">'+t('Ako izvor navodi samo godinu, prikazujemo godinu. Crtica označava da broj homologacije nije objavljen.','A year alone means the source gives no exact date. A dash means no homologation number was published.')+'</p></section>';
 }
 

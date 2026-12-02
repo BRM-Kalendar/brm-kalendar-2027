@@ -111,7 +111,11 @@ function hrZagreb2023Results(event) {
   });
 }
 function hrHomLink(row) {
-  return row.homSource ? link(row.homSource, row.hom) : esc(row.hom || '—');
+  const hom=row.homSource && row.hom ? link(row.homSource,row.hom) : esc(row.hom || '');
+  if (row.kind!=='pbp' || !row.pbpPlate) return hom || '—';
+  const label=t('Startni br. ','Bib ')+row.pbpPlate;
+  const plate=row.pbpPlateSource ? link(row.pbpPlateSource,label) : esc(label);
+  return hom ? hom+' · '+plate : plate;
 }
 function hrPublicEvents() {
   const seen=new Set(), finishesByDay=new Set(), events=[];

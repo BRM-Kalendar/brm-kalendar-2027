@@ -91,13 +91,13 @@ function exportPersonalReport() {
   const selected=personalView.report;
   if (!selected) return;
   const {rider,year}=selected;
-  const rows=[t(['Vozač','Godina','Start','Završetak','Država','Vožnja','Vrsta','km','Homologacija','Vrijeme','Izvor'],
-    ['Rider','Year','Start','Finish','Country','Ride','Type','km','Homologation','Elapsed time','Source'])];
+  const rows=[t(['Vozač','Godina','Start','Završetak','Država','Vožnja','Vrsta','km','Homologacija','Vrijeme','Izvor','Startni broj PBP-a'],
+    ['Rider','Year','Start','Finish','Country','Ride','Type','km','Homologation','Elapsed time','Source','PBP bib number'])];
   const rides=[...rider.rides,...rider.ultraRides].sort((a,b)=>String(a.date||a.year).localeCompare(String(b.date||b.year)));
   for (const r of rides) {
     const source=r.url || r.resultSource || (r.bookYear && r.bookPage ?
       new URL('arhiva-rc/'+r.bookYear+'-homologirani-kilometri.pdf#page='+r.bookPage,location.href).href : r.source);
-    rows.push([rider.name,r.year,r.date,r.endDate,r.country,r.title,r.kind,r.km,r.hom,r.time,source]);
+    rows.push([rider.name,r.year,r.date,r.endDate,r.country,r.title,r.kind,r.km,r.hom,r.time,source,r.pbpPlate || '']);
   }
   download('Randonneur_'+rider.name+'_'+(year||'sve')+'.csv','\ufeff'+rows.map(row=>row.map(csvCell).join(';')).join('\r\n'),'text/csv;charset=utf-8');
 }

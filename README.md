@@ -4,7 +4,13 @@ Regionalni i međunarodni kalendar breveta, osobno planiranje, evidencija rezult
 
 **[Otvori aplikaciju / Open the app](https://brm-kalendar.github.io/brm-kalendar-2027/)**
 
-Aktualna verzija aplikacije: **v4.7aa**. Robot za prijave: **v4.3**.
+Aktualna verzija aplikacije: **v4.7ab**. Robot za prijave: **v4.3**.
+
+### v4.7ab – Breveti istog datuma i startni brojevi PBP-a
+
+Na naslovnici su prikazani svi predstojeći breveti prvog raspoloživog datuma u odabranoj sezoni. Za 5. prosinca 2026. prikazani su Orašje i Beograd, po 200 km.
+
+Za 46 hrvatskih završetaka PBP-a u izdanjima 2011., 2015., 2019. i 2023. startni broj vodi na redak u službenoj listi ACP-a. Primjer je Tihomir Šikić, J170, 89 h 08 min (2023.). U osobnom CSV-u startni broj ima vlastiti stupac. Brojevi sudionika koji se nisu kvalificirali kao završitelji izostavljeni su iz ovoga pregleda.
 
 ### v4.7aa – Arhivski poredak i BiH 2026.
 
