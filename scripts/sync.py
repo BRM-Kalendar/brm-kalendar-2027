@@ -405,6 +405,21 @@ def supplement(out):
  out['organizerEnriched']=count
  return out
 
+# Track each regional source independently, even when both were checked in one job.
+# Sorting the selected fields keeps table order and technical IDs out of the comparison.
+SOURCE_FIELDS = ('c', 'date', 'k', 't', 'p', 'name', 'clubName', 'clubWeb', 'type', 'surface',
+                 'elev', 'page', 'route', 'reg', 'lrmTimeLimit')
+
+def record_source_check(out, source, rows, checked_at):
+ previous = out['sourceHistory'].get(source, {})
+ content = [json.dumps({key: row[key] for key in SOURCE_FIELDS if row.get(key) not in ('', None)},
+                       ensure_ascii=False, sort_keys=True) for row in rows]
+ digest = hashlib.sha256(json.dumps(sorted(content), ensure_ascii=False).encode()).hexdigest()
+ last_change = previous.get('changedAt')
+ if previous.get('fingerprint') and previous['fingerprint'] != digest:
+  last_change = checked_at
+ out['sourceHistory'][source] = {'fingerprint': digest, 'changedAt': last_change}
+
 def run_lrm(out, old, fixture=None):
  from urllib.request import urlopen,Request
  out['lrmCheckedAt']=old.get('lrmCheckedAt')
@@ -419,6 +434,7 @@ def run_lrm(out, old, fixture=None):
   merge_lrm(out,rows);print('LRM regional results:',json.dumps({'rows':len(rows),'confirmed':sum(bool(x.get('lrmConfirmed')) for x in out['events']),'added':out['lrmAdded'],'review':len(out['lrmReview'])},ensure_ascii=False),flush=True)
   for item in out['lrmReview']:print('LRM REVIEW DETAIL:',json.dumps(item,ensure_ascii=False),flush=True)
   out['lrmCheckedAt']=dt.datetime.now(dt.timezone.utc).isoformat();out['lrmStatus']='success';out['lrmSource']=LRM_PAGE
+  record_source_check(out, 'LRM', rows, out['lrmCheckedAt'])
  except Exception as exc:
   out['lrmStatus']='failed';print('LRM retained previous data:',repr(exc),flush=True)
  return out
@@ -449,6 +465,9 @@ def main():
    browser.close()
  if set(x['c'] for x in incoming)!=set(COUNTRIES):raise RuntimeError('Seven-country scan required')
  out=merge(old,incoming)
+ out['sourceHistory']=dict(old.get('sourceHistory') or {})
+ if not a.fixture:
+  record_source_check(out, 'ACP', incoming, out['checkedAt'])
  if not a.skip_lrm and (not a.fixture or a.lrm_fixture):run_lrm(out,old,a.lrm_fixture)
  else:
   for f in ('lrmCheckedAt','lrmReview','lrmStatus','lrmSource'):

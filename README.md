@@ -4,9 +4,15 @@ Regionalni i međunarodni kalendar breveta, osobno planiranje, evidencija rezult
 
 **[Otvori aplikaciju / Open the app](https://brm-kalendar.github.io/brm-kalendar-2027/)**
 
-Aktualna verzija aplikacije: **v4.7i**. Robot za prijave: **v4.3**.
+Aktualna verzija aplikacije: **v4.7j**. Robot za prijave: **v4.3**.
 
 Pričuvna aplikacija: [Netlify](https://brm-kalendar-2027-pro.netlify.app/).
+
+## v4.7j – Datumi provjere i promjene kalendara
+
+GitHub Actions svakog dana u 07:00 po zagrebačkom vremenu zakazuje provjeru regionalnih kalendara ACP-a i LRM-a. Posao čita izvore i ako se izvršavanje odgodi. Ručna provjera dostupna je pod Actions → ACP daily calendar → Run workflow.
+
+U podnožju svaki izvor ima svoj datum posljednje uočene promjene. Prvo uspješno očitanje nove verzije uspostavlja osnovu za usporedbu. U odjeljku **Posljednja uspješna provjera** vidi se vrijeme čitanja svakog izvora. Redoslijed redaka i tehničke oznake ne utječu na datum promjene.
 
 ## v4.7i – Kontakt u podnožju
 

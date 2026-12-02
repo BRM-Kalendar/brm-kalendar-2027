@@ -10,9 +10,14 @@ window.renderBRMSync=function(en=false){
  const x=window.BRM_SYNC, d=x.data;
  const format=s=>{let v=new Date(s);return s&&Number.isFinite(v.getTime())?v.toLocaleString(en?'en-GB':'hr-HR',{timeZone:'Europe/Zagreb',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}):'—'};
  const set=(id,value)=>{let el=document.getElementById(id);if(el)el.textContent=value};
- set('syncHeading',en?'Last successful synchronisation':'Posljednja uspješna sinkronizacija');
- set('syncACP','ACP: '+format(d?.checkedAt));set('syncLRM','LRM: '+format(d?.lrmCheckedAt));
+ set('syncHeading',en?'Last change in the regional calendar sources':'Posljednja promjena u izvorima regionalnog kalendara');
+ const pending=en?'No change recorded yet':'Još nema zabilježene promjene';
+ for(const [name,checked] of [['ACP', d?.checkedAt], ['LRM', d?.lrmCheckedAt]]){
+  const change=d?.sourceHistory?.[name]?.changedAt;
+  set('sync'+name,name+': '+(change?format(change):pending));
+  set('checked'+name,name+': '+format(checked));
+ }
  set('syncDetail',x.status==='snapshot'?(en?'Publication snapshot · live source unavailable':'Arhivski podaci iz objave · mrežni izvor nedostupan'):x.status==='cached'?(en?'Saved data · online source unavailable':'Spremljeni podaci · mrežni izvor nedostupan'):x.status==='failed'?(en?'Initial data · online source unavailable':'Početni podaci · mrežni izvor nedostupan'):!d?.checkedAt?(en?'Awaiting first successful check':'Čeka se prva uspješna provjera'):'');
  const stale=[['ACP',d?.checkedAt],['LRM',d?.lrmCheckedAt]].filter(([_,s])=>s&&Number.isFinite(Date.parse(s))&&Date.now()-Date.parse(s)>7*24*3600000).map(([name])=>name);
- const warning=document.getElementById('syncWarning');if(warning){warning.hidden=!stale.length;warning.textContent=stale.length?(en?'Data older than 7 days: ':'Podaci nisu osvježeni dulje od 7 dana: ')+stale.join(' · '):'';}
+ const warning=document.getElementById('syncWarning');if(warning){warning.hidden=!stale.length;warning.textContent=stale.length?(en?'Last successful check more than 7 days ago: ':'Zadnja uspješna provjera starija je od 7 dana: ')+stale.join(' · '):'';}
 };
