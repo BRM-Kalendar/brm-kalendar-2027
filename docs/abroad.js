@@ -7,7 +7,7 @@ function rcMembership(ride) {
 }
 function rcAbroadAwardEvents(){
   return RC_ABROAD.filter(r=>r.date && r.hom && ['brm','lrm'].includes(r.kind)).map(r=>({
-    date:r.date,kind:r.kind,km:r.km,title:r.title,countryLabel:rcCountry(r.country),url:r.resultSource||r.source,
+    date:r.date,originalDate:r.originalDate,rc12Month:r.rc12Month,kind:r.kind,km:r.km,title:r.title,countryLabel:rcCountry(r.country),url:r.resultSource||r.source,
     riders:[{name:r.name,km:r.km,time:r.time||'',hom:r.hom}]}));
 }
 function rcAbroadPage() {

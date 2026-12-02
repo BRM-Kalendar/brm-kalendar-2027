@@ -48,7 +48,7 @@ function seriesCandidates(events, kind, yr, end, asOf) {
   }
   for(const e of events) {
     if(!['brm','lrm'].includes(e.kind)||e.date>asOf) continue;
-    const month=(e.originalDate||e.date).slice(0,7);
+    const month=rc12RideMonth(e.date,e.kind,e.originalDate,e.rc12Month);
     for(const r of e.riders) {
       if(!r.hom||r.km<200) continue;
       const slot=kind==='sr'?r.km:month;
@@ -118,7 +118,7 @@ function seriesPage() {
     (e.kind==='rc12'?'<label>'+t('Završni mjesec','Ending month')+'<select id="series-ending"><option value="">'+t('Najpotpunija serija u godini','Best series in year')+'</option>'+endings.map(m=>'<option value="'+m+'" '+(m===e.ending?'selected':'')+'>'+esc(seriesLabel(m))+'</option>').join('')+'</select></label>':'')+
     '<label>'+t('Vozač','Rider')+'<input type="search" id="series-search" value="'+esc(e.search)+'"></label></div>'+
     '<label><input type="checkbox" id="series-progress" '+(e.progress?'checked':'')+'> '+t('Prikaži i nepotpune serije','Include incomplete series')+'</label>'+
-    '<p class="muted">'+(e.kind==='sr'?t('Po jedan BRM od 200, 300, 400 i 600 km u kalendarskoj godini.','One BRM of 200, 300, 400 and 600 km in the calendar year.'):t('Jedan odabrani brevet mjesečno kroz 12 uzastopnih mjeseci, od siječnja 2024. Prihvaćeni permanent i prvotni datum odgođene vožnje možeš dopuniti u obrascu.','One selected ride per month for 12 consecutive months, starting January 2024 or later. An accepted permanent or the original date of a postponed ride can be entered in the form.'))+' '+link(seriesRules,t('Pravila RC-a','RC rules'))+'</p><div id="series-list"></div>';
+    '<p class="muted">'+(e.kind==='sr'?t('Po jedan BRM od 200, 300, 400 i 600 km u kalendarskoj godini.','One BRM of 200, 300, 400 and 600 km in the calendar year.'):t('Jedan odabrani brevet mjesečno kroz 12 uzastopnih mjeseci, od siječnja 2024. Obrazac preuzima vožnje iz rezultata. Ako ih je u mjesecu više, možeš promijeniti predloženi brevet.','One selected ride per month for 12 consecutive months, starting January 2024 or later. The form fills in published finishes. If a month has several rides, you can change the suggested ride.'))+' '+link(seriesRules,t('Pravila RC-a','RC rules'))+'</p><div id="series-list"></div>';
   seriesRenderList();
   if(pendingSRRequest && !hrStats.loading && hrStats.tried){
     const match=visibleSeries.find(s=>s.kind==='sr' && s.period===pendingSRRequest.year && s.name===pendingSRRequest.name && s.count===4);

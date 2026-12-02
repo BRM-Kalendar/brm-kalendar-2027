@@ -24,7 +24,7 @@ function riderSeason(events, foreign, year) {
     key:r.key, name:r.name, km:r.km, count:r.count,
     homeKm:r.km, homeCount:r.count, awayKm:0, awayCount:0, ultraRides:[],
     rides:r.rides.map(({event,result}) => ({
-      year:event.date.slice(0,4), date:event.date, title:event.title, country:'HR', kind:event.kind, km:result.km,
+      year:event.date.slice(0,4), date:event.date, originalDate:event.originalDate, rc12Month:event.rc12Month, title:event.title, country:'HR', kind:event.kind, km:result.km,
       hom:result.hom, time:result.time, url:event.url, team:result.team, acpHom:result.acpHom, acpSource:event.acpSource
     }))
   }]));

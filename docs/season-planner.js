@@ -65,13 +65,13 @@ function seasonAwardResults() {
   hrLoad();
   const person=personalDirectory().riders.get(hrRiderName(state.prefs.statisticsRider).toLocaleLowerCase('hr'));
   return (person?.rides||[]).filter(r=>r.hom && r.date && r.date<=today)
-    .map(r=>({date:r.date,k:r.km,type:r.kind,c:r.country}));
+    .map(r=>({date:r.date,k:r.km,type:r.kind,c:r.country,originalDate:r.originalDate,rc12Month:r.rc12Month}));
 }
 
 function seasonRcStatuses(monthsToCheck) {
   if (!seasonUsingPublic()) return monthsToCheck.map(rcMonthStatus);
   const covered=new Set(seasonAwardResults().filter(e=>['brm','lrm','pbp'].includes(e.type) && e.k>=200)
-    .map(e=>e.date.slice(0,7)));
+    .map(e=>rc12RideMonth(e.date,e.type,e.originalDate,e.rc12Month)));
   return monthsToCheck.map(m=>covered.has(m)?'brm':'none');
 }
 

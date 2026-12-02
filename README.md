@@ -4,9 +4,21 @@ Regionalni i međunarodni kalendar breveta, osobno planiranje, evidencija rezult
 
 **[Otvori aplikaciju / Open the app](https://brm-kalendar.github.io/brm-kalendar-2027/)**
 
-Aktualna verzija aplikacije: **v4.7j**. Robot za prijave: **v4.3**.
+Aktualna verzija aplikacije: **v4.7n**. Robot za prijave: **v4.3**.
 
 Pričuvna aplikacija: [Netlify](https://brm-kalendar-2027-pro.netlify.app/).
+
+## v4.7n – Potvrđena adresa za zahtjeve RC12
+
+Zahtjevi za RC12 iz aplikacije pripremaju se za info@randonneurscroatie.hr. Adresu koristi i poruka s priloženim Word obrascem.
+
+## v4.7l – Preuzimanje i slanje obrasca RC12
+
+**Preuzmi obrazac** sprema Word na uređaj i kad serija ili osobni podaci još nisu potpuni. **Pošalji RC-u** priprema zahtjev nakon 12 valjanih mjeseci, popunjenih osobnih podataka i potvrda članstva te vožnji. Na uređaju koji podržava dijeljenje Word datoteka vozač odabire aplikaciju za e-poštu i upisuje prikazanu adresu primatelja. Na ostalim uređajima preuzima se poruka za e-poštu (.eml) s adresom i privitkom. Vozač potvrđuje slanje u svojoj pošti.
+
+## v4.7k – Automatsko popunjavanje obrasca RC12
+
+Za odabranog vozača aplikacija sama popunjava svih 12 mjeseci za koje ima homologirani završetak. Ako u mjesecu ima više vožnji, predlaže prvu prihvatljivu po datumu i nudi ostale. Odabir zamjenjuje datum, kilometre, naziv i homologaciju za taj mjesec. **Uredi podatke** otvara pojedinačni unos, a **Spremi nacrt** pamti izbor na uređaju. Isto vrijedi za zahtjev iz osobne evidencije. Nepotpunu seriju možeš preuzeti kao nacrt u Wordu. Ako je vožnja odgođena u sljedeći mjesec, u retku prvotnog mjeseca dovoljno je upisati datum stvarnog starta i potvrditi odgodu.
 
 ## v4.7j – Datumi provjere i promjene kalendara
 

@@ -6,3 +6,12 @@
 
 .sr-rides{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 @media(max-width:650px){.sr-rides{grid-template-columns:1fr}}
+
+.rc12-month details{margin-top:8px}.rc12-dialog summary{cursor:pointer;color:#174f82;font-weight:600}
+.rc12-selection{margin:4px 0;overflow-wrap:anywhere}.rc12-selection:empty{display:none}
+.rc12-month details>label{margin-top:8px}.rc12-month>p[role=status]{margin:8px 0 0}
+
+.rc12-submit{margin:18px 0 8px;gap:8px}.rc12-submit button{min-height:44px}
+.rc12-submit button:disabled{background:#e8edf1;border-color:#c4cbd0;color:#586575;cursor:default}
+.rc12-rules,#rc12_mail_options{margin:14px 0}.rc12-submit~p{overflow-wrap:anywhere}
+.rc12-dialog .rc12-copy{padding:4px 7px;font:inherit}
