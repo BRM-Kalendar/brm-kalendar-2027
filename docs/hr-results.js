@@ -238,7 +238,11 @@ function renderPublicStatistics() {
   else if(hrStats.scope==='abroad')rcAbroadPage();
   else hrPage();
   target.insertAdjacentHTML('afterbegin',hrSwitcher());
-  if(hrStats.scope==='combined' || (hrStats.scope==='personal' && personalSource()==='published'))void hrLoad();
+  const publishedPersonal = hrStats.scope === 'personal' && personalSource() === 'published';
+  if (hrStats.scope !== 'personal' || publishedPersonal) {
+    target.insertAdjacentHTML('beforeend', resultContactPanel());
+  }
+  if (hrStats.scope === 'combined' || publishedPersonal) void hrLoad();
   if(hrStats.scope==='hr') {
     const history=target.querySelector('.hr-history');if(history)history.open=historyOpen;
     const yearbooks=target.querySelector('.hr-yearbooks');if(yearbooks)yearbooks.open=yearbooksOpen;

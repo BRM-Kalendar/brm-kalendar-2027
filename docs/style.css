@@ -53,3 +53,16 @@ body.dark #author-bike-slot img {
 @media print {
   #author-bike-slot { display: none; }
 }
+
+.footer-contact { min-height: 1.65rem; }
+.contact-dialog { width: min(27rem, calc(100% - 2rem)); padding: clamp(1rem, 3.5vw, 1.6rem); }
+.contact-dialog .contact-header { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+.contact-dialog h2 { margin: 0; line-height: 1.2; }
+.contact-close { width: 2.75rem; height: 2.75rem; padding: 0; border: 0; background: transparent; color: var(--txt); font-size: 1.65rem; }
+.contact-dialog p { margin: .55rem 0 1rem; line-height: 1.5; }
+.contact-address { display: block; width: 100%; padding: .65rem .75rem; border: 1px solid var(--border); border-radius: 6px; background: var(--soft); color: var(--txt); font: inherit; }
+.contact-actions { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: 1rem; }
+.contact-actions > * { display: inline-flex; min-height: 2.75rem; justify-content: center; align-items: center; font-size: 1rem; text-decoration: none; }
+.contact-dialog .contact-status { margin: .65rem 0 0; }
+.contact-dialog .contact-status:empty { margin: 0; }
+@media (max-width: 24rem) { .contact-actions > * { flex: 1 1 100%; } }

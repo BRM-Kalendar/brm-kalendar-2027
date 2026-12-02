@@ -4,13 +4,21 @@ Regionalni i međunarodni kalendar breveta, osobno planiranje, evidencija rezult
 
 **[Otvori aplikaciju / Open the app](https://brm-kalendar.github.io/brm-kalendar-2027/)**
 
-Aktualna verzija aplikacije: **v4.7g**. Robot za prijave: **v4.3**.
+Aktualna verzija aplikacije: **v4.7i**. Robot za prijave: **v4.3**.
 
 Pričuvna aplikacija: [Netlify](https://brm-kalendar-2027-pro.netlify.app/).
 
+## v4.7i – Kontakt u podnožju
+
+Za opći upit otvori **Kontakt** iznad poveznice **Privatnost analitike**. U prozoru možeš pripremiti e-poruku ili kopirati adresu. Za popis vožnji koje treba dopuniti i dalje koristi **Pripremi prijavu e-poštom** ispod objavljenih rezultata u Statistici.
+
+## v4.7h – Dopune i ispravci u Statistici
+
+U odjeljku **Statistika** pregledaj objavljene rezultate. Ispod popisa nalazi se **Dopune i ispravci rezultata**. Gumb **Pripremi prijavu e-poštom** otvara poruku administratoru na randonneur.kalendar@gmail.com. Navedi sve vožnje koje nedostaju ili podatke koje želiš ispraviti. Možeš priložiti i vlastitu tablicu. Administrator provjerava prijavu prije unosa u javnu evidenciju.
+
 ## v4.7g – Zajednička prijava vožnji
 
-U odjeljku **Rezultati → Dopune i ispravci rezultata** odaberi **Pripremi prijavu e-poštom**. U jednoj poruci navedi više vožnji koje nedostaju ili za koje predlažeš ispravak. Upiši ime vozača jednom te dodaj popis vožnji ili priloži tablicu. Starije vožnje možeš prijaviti i ako znaš samo godinu. Poruke prima randonneur.kalendar@gmail.com.
+Uvedena je jedna e-poruka za prijavu više vožnji iz različitih sezona.
 
 ## v4.7e – Datum održavanja breveta u Tešnju
 
