@@ -221,11 +221,11 @@ const hrCategorySources = [
       "Petar Gerstman",
       "Robert Bogdanić",
       "Roberto Setnik",
-      "Silvijo Pale-Halić",
       "Siniša Babić",
       "Vedran Pešut",
       "Zdenko Grgurić",
-      "Zvonimir Knežević"
+      "Zvonimir Knežević",
+      "Silvijo Pale-Halić"
     ]
   },
   {
@@ -530,7 +530,6 @@ const hrCategorySources = [
       "Filip Starešina",
       "Goran Vnučec",
       "Hrvoje Klarić",
-      "Jadranko Friščić",
       "Jan Črne",
       "Luka Pejić",
       "Marjan Rozman",
@@ -545,7 +544,8 @@ const hrCategorySources = [
       "Tomislav Čačković",
       "Trpimir Zorić",
       "Tunjo Dominković",
-      "Vedran Crnjac"
+      "Vedran Crnjac",
+      "Jadranko Friščić"
     ],
     "editorConfirmed": true
   },
@@ -592,11 +592,10 @@ const hrCategorySources = [
     "source": "https://randonneurscroatie.hr/brm-300-km-kutina-2026/",
     "M": [
       "Dario Dunaj",
-      "Dragan Jurčić",
       "Kristijan Kalafatić",
-      "Sandro Briški",
       "Đuro Turk",
-      "Željko Bokor"
+      "Željko Bokor",
+      "Sandro Briški"
     ],
     "editorConfirmed": true
   },
@@ -805,7 +804,6 @@ const hrCategorySources = [
       "Ivan Gale",
       "Ivan Kalinić",
       "Ivan Krajačić",
-      "Kresimir Čižmek",
       "Krešimir Sudar",
       "Kristijan Žižanović",
       "Marijan Cindrić",
@@ -813,7 +811,8 @@ const hrCategorySources = [
       "Stjepan Bosančić",
       "Stjepan Žanić",
       "Tomislav Obradović",
-      "Zoran Filipović"
+      "Zoran Filipović",
+      "Krešimir Čižmek"
     ],
     "editorConfirmed": true
   },
@@ -918,7 +917,6 @@ const hrCategorySources = [
       "Domagoj Bračić",
       "Fran Bračić",
       "Goran Pedić",
-      "Goran Pihač",
       "Goran Tkalčec",
       "Marko Kranjc",
       "Martin Knežević",
@@ -1063,13 +1061,13 @@ const hrCategorySources = [
       "Goran Kotaranin",
       "Ivica Župić",
       "Joso Knežević",
-      "Kristian Kaić",
       "Kristijan Horvat",
       "Nikolai Martynov",
       "Roberto Tomich",
       "Roko Magaš",
       "Sandro Tariba",
-      "Zlatko Bon"
+      "Zlatko Bon",
+      "Kristian Kaić"
     ],
     "editorConfirmed": true
   },
@@ -1096,8 +1094,8 @@ const hrCategorySources = [
       "Marko Duvnjak",
       "Robert Dragičević",
       "Viktor Jedinak",
-      "Zlatko Kućinac",
-      "Željko Tomić"
+      "Željko Tomić",
+      "Zlatko Kućinac"
     ],
     "editorConfirmed": true
   },
@@ -1131,8 +1129,8 @@ const hrCategorySources = [
     "M": [
       "Andras Sal",
       "Balázs Poór",
-      "Ferenc Vörös",
-      "Zsolt Csaba Horváth"
+      "Zsolt Csaba Horváth",
+      "Ferenc Vörös"
     ],
     "editorConfirmed": true
   },
@@ -1164,8 +1162,8 @@ const hrCategorySources = [
       "Igor Dorić",
       "Matej Lemut",
       "Matko Topolovec",
-      "Mladen Matešić",
-      "Vigo Prežgaj"
+      "Vigo Prežgaj",
+      "Mladen Matešić"
     ],
     "editorConfirmed": true
   },
@@ -1244,11 +1242,9 @@ const hrCategorySources = [
       "Alen Dolinar",
       "Alen Ljubić",
       "Alen Đurić",
-      "Aleš Horvatek",
       "Alfréd Olláry",
       "Aljoša Lijić",
       "Aljoša Parotat",
-      "Alpár Levente",
       "Amir Fazlić",
       "Andrej Krenker",
       "Andrej Pangrešič",
@@ -1360,10 +1356,8 @@ const hrCategorySources = [
       "Damir Pejić",
       "Damir Prnić",
       "Damir Rožman",
-      "Damir Simpović",
       "Damir Veltruski",
       "Damir Vrbanić",
-      "Damir Šimpović",
       "Damir Šipek",
       "Damir Špehar",
       "Damir Žibert",
@@ -1552,7 +1546,6 @@ const hrCategorySources = [
       "Günter Schweiger",
       "Henrik Haraszti",
       "Horst Koschuta",
-      "Horvatek Aleš",
       "Hrvoje Filipić",
       "Hrvoje Gradečak",
       "Hrvoje Haber",
@@ -1625,7 +1618,6 @@ const hrCategorySources = [
       "Ivan Puzek",
       "Ivan Radeković",
       "Ivan Sabljić",
-      "Ivan Sarac",
       "Ivan Senica",
       "Ivan Spajić",
       "Ivan Tadić",
@@ -1635,7 +1627,6 @@ const hrCategorySources = [
       "Ivan Vragolović",
       "Ivan Vukoja",
       "Ivan Čupar",
-      "Ivan Šarac",
       "Ivan Šormaz",
       "Ivan Štefulj",
       "Ivan Švorinić",
@@ -1658,7 +1649,6 @@ const hrCategorySources = [
       "Ivo Ivanišević",
       "Ivo Miesen",
       "Ivor Petrovečki",
-      "Jadranko Frišćić",
       "Jadranko Pušić",
       "Jadranko Zornjak",
       "Jakov Habjan",
@@ -1708,12 +1698,8 @@ const hrCategorySources = [
       "Klemen Kosi",
       "Klemen Čepirlo",
       "Konrad Rinnerberger",
-      "Kresimir Burazin",
-      "Kresimir Hodak",
       "Krešemir Sudar",
       "Krešimir Androlić",
-      "Krešimir Burazin",
-      "Krešimir Hodak",
       "Krešimir Ivić",
       "Krešimir Kolac",
       "Krešimir Maté",
@@ -1722,11 +1708,9 @@ const hrCategorySources = [
       "Krešimir Mudrovčić",
       "Krešimir Petrinjak",
       "Krešimir Račić",
-      "Krešimir Čižmek",
       "Krešimir Đurđević",
       "Krešo Kljajo",
       "Kristian Jurišić",
-      "Kristian Kaic",
       "Kristian Krpan",
       "Kristian Sović",
       "Kristijan Hubak",
@@ -1747,11 +1731,8 @@ const hrCategorySources = [
       "Leo Franko",
       "Leo Kretonić",
       "Leo Markoci",
-      "Leo Petrićević",
-      "Leo Petričević",
       "Leon Vrtarić",
       "Leonardo Vučak",
-      "Levente Alpár",
       "Ljubo Vranješ",
       "Ljubomir Pejić",
       "Loris Pomazan",
@@ -1809,8 +1790,6 @@ const hrCategorySources = [
       "Mario Margić",
       "Mario Martinjak",
       "Mario Mustapić",
-      "Mario Noršić-Hogač",
-      "Mario Noršič-Hogać",
       "Mario Pavlaković",
       "Mario Putak",
       "Mario Rogulj",
@@ -1904,7 +1883,6 @@ const hrCategorySources = [
       "Mladen Hladnik",
       "Mladen Karlovčec",
       "Mladen Letić",
-      "Mladen Matesic",
       "Mladen Novak",
       "Mladen Pejičić",
       "Mladen Trpčić",
@@ -1920,7 +1898,6 @@ const hrCategorySources = [
       "Nenad Majcen",
       "Nenad Mati",
       "Nenad Piljek",
-      "Nenad Radović",
       "Nenad Veltruski",
       "Nenad Vuković",
       "Neven Antić",
@@ -1976,7 +1953,6 @@ const hrCategorySources = [
       "Rade Baranović",
       "Rade Branković",
       "Radovan Lovasić",
-      "Radović Nenad",
       "Rajko Rajković",
       "Ratko Kolar",
       "Ratko Štibrić",
@@ -2013,7 +1989,6 @@ const hrCategorySources = [
       "Roman Jagarinec",
       "Roman Simon",
       "Rudi Ferlin",
-      "Sandro Briski",
       "Sanko Šumbera",
       "Sašo Dervarič",
       "Sašo Hazler",
@@ -2021,7 +1996,6 @@ const hrCategorySources = [
       "Sebastjan Nedoh",
       "Senad Begić",
       "Silvije Licitar",
-      "Silvijo Pale-Halic",
       "Silvio Brezovečki",
       "Silvio Lončarić",
       "Silvio Tomljanović",
@@ -2107,7 +2081,6 @@ const hrCategorySources = [
       "Tunjo Dominiković",
       "Urban Šebenik",
       "Uroš Mantel",
-      "VOROS Ferenc",
       "Valerije Tomašković",
       "Vanencije Mihaljević",
       "Vedran Angebrandt",
@@ -2147,10 +2120,8 @@ const hrCategorySources = [
       "Vladimir Kunštić",
       "Vladimir Obranović",
       "Vladimir Pavlek",
-      "Vladimir Skrapec",
       "Vladimir Stanisavljević",
       "Vladimir Zeman",
-      "Vladimir Škrapec",
       "Vladimir Šodec",
       "Vladislav Puzavac",
       "Vlado Petković",
@@ -2170,7 +2141,6 @@ const hrCategorySources = [
       "Zlatko Fatović",
       "Zlatko Ivanković",
       "Zlatko Kovač",
-      "Zlatko Kučinac",
       "Zlatko Lesar",
       "Zlatko Mihocek",
       "Zlatko Zarožinski",
@@ -2227,7 +2197,17 @@ const hrCategorySources = [
       "Željko Šaronja",
       "Željko Šlogar",
       "Željko Špringer",
-      "Živko Savić"
+      "Živko Savić",
+      "Leo Petričević",
+      "Mario Noršić-Hogać",
+      "Levente Alpár",
+      "Nenad Radović",
+      "Damir Šimpović",
+      "Krešimir Burazin",
+      "Ivan Šarac",
+      "Vladimir Škrapec",
+      "Aleš Horvatek",
+      "Krešimir Hodak"
     ],
     "editorRule": true
   },
@@ -2805,12 +2785,12 @@ const hrCategorySources = [
     ],
     "M": [
       "Dean Sošić",
-      "Dragan Jurcic",
       "Ivan Kernjus",
       "Ivica Picig",
       "Josip Mladin Živković",
       "Mauricio Krizmanić",
-      "Veljko Magdalenić"
+      "Veljko Magdalenić",
+      "Dragan Jurčić"
     ]
   },
   {
@@ -3025,12 +3005,6 @@ const hrCategorySources = [
     "source": "https://www.bhardultrarace.com/2023-riders-roster/",
     "Z": [
       "Marianna Gubasóczi"
-    ]
-  },
-  {
-    "source": "https://www.brodportal.hr/clanak/brodanin-igor-bozanic-osvojio-3-croultru-37984",
-    "Z": [
-      "Bernarda Jurić"
     ]
   },
   {
@@ -3318,10 +3292,10 @@ const hrCategorySources = [
   {
     "source": "https://www.hbs.hr/wp-content/uploads/2017/02/ABM2017_Rezultati.pdf#page=13",
     "M": [
-      "Goran Pihać",
       "Ivo Krajnović",
       "Miroslav Maršanić",
-      "Nenad Medić"
+      "Nenad Medić",
+      "Goran Pihač"
     ],
     "Z": [
       "Paula Vrdoljak"

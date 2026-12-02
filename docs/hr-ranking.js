@@ -28,7 +28,30 @@ const hrNameSpellings = new Map([
   ['prelić branislav','Branislav Prelić'],
   ['skozrit mario','Mario Skozrit'],
   ['skozrit nenad','Nenad Skozrit'],
-  ['vincetić dejan','Dejan Vincetić']
+  ['vincetić dejan','Dejan Vincetić'],
+  // Pojedinačno provjerene inačice iz izvornih rezultata i godišnjaka RC-a.
+  ['jadranko frišćić','Jadranko Friščić'],
+  ['kresimir čižmek','Krešimir Čižmek'],
+  ['sandro briski','Sandro Briški'],
+  ['dragan jurcic','Dragan Jurčić'],
+  ['zlatko kučinac','Zlatko Kućinac'],
+  ['goran pihać','Goran Pihač'],
+  ['kristian kaic','Kristian Kaić'],
+  ['mladen matesic','Mladen Matešić'],
+  ['voros ferenc','Ferenc Vörös'],
+  ['silvijo pale-halic','Silvijo Pale-Halić'],
+  ['leo petrićević','Leo Petričević'],
+  ['mario noršić-hogač','Mario Noršić-Hogać'],
+  ['mario noršič-hogać','Mario Noršić-Hogać'],
+  ['alpár levente','Levente Alpár'],
+  ['radović nenad','Nenad Radović'],
+  ['damir simpović','Damir Šimpović'],
+  ['kresimir burazin','Krešimir Burazin'],
+  ['ivan sarac','Ivan Šarac'],
+  ['vladimir skrapec','Vladimir Škrapec'],
+  ['horvatek aleš','Aleš Horvatek'],
+  ['kresimir hodak','Krešimir Hodak'],
+  ['bernarda jurić','Bernarda Jurič']
 ]);
 
 function hrRiderName(raw) {
@@ -144,7 +167,7 @@ function hrRiderResults(rider) {
 function hrRankBoard(totals, metric) {
   const board=hrRank.boards[metric];
   const ranked=hrRankedRiders(totals,metric);
-  const term=hrSearchText(hrRank.search);
+  const term=hrSearchText(hrRiderName(hrRank.search));
   const matches=term?ranked.filter(r=>hrSearchText(r.name).includes(term)):ranked;
   const byKm=metric==='km';
   const heading=byKm?t('Najviše kilometara','Most kilometres'):t('Najviše završenih breveta','Most brevet finishes');

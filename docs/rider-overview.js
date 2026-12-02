@@ -82,7 +82,7 @@ function riderSeason(events, foreign, year) {
 }
 
 function riderChoices() {
-  const query=hrSearchText(riderView.search);
+  const query=hrSearchText(hrRiderName(riderView.search));
   return riderView.visible.filter(r=>hrSearchText(r.name).includes(query))
     .sort((a,b)=>a.name.localeCompare(b.name,'hr'));
 }

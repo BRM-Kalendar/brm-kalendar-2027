@@ -4,7 +4,13 @@ Regionalni i međunarodni kalendar breveta, osobno planiranje, evidencija rezult
 
 **[Otvori aplikaciju / Open the app](https://brm-kalendar.github.io/brm-kalendar-2027/)**
 
-Aktualna verzija aplikacije: **v4.7ab**. Robot za prijave: **v4.3**.
+Aktualna verzija aplikacije: **v4.7ac**. Robot za prijave: **v4.3**.
+
+### v4.7ac – Objedinjeni vozački profili i Flèche Croatie 2026.
+
+Spojen je 21 par arhivskih profila. U pregledu svih godina zajedno su prikazane vožnje koje su prije bile razdvojene zbog pravopisa ili poretka imena i prezimena. Za Gorana Pihača, Damira Šimpovića i Vladimira Škrapca identitet je potvrdio urednik. Obje Marijeve vožnje prikazuju se pod imenom Mario Noršić-Hogać iz godišnjaka RC-a za 2024.
+
+U odjeljku Statistika → Hrvatski breveti za 2026. zabilježeno je da Flèche Croatie te godine nije održan.
 
 ### v4.7ab – Breveti istog datuma i startni brojevi PBP-a
 
@@ -213,7 +219,7 @@ Dopunjena je baza Paris–Brest–Paris i B-HARD. PBP obuhvaća četiri hrvatska
 
 Pregled arhiva obuhvaća dostupna izdanja od 2009. do 2026. Potpunost se razlikuje po organizatoru. U Poljskoj su dostupni nacionalni poreci 2022.–2026. i rezultati pojedinih starijih ultra vožnji. U Češkoj su pregledani 1000 Miles Adventure od 2011., dostupne brnske homologacije i Czechia 1200. Slovački registar BRM-a počinje 2020. U nacionalnim i klupskim arhivima bez države vozača mogu nedostajati hrvatski završeci. Međunarodna baza ručno se dopunjuje potvrđenim rezultatima.
 
-Za domaći Flèche svaki homologirani član dobiva jedan završetak i ostvarenu udaljenost svoje ekipe. U šest izdanja od 2020. do 2025. potvrđena su 174 pojedinačna završetka i 74.542 km. Za izdanje 2024. mogu se provjeriti RC i ACP broj uz isti rezultat. Za 2026. poimenična objava zasad nije potvrđena. U profilu vozača i PDF izvješću redak **Od toga Flèche u Hrvatskoj** pokazuje već uključeni dio ukupnog broja i kilometara. U godišnjem pregledu domaćih BRM-a i Flèchea zaseban stupac prikazuje pojedinačne Flèche završetke. U Poljskoj je uvršten BRM 200 Mińskie Agate Lenarske-Praljak. Njezino prebivalište je u Hrvatskoj, a sportska oznaka u izvornom rezultatu POL.
+Za domaći Flèche svaki homologirani član dobiva jedan završetak i ostvarenu udaljenost svoje ekipe. U šest izdanja od 2020. do 2025. potvrđena su 174 pojedinačna završetka i 74.542 km. Za izdanje 2024. mogu se provjeriti RC i ACP broj uz isti rezultat. Urednik je potvrdio da Flèche Croatie 2026. nije održan. U profilu vozača i PDF izvješću redak **Od toga Flèche u Hrvatskoj** pokazuje već uključeni dio ukupnog broja i kilometara. U godišnjem pregledu domaćih BRM-a i Flèchea zaseban stupac prikazuje pojedinačne Flèche završetke. U Poljskoj je uvršten BRM 200 Mińskie Agate Lenarske-Praljak. Njezino prebivalište je u Hrvatskoj, a sportska oznaka u izvornom rezultatu POL.
 
 ## v4.6b – Korisničke upute
 

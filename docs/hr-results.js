@@ -126,7 +126,7 @@ function hrPublicEvents() {
       const proof=sheet.riders.get(row.hom);
       if (!proof) return row;
       const name=(row.hom==='HR-2025-1022' && row.name==='Favorin Mance')?'Davorin Mance':hrRiderName(row.name);
-      if (name.toLocaleLowerCase('hr')!==proof.name.toLocaleLowerCase('hr')) return row;
+      if (name.toLocaleLowerCase('hr')!==hrRiderName(proof.name).toLocaleLowerCase('hr')) return row;
       return {...proof,...row,name};
     }):hrZagreb2023Results(e);
     const riders=entries.map(row=>{
@@ -205,7 +205,7 @@ function hrYearbooks() {
 }
 function hrSearchText(s) { return norm(s).replace(/[^\p{L}\p{N}]+/gu,' ').trim(); }
 function hrRecords(events) {
-  const q=hrSearchText(hrStats.query);
+  const q=hrSearchText(hrRiderName(hrStats.query));
   const entries=events.filter(e=>!hrStats.year || e.date.startsWith(hrStats.year)).map(e=>{
     const info=hrSearchText([e.title,e.place,e.date,fullDate(e.date),e.kind,e.km].join(' '));
     const riders=(!q || info.includes(q))?e.riders:e.riders.filter(r=>hrSearchText(r.name+' '+r.hom).includes(q));
@@ -244,7 +244,9 @@ function hrPage() {
   const scopeNote='<aside class="hr-scope-note"><strong>'+t('Napomena','Note')+'</strong> '+
     t('Pregled je u testnoj fazi. U ukupnu kilometražu i broj završenih breveta ubrajaju se samo hrvatski breveti iz evidencije Randonneurs Croatie.',
       'This view is in testing. Total kilometres and finish counts include only Croatian brevets recorded by Randonneurs Croatie.')+'</aside>';
-  const heading='<h2>'+t('Hrvatski breveti','Croatian brevets')+'</h2>'+views+scopeNote;
+  const flecheStatus=!hrStats.year || hrStats.year==='2026'
+    ? '<p class="muted">'+t('Flèche Croatie 2026. nije održan.','Flèche Croatie was not held in 2026.')+'</p>' : '';
+  const heading='<h2>'+t('Hrvatski breveti','Croatian brevets')+'</h2>'+views+scopeNote+flecheStatus;
   if (hrStats.view==='riders') {
     other.innerHTML=heading+hrRankPanel(events,yearSelect);
     return;
