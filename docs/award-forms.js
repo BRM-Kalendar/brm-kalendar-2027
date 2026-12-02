@@ -1,43 +1,82 @@
-/* Award forms share only the applicant details that a rider chooses to remember. */
+/* Unsaved applicant details stay in this page. Device storage is opt-in. */
 const awardForms=(()=>{
-  const rc12Draft='brm2027.rc12.form.v1.public.';
+  const personalDraft='brm2027.rc12.form.v1', publicPrefix=personalDraft+'.public.';
+  const storedPrefix='brm2027.awards.applicant.', recent=new Map();
   const fields=['first','last','birth','address','zip','city','country','club','code','department'];
-  const profileKey=name=>'brm2027.awards.applicant.'+name.normalize('NFC').trim().toLocaleLowerCase('hr');
+  const normalize=name=>String(name||'').normalize('NFC').trim().replace(/\s+/g,' ').toLocaleLowerCase('hr');
+  const fullName=p=>p?.first?.trim() && p?.last?.trim() ? (p.first.trim()+' '+p.last.trim()) : '';
   const type='application/vnd.openxmlformats-officedocument.wordprocessingml.document';
   const encoder=new TextEncoder();
   function filter(values) {
     return Object.fromEntries(fields.filter(k=>typeof values?.[k]==='string').map(k=>[k,values[k]]));
   }
+  function storedKeys(){
+    try{return Object.keys(localStorage);}catch{return [];}
+  }
+  function read(key){
+    try{return JSON.parse(localStorage.getItem(key));}catch{return null;}
+  }
+  function oldProfileKeys(id){
+    return storedKeys().filter(k=>k.startsWith(storedPrefix) && k!==storedPrefix+id && normalize(k.slice(storedPrefix.length))===id);
+  }
+  function draftName(key,draft){
+    if(key===personalDraft)return draft?.applicantName || fullName(draft?.profile);
+    return key.startsWith(publicPrefix)?key.slice(publicPrefix.length).split('|')[0]:'';
+  }
   function load(name) {
-    if(!name)return null;
-    try{
-      const k=profileKey(name),saved=localStorage.getItem(k);
-      if(saved)return filter(JSON.parse(saved));
-      // Old RC12 drafts kept the opted-in public profile in each period.
-      const prefix=rc12Draft+name+'|';
-      const keys=Object.keys(localStorage).filter(x=>x.startsWith(prefix)).sort().reverse();
-      for(const draftKey of keys){
-        const draft=JSON.parse(localStorage.getItem(draftKey));
-        if(draft?.persist && draft.profile?.first)return filter(draft.profile);
+    const id=normalize(name);
+    if(!id)return null;
+    const saved=read(storedPrefix+id) || oldProfileKeys(id).map(read).find(Boolean);
+
+    const details={};
+    // Merge prior opted-in drafts, keeping the latest available value for each field.
+    for(const k of storedKeys().filter(k=>k===personalDraft || k.startsWith(publicPrefix)).sort()){
+      const draft=read(k);
+      if(!draft?.persist || normalize(draftName(k,draft))!==id)continue;
+      for(const [field,value] of Object.entries(filter(draft.profile)))if(value)details[field]=value;
+    }
+    if(saved){
+      Object.assign(details,filter(saved));
+    }
+    return Object.keys(details).length?details:null;
+  }
+  function get(name){
+    return recent.get(normalize(name))?.values || load(name);
+  }
+  function stage(name,values) {
+    const id=normalize(name);
+    if(id)recent.set(id,{name,values:{...get(name),...filter(values)}});
+  }
+  function list() {
+    const names=new Map();
+    for(const k of storedKeys()){
+      if(k.startsWith(storedPrefix)){
+        const id=k.slice(storedPrefix.length),p=read(k);
+        if(p)names.set(normalize(id),{name:id,label:fullName(p)||id});
+      }else if(k===personalDraft || k.startsWith(publicPrefix)){
+        const d=read(k),name=draftName(k,d);
+        if(name && d?.persist && fullName(d.profile) && !names.has(normalize(name)))
+          names.set(normalize(name),{name,label:fullName(d.profile)});
       }
-    }catch{}
-    return null;
+    }
+    for(const [id,p] of recent)names.set(id,{name:p.name,label:fullName(p.values)||p.name});
+    return [...names.values()].sort((a,b)=>a.label.localeCompare(b.label,'hr'));
   }
   function remember(name,values) {
-    if(!name)return false;
+    const id=normalize(name);
+    if(!id)return false;
     try{
-      const k=profileKey(name);
-      if(values)localStorage.setItem(k,JSON.stringify({...load(name),...filter(values)}));
-      else localStorage.removeItem(k);
-      const prefix=rc12Draft+name+'|';
-      for(const oldKey of Object.keys(localStorage).filter(x=>x.startsWith(prefix))){
-        let draft;
-        try{draft=JSON.parse(localStorage.getItem(oldKey));}catch{continue;}
-        if(!draft?.profile || !Object.keys(draft.profile).some(x=>fields.includes(x)))continue;
-        // Keep the twelve selections, membership and dates when updating old drafts.
-        draft.profile=values && draft.profile.submitted?{submitted:draft.profile.submitted}:{};
+      if(values){stage(name,values);localStorage.setItem(storedPrefix+id,JSON.stringify(get(name)));recent.delete(id);}
+      else{recent.delete(id);localStorage.removeItem(storedPrefix+id);}
+      for(const key of oldProfileKeys(id))localStorage.removeItem(key);
+      for(const k of storedKeys().filter(k=>k===personalDraft || k.startsWith(publicPrefix))){
+        const draft=read(k);
+        if(!draft || normalize(draftName(k,draft))!==id)continue;
+        if(!draft.profile || !Object.keys(draft.profile).some(x=>fields.includes(x)) && (values || !draft.persist))continue;
         draft.persist=!!values;
-        localStorage.setItem(oldKey,JSON.stringify(draft));
+        draft.profile=values && draft.profile.submitted?{submitted:draft.profile.submitted}:{};
+        if(k===personalDraft)draft.applicantName=values?name:'';
+        localStorage.setItem(k,JSON.stringify(draft));
       }
       return true;
     }catch{return false;}
@@ -84,5 +123,5 @@ const awardForms=(()=>{
     return t('Otvori preuzetu poruku .eml u programu za e-poštu. Adresa i privitak su pripremljeni. Pregledaj poruku i odaberi Pošalji. Ako se otvori samo za čitanje, odaberi Druge mogućnosti slanja.',
       'Open the downloaded .eml message in your email app, check the recipient and attachment, then send. If it opens read-only, use Other sending options.');
   }
-  return {load,remember,canShare,download,send,sendMessage};
+  return {load,get,stage,list,remember,fullName,canShare,download,send,sendMessage};
 })();

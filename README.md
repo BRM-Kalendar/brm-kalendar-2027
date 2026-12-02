@@ -4,9 +4,13 @@ Regionalni i međunarodni kalendar breveta, osobno planiranje, evidencija rezult
 
 **[Otvori aplikaciju / Open the app](https://brm-kalendar.github.io/brm-kalendar-2027/)**
 
-Aktualna verzija aplikacije: **v4.7o**. Robot za prijave: **v4.3**.
+Aktualna verzija aplikacije: **v4.7p**. Robot za prijave: **v4.3**.
 
 Pričuvna aplikacija: [Netlify](https://brm-kalendar-2027-pro.netlify.app/).
+
+## v4.7p – Zajednički osobni podaci za SR i RC12
+
+Kad otvoriš zahtjev za istog vozača, oba obrasca preuzimaju ranije upisana polja. U RC12 iz osobne evidencije odaberi vozača pod **Osobni podaci za zahtjev → Podaci vozača** ili odaberi **Novi unos**. Svako polje možeš promijeniti. Podaci su dostupni dok radiš u otvorenoj stranici. Za sljedeći posjet označi **Spremi osobne podatke na ovom uređaju**. Aplikacija prepoznaje i osobne podatke iz ranijih spremljenih nacrta RC12. Gumb **Spremi nacrt** poravnan je s poljem za početni mjesec serije.
 
 ## v4.7o – Obrasci za medalju Super Randonneur i priznanje RC12
 

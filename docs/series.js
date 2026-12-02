@@ -154,7 +154,7 @@ function openSRRequest(s) {
   dlg.setAttribute('aria-labelledby', 'sr-request-title');
   const [first, ...last] = s.name.trim().split(/\s+/);
   const recipient='acp-predstavnik@randonneurscroatie.hr';
-  const saved=awardForms.load(s.name);
+  const saved=awardForms.get(s.name), remembered=!!awardForms.load(s.name);
   const keys=['first','last','birth','address','postal','city','country','club','department','code'];
   const labels={first:t('ime','given name'),last:t('prezime','surname'),birth:t('datum rođenja','date of birth'),
     address:t('adresa','street address'),postal:t('poštanski broj','postal code'),city:t('mjesto','city'),country:t('država','country')};
@@ -176,12 +176,13 @@ function openSRRequest(s) {
     t('Zahtjev za medalju Super Randonneur','Super Randonneur medal request')+' · '+esc(s.period)+'</h2></div>'+
     '<p>'+t('Odaberi po jednu vožnju za svaku duljinu. Osobne i klupske podatke možeš dopuniti i u Wordu.',
     'Select one ride per distance. You can also complete your personal and club details in Word.')+'</p>'+
-    '<details data-profile><summary>'+t('Osobni podaci za zahtjev','Personal details for the request')+'</summary><div class="rc12-grid">'+
+    '<details data-profile><summary>'+t('Osobni podaci za zahtjev','Personal details for the request')+'</summary>'+
+    (saved?'<p class="rc12-muted">'+t('Preuzeti podaci za ','Details restored for ')+esc(s.name)+'. '+t('Sva polja možeš urediti.','You can edit every field.')+'</p>':'')+'<div class="rc12-grid">'+
       field('first',t('Ime','Given name'),first,'text',true)+field('last',t('Prezime','Surname'),last.join(' '),'text',true)+
       field('birth',t('Datum rođenja','Date of birth'),'','date')+field('address',t('Ulica i kućni broj','Street address'))+
       field('postal',t('Poštanski broj','Postal code'))+field('city',t('Mjesto','City or town'))+
       field('country',t('Država','Country'))+'</div>'+
-      '<label class="rc12-check"><input type="checkbox" name="remember" '+(saved?'checked':'')+'>'+t('Spremi osobne podatke na ovom uređaju.','Remember my personal details on this device.')+'</label></details>'+
+      '<label class="rc12-check"><input type="checkbox" name="remember" '+(remembered?'checked':'')+'>'+t('Spremi osobne podatke na ovom uređaju.','Remember my personal details on this device.')+'</label></details>'+
     '<fieldset class="rc12-month"><legend>'+t('Podaci o klubu','Club details')+'</legend>'+
       '<button type="button" data-rc>'+t('Upiši Randonneurs Croatie','Use Randonneurs Croatie')+'</button>'+
       '<div class="rc12-grid">'+field('club',t('Puni naziv kluba','Full club name'))+
@@ -207,9 +208,10 @@ function openSRRequest(s) {
   const status=form.querySelector('[data-feedback]'),send=form.querySelector('[data-send]'),options=form.querySelector('[data-options]');
   const ready=form.querySelector('[data-ready]'),mailto=form.querySelector('[data-mailto]');
   function applicantData(){return Object.fromEntries(keys.map(key=>[key,inputs.namedItem(key).value.trim()]));}
-  function remember(){
-    const a=applicantData();
-    if(!awardForms.remember(s.name,inputs.remember.checked?{...a,zip:a.postal}:null))
+  function updateProfile(removeSaved=false){
+    const a=applicantData(),values={...a,zip:a.postal};
+    if(!inputs.remember.checked && !removeSaved){awardForms.stage(s.name,values);return;}
+    if(!awardForms.remember(s.name,inputs.remember.checked?values:null))
       status.textContent=t('Spremanje na ovom uređaju nije dostupno.','Storage is unavailable on this device.');
   }
   function message(a){
@@ -254,11 +256,11 @@ function openSRRequest(s) {
   }
   form.querySelector('[data-rc]').onclick=()=>{
     inputs.club.value='Randonneurs Croatie'; inputs.code.value='230000'; inputs.department.value='—'; prepare();
-    if(inputs.remember.checked)remember();
+    updateProfile();
   };
   form.addEventListener('input',e=>{
     prepare();
-    if(e.target===inputs.remember || (inputs.remember.checked && keys.includes(e.target.name)))remember();
+    if(e.target===inputs.remember || keys.includes(e.target.name))updateProfile(e.target===inputs.remember && !inputs.remember.checked);
   });
   const copy=form.querySelector('[data-copy]');
   if(copy)copy.onclick=async()=>{

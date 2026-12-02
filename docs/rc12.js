@@ -1,5 +1,7 @@
 (()=>{'use strict';
 const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])), iso=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-'), today=()=>iso(new Date()), dateOk=d=>/^\d{4}-\d{2}-\d{2}$/.test(d||'')&&!isNaN(Date.parse(d))&&new Date(d+'T00:00:00Z').toISOString().slice(0,10)===d, fmt=d=>dateOk(d)?d.split('-').reverse().join('.')+'.':'', names={HR:'Hrvatska',SI:'Slovenija',RS:'Srbija',BA:'BiH',MK:'Sjeverna Makedonija',HU:'Mađarska',AT:'Austrija',XX:'Ostalo'}, months=m=>{let [y,n]=m.split('-').map(Number);return Array.from({length:12},(_,i)=>iso(new Date(y,n-1+i,1)).slice(0,7))}, monthLabel=m=>new Date(m+'-01T12:00:00').toLocaleDateString('hr-HR',{month:'long',year:'numeric'}), key='brm2027.rc12.form.v1';
+let selectedApplicant='', lastPersonalName='';
+const contactFields=['first','last','birth','address','zip','city'];
 let publicName='', publishedRows=[], rows={}, profile={}, start='', member=false, confirmAll=false, persist=false, dlg, adapter;
 const blank=()=>({date:'',original:'',rc12Month:'',km:200,name:'',hom:'',kind:'brm',permanent:false});
 const field=(name,id,value,type='text',attrs='')=>`<label>${name}<input id="${id}" type="${type}" value="${esc(value)}" ${attrs}></label>`;
@@ -53,13 +55,16 @@ function loadDraft() {
     if(!z?.rows || (publicName && z.start!==start)) return;
     if(!publicName && /^\d{4}-(0[1-9]|1[0-2])$/.test(z.start||'') && z.start>='2024-01') start=z.start;
     rows={...rows,...z.rows}; member=!!z.member; if(!publicName)persist=!!z.persist;
-    if(!publicName && persist && z.profile) profile={...profile,...z.profile};
+    if(!publicName && persist && z.profile){
+      profile={...profile,...z.profile};
+      selectedApplicant=z.applicantName || awardForms.fullName(profile);
+    }
     if(publicName && z.persist && z.profile?.submitted) profile.submitted=z.profile.submitted;
   } catch {}
 }
 function store() {
   try {
-    localStorage.setItem(formKey(),JSON.stringify({rows,start,member,persist,profile:persist?(publicName?{submitted:profile.submitted}:profile):{}}));return true;
+    localStorage.setItem(formKey(),JSON.stringify({rows,start,member,persist,applicantName:!publicName && persist?selectedApplicant:'',profile:persist?(publicName || selectedApplicant?{submitted:profile.submitted}:profile):{}}));return true;
   } catch {return false;}
 }
 function readForm() {
@@ -148,13 +153,30 @@ function monthCard(m,index,opts) {
     <label class="rc12-check" hidden><input type="checkbox" id="${prefix}permanent" ${r.permanent?'checked':''}> RC je potvrdio prihvatljivost ovog permanenta.</label>
     </details><p id="rc12_msg_${m}" class="rc12-muted" role="status"></p></fieldset>`;
 }
+function applyApplicant(name){
+  const found=awardForms.get(name);
+  if(!found)return false;
+  selectedApplicant=name;
+  for(const k of contactFields)profile[k]=found[k]||'';
+  persist=!!awardForms.load(name);
+  return true;
+}
+function applicantPicker(){
+  if(publicName){
+    return awardForms.get(publicName)?'<p class="rc12-muted">Preuzeti podaci za '+esc(publicName)+'. Sva polja možeš urediti.</p>':'';
+  }
+  const options=awardForms.list();
+  if(!options.length)return '';
+  return '<label class="rc12-applicant-picker">Podaci vozača<select id="rc12_applicant"><option value="">Novi unos…</option>'+
+    options.map(({name,label})=>'<option value="'+esc(name)+'" '+(name.localeCompare(selectedApplicant,'hr',{sensitivity:'accent'})===0?'selected':'')+'>'+esc(label)+'</option>').join('')+'</select></label>';
+}
 function render() {
   const choices=monthChoices();fill(choices);
   const mm=months(start), sharing=awardForms.canShare();
   dlg.innerHTML=`<div class="rc12-head"><h2>RC12 – zahtjev za priznanje${publicName?' · '+esc(publicName):''}</h2></div>
     <p class="rc12-muted">Za svaki mjesec odabire se jedan brevet. Ako ih ima više, predložen je prvi po datumu.</p>
-    <div class="rc12-actions">${field('Početni mjesec serije','rc12_start',start,'month','min="2024-01" max="2099-12"')}<button type="button" id="rc12_save">Spremi nacrt</button></div>
-    <details id="rc12_profile"><summary>Osobni podaci za zahtjev</summary><div class="rc12-grid">${field('Ime','rc12_first',profile.first,'text','maxlength="60"')}${field('Prezime','rc12_last',profile.last,'text','maxlength="60"')}${field('Datum rođenja','rc12_birth',profile.birth,'date')}${field('Adresa','rc12_address',profile.address,'text','maxlength="100"')}${field('Grad','rc12_city',profile.city,'text','maxlength="60"')}${field('Poštanski broj','rc12_zip',profile.zip,'text','maxlength="12"')}${field('Datum podnošenja','rc12_submitted',profile.submitted||today(),'date')}</div>
+    <div class="rc12-actions rc12-period">${field('Početni mjesec serije','rc12_start',start,'month','min="2024-01" max="2099-12"')}<button type="button" id="rc12_save">Spremi nacrt</button></div>
+    <details id="rc12_profile"><summary>Osobni podaci za zahtjev</summary>${applicantPicker()}<div class="rc12-grid">${field('Ime','rc12_first',profile.first,'text','maxlength="60"')}${field('Prezime','rc12_last',profile.last,'text','maxlength="60"')}${field('Datum rođenja','rc12_birth',profile.birth,'date')}${field('Adresa','rc12_address',profile.address,'text','maxlength="100"')}${field('Grad','rc12_city',profile.city,'text','maxlength="60"')}${field('Poštanski broj','rc12_zip',profile.zip,'text','maxlength="12"')}${field('Datum podnošenja','rc12_submitted',profile.submitted||today(),'date')}</div>
     <label class="rc12-check"><input id="rc12_persist" type="checkbox" ${persist?'checked':''}> Spremi osobne podatke na ovom uređaju.</label></details>
     <p class="rc12-progress" id="rc12_progress" role="status"></p>${mm.map((m,i)=>monthCard(m,i,choices.get(m))).join('')}
     <label class="rc12-check"><input id="rc12_member" type="checkbox" ${member?'checked':''}> Član sam Randonneurs Croatie.</label>
@@ -204,14 +226,48 @@ function render() {
     if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(next)||next<'2024-01'||next>'2099-12'){ev.target.value=start;return;}
     readForm(); start=next; confirmAll=false;if(publicName)loadDraft();render();
   };
+  function updateProfile(uncheck=false){
+    readForm();
+    const name=publicName || selectedApplicant || awardForms.fullName(profile);
+    if(!name){if(!publicName && persist)store();return;}
+    selectedApplicant=name;
+    if(!publicName)lastPersonalName=name;
+    if(!persist && !uncheck){awardForms.stage(name,profile);return;}
+    if(!awardForms.remember(name,persist?profile:null))$('rc12_feedback').textContent='Spremanje na ovom uređaju nije dostupno.';
+    if(!publicName){if(uncheck)lastPersonalName='';store();}
+  }
+  const picker=$('rc12_applicant');
+  if(picker)picker.onchange=()=>{
+    readForm();
+    if(!picker.value){selectedApplicant='';persist=false;for(const k of contactFields)profile[k]='';}
+    else if(!applyApplicant(picker.value))return;
+    lastPersonalName=selectedApplicant;
+    for(const k of contactFields)$('rc12_'+k).value=profile[k];
+    $('rc12_persist').checked=persist;
+    store();check();
+  };
   $('rc12_close').onclick=()=>dlg.close();
   $('rc12_save').onclick=()=>{readForm();$('rc12_feedback').textContent=store()?'Nacrt spremljen na ovom uređaju.':'Spremanje nije dostupno.';};
-  function rememberProfile(){
-    readForm();
-    const saved=publicName ? awardForms.remember(publicName,persist?profile:null) : store();
-    if(!saved)$('rc12_feedback').textContent='Spremanje na ovom uređaju nije dostupno.';
-  }
-  $('rc12_profile').oninput=e=>{if(e.target.id==='rc12_persist' || $('rc12_persist').checked)rememberProfile();};
+  $('rc12_profile').oninput=e=>{
+    const id=e.target.id;
+    if(id==='rc12_applicant' || id==='rc12_submitted')return;
+    if(!publicName && !selectedApplicant && ['rc12_first','rc12_last'].includes(id))return;
+    updateProfile(id==='rc12_persist' && !e.target.checked);
+  };
+  $('rc12_profile').onchange=e=>{
+    if(!publicName && !selectedApplicant && ['rc12_first','rc12_last'].includes(e.target.id)){
+      readForm();
+      const name=awardForms.fullName(profile);
+      if(name){
+        const previous=awardForms.get(name);
+        if(previous){
+          for(const k of contactFields)if(!profile[k] && previous[k])$('rc12_'+k).value=previous[k];
+          if(awardForms.load(name))$('rc12_persist').checked=true;
+        }
+        updateProfile();
+      }
+    }
+  };
   const copy=$('rc12_copy');
   if(copy)copy.onclick=async()=>{
     try{await navigator.clipboard.writeText(rc12Email);$('rc12_feedback').textContent='Adresa primatelja je kopirana.';}
@@ -232,9 +288,11 @@ function show(name,firstMonth,results) {
   publicName=name;publishedRows=results;rows={};start=firstMonth;
   const [first,...last]=name.split(/\s+/);profile={first,last:last.join(' '),submitted:today()};
   member=false;confirmAll=false;persist=false;
-  const saved=awardForms.load(publicName);
-  if(saved){awardForms.remember(publicName,saved);for(const k of ['first','last','birth','address','zip','city'])if(k in saved)profile[k]=saved[k];persist=true;}
-  loadDraft();dlg.showModal();render();void template().catch(()=>{});
+  selectedApplicant='';loadDraft();
+  const candidates=publicName?[publicName]:[lastPersonalName,selectedApplicant];
+  const restored=candidates.find(name=>name && applyApplicant(name));
+  if(restored && persist)awardForms.remember(restored,profile);
+  dlg.showModal();render();void template().catch(()=>{});
 }
 function open() { show('',adapter.start?.()||today().slice(0,7),[]); }
 function publishedRequest(name,month,seed=[]) {
