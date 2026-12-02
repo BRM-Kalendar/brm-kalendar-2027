@@ -112,7 +112,7 @@ function seriesPage() {
   const endings=Array.from({length:12},(_,i)=>e.year+'-'+String(i+1).padStart(2,'0'))
     .filter(m=>m>='2024-12'&&m<=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Zagreb'}).slice(0,7));
   $('other').innerHTML='<p class="hr-scope-note">'+
-    t('Serije su izračunane iz domaćih i inozemnih homologacija. Članstvo i dodjelu priznanja potvrđuje RC.','Series are calculated from domestic and international homologations. RC confirms membership and awards.')+'</p>'+
+    t('Serije su izračunane iz domaćih i inozemnih homologacija. Priznanja koja je dodijelio RC prikazana su zasebno.','Series are calculated from domestic and international homologations. Awards granted by RC are listed separately.')+'</p>'+
     '<div class="hr-filters"><label>'+t('Serija','Series')+'<select id="series-kind"><option value="sr">Super Randonneur (RC)</option><option value="rc12" '+(e.kind==='rc12'?'selected':'')+'>RC12</option></select></label>'+
     '<label>'+t('Godina završetka','Ending year')+'<select id="series-year">'+years.map(y=>'<option '+(e.year===y?'selected':'')+'>'+y+'</option>').join('')+'</select></label>'+
     (e.kind==='rc12'?'<label>'+t('Završni mjesec','Ending month')+'<select id="series-ending"><option value="">'+t('Najpotpunija serija u godini','Best series in year')+'</option>'+endings.map(m=>'<option value="'+m+'" '+(m===e.ending?'selected':'')+'>'+esc(seriesLabel(m))+'</option>').join('')+'</select></label>':'')+

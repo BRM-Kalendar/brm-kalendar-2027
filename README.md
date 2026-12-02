@@ -4,7 +4,23 @@ Regionalni i međunarodni kalendar breveta, osobno planiranje, evidencija rezult
 
 **[Otvori aplikaciju / Open the app](https://brm-kalendar.github.io/brm-kalendar-2027/)**
 
-Aktualna verzija aplikacije: **v4.7t**. Robot za prijave: **v4.3**.
+Aktualna verzija aplikacije: **v4.7x**. Robot za prijave: **v4.3**.
+
+### v4.7x – Petra Kovačić u ženskom poretku
+
+U Statistici odaberi Pregled po vozaču · M/Ž → Žene. Petra Kovačić ima 13 hrvatskih breveta i 3.400 km. Tri završetka pripadaju 2025., a deset sezoni 2026. Urednik je potvrdio kategoriju. Poveznica na rezultat RC-a otvara popis homologacija u Laktecu. U ženski poredak uključene su i Kristina Bećirović, Maja Bonačić, Paula Barbarić Krajačić i Sandra Pasanec prema ženskoj tablici u godišnjaku RC-a za 2020., str. 10.
+
+[Otvori ženski poredak i Petrine homologacije](https://brm-kalendar.github.io/brm-kalendar-2027/?statistika=vozac&kategorija=Z&godina=sve&vozac=Petra%20Kova%C4%8Di%C4%87)
+
+### v4.7w – Zahtjev za RC12
+
+U zahtjevu za RC12 za slanje popuni osobne podatke, odaberi dvanaest prihvatljivih mjesečnih završetaka i potvrdi vožnje i homologacije. Podatke o klubu i ACP broj možeš dopuniti za Word obrazac. Nepotpun zahtjev možeš preuzeti kao nacrt. Ranije spremljeni nacrti dostupni su pod istim vozačem i razdobljem.
+
+### v4.7v – Povijesne homologacije LRM-a
+
+U pojedinačnoj evidenciji dodano je 15 inozemnih završetaka hrvatskih vozača od 2010. do 2019. (22.932 km). U Statistici odaberi RC u inozemstvu → LRM 1200+ → Sve godine. Poveznica Rezultat vodi na pojedinačnu homologaciju. Za Zagreb od 24. svibnja 2023. deset postojećih završetaka dopunjeno je brojevima 18736–18745. U hrvatskoj evidenciji vožnja se i dalje obračunava kao 1.200 km.
+
+[Pogledaj LRM rezultate u aplikaciji](https://brm-kalendar.github.io/brm-kalendar-2027/?statistika=inozemstvo&vrsta=lrm)
 
 Pričuvna aplikacija: [Netlify](https://brm-kalendar-2027-pro.netlify.app/).
 

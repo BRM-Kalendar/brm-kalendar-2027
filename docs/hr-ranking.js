@@ -26,7 +26,7 @@ const hrCategoryByRider = new Map();
 for (const group of hrCategorySources) {
   for (const code of ['M','Z']) {
     for (const name of group[code] || []) {
-      hrCategoryByRider.set(hrRiderName(name).toLocaleLowerCase('hr'), {code,source:group.source});
+      hrCategoryByRider.set(hrRiderName(name).toLocaleLowerCase('hr'), {code,source:group.source,editorConfirmed:group.editorConfirmed===true});
     }
   }
 }
@@ -66,6 +66,10 @@ function hrInCategory(rider) {
 function hrCategoryEvidence(rider) {
   const entry=hrCategoryByRider.get(rider.key);
   if (!entry) return '';
+  if (entry.editorConfirmed) {
+    return '<p class="muted">'+esc(hrCategoryLabel(entry.code))+' · '+t('kategoriju potvrdio urednik evidencije','category confirmed by the records editor')+
+      ' · <a href="'+esc(entry.source)+'" target="_blank" rel="noopener noreferrer">'+t('Rezultat RC-a','RC result')+'</a></p>';
+  }
   const label=hrCategoryLabel(entry.code)+' · '+t('izvor kategorije','category source');
   return '<p class="muted"><a href="'+esc(entry.source)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+'</a></p>';
 }
@@ -110,7 +114,7 @@ function hrRiderResults(rider) {
   const distances=new Map();
   const rows=rider.rides.map(({event,result})=>{
     distances.set(result.km,1+(distances.get(result.km)||0));
-    return [esc(fullDate(event.date)),link(event.url,event.title),fmt(result.km),esc(result.time||'—'),esc(result.hom||'—')];
+    return [esc(fullDate(event.date)),link(event.url,event.title),fmt(result.km),esc(result.time||'—'),hrHomLink(result)];
   });
   const breakdown=[...distances].sort((a,b)=>a[0]-b[0]).map(([km,n])=>fmt(n)+' × '+fmt(km)+' km').join(' · ');
   return '<div class="hr-rider-log"><b>'+esc(rider.name)+'</b>'+hrCategoryEvidence(rider)+'<p>'+breakdown+'</p>'+

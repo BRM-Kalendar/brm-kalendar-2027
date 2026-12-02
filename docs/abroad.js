@@ -71,13 +71,14 @@ function rcAbroadRows(){
   totals.push(fmt(a.reduce((n,r)=>n+r.km,0))+' km');
   const showBihCoverage=(!f.year||f.year==='2026')&&(!f.country||f.country==='BA');
   const bihReport=showBihCoverage?'<p><a class="link" href="bih-2026.html?lang='+t('hr','en')+'">'+t('Obuhvat sezone BiH 2026.','Bosnia and Herzegovina · 2026 season coverage')+'</a></p>':'';
-  $('abroad-list').innerHTML='<p>'+totals.join(' · ')+'</p>'+bihReport+
+  const lrmRegister=f.kind==='lrm' ? '<p>'+link('https://www.randonneur.me/index.html',t('Međunarodni registar homologacija LRM-a','International LRM results register'))+'</p>' : '';
+  $('abroad-list').innerHTML='<p>'+totals.join(' · ')+'</p>'+lrmRegister+bihReport+
     (f.membership==='prior'?'<p class="muted">'+t('Potvrđeni breveti ulaze u poredak vozača. Klupska pripadnost za ove je zapise dokumentirana u ranijoj sezoni.','Confirmed brevets count towards rider standings. For these records, RC affiliation is documented in an earlier season.')+'</p>':'')+
     (a.length?board('km',t('Po kilometrima','By kilometres'))+board('count',countTitle)+
     hrTable([t('Vozač','Rider'),t('Država','Country'),(a.some(r=>r.endDate)?t('Datum vožnje','Ride date'):t('Start / godina','Start / year')),t('Vožnja','Ride'),'km',t('Vrijeme vožnje','Ride time'),t('Homologacija','Homologation'),t('Izvor','Source')],
       a.map(r=>[esc(r.name)+(r.riderCountryBasis==='residence'?' <small>'+esc(r.riderSportingNationality==='PL'?'POL':r.riderSportingNationality)+' · '+t('prebivalište RH','resident of Croatia')+'</small>':''),esc(rcCountry(r.country)),r.date?esc(fullDate(r.date)+(r.endDate?' – '+fullDate(r.endDate):'')):String(r.year),esc(rcRideTitle(r))+(r.kind==='perm'?' · Permanent':''),fmt(r.km),esc(r.time||'—'),esc(r.hom||'—'),
         rcAbroadSources(r, {compact: true})]), {mobileLabels: true}):'<p>'+t('U bazi još nema potvrđenih završetaka za ovaj odabir.','No verified finishes for this selection have been recorded yet.')+'</p>')+
-    '<p class="muted">'+t('Crtica označava da izvor ne donosi osobni broj homologacije. Za takav nastup možeš pregledati izvor. U obrasce SR i RC12 iz ove se evidencije prenose prihvatljivi BRM i LRM završeci s datumom, homologacijskim brojem i potvrđenim članstvom za godinu vožnje.','A dash means the source does not publish an individual homologation number. The SR and RC12 forms use eligible BRM and LRM finishes from this register with a date, homologation number and confirmed membership for the year of the ride.')+'</p>';
+    '<p class="muted">'+t('Crtica označava da izvor ne donosi osobni broj homologacije. Za takav nastup možeš pregledati izvor. U pregled serija SR i RC12 ulaze prihvatljive homologirane vožnje hrvatskih vozača. Za dodjelu priznanja RC12 vrijede pravila Randonneurs Croatie.','A dash means the source does not publish an individual homologation number. The SR and RC12 series include eligible homologated rides by Croatian riders. Randonneurs Croatie rules govern the RC12 award.')+'</p>';
 }
 document.addEventListener('change',ev=>{
   const k={'abroad-year':'year','abroad-country':'country','abroad-kind':'kind','abroad-membership':'membership'}[ev.target.id];

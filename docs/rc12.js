@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])), iso=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-'), today=()=>iso(new Date()), dateOk=d=>/^\d{4}-\d{2}-\d{2}$/.test(d||'')&&!isNaN(Date.parse(d))&&new Date(d+'T00:00:00Z').toISOString().slice(0,10)===d, fmt=d=>dateOk(d)?d.split('-').reverse().join('.')+'.':'', names={HR:'Hrvatska',SI:'Slovenija',RS:'Srbija',BA:'BiH',MK:'Sjeverna Makedonija',HU:'Mađarska',AT:'Austrija',XX:'Ostalo'}, months=m=>{let [y,n]=m.split('-').map(Number);return Array.from({length:12},(_,i)=>iso(new Date(y,n-1+i,1)).slice(0,7))}, monthLabel=m=>new Date(m+'-01T12:00:00').toLocaleDateString('hr-HR',{month:'long',year:'numeric'}), key='brm2027.rc12.form.v1';
 let selectedApplicant='', lastPersonalName='';
 const contactFields=['first','last','birth','address','zip','city','club','code'];
-let publicName='', publishedRows=[], rows={}, profile={}, start='', member=false, confirmAll=false, persist=false, dlg, adapter;
+let publicName='', publishedRows=[], rows={}, profile={}, start='', confirmAll=false, persist=false, dlg, adapter;
 const blank=()=>({date:'',original:'',rc12Month:'',km:200,name:'',hom:'',kind:'brm',permanent:false});
 const field=(name,id,value,type='text',attrs='')=>`<label>${name}<input id="${id}" type="${type}" value="${esc(value)}" ${attrs}></label>`;
 const permanentList=[['Antivalentinovo – Požega',200],['Kondrić',200],['Senjski Uskoci',300],['Saborski Medo',400]];
@@ -54,23 +54,24 @@ function loadDraft() {
     const z=JSON.parse(localStorage.getItem(formKey())||'null');
     if(!z?.rows || (publicName && z.start!==start)) return;
     if(!publicName && /^\d{4}-(0[1-9]|1[0-2])$/.test(z.start||'') && z.start>='2024-01') start=z.start;
-    rows={...rows,...z.rows}; member=!!z.member; if(!publicName)persist=!!z.persist;
+    rows={...rows,...z.rows}; if(!publicName)persist=!!z.persist;
     if(!publicName && persist && z.profile){
       profile={...profile,...z.profile};
       selectedApplicant=z.applicantName || awardForms.fullName(profile);
     }
     if(publicName && z.persist && z.profile?.submitted) profile.submitted=z.profile.submitted;
+    return z.member===true;
   } catch {}
 }
 function store() {
   try {
-    localStorage.setItem(formKey(),JSON.stringify({rows,start,member,persist,applicantName:!publicName && persist?selectedApplicant:'',profile:persist?(publicName || selectedApplicant?{submitted:profile.submitted}:profile):{}}));return true;
+    localStorage.setItem(formKey(),JSON.stringify({rows,start,persist,applicantName:!publicName && persist?selectedApplicant:'',profile:persist?(publicName || selectedApplicant?{submitted:profile.submitted}:profile):{}}));return true;
   } catch {return false;}
 }
 function readForm() {
   if(!dlg?.open)return;
   for(const k of [...contactFields,'submitted']) profile[k]=$('rc12_'+k).value.trim();
-  member=$('rc12_member').checked; confirmAll=$('rc12_confirm').checked; persist=$('rc12_persist').checked;
+  confirmAll=$('rc12_confirm').checked; persist=$('rc12_persist').checked;
   for(const m of months(start)) {
     const r=rows[m]||blank(), oldDate=r.date, oldKind=r.kind;
     for(const k of ['date','km','name','hom','kind']) r[k]=$('rc12_'+m+'_'+k).value.trim();
@@ -107,7 +108,6 @@ const applicantFields={first:'ime',last:'prezime',birth:'datum rođenja',address
 function missingForSend(count) {
   const needs=[];
   if(count!==12) needs.push('popuni svih 12 mjeseci ('+count+'/12)');
-  if(!member) needs.push('potvrdi članstvo u RC-u');
   const missing=Object.entries(applicantFields).filter(([id])=>!profile[id]).map(([,label])=>label);
   if(missing.length) needs.push('dopuni osobne podatke ('+missing.join(', ')+')');
   if(profile.birth && (!dateOk(profile.birth)||profile.birth>today())) needs.push('provjeri datum rođenja');
@@ -183,7 +183,6 @@ function render() {
     </fieldset>
     <label class="rc12-check"><input id="rc12_persist" type="checkbox" ${persist?'checked':''}> Spremi osobne podatke na ovom uređaju.</label></details>
     <p class="rc12-progress" id="rc12_progress" role="status"></p>${mm.map((m,i)=>monthCard(m,i,choices.get(m))).join('')}
-    <label class="rc12-check"><input id="rc12_member" type="checkbox" ${member?'checked':''}> Član sam Randonneurs Croatie.</label>
     <label class="rc12-check"><input type="checkbox" id="rc12_confirm" ${confirmAll?'checked':''}> Potvrđujem odabrane vožnje i homologacije.</label>
 
     <p class="rc12-muted">Word obrazac možeš preuzeti i djelomično popunjen. Primatelj zahtjeva je <strong id="rc12_address_to">${rc12Email}</strong>. ${sharing?'<button type="button" class="rc12-copy" id="rc12_copy">Kopiraj adresu</button>':''}</p>
@@ -247,13 +246,6 @@ function render() {
     check();
   }
   $('rc12_use_club').onclick=setRCClub;
-  $('rc12_member').oninput=e=>{
-    if(!e.target.checked)return;
-    const club=$('rc12_club'),code=$('rc12_code');
-    const matchesClub=!club.value.trim() || club.value.trim().localeCompare(awardForms.rcClub.club,'hr',{sensitivity:'base'})===0;
-    const matchesCode=!code.value.trim() || code.value.trim()===awardForms.rcClub.code;
-    if(matchesClub && matchesCode && (!club.value.trim() || !code.value.trim()))setRCClub();
-  };
   const picker=$('rc12_applicant');
   if(picker)picker.onchange=()=>{
     readForm();
@@ -305,12 +297,13 @@ function show(name,firstMonth,results) {
   if(dlg.open)return;
   publicName=name;publishedRows=results;rows={};start=firstMonth;
   const [first,...last]=name.split(/\s+/);profile={first,last:last.join(' '),submitted:today()};
-  member=false;confirmAll=false;persist=false;
-  selectedApplicant='';loadDraft();
+  confirmAll=false;persist=false;
+  selectedApplicant='';
+  const legacyRCClub=loadDraft();
   const candidates=publicName?[publicName]:[lastPersonalName,selectedApplicant];
   const restored=candidates.find(name=>name && applyApplicant(name));
-  // Older RC12 drafts recorded only the membership checkbox.
-  if(member && profile.club==null && profile.code==null)Object.assign(profile,awardForms.rcClub);
+  // Restore explicit club details first, then the club choice from pre-profile drafts.
+  if(legacyRCClub && profile.club==null && profile.code==null) Object.assign(profile,awardForms.rcClub);
   if(restored && persist)awardForms.remember(restored,profile);
   dlg.showModal();render();void template().catch(()=>{});
 }

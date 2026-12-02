@@ -1,6 +1,15 @@
 /* Published categories in RC yearbooks and homologation records. Each group links to its evidence. */
 const hrCategorySources = [
   {
+    "source": "https://randonneurscroatie.hr/brm-300-km-laktec-2026/",
+    "editorConfirmed": true,
+    "Z": ["Petra Kovačić"]
+  },
+  {
+    "source": "arhiva-rc/2020-statistika.pdf#page=10",
+    "Z": ["Kristina Bećirović", "Maja Bonačić", "Paula Barbarić Krajačić", "Sandra Pasanec"]
+  },
+  {
     "source": "arhiva-rc/2025-statistika.pdf#page=3",
     "Z": [
       "Agata Lenarska-Praljak",
