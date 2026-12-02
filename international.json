@@ -859,6 +859,22 @@
       "elevSource": "PBP (EN)"
     },
     {
+      "id": "world:326d556371e0f0884484ff70",
+      "c": "BE",
+      "date": "2027-09-02",
+      "k": 1200,
+      "t": "Jabbeke (near Bruges)",
+      "p": "Luc Thienpont",
+      "lrmName": "Between Rhine and Seine",
+      "type": "lrm",
+      "surface": "unknown",
+      "source": "LRM",
+      "lrmConfirmed": true,
+      "lrmSource": "https://www.randonneursmondiaux.org/59-Calendar.html?langue=EN",
+      "elev": 3900,
+      "elevSource": "LRM"
+    },
+    {
       "id": "world:4d517b10586cb784dbcb6535",
       "c": "RO",
       "date": "2027-09-11",
@@ -1135,7 +1151,7 @@
       "elevSource": "LRM"
     }
   ],
-  "checkedAt": "2026-12-02T14:41:43.574757+00:00",
+  "checkedAt": "2026-12-02T20:25:08.279711+00:00",
   "review": [
     {
       "country": "-",
