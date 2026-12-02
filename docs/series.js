@@ -255,7 +255,7 @@ function openSRRequest(s) {
     }
   }
   form.querySelector('[data-rc]').onclick=()=>{
-    inputs.club.value='Randonneurs Croatie'; inputs.code.value='230000'; inputs.department.value='—'; prepare();
+    inputs.club.value=awardForms.rcClub.club; inputs.code.value=awardForms.rcClub.code; inputs.department.value='—'; prepare();
     updateProfile();
   };
   form.addEventListener('input',e=>{

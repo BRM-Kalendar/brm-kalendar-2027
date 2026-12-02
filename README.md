@@ -4,9 +4,13 @@ Regionalni i međunarodni kalendar breveta, osobno planiranje, evidencija rezult
 
 **[Otvori aplikaciju / Open the app](https://brm-kalendar.github.io/brm-kalendar-2027/)**
 
-Aktualna verzija aplikacije: **v4.7p**. Robot za prijave: **v4.3**.
+Aktualna verzija aplikacije: **v4.7q**. Robot za prijave: **v4.3**.
 
 Pričuvna aplikacija: [Netlify](https://brm-kalendar-2027-pro.netlify.app/).
+
+## v4.7q – Klub i ACP broj u zahtjevu RC12
+
+U zahtjevu za RC12 otvori **Osobni podaci za zahtjev → Podaci o klubu**. Naziv i ACP broj preuzimaju se iz profila istog vozača kao u obrascu Super Randonneur. Možeš ih ispraviti, upisati drugi klub ili odabrati **Upiši Randonneurs Croatie**. U Wordu su odabrane vrijednosti u poljima **CLUB** i **ACP Code**, i pri preuzimanju nacrta i u privitku e-pošte.
 
 ## v4.7p – Zajednički osobni podaci za SR i RC12
 

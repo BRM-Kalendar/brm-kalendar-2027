@@ -1,7 +1,7 @@
 (()=>{'use strict';
 const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])), iso=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-'), today=()=>iso(new Date()), dateOk=d=>/^\d{4}-\d{2}-\d{2}$/.test(d||'')&&!isNaN(Date.parse(d))&&new Date(d+'T00:00:00Z').toISOString().slice(0,10)===d, fmt=d=>dateOk(d)?d.split('-').reverse().join('.')+'.':'', names={HR:'Hrvatska',SI:'Slovenija',RS:'Srbija',BA:'BiH',MK:'Sjeverna Makedonija',HU:'Mađarska',AT:'Austrija',XX:'Ostalo'}, months=m=>{let [y,n]=m.split('-').map(Number);return Array.from({length:12},(_,i)=>iso(new Date(y,n-1+i,1)).slice(0,7))}, monthLabel=m=>new Date(m+'-01T12:00:00').toLocaleDateString('hr-HR',{month:'long',year:'numeric'}), key='brm2027.rc12.form.v1';
 let selectedApplicant='', lastPersonalName='';
-const contactFields=['first','last','birth','address','zip','city'];
+const contactFields=['first','last','birth','address','zip','city','club','code'];
 let publicName='', publishedRows=[], rows={}, profile={}, start='', member=false, confirmAll=false, persist=false, dlg, adapter;
 const blank=()=>({date:'',original:'',rc12Month:'',km:200,name:'',hom:'',kind:'brm',permanent:false});
 const field=(name,id,value,type='text',attrs='')=>`<label>${name}<input id="${id}" type="${type}" value="${esc(value)}" ${attrs}></label>`;
@@ -69,7 +69,7 @@ function store() {
 }
 function readForm() {
   if(!dlg?.open)return;
-  for(const k of ['first','last','birth','address','city','zip','submitted']) profile[k]=$('rc12_'+k).value.trim();
+  for(const k of [...contactFields,'submitted']) profile[k]=$('rc12_'+k).value.trim();
   member=$('rc12_member').checked; confirmAll=$('rc12_confirm').checked; persist=$('rc12_persist').checked;
   for(const m of months(start)) {
     const r=rows[m]||blank(), oldDate=r.date, oldKind=r.kind;
@@ -157,7 +157,7 @@ function applyApplicant(name){
   const found=awardForms.get(name);
   if(!found)return false;
   selectedApplicant=name;
-  for(const k of contactFields)profile[k]=found[k]||'';
+  for(const k of contactFields)profile[k]=found[k];
   persist=!!awardForms.load(name);
   return true;
 }
@@ -177,6 +177,10 @@ function render() {
     <p class="rc12-muted">Za svaki mjesec odabire se jedan brevet. Ako ih ima više, predložen je prvi po datumu.</p>
     <div class="rc12-actions rc12-period">${field('Početni mjesec serije','rc12_start',start,'month','min="2024-01" max="2099-12"')}<button type="button" id="rc12_save">Spremi nacrt</button></div>
     <details id="rc12_profile"><summary>Osobni podaci za zahtjev</summary>${applicantPicker()}<div class="rc12-grid">${field('Ime','rc12_first',profile.first,'text','maxlength="60"')}${field('Prezime','rc12_last',profile.last,'text','maxlength="60"')}${field('Datum rođenja','rc12_birth',profile.birth,'date')}${field('Adresa','rc12_address',profile.address,'text','maxlength="100"')}${field('Grad','rc12_city',profile.city,'text','maxlength="60"')}${field('Poštanski broj','rc12_zip',profile.zip,'text','maxlength="12"')}${field('Datum podnošenja','rc12_submitted',profile.submitted||today(),'date')}</div>
+    <fieldset class="rc12-month"><legend>Podaci o klubu</legend>
+      <button type="button" id="rc12_use_club">Upiši Randonneurs Croatie</button>
+      <div class="rc12-grid">${field('Puni naziv kluba','rc12_club',profile.club)}${field('ACP broj kluba','rc12_code',profile.code)}</div>
+    </fieldset>
     <label class="rc12-check"><input id="rc12_persist" type="checkbox" ${persist?'checked':''}> Spremi osobne podatke na ovom uređaju.</label></details>
     <p class="rc12-progress" id="rc12_progress" role="status"></p>${mm.map((m,i)=>monthCard(m,i,choices.get(m))).join('')}
     <label class="rc12-check"><input id="rc12_member" type="checkbox" ${member?'checked':''}> Član sam Randonneurs Croatie.</label>
@@ -236,13 +240,27 @@ function render() {
     if(!awardForms.remember(name,persist?profile:null))$('rc12_feedback').textContent='Spremanje na ovom uređaju nije dostupno.';
     if(!publicName){if(uncheck)lastPersonalName='';store();}
   }
+  function setRCClub(){
+    $('rc12_club').value=awardForms.rcClub.club;
+    $('rc12_code').value=awardForms.rcClub.code;
+    updateProfile();
+    check();
+  }
+  $('rc12_use_club').onclick=setRCClub;
+  $('rc12_member').oninput=e=>{
+    if(!e.target.checked)return;
+    const club=$('rc12_club'),code=$('rc12_code');
+    const matchesClub=!club.value.trim() || club.value.trim().localeCompare(awardForms.rcClub.club,'hr',{sensitivity:'base'})===0;
+    const matchesCode=!code.value.trim() || code.value.trim()===awardForms.rcClub.code;
+    if(matchesClub && matchesCode && (!club.value.trim() || !code.value.trim()))setRCClub();
+  };
   const picker=$('rc12_applicant');
   if(picker)picker.onchange=()=>{
     readForm();
     if(!picker.value){selectedApplicant='';persist=false;for(const k of contactFields)profile[k]='';}
     else if(!applyApplicant(picker.value))return;
     lastPersonalName=selectedApplicant;
-    for(const k of contactFields)$('rc12_'+k).value=profile[k];
+    for(const k of contactFields)$('rc12_'+k).value=profile[k]||'';
     $('rc12_persist').checked=persist;
     store();check();
   };
@@ -291,6 +309,8 @@ function show(name,firstMonth,results) {
   selectedApplicant='';loadDraft();
   const candidates=publicName?[publicName]:[lastPersonalName,selectedApplicant];
   const restored=candidates.find(name=>name && applyApplicant(name));
+  // Older RC12 drafts recorded only the membership checkbox.
+  if(member && profile.club==null && profile.code==null)Object.assign(profile,awardForms.rcClub);
   if(restored && persist)awardForms.remember(restored,profile);
   dlg.showModal();render();void template().catch(()=>{});
 }
@@ -309,7 +329,7 @@ const encoder=new TextEncoder(),decoder=new TextDecoder(), bytes=b=>Uint8Array.f
 function crc32(b){let c=~0;for(let x of b){c^=x;for(let i=0;i<8;i++)c=(c>>>1)^((c&1)?0xedb88320:0)}return (~c)>>>0}
 function zip(entries){let local=[],central=[],off=0,cdSize=0;for(let [name,data] of entries){let n=encoder.encode(name),crc=crc32(data),h=new Uint8Array(30),v=new DataView(h.buffer);v.setUint32(0,0x04034b50,true);v.setUint16(4,20,true);v.setUint16(6,0x800,true);v.setUint16(12,33,true);v.setUint32(14,crc,true);v.setUint32(18,data.length,true);v.setUint32(22,data.length,true);v.setUint16(26,n.length,true);let c=new Uint8Array(46),w=new DataView(c.buffer);w.setUint32(0,0x02014b50,true);w.setUint16(4,20,true);w.setUint16(6,20,true);w.setUint16(8,0x800,true);w.setUint16(14,33,true);w.setUint32(16,crc,true);w.setUint32(20,data.length,true);w.setUint32(24,data.length,true);w.setUint16(28,n.length,true);w.setUint32(42,off,true);local.push(h,n,data);central.push(c,n);off+=h.length+n.length+data.length;cdSize+=c.length+n.length}let end=new Uint8Array(22),e=new DataView(end.buffer);e.setUint32(0,0x06054b50,true);e.setUint16(8,entries.length,true);e.setUint16(10,entries.length,true);e.setUint32(12,cdSize,true);e.setUint32(16,off,true);return new Blob([...local,...central,end],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'})}
 function makeDocument(z,ready){let vals={...profile,birth:fmt(profile.birth),submitted:fmt(profile.submitted),
-  title:ready?'Zahtjev':'Zahtjev – nacrt',club:member?'RANDONNEURS CROATIE':'',clubcode:member?'HR230000':''};
+  title:ready?'Zahtjev':'Zahtjev – nacrt',clubcode:profile.code};
 const issues=monthIssues();
 months(start).forEach((m,i)=>{
   if(issues.get(m))return;

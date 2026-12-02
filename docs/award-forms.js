@@ -1,5 +1,6 @@
 /* Unsaved applicant details stay in this page. Device storage is opt-in. */
 const awardForms=(()=>{
+  const rcClub=Object.freeze({club:'Randonneurs Croatie',code:'230000'});
   const personalDraft='brm2027.rc12.form.v1', publicPrefix=personalDraft+'.public.';
   const storedPrefix='brm2027.awards.applicant.', recent=new Map();
   const fields=['first','last','birth','address','zip','city','country','club','code','department'];
@@ -123,5 +124,5 @@ const awardForms=(()=>{
     return t('Otvori preuzetu poruku .eml u programu za e-poštu. Adresa i privitak su pripremljeni. Pregledaj poruku i odaberi Pošalji. Ako se otvori samo za čitanje, odaberi Druge mogućnosti slanja.',
       'Open the downloaded .eml message in your email app, check the recipient and attachment, then send. If it opens read-only, use Other sending options.');
   }
-  return {load,get,stage,list,remember,fullName,canShare,download,send,sendMessage};
+  return {rcClub,load,get,stage,list,remember,fullName,canShare,download,send,sendMessage};
 })();
