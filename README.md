@@ -4,7 +4,13 @@ Regionalni i međunarodni kalendar breveta, osobno planiranje, evidencija rezult
 
 **[Otvori aplikaciju / Open the app](https://brm-kalendar.github.io/brm-kalendar-2027/)**
 
-Aktualna verzija aplikacije: **v4.7x**. Robot za prijave: **v4.3**.
+Aktualna verzija aplikacije: **v4.7y**. Robot za prijave: **v4.3**.
+
+### v4.7y – Godišnji poredak
+
+U odjeljku Statistika → Pregled po vozaču · M/Ž za svaku godinu i svaki odabir kategorije prvo se prikazuje poredak po broju breveta, a zatim po kilometrima. Ženski godišnji poredak odmah prikazuje sve vozačice s potvrđenom kategorijom. Klik na ime otvara vožnje, homologacije i izvor kategorije.
+
+Za sezonu 2026. dodano je 14 potvrda kategorije. U pregledu od 2. prosinca 2026. ženski poredak tako obuhvaća 22 vozačice. Poredak se izračunava iz evidencije pri svakom prikazu.
 
 ### v4.7x – Petra Kovačić u ženskom poretku
 
