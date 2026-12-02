@@ -4,9 +4,27 @@ Regionalni i međunarodni kalendar breveta, osobno planiranje, evidencija rezult
 
 **[Otvori aplikaciju / Open the app](https://brm-kalendar.github.io/brm-kalendar-2027/)**
 
-Aktualna verzija aplikacije: **v4.7q**. Robot za prijave: **v4.3**.
+Aktualna verzija aplikacije: **v4.7v**. Robot za prijave: **v4.3**.
+
+### v4.7v – Povijesne homologacije LRM-a
+
+U pojedinačnoj evidenciji dodano je 15 inozemnih završetaka hrvatskih vozača od 2010. do 2019. (22.932 km). U Statistici odaberi RC u inozemstvu → LRM 1200+ → Sve godine. Poveznica Rezultat vodi na pojedinačnu homologaciju. Za Zagreb od 24. svibnja 2023. deset postojećih završetaka dopunjeno je brojevima 18736–18745. U hrvatskoj evidenciji vožnja se i dalje obračunava kao 1.200 km.
+
+[Pogledaj LRM rezultate u aplikaciji](https://brm-kalendar.github.io/brm-kalendar-2027/?statistika=inozemstvo&vrsta=lrm)
 
 Pričuvna aplikacija: [Netlify](https://brm-kalendar-2027-pro.netlify.app/).
+
+## v4.7t – Prijenos potvrđenih homologacija u statistiku
+
+Potvrđene dopune hrvatskih završetaka iz BiH za 2026. učitavaju se iz `docs/rezultati/BiH_2026_dopune.js`. Prikazuju se u inozemnim rezultatima, poretku i pregledu sezone. Uz popis dopuna prenosi se i ažurirani CSV završetaka.
+
+## v4.7s – Ispravak imena na BRM-u 200 km u Mostaru
+
+Jelena Vukosavljević završila je vožnju 28. veljače 2026. za 13 h 10 min. Homologacija 1037357 evidentirana je za BiH. Administrator je potvrdio identitet, a država je provjerena u popisu rezultata PBP-a 2023., str. 19.
+
+## v4.7r – Potvrđeni ishodi triju breveta u BiH
+
+Bijeljina 200 km (9. svibnja 2026.) i Banja Luka 1.000 km (24. listopada 2026.) nisu održani. Na 300 km u Banjoj Luci 19. rujna nitko nije završio. Administrator je potvrdio ishode 2. prosinca 2026. Pregled obuhvaća 35 završnih lista i tri potvrđena ishoda. Evidentirana su 43 hrvatska završetka na brevetima i 11.200 km.
 
 ## v4.7q – Klub i ACP broj u zahtjevu RC12
 

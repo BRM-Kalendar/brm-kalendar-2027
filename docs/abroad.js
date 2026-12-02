@@ -71,7 +71,8 @@ function rcAbroadRows(){
   totals.push(fmt(a.reduce((n,r)=>n+r.km,0))+' km');
   const showBihCoverage=(!f.year||f.year==='2026')&&(!f.country||f.country==='BA');
   const bihReport=showBihCoverage?'<p><a class="link" href="bih-2026.html?lang='+t('hr','en')+'">'+t('Obuhvat sezone BiH 2026.','Bosnia and Herzegovina · 2026 season coverage')+'</a></p>':'';
-  $('abroad-list').innerHTML='<p>'+totals.join(' · ')+'</p>'+bihReport+
+  const lrmRegister=f.kind==='lrm' ? '<p>'+link('https://www.randonneur.me/index.html',t('Međunarodni registar homologacija LRM-a','International LRM results register'))+'</p>' : '';
+  $('abroad-list').innerHTML='<p>'+totals.join(' · ')+'</p>'+lrmRegister+bihReport+
     (f.membership==='prior'?'<p class="muted">'+t('Potvrđeni breveti ulaze u poredak vozača. Klupska pripadnost za ove je zapise dokumentirana u ranijoj sezoni.','Confirmed brevets count towards rider standings. For these records, RC affiliation is documented in an earlier season.')+'</p>':'')+
     (a.length?board('km',t('Po kilometrima','By kilometres'))+board('count',countTitle)+
     hrTable([t('Vozač','Rider'),t('Država','Country'),(a.some(r=>r.endDate)?t('Datum vožnje','Ride date'):t('Start / godina','Start / year')),t('Vožnja','Ride'),'km',t('Vrijeme vožnje','Ride time'),t('Homologacija','Homologation'),t('Izvor','Source')],
