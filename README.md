@@ -4,13 +4,7 @@ Regionalni i međunarodni kalendar breveta, osobno planiranje, evidencija rezult
 
 **[Otvori aplikaciju / Open the app](https://brm-kalendar.github.io/brm-kalendar-2027/)**
 
-Aktualna verzija aplikacije: **v4.7v**. Robot za prijave: **v4.3**.
-
-### v4.7v – Povijesne homologacije LRM-a
-
-U pojedinačnoj evidenciji dodano je 15 inozemnih završetaka hrvatskih vozača od 2010. do 2019. (22.932 km). U Statistici odaberi RC u inozemstvu → LRM 1200+ → Sve godine. Poveznica Rezultat vodi na pojedinačnu homologaciju. Za Zagreb od 24. svibnja 2023. deset postojećih završetaka dopunjeno je brojevima 18736–18745. U hrvatskoj evidenciji vožnja se i dalje obračunava kao 1.200 km.
-
-[Pogledaj LRM rezultate u aplikaciji](https://brm-kalendar.github.io/brm-kalendar-2027/?statistika=inozemstvo&vrsta=lrm)
+Aktualna verzija aplikacije: **v4.7t**. Robot za prijave: **v4.3**.
 
 Pričuvna aplikacija: [Netlify](https://brm-kalendar-2027-pro.netlify.app/).
 
