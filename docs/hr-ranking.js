@@ -68,7 +68,7 @@ function hrCategoryEvidence(rider) {
   if (!entry) return '';
   if (entry.editorConfirmed) {
     return '<p class="muted">'+esc(hrCategoryLabel(entry.code))+' · '+t('kategoriju potvrdio urednik evidencije','category confirmed by the records editor')+
-      ' · <a href="'+esc(entry.source)+'" target="_blank" rel="noopener noreferrer">'+t('Rezultat RC-a','RC result')+'</a></p>';
+      (entry.source?' · <a href="'+esc(entry.source)+'" target="_blank" rel="noopener noreferrer">'+t('Rezultat RC-a','RC result')+'</a>':'')+'</p>';
   }
   const label=hrCategoryLabel(entry.code)+' · '+t('izvor kategorije','category source');
   return '<p class="muted"><a href="'+esc(entry.source)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+'</a></p>';

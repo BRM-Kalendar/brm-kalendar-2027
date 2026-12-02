@@ -4,7 +4,11 @@ Regionalni i međunarodni kalendar breveta, osobno planiranje, evidencija rezult
 
 **[Otvori aplikaciju / Open the app](https://brm-kalendar.github.io/brm-kalendar-2027/)**
 
-Aktualna verzija aplikacije: **v4.7y**. Robot za prijave: **v4.3**.
+Aktualna verzija aplikacije: **v4.7z**. Robot za prijave: **v4.3**.
+
+### v4.7z – Potvrda kategorija M/Ž
+
+Godišnji i sveukupni poredak koriste objavljene potvrde kategorija. U pojedinačnom pregledu vozača prikazan je izvor ili urednička potvrda. Upute za vozače dostupne su u gornjoj traci.
 
 ### v4.7y – Godišnji poredak
 
