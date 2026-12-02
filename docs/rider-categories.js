@@ -454,5 +454,767 @@ const hrCategorySources = [
       "Danijela Kralj"
     ],
     "editorConfirmed": true
+  },
+  {
+    "source": "https://randonneurscroatie.hr/brm-600-km-zagreb-vukovar-2026/",
+    "M": [
+      "Ivan Maričić",
+      "Ive Radić",
+      "Janko Habjan",
+      "Kristijan Janušić",
+      "Marijano Pluščec",
+      "Marjan Godar",
+      "Mateo Lasić",
+      "Ognjen Ugrinović",
+      "Silvestar Andrijević",
+      "Tomislav Kovačić",
+      "Tomislav Valjak",
+      "Vedran Lokošek"
+    ],
+    "editorConfirmed": true
+  },
+  {
+    "source": "https://randonneurscroatie.hr/brm-200-km-zapresic-2026-2/",
+    "M": [
+      "Ante Dugeč",
+      "Bernard Ivanov",
+      "Damir Belović",
+      "Damir Ćurić",
+      "Davor Jakovac",
+      "Denis Muslić",
+      "Dražen Filipaj",
+      "Dubravko Prohaska",
+      "Fabijan Barbić",
+      "Filip Bradarić",
+      "Goran Carević",
+      "Goran Ježić",
+      "Goran Pacak",
+      "Ivan Božić",
+      "Ivan Krsnik",
+      "Ivica Dodlek",
+      "Krešimir Kaštelan",
+      "Krešimir Kljajo",
+      "Leopold Kolega",
+      "Luka Milković",
+      "Mario Menjački",
+      "Marko Butković",
+      "Marko Špiljak",
+      "Nikola Brlek",
+      "Nino Barić",
+      "Renato Horvat",
+      "Saša Punčikar",
+      "Sven Oberman",
+      "Tomislav Samaržija",
+      "Vedran Mažuranić",
+      "Vilim Božić",
+      "Zlatko Boros"
+    ],
+    "editorConfirmed": true
+  },
+  {
+    "source": "https://randonneurscroatie.hr/brm-300-km-zagreb-vukovar-2026/",
+    "M": [
+      "Dorijan Ožanić",
+      "Dražen Tomac",
+      "Emil Pospihalj",
+      "Filip Starešina",
+      "Goran Vnučec",
+      "Hrvoje Klarić",
+      "Jadranko Friščić",
+      "Jan Črne",
+      "Luka Pejić",
+      "Marjan Rozman",
+      "Matko Reder",
+      "Miha Troha",
+      "Mihael Čop",
+      "Miran Reberc",
+      "Miroslav Mihaljević",
+      "Sanjin Crnković",
+      "Tomislav Gložić",
+      "Tomislav Gregurić",
+      "Tomislav Čačković",
+      "Trpimir Zorić",
+      "Tunjo Dominković",
+      "Vedran Crnjac"
+    ],
+    "editorConfirmed": true
+  },
+  {
+    "source": "https://randonneurscroatie.hr/brm-200-km-zupanja/",
+    "M": [
+      "Alen Čokić",
+      "Anto Babić",
+      "Darko Marušinac",
+      "Denis Štefanko",
+      "Domagoj Burilović",
+      "Domagoj Papić",
+      "Goran Tomaić",
+      "Ian Beissmann",
+      "Igor Rupnik",
+      "Josip Malinar",
+      "Josip Rajić",
+      "Josip Stojanović",
+      "Luka Brlić",
+      "Marijo Vuković",
+      "Marko Huberger",
+      "Miroslav Brajenović",
+      "Mladen Baboselac",
+      "Nedeljko Pelarini",
+      "Neven Pavić",
+      "Nikola Gorić",
+      "Pjer Zukanović",
+      "Samir Pašti",
+      "Stjepan Nučić",
+      "Zvonimir Oršolić",
+      "Željko Radovanović"
+    ],
+    "editorConfirmed": true
+  },
+  {
+    "source": "https://randonneurscroatie.hr/brm-300-km-osijek-2026/",
+    "M": [
+      "Tomislav Bačani",
+      "Tomislav Mauser"
+    ],
+    "editorConfirmed": true
+  },
+  {
+    "source": "https://randonneurscroatie.hr/brm-300-km-kutina-2026/",
+    "M": [
+      "Dario Dunaj",
+      "Dragan Jurčić",
+      "Kristijan Kalafatić",
+      "Sandro Briški",
+      "Đuro Turk",
+      "Željko Bokor"
+    ],
+    "editorConfirmed": true
+  },
+  {
+    "source": "https://randonneurscroatie.hr/brm-200-km-cakovec-2026/",
+    "M": [
+      "Aleksandar Hadeljan",
+      "Blaško Kovačević",
+      "Branimir Blajić",
+      "Davorin Mance",
+      "Filip Lučin",
+      "Ivan Domić",
+      "Krešimir Barić",
+      "Martin Milak",
+      "Tomislav Drvoderić"
+    ],
+    "editorConfirmed": true
+  },
+  {
+    "source": "https://randonneurscroatie.hr/brm-200-km-karlovac-2026/",
+    "M": [
+      "Alen Devčić",
+      "Boris Brezović",
+      "Damir Janjac",
+      "Danijel Andrijević",
+      "Denis Ferenac",
+      "Filip Škrapić",
+      "Goran Juratović",
+      "Hrvoje Kovačić",
+      "Igor Mavrović",
+      "Luka Marković-Mikoć",
+      "Mario Senjak",
+      "Petar Lukežić",
+      "Romeo Tomak-Marković",
+      "Sven Wagner",
+      "Tihomir Klarić",
+      "Tomislav Cindrić",
+      "Vinko Jurina"
+    ],
+    "editorConfirmed": true
+  },
+  {
+    "source": "https://www.chrono.hr/races-raw/20250921_4._gran_fondo_zlatni_papuk/PSL_papuk.pdf#page=1",
+    "M": [
+      "Dario Keler",
+      "David Franić",
+      "Denis Pavičić",
+      "Filip Crnogorac",
+      "Gordan Šic",
+      "Ivan Marojević",
+      "Matej Jurec",
+      "Saša Jeftinić"
+    ]
+  },
+  {
+    "source": "https://randonneurscroatie.hr/brm-200-km-plitvice-2026/",
+    "M": [
+      "Andrija Cinotti",
+      "Antonio Baljak",
+      "David Repić",
+      "Irvin Hušić",
+      "Ivan Radaković",
+      "Jan Hoferek",
+      "Mario Obradović",
+      "Marko Ogrizek",
+      "Matej Činkole",
+      "Robert Gašparić",
+      "Zlatko Bokulić"
+    ],
+    "editorConfirmed": true
+  },
+  {
+    "source": "https://randonneurscroatie.hr/brm-300-km-laktec-2026/",
+    "M": [
+      "Georg Wallner",
+      "Jakub Puterka",
+      "Laszlo Maczelka",
+      "Mirko Pribanić",
+      "Sándor Tarczal",
+      "Željko Kolarek"
+    ],
+    "editorConfirmed": true
+  },
+  {
+    "source": "https://randonneurscroatie.hr/brm-200-km-samobor-2026/",
+    "M": [
+      "Dalibor Propadalo",
+      "Goran Bralo",
+      "Hrvoje Lisac",
+      "Igor Jandrečić",
+      "Ivan Horvat",
+      "Ivan Vukelić",
+      "Marijan Jakopinčić",
+      "Marko Orešković",
+      "Marko Zbodulja",
+      "Ozren Resanović",
+      "Roman Grdanjski",
+      "Saša Ladavac",
+      "Saša Ostojić",
+      "Sašo Halzer",
+      "Vedran Berković",
+      "Vedran Šer"
+    ],
+    "editorConfirmed": true
+  },
+  {
+    "source": "https://randonneurscroatie.hr/brm-200-km-gracac-2026/",
+    "M": [
+      "Ivan Mijić",
+      "Nikica Teofilov",
+      "Tihomir Šaško",
+      "Željko Škara"
+    ],
+    "editorConfirmed": true
+  },
+  {
+    "source": "https://randonneurscroatie.hr/brm-400-km-ivanic-grad-jesen-2026/",
+    "M": [
+      "Robert Kralj",
+      "Tomislav Razum"
+    ],
+    "editorConfirmed": true
+  },
+  {
+    "source": "https://randonneurscroatie.hr/brm-200-km-novi-vinodolski-2026/",
+    "M": [
+      "Denis Matahlija",
+      "Robert Petrinec",
+      "Željko Latković"
+    ],
+    "editorConfirmed": true
+  },
+  {
+    "source": "https://randonneurscroatie.hr/brm-200-km-slavonski-brod-2026/",
+    "M": [
+      "Benjamin Banai",
+      "Blaž Skender",
+      "Boris Slobođan",
+      "Borislav Manojlović",
+      "Ivan Pintera",
+      "Marko Čobanov",
+      "Mihael Rukavina",
+      "Mladen Trupinić",
+      "Tomislav Marinović"
+    ],
+    "editorConfirmed": true
+  },
+  {
+    "source": "https://randonneurscroatie.hr/brm-200-km-lipik/",
+    "M": [
+      "Alen Pišpek",
+      "Antun Brekalo",
+      "Daniel Mošmondor",
+      "Danijel Ljevaković",
+      "Darko Tresk",
+      "Deni Štrbac",
+      "Igor Kovačić",
+      "Ivan Drožđan",
+      "Ivan Vujić",
+      "Ivan Česi",
+      "Mario Brtan",
+      "Matej Komljenović",
+      "Saša Petrić",
+      "Vedran Vukšić"
+    ],
+    "editorConfirmed": true
+  },
+  {
+    "source": "https://randonneurscroatie.hr/brm-600-km-karlovac-2026/",
+    "M": [
+      "Matija Bartolac"
+    ],
+    "editorConfirmed": true
+  },
+  {
+    "source": "https://randonneurscroatie.hr/brm-200-km-kutina-2026/",
+    "M": [
+      "Edo Rajčević",
+      "Hrvoje Tisaj",
+      "Ivan Tomić",
+      "Josip Pavčo",
+      "Lovro Nuić",
+      "Luka Mikić",
+      "Marko Ljevar",
+      "Matija Špendić",
+      "Mladen Sinkić",
+      "Nikola Bunjevac",
+      "Oliver Galinec",
+      "Ozren Komlenac",
+      "Petar Matijašević",
+      "Smion Golubić",
+      "Stijepan Matijašević",
+      "Tomislav Fučkar",
+      "Željko Klišanin"
+    ],
+    "editorConfirmed": true
+  },
+  {
+    "source": "https://randonneurscroatie.hr/brm-200-km-vinkovci-2026/",
+    "M": [
+      "Danijel Krajačić",
+      "Dejan Lovrić",
+      "Dejan Perasić",
+      "Dražen Najman",
+      "Franjo Lacković",
+      "Ivan Gale",
+      "Ivan Kalinić",
+      "Ivan Krajačić",
+      "Kresimir Čižmek",
+      "Krešimir Sudar",
+      "Kristijan Žižanović",
+      "Marijan Cindrić",
+      "Nedeljko Joveljić",
+      "Stjepan Bosančić",
+      "Stjepan Žanić",
+      "Tomislav Obradović",
+      "Zoran Filipović"
+    ],
+    "editorConfirmed": true
+  },
+  {
+    "source": "https://randonneurscroatie.hr/brm-200-km-benkovac-2026/",
+    "M": [
+      "Berislav Babić",
+      "Jure Naglič",
+      "Mitja Rošer"
+    ],
+    "editorConfirmed": true
+  },
+  {
+    "source": "https://randonneurscroatie.hr/brm-200-km-ivanic-grad-2026/",
+    "M": [
+      "Danijel Remenar",
+      "Dražen Furdi",
+      "Gabriel Prelić",
+      "Goran Cessare",
+      "Ivan Puškarić",
+      "Ivica Gvozdanović",
+      "Mario Škarić",
+      "Marko Putnik",
+      "Mihael Batala"
+    ],
+    "editorConfirmed": true
+  },
+  {
+    "source": "https://randonneurscroatie.hr/brm-200-km-novi-zagreb-2026/",
+    "M": [
+      "Aleksandar Radunović",
+      "Daniel Duboš",
+      "Daniel Micek",
+      "Domagoj Jug",
+      "Josip Dikon",
+      "Mario Rogić",
+      "Marko Ćurković",
+      "Momčilo Vignjević",
+      "Saša Lisec",
+      "Tomislav Vujić",
+      "Željan Sudeta"
+    ],
+    "editorConfirmed": true
+  },
+  {
+    "source": "https://randonneurscroatie.hr/brm-200-km-jurovcak-2026/",
+    "M": [
+      "Danijel Mikolaj",
+      "Dominik Sklepić",
+      "Dubravko Horvat",
+      "Igor Šurlan",
+      "Ivan Ružman",
+      "Krunoslav Jankulija",
+      "Mario Ružman",
+      "Martin Rešetar",
+      "Mišel Janušić",
+      "Neven Radotović",
+      "Radovan Vrhar",
+      "Saša Bračko",
+      "Vilijem Soldat"
+    ],
+    "editorConfirmed": true
+  },
+  {
+    "source": "https://www.compas.com.hr/clanak/2/14732/ani-i-deutsch-ukupni-pobjednici-9-omanovac-zimske-trening-lige.html",
+    "Z": [
+      "Anđelka Deutsch"
+    ]
+  },
+  {
+    "source": "https://randonneurscroatie.hr/brm-200-km-luka-2026/",
+    "Z": [
+      "Damira Kralj"
+    ],
+    "editorConfirmed": true
+  },
+  {
+    "source": "https://randonneurscroatie.hr/brm-200-km-ivanic-grad-jesen-2026/",
+    "M": [
+      "Darko Bratelj",
+      "David Horvatić",
+      "Davor Tomašević",
+      "Filip Tomišić",
+      "Goran Lovreščak",
+      "Ivica Arbanas",
+      "Josip Antunović",
+      "Krešimir Rožić",
+      "Kristijan Sić",
+      "Neno Živec",
+      "Neven Jagić",
+      "Nikola Kereković",
+      "Saša Pavlek",
+      "Siniša Lisjak"
+    ],
+    "editorConfirmed": true
+  },
+  {
+    "source": "https://randonneurscroatie.hr/brm-200-km-strmec-samoborski-2026/",
+    "M": [
+      "Danijel Grginec",
+      "Davor Škarjak",
+      "Domagoj Bračić",
+      "Fran Bračić",
+      "Goran Pedić",
+      "Goran Pihač",
+      "Goran Tkalčec",
+      "Marko Kranjc",
+      "Martin Knežević",
+      "Matija Nedaća",
+      "Pavo Ratkić",
+      "Pero Prakljačić",
+      "Tihomir Mravlinčić",
+      "Tomislav Kapitan",
+      "Zvonko Ucman"
+    ],
+    "editorConfirmed": true
+  },
+  {
+    "source": "https://randonneurscroatie.hr/brm-200-km-varazdin-2026/",
+    "M": [
+      "ALEN RUPA",
+      "Davor Vargović",
+      "Dean Radanović",
+      "Domagoj Ugrin",
+      "Dražen Gregurić",
+      "Eduard PATAFTA",
+      "FRANO ŠOŠA",
+      "Ivan Udorović",
+      "IZIDOR CUKOVIĆ",
+      "Karlo Kramar",
+      "Kristijan Dodigović",
+      "Mate Bjeliš",
+      "MLADEN SKEJA",
+      "Otto PATAFTA",
+      "Patrik Karaman",
+      "Samir Vračarić"
+    ],
+    "editorConfirmed": true
+  },
+  {
+    "source": "",
+    "M": [
+      "Davor Kipke",
+      "Dean Josip Pende",
+      "Josip Vinković"
+    ],
+    "editorConfirmed": true
+  },
+  {
+    "source": "https://randonneurscroatie.hr/brm-200-km-luka-2026/",
+    "M": [
+      "Boris Gabrić",
+      "Hrvoje Rilović",
+      "Krešimir Brleković",
+      "Tomislav Herceg"
+    ],
+    "editorConfirmed": true
+  },
+  {
+    "source": "https://randonneurscroatie.hr/brm-200km-osijek-2026/",
+    "M": [
+      "Antonio Dujmović",
+      "Bruno Sanseović",
+      "Csaba Tagai",
+      "Damir Kligl",
+      "Damir Žibret",
+      "Gjoko Hristov",
+      "Krešimir Valentić",
+      "Mario Balatinac",
+      "Sanijel Podnar",
+      "Zdenko Večei"
+    ],
+    "editorConfirmed": true
+  },
+  {
+    "source": "https://randonneurscroatie.hr/brm-200-km-sesvete-proljece-2026/",
+    "M": [
+      "Darijo Juričević",
+      "Davor Svečnjak",
+      "Dean Narandžić",
+      "Domagoj Tarle",
+      "Goran Omrčen-Čeko",
+      "Jovan Živković",
+      "Kristian Jotanović",
+      "Marko Gorup",
+      "Marko Grbešić",
+      "Marko Reder",
+      "Marko Spudić",
+      "Matej Lukić",
+      "Matija Rabađija",
+      "Momir Ljubić",
+      "Vedran Nikl",
+      "Vladimir Vince",
+      "Zlatko Čunčić",
+      "Zoran Pavković"
+    ],
+    "editorConfirmed": true
+  },
+  {
+    "source": "https://randonneurscroatie.hr/brm-200-km-zapresic-2026/",
+    "M": [
+      "Antonio Gloc",
+      "Antonio Klarić",
+      "Dario Lacković",
+      "Fabrizio Loredan",
+      "Ivan Kljajić",
+      "Ivan Rotim",
+      "Ivor Šlibar",
+      "Josip Mandić",
+      "Luka Kuprešak",
+      "Luka Šikić",
+      "Marko Brković",
+      "Marko Gašpar",
+      "Sanjin Rašković",
+      "Tomislav Josip Družinić",
+      "Zoran Svilić",
+      "Željko Klaužar"
+    ],
+    "editorConfirmed": true
+  },
+  {
+    "source": "https://randonneurscroatie.hr/brm-200-km-mtb-osijek-2026/",
+    "M": [
+      "Hrvoje Jukica"
+    ],
+    "editorConfirmed": true
+  },
+  {
+    "source": "https://www.chrono.hr/races-raw/20250921_4._gran_fondo_zlatni_papuk/PSL_papuk.pdf#page=2",
+    "M": [
+      "Goran Pavić",
+      "Ivan Mihočinec",
+      "Ivan Pavičić",
+      "Kristian Gustin",
+      "Marijan Rešetar",
+      "Tihomir Šatrović",
+      "Zlatko Katavić"
+    ]
+  },
+  {
+    "source": "https://randonneurscroatie.hr/brm-200-km-zadar-4-mosta-2026/",
+    "M": [
+      "Attila Báthori",
+      "Davorin Šego",
+      "Dejan Sobol",
+      "Franjo Črepak",
+      "Goran Kotaranin",
+      "Ivica Župić",
+      "Joso Knežević",
+      "Kristian Kaić",
+      "Kristijan Horvat",
+      "Nikolai Martynov",
+      "Roberto Tomich",
+      "Roko Magaš",
+      "Sandro Tariba",
+      "Zlatko Bon"
+    ],
+    "editorConfirmed": true
+  },
+  {
+    "source": "https://randonneurscroatie.hr/brm-400-km-laktec-2026/",
+    "M": [
+      "András Mohos",
+      "Bojan Trajković",
+      "Jernej Zorc",
+      "Miro Bais",
+      "Péter Gráczol",
+      "Slavomír Tuleja"
+    ],
+    "editorConfirmed": true
+  },
+  {
+    "source": "https://randonneurscroatie.hr/brm-200-km-dakovo-2026/",
+    "M": [
+      "Antun Rađa",
+      "Denis Namjestnik",
+      "Ivan Pervan",
+      "Ivica Štroliga",
+      "Mario Marčetić",
+      "Marko Duvnjak",
+      "Robert Dragičević",
+      "Viktor Jedinak",
+      "Zlatko Kućinac",
+      "Željko Tomić"
+    ],
+    "editorConfirmed": true
+  },
+  {
+    "source": "https://www.webscorer.com/racealldetails?embed=1&raceid=434255",
+    "M": [
+      "Vanja Bukić"
+    ]
+  },
+  {
+    "source": "https://www.chrono.hr/races-raw/20250921_4._gran_fondo_zlatni_papuk/PSL_papuk.pdf#page=4",
+    "M": [
+      "Branko Begonja",
+      "Zdravko Matošić"
+    ]
+  },
+  {
+    "source": "https://vkt.hr/wp-content/uploads/2019/11/REZULTATI-KONA%C4%8CNI.pdf#page=10",
+    "Z": [
+      "Željka Baća"
+    ]
+  },
+  {
+    "source": "https://www.zagreb.run/wp-content/uploads/2023/11/10km-Zene.pdf#page=14",
+    "Z": [
+      "Ana Bitorajc"
+    ]
+  },
+  {
+    "source": "https://randonneurscroatie.hr/brm-200-km-pozega-antivalentinovo-2026/",
+    "M": [
+      "Andras Sal",
+      "Balázs Poór",
+      "Ferenc Vörös",
+      "Zsolt Csaba Horváth"
+    ],
+    "editorConfirmed": true
+  },
+  {
+    "source": "https://randonneurscroatie.hr/brm-600-km-laktec-2026/",
+    "M": [
+      "András Schillinger",
+      "Gregor Štrakl",
+      "Norbert Novák"
+    ],
+    "editorConfirmed": true
+  },
+  {
+    "source": "https://randonneurscroatie.hr/brm-200-km-sveti-rok/",
+    "M": [
+      "Ante Uglešić",
+      "Ivan Perić",
+      "Midhat Kurtović",
+      "Vice Buljat"
+    ],
+    "editorConfirmed": true
+  },
+  {
+    "source": "https://randonneurscroatie.hr/brm-200-km-sveta-nedelja-2026/",
+    "M": [
+      "Arsen Shakirzianov",
+      "Deni Jelačić",
+      "Goran Krznar",
+      "Igor Dorić",
+      "Matej Lemut",
+      "Matko Topolovec",
+      "Mladen Matešić",
+      "Vigo Prežgaj"
+    ],
+    "editorConfirmed": true
+  },
+  {
+    "source": "https://www.chrono.hr/races-raw/20250921_4._gran_fondo_zlatni_papuk/PSL_papuk.pdf#page=3",
+    "M": [
+      "Damir Šetka",
+      "Mario Šetka",
+      "Stjepko Gujčić",
+      "Tomislav Matešić"
+    ]
+  },
+  {
+    "source": "https://randonneurscroatie.hr/brm-200-km-okucani-2026/",
+    "M": [
+      "Goran Cvek"
+    ],
+    "editorConfirmed": true
+  },
+  {
+    "source": "https://hrvatskatrci.hr/wp-content/uploads/2021/01/zimska-liga-hrvatska-trci-cetvrto-kolo-rekreativno-zene.pdf#page=8",
+    "Z": [
+      "Marina Cvitković Tropp"
+    ]
+  },
+  {
+    "source": "https://randonneurscroatie.hr/brm-300-km-dakovo-2026/",
+    "M": [
+      "Mario Lončar",
+      "Nikolay Martynov"
+    ],
+    "editorConfirmed": true
+  },
+  {
+    "source": "https://akm.hr/upload/1/780/Rezultati1.pdf#page=6",
+    "Z": [
+      "Martina Jankulija"
+    ]
+  },
+  {
+    "source": "https://randonneurscroatie.hr/brm-600-km-varazdin-2026/",
+    "M": [
+      "Patrik Novosel"
+    ],
+    "editorConfirmed": true
+  },
+  {
+    "source": "https://randonneurscroatie.hr/brm-200-km-ivanic-grad-jesen-2026/",
+    "Z": [
+      "Renata Jagić"
+    ],
+    "editorConfirmed": true
+  },
+  {
+    "source": "https://randonneurscroatie.hr/brm-200-km-zagreb-2026/",
+    "M": [
+      "Siniša Štambuk",
+      "Vilim Valer"
+    ],
+    "editorConfirmed": true
   }
 ];
