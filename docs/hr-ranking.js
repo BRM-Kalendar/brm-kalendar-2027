@@ -10,6 +10,10 @@ function hrResetBoards() {
   }
 }
 const hrNameSpellings = new Map([
+  // RC results 2016–2020 and the cycling report by Crosport identify the earlier surname.
+  ['kristina bećirović','Kristina Koter'],
+  ['kristina bećirović koter','Kristina Koter'],
+  ['kristina koter bećirović','Kristina Koter'],
   // RC lists Gerstman at registration and Gertsman for finish 340287 in the same event.
   ['petar gertsman','Petar Gerstman'],
   // Identitet potvrdio urednik: Zaprešić, 12. 4. 2025.

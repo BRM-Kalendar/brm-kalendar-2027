@@ -112,6 +112,7 @@ function hrZagreb2023Results(event) {
   });
 }
 function hrHomLink(row) {
+  if (!row.hom && row.archiveRef) return link(row.resultSource,t('Arh. oznaka ','Archive ID ')+row.archiveRef);
   const hom=row.homSource && row.hom ? link(row.homSource,row.hom) : esc(row.hom || '');
   if (row.kind!=='pbp' || !row.pbpPlate) return hom || '—';
   const label=t('Startni br. ','Bib ')+row.pbpPlate;
@@ -366,7 +367,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     const country=(params.get('drzava')||'').toUpperCase();
     rcForeign.country=Object.hasOwn(rcCountryNames,country)?country:'';
     const kind=params.get('vrsta');
-    rcForeign.kind=['sve','brevets','brm','lrm','pbp','perm','ultra'].includes(kind)?kind:'sve';
+    rcForeign.kind=['sve','brevets','brm','lrm','pbp','fleche','perm','ultra'].includes(kind)?kind:'sve';
     rcForeign.membership='all';
     rcForeign.rider=params.get('pojam')||'';
     tab='statistics';

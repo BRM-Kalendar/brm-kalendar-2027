@@ -4,7 +4,13 @@ Regionalni i međunarodni kalendar breveta, osobno planiranje, evidencija rezult
 
 **[Otvori aplikaciju / Open the app](https://brm-kalendar.github.io/brm-kalendar-2027/)**
 
-Aktualna verzija aplikacije: **v4.8b**. Robot za prijave: **v4.3**.
+Aktualna verzija aplikacije: **v4.8c**. Robot za prijave: **v4.3**.
+
+### v4.8c – Arhivske homologacije i ekipne vožnje
+
+Dopuna RC-a do kraja 2025. smanjena je sa 136 na 48. Evidentirano je 98 dodatnih pojedinačnih završetaka, uključujući svih 15 homologacija zimskog breveta u Posedarju 17. prosinca 2016. Šest rezultata Kristine Bećirović iz razdoblja 2016.–2020. povezano je s profilom Kristine Koter. Deset ranije evidentiranih vožnji u Sloveniji i Mađarskoj dobilo je datum, broj homologacije i poveznicu na rezultat organizatora. Datum proljetnog breveta u Svetoj Nedelji 2013. usklađen je s objavom organizatora (28. travnja).
+
+U poretku se posebno prikazuju poimenično potvrđeni breveti za koje godišnjak navodi samo godinu, naziv i kilometražu, a država još nije potvrđena. Kod inozemnog Flèchea rezultat ulazi u broj breveta, a kilometri se pribrajaju kada izvor potvrđuje ostvarenu udaljenost ekipe. U profilu vozača crtica u stupcu km označava da se ta udaljenost još provjerava.
 
 ### v4.8b – Pojedinačni rezultati iz arhive
 

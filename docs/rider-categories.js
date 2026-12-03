@@ -94,7 +94,6 @@ const hrCategorySources = [
   {
     "source": "arhiva-rc/2020-statistika.pdf#page=10",
     "Z": [
-      "Kristina Bećirović",
       "Maja Bonačić",
       "Paula Barbarić Krajačić",
       "Sandra Pasanec"

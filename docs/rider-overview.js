@@ -16,13 +16,13 @@ function rcTotalsSource() {
 }
 
 function isForeignBrevet(ride) {
-  return ['brm', 'lrm', 'pbp', 'perm'].includes(ride.kind);
+  return ['brm', 'lrm', 'pbp', 'perm', 'fleche'].includes(ride.kind);
 }
 
-function riderSeason(events, foreign, year) {
+function riderSeason(events, foreign, year, unlocated = RC_LOCATION_PENDING) {
   const riders = new Map(hrRiderTotals(events, year, '').map(r => [r.key, {
     key:r.key, name:r.name, km:r.km, count:r.count,
-    homeKm:r.km, homeCount:r.count, awayKm:0, awayCount:0, ultraRides:[],
+    homeKm:r.km, homeCount:r.count, awayKm:0, awayCount:0, unlocatedCount:0, unlocatedKm:0, ultraRides:[],
     rides:r.rides.map(({event,result}) => ({
       year:event.date.slice(0,4), date:event.date, originalDate:event.originalDate, rc12Month:event.rc12Month, title:event.title, country:'HR', kind:event.kind, km:result.km,
       hom:result.hom, homSource:result.homSource, time:result.time, url:event.url, team:result.team, acpHom:result.acpHom, acpSource:event.acpSource
@@ -40,7 +40,7 @@ function riderSeason(events, foreign, year) {
     }
   }
   // Prefer entries carrying a homologation when two sources describe the same finish.
-  const entries = foreign.filter(ride => (!year || String(ride.year) === year) &&
+  const entries = foreign.concat(unlocated).filter(ride => (!year || String(ride.year) === year) &&
     (isForeignBrevet(ride) || ride.kind==='ultra'));
   entries.sort((a, b) => Number(Boolean(b.hom)) - Number(Boolean(a.hom)));
   for (const ride of entries) {
@@ -55,15 +55,21 @@ function riderSeason(events, foreign, year) {
       continue;
     }
     foreignEvents.add(event);
-    if (!riders.has(key)) riders.set(key,{key,name,km:0,count:0,homeKm:0,homeCount:0,awayKm:0,awayCount:0,rides:[],ultraRides:[]});
+    if (!riders.has(key)) riders.set(key,{key,name,km:0,count:0,homeKm:0,homeCount:0,awayKm:0,awayCount:0,unlocatedCount:0,unlocatedKm:0,rides:[],ultraRides:[]});
     const rider=riders.get(key);
     if (ride.kind==='ultra') {
       rider.ultraRides.push(ride);
       continue;
     }
-    rider.awayKm+=ride.km;
-    rider.awayCount++;
-    rider.km+=ride.km;
+    const km=ride.km ?? 0;
+    if (ride.country) {
+      rider.awayKm+=km;
+      rider.awayCount++;
+    } else {
+      rider.unlocatedKm+=km;
+      rider.unlocatedCount++;
+    }
+    rider.km+=km;
     rider.count++;
     rider.rides.push(ride);
   }
@@ -99,20 +105,24 @@ function riderYearTable(rides) {
   const includesUltra=rides.some(r=>r.kind==='ultra');
   for (const ride of rides) {
     const year = String(ride.year);
-    if (!years.has(year)) years.set(year,{home:0,away:0,brevetKm:0,ultraKm:0});
+    if (!years.has(year)) years.set(year,{home:0,away:0,unlocated:0,brevetKm:0,ultraKm:0});
     const season=years.get(year);
     if (ride.kind==='ultra') season.ultraKm+=ride.km;
     else {
       if (ride.country==='HR') season.home++;
-      else season.away++;
-      season.brevetKm+=ride.km;
+      else if (ride.country) season.away++;
+      else season.unlocated++;
+      season.brevetKm+=ride.km ?? 0;
     }
   }
   const headers=[t('Godina','Year'),t('HR breveti','HR brevets'),t('Inozemni breveti','Foreign brevets'),
     t('Broj breveta','Brevets'),t('Km breveta','Brevet km')];
+  const hasUnlocated=rides.some(r=>!r.country);
+  if (hasUnlocated) headers.splice(3,0,t('Država nepotvrđena','Country unconfirmed'));
   if (includesUltra) headers.push(t('Ultra km','Ultra km'),t('Ukupno km','Total km'));
   const rows=[...years].sort(([a],[b])=>b.localeCompare(a)).map(([year,s])=>{
-    const row=[esc(year),fmt(s.home),fmt(s.away),fmt(s.home+s.away),fmt(s.brevetKm)];
+    const row=[esc(year),fmt(s.home),fmt(s.away),fmt(s.home+s.away+s.unlocated),fmt(s.brevetKm)];
+    if (hasUnlocated) row.splice(3,0,fmt(s.unlocated));
     if (includesUltra) row.push(fmt(s.ultraKm),fmt(s.brevetKm+s.ultraKm));
     return row;
   });
@@ -131,6 +141,7 @@ function riderReport(rider,year) {
     [t('Breveti u inozemstvu','Brevets abroad'),fmt(rider.awayKm),fmt(rider.awayCount)],
     [t('Pojedinačno evidentirani breveti','Individually recorded brevets'),fmt(rider.km),fmt(rider.count)]
   ];
+  if (rider.unlocatedCount) metrics.splice(2,0,[t('Država nepotvrđena','Country unconfirmed'),fmt(rider.unlocatedKm),fmt(rider.unlocatedCount)]);
   if (rider.awayPermanentCount) {
     metrics.splice(2,0,[t('Od toga permanenti u inozemstvu','Of which permanents abroad'),fmt(rider.awayPermanentKm),fmt(rider.awayPermanentCount)]);
   }
@@ -151,13 +162,14 @@ function riderReport(rider,year) {
     [t('Ukupno breveta','Total brevets'),'—',fmt(rider.overallCount)]);
   const entries=[...rider.rides,...rider.ultraRides].sort((a,b)=>String(b.date||b.year).localeCompare(String(a.date||a.year))||a.title.localeCompare(b.title,'hr'));
   const details=entries.map(r=>[
-    esc(r.date?fullDate(r.date)+(r.endDate?' – '+fullDate(r.endDate):''):String(r.year)),esc(r.country==='HR'?t('Hrvatska','Croatia'):rcCountry(r.country)),
-    esc(rcRideTitle(r))+(r.team?' · '+esc(r.team):''),esc(r.kind==='perm'?'Permanent':r.kind==='fleche'?'Flèche':r.kind.toUpperCase()),fmt(r.km),hrHomLink(r)+(r.acpHom && r.acpSource?' · '+link(r.acpSource,'ACP '+r.acpHom):''),
+    esc(r.date?fullDate(r.date)+(r.endDate?' – '+fullDate(r.endDate):''):String(r.year)),esc(rcRideCountry(r)),
+    esc(rcRideTitle(r))+(r.team?' · '+esc(r.team):''),esc(r.kind==='perm'?'Permanent':r.kind==='fleche'?'Flèche':r.kind.toUpperCase()),rcRideKm(r),hrHomLink(r)+(r.acpHom && r.acpSource?' · '+link(r.acpSource,'ACP '+r.acpHom):''),
     r.country==='HR'?link(r.homSource || r.url,t('Rezultat','Result')):rcAbroadSources(r)
   ]);
   return '<section class="panel rider-summary"><h3 tabindex="-1" id="rider-summary-title">'+esc(rider.name)+' · '+esc(year || t('Sve godine','All years'))+'</h3>'+
     hrCategoryEvidence(rider)+(rider.rcBase?'<p>'+rcTotalsSource()+' · '+t('Ukupno do kraja 2025.','Total through 2025')+' · '+fmt(rider.rcBase)+'</p>':'')+hrTable([t('Vrsta vožnje','Ride type'),'km',t('Broj vožnji','Rides')],metrics)+(year?'':riderYearTable(entries))+'<h4>'+t('Pojedinačno evidentirane vožnje','Individually recorded rides')+'</h4>'+
     hrTable([t('Start / godina','Start / year'),t('Država','Country'),t('Vožnja','Ride'),t('Vrsta','Type'),'km',entries.some(r=>r.pbpPlate)?t('Broj / oznaka','Number / ID'):t('Homologacija','Homologation'),t('Izvor','Source')],details)+
+    (entries.some(r=>r.km==null)?'<p class="muted">'+rcMissingKmNote()+'</p>':'')+
     '<p class="muted">'+t('Ako izvor navodi samo godinu, prikazujemo godinu. Crtica označava da broj homologacije nije objavljen.','A year alone means the source gives no exact date. A dash means no homologation number was published.')+'</p></section>';
 }
 
@@ -175,24 +187,27 @@ function riderBoard(metric) {
   if (combined) columns.push(t('Km breveta','Brevet km'),t('Ultra km','Ultra km'),t('Ukupno km','Total km'));
   else if (breakdown) columns.push(t('Hrvatska','Croatia'),t('Inozemstvo','Abroad'),t('Dopuna RC-a','RC adjustment'),t('Ukupno','Total'));
   else columns.push(byKm?t('Km breveta','Brevet km'):t('Breveti','Brevets'));
+  const showUnlocated=breakdown && shown.some(r=>r.unlocatedCount);
+  if (showUnlocated) columns.splice(4,0,t('Država nepotvrđena','Country unconfirmed'));
   const rows=shown.map(r=>{
     const row=[fmt(r.rank)+'.','<button type="button" class="hr-rider" data-season-rider="'+
       esc(r.key)+'">'+esc(r.name)+'</button>'];
     if (combined) row.push(fmt(r.km),fmt(r.ultraKm));
     if (breakdown) row.push(fmt(r.homeCount),fmt(r.awayCount),r.rcGap?fmt(r.rcGap):'—');
+    if (showUnlocated) row.splice(4,0,r.unlocatedCount?fmt(r.unlocatedCount):'—');
     row.push(fmt(r[field]));
     return row;
   });
   const control=byKm?'<label class="rider-km-switch"><input type="checkbox" id="rider-ultra-km"'+
     (combined?' checked':'')+'> '+t('Uključi ostale ultra vožnje','Include other ultra rides')+'</label>':'';
   const note=breakdown?'<p class="muted">'+t('Hrvatska i Inozemstvo broje pojedinačne zapise. Dopuna pokazuje koliko je dodatnih završetaka do 2025. RC objavio u poretku deset vozača i deset vozačica. Za ostale brojimo dostupne pojedinačne rezultate.','Croatia and Abroad count individual records. The adjustment adds earlier finishes documented in RC’s 2025 top ten men and women. Other riders are ranked by available individual results.')+' '+rcTotalsSource()+'</p>':'';
-  return '<section class="hr-board"><h4>'+title+'</h4>'+control+hrTable(columns, rows)+note+(shown.length<ranked.length?'<button type="button" class="hr-more" data-season-more="'+metric+'" data-shown="'+shown.length+'">'+t('Prikaži još vozača','Show more riders')+'</button>':'')+'</section>';
+  return '<section class="hr-board"><h4>'+title+'</h4>'+control+hrTable(columns, rows)+note+(byKm && shown.some(r=>r.rides.some(ride=>ride.km==null))?'<p class="muted">'+rcMissingKmNote()+'</p>':'')+(shown.length<ranked.length?'<button type="button" class="hr-more" data-season-more="'+metric+'" data-shown="'+shown.length+'">'+t('Prikaži još vozača','Show more riders')+'</button>':'')+'</section>';
 }
 
 function riderPage() {
   const events=hrPublicEvents();
   const years=new Set(events.map(e=>e.date.slice(0,4)));
-  for (const r of RC_ABROAD) if (isForeignBrevet(r) || r.kind==='ultra') years.add(String(r.year));
+  for (const r of RC_ABROAD.concat(RC_LOCATION_PENDING)) if (isForeignBrevet(r) || r.kind==='ultra') years.add(String(r.year));
   const options=[...years].sort().reverse();
   // Keep the requested year even when it has no published records.
   if (riderView.year && !years.has(riderView.year)) options.unshift(riderView.year);
@@ -203,8 +218,8 @@ function riderPage() {
   const totals=[...riderView.season.values()];
   riderView.visible=totals.filter(hrInCategory);
   $('other').innerHTML='<h2>'+t('Pregled po vozaču','Rider overview')+'</h2><p class="hr-scope-note">'+
-    t('Testna faza. Hrvatska obuhvaća završetke na hrvatskim brevetima svih evidentiranih vozača, uključujući Flèche i evidentirane domaće permanente. U poredak vozača ulaze i evidentirani inozemni završeci BRM-a, LRM-a, PBP-a i permanenata iz rezultata organizatora ili godišnjih evidencija. Kilometraži se mogu pribrojiti i ostale evidentirane ultra vožnje. Broj breveta računa se zasebno.',
-      'Test phase. Croatia covers all recorded finishers of Croatian brevets, including Flèche and recorded domestic permanents. The rider standings also include BRM, LRM, PBP and permanent finishes abroad documented in organisers’ results or annual records. Mileage can also include other recorded ultra rides. Brevet counts are calculated separately.')+
+    t('Testna faza. Hrvatska obuhvaća završetke na hrvatskim brevetima svih evidentiranih vozača, uključujući Flèche i evidentirane domaće permanente. U poredak vozača ulaze i evidentirani inozemni završeci BRM-a, LRM-a, PBP-a, Flèchea i permanenata iz rezultata organizatora ili godišnjih evidencija. Kilometraži se mogu pribrojiti i ostale evidentirane ultra vožnje. Broj breveta računa se zasebno.',
+      'Test phase. Croatia covers all recorded finishers of Croatian brevets, including Flèche and recorded domestic permanents. The rider standings also include BRM, LRM, PBP, Flèche and permanent finishes abroad documented in organisers’ results or annual records. Mileage can also include other recorded ultra rides. Brevet counts are calculated separately.')+
     '</p>'+hrCategoryFilter()+'<div class="hr-rank-filters rider-filters"><label>'+t('Godina','Year')+'<select id="rider-year"><option value="">'+t('Sve godine','All years')+'</option>'+options.map(y=>'<option'+(y===riderView.year?' selected':'')+'>'+esc(y)+'</option>').join('')+
     '</select></label><label>'+t('Pronađi vozača','Find a rider')+'<input id="rider-search" type="search" value="'+esc(riderView.search)+'"></label><label>'+t('Vozač','Rider')+
     '<select id="rider-choice">'+riderOptions()+'</select></label></div><div id="rider-summary">'+riderSummary()+'</div>'+

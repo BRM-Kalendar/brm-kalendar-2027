@@ -15,8 +15,9 @@ function seasonReportData(source) {
     const rides=[...r.rides,...r.ultraRides];
     const hasPlates=rides.some(e=>e.pbpPlate);
     const items=rides.map(e=>[e.date||String(e.year),e.title,
-      country(e.country),typeName(e.kind),fmt(e.km),[e.hom,e.pbpPlate?t('Startni br. ','Bib ')+e.pbpPlate:''].filter(Boolean).join(' · ')||'—']);
+      rcRideCountry(e),e.kind==='fleche'?'Flèche':typeName(e.kind),rcRideKm(e),[e.hom || (e.archiveRef?t('Arh. oznaka ','Archive ID ')+e.archiveRef:''),e.pbpPlate?t('Startni br. ','Bib ')+e.pbpPlate:''].filter(Boolean).join(' · ')||'—']);
     const summary=[t('Pojedinačno evidentirani breveti','Individually recorded brevets')+'  '+fmt(r.count)+'  ·  '+fmt(r.km)+' km'];
+    if (rides.some(e=>e.km==null)) summary.push(rcMissingKmNote());
     if (r.rcGap) summary.push(t('Dopuna RC-a do 2025.','RC historical adjustment through 2025')+'  '+fmt(r.rcGap),
       t('Ukupno breveta','Total brevets')+'  '+fmt(r.overallCount)+'  ·  '+t('RC 2025., str. 18','RC 2025, p. 18'));
     const fleche=r.rides.filter(e=>e.country==='HR' && e.kind==='fleche');
