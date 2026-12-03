@@ -4,7 +4,13 @@ Regionalni i međunarodni kalendar breveta, osobno planiranje, evidencija rezult
 
 **[Otvori aplikaciju / Open the app](https://brm-kalendar.github.io/brm-kalendar-2027/)**
 
-Aktualna verzija aplikacije: **v4.7ac**. Robot za prijave: **v4.3**.
+Aktualna verzija aplikacije: **v4.8**. Robot za prijave: **v4.3**.
+
+### v4.8 – Međunarodne vožnje i provjera homologacija
+
+U odjeljku **Međunarodne** prvi je prikaz Europa. U polju Područje odaberi Izvan Europe ili ECR. Popis država prati odabrano područje i godinu. NorthCape4000 ima vlastitu oznaku ultra vožnje. Kartica glavnog starta sadrži i datum starta iz Berlina.
+
+U **Statistika → Hrvatski breveti → Po brevetima** otvori **Provjera homologacija po brevetu** za regionalni pregled. Robot jednom dnevno provjerava dospjele događaje. Za Hrvatsku su rokovi 7., 10. i 14. dan, za ostale zemlje 2., 4. i 7. dan. Nakon toga ponavlja provjeru tjedno dok se rezultati ne usklade. Potpuna hrvatska lista s novim vožnjama dopunjava evidenciju. Neslaganja i inozemne dopune pregledava urednik. Svaku novu razliku dobiva jednom u zbirnoj e-poruci. Slanje zahtijeva postavljeni račun za poštu.
 
 ### v4.7ac – Objedinjeni vozački profili i Flèche Croatie 2026.
 

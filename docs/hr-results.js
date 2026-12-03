@@ -34,7 +34,8 @@ function hrMerge(base, incoming) {
   }
   const checkedAt=[base.checkedAt,incoming.checkedAt].filter(Boolean)
     .sort((a,b)=>Date.parse(b)-Date.parse(a))[0]||null;
-  return {schema:1,checkedAt,posts:[...byUrl.values()]};
+  const audit = [incoming.audit,base.audit].filter(a=>a && Array.isArray(a.events)).sort((a,b)=>String(b.checked).localeCompare(String(a.checked)))[0];
+  return {schema:1,checkedAt,audit,posts:[...byUrl.values()]};
 }
 function hrRedraw() {
   if (tab==='awards') {
@@ -228,6 +229,16 @@ function hrRecords(events) {
     t('Završeci s brojem homologacije','Finishes with a homologation number')+' · '+fmt(numbered)+' &nbsp; | &nbsp; '+fmt(km)+' km</p>'+
     (data||'<p>'+t('Nema rezultata za ovaj odabir.','No results for this selection.')+'</p>');
 }
+function auditPanel() {
+  const audit=hrStats.feed?.audit;
+  if (!audit || !Array.isArray(audit.events)) return '';
+  const statuses={waiting:t('Čeka se lista','Awaiting results'),review:t('U provjeri','Under review'),mail_pending:t('U provjeri','Under review'),complete:t('Usklađeno','Reconciled'),scheduled:t('Zakazano','Scheduled')};
+  const rows=audit.events.filter(e=>e.last).sort((a,b)=>b.date.localeCompare(a.date)).map(e=>[
+    esc(fullDate(e.date)),esc(e.place)+' · '+esc(e.country),esc(String(e.km)),esc(statuses[e.status]||'—'),esc(fullDate(e.last)),e.next?esc(fullDate(e.next)):'—']);
+  const headers=[t('Datum breveta','Event date'),t('Start','Start'),'km',t('Stanje','Status'),t('Provjereno','Checked'),t('Sljedeća provjera','Next check')];
+  return '<details class="panel hr-audit"><summary>'+t('Provjera homologacija po brevetu','Homologation checks by event')+'</summary>'+
+    (rows.length?hrTable(headers,rows,{mobileLabels:true}):'<p>'+t('Još nema provjerenih breveta.','No brevets have been checked yet.')+'</p>')+'</details>';
+}
 function hrPage() {
   const events=hrPublicEvents(), feed=hrStats.feed, years=[...new Set(events.map(e=>e.date.slice(0,4)))].sort().reverse();
   if(hrStats.year===null && feed && years.length)hrStats.year=years[0];
@@ -251,7 +262,7 @@ function hrPage() {
     other.innerHTML=heading+hrRankPanel(events,yearSelect);
     return;
   }
-  other.innerHTML=heading+hrHistory()+hrYearbooks()+
+  other.innerHTML=heading+auditPanel()+hrHistory()+hrYearbooks()+
     '<div class="panel"><h3>'+t('Objavljeni rezultati po vozačima','Published rider results')+'</h3>'+
     '<p class="muted">'+esc(source)+(stamp?' '+t('Zadnja provjera objava','Publication list checked')+' · '+esc(stamp)+' (Zagreb).':'')+
     ' '+t('Zbroj obuhvaća dosad učitane rezultate. U starijoj arhivi crtica označava završetak s objavljenim vremenom bez broja homologacije.','Totals cover the results loaded so far. A dash in the older archive means a published finish time without a homologation number.')+'</p>'+
