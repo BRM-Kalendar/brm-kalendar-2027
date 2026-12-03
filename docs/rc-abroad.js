@@ -181,6 +181,13 @@ RC_ABROAD.push(
   {"year":2016,"country":"HU","organizerCountry":"HU","startCountry":"HR","kind":"fleche","title":"Flèche Hongrie","name":"Kornél Boros","km":432,"team":"Team HCR","source":"https://www.audax-club-parisien.com/download/Resultats_2016_04.pdf#page=4","resultSource":"https://randonneurscroatie.hr/fleche-hongrie/"}
 );
 
+/* Nenad Ciglar, individual results in the Slovenian register. */
+RC_ABROAD.push(
+  {"year":2007,"date":"2007-09-29","country":"SI","kind":"brm","title":"Zaključni brevet – Črnuče","km":200,"name":"Nenad Ciglar","hom":"262026","time":"10:05","resultSource":"https://www.randonneurs.si/brevet-detail/?slug=zakljucni-brevet-2007","riderSource":"https://www.randonneurs.si/user/?id=107","source":"https://brm-kalendar.github.io/brm-kalendar-2027/arhiva-rc/2025-statistika.pdf#page=2","clubUnverified":true},
+  {"year":2008,"date":"2008-04-05","country":"SI","kind":"brm","title":"Koper","km":200,"name":"Nenad Ciglar","hom":"265673","time":"6:40","resultSource":"https://www.randonneurs.si/brevet-detail/?slug=koper-2008-2","riderSource":"https://www.randonneurs.si/user/?id=107","source":"https://brm-kalendar.github.io/brm-kalendar-2027/arhiva-rc/2025-statistika.pdf#page=2","clubUnverified":true},
+  {"year":2009,"date":"2009-04-04","country":"SI","kind":"brm","title":"Koper","km":200,"name":"Nenad Ciglar","hom":"283952","time":"6:36","resultSource":"https://www.randonneurs.si/brevet-detail/?slug=koper-2009","riderSource":"https://www.randonneurs.si/user/?id=107","source":"https://brm-kalendar.github.io/brm-kalendar-2027/arhiva-rc/2025-statistika.pdf#page=2","clubUnverified":true}
+);
+
 /* The annuals name these finishes without documenting a start country. */
 const RC_LOCATION_PENDING = [
   {"name":"Tereza Vuković","year":2020,"country":"","kind":"brm","title":"BRM 200 km Ljeto 2020","km":200,"bookYear":2020,"bookPage":14}

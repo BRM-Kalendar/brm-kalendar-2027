@@ -4,7 +4,15 @@ Regionalni i međunarodni kalendar breveta, osobno planiranje, evidencija rezult
 
 **[Otvori aplikaciju / Open the app](https://brm-kalendar.github.io/brm-kalendar-2027/)**
 
-Aktualna verzija aplikacije: **v4.8e**. Robot za prijave: **v4.3**.
+Aktualna verzija aplikacije: **v4.8g**. Robot za prijave: **v4.3**.
+
+### v4.8g – Sveta Nedelja Classic 2017.
+
+Prema najavi i završnoj listi Randonneurs Croatie svih 18 homologacija sa svetonedeljskog breveta od 300 km pripada 8. srpnja 2017. Arhivski zapis ranije je imao datum 8. srpnja 2016. Profili prikazuju ispravljenu sezonu i poveznicu na završnu listu s vremenima i pojedinačnim brojevima homologacija.
+
+### v4.8f – Nenad Ciglar u Sloveniji 2007.–2009.
+
+Slovenske završne liste potvrđuju tri BRM-a od 200 km. Nenad Ciglar završio je Zaključni brevet iz Črnuča 29. rujna 2007. te brevete iz Kopra 5. travnja 2008. i 4. travnja 2009. Svaki je rezultat povezan s datumom, vremenom i brojem homologacije. Za 2009. u njegovu profilu sada su vidljivi Koper i Sveta Nedelja, ukupno 400 km, koliko navodi i godišnji pregled RC-a.
 
 ### v4.8e – Trn u BiH i rezultati ekipnih breveta
 
