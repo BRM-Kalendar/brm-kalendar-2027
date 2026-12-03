@@ -57,7 +57,8 @@ const hrNameSpellings = new Map([
   ['vladimir skrapec','Vladimir Škrapec'],
   ['horvatek aleš','Aleš Horvatek'],
   ['kresimir hodak','Krešimir Hodak'],
-  ['bernarda jurić','Bernarda Jurič']
+  ['bernarda jurić','Bernarda Jurič'],
+  ['andrea husajina','Andrea Heged']
 ]);
 
 function hrRiderName(raw) {

@@ -4,7 +4,13 @@ Regionalni i međunarodni kalendar breveta, osobno planiranje, evidencija rezult
 
 **[Otvori aplikaciju / Open the app](https://brm-kalendar.github.io/brm-kalendar-2027/)**
 
-Aktualna verzija aplikacije: **v4.8o**. Robot za prijave: **v4.3**.
+Aktualna verzija aplikacije: **v4.8p**. Robot za prijave: **v4.3**.
+
+### v4.8p – Laktaši 2020. i Štrigova 2017.
+
+Tereza Vuković i Damir Ćurić završili su BRM 200 km Laktaši – Ljekarice 8. kolovoza 2020. za 12 h 35 min. U godišnjaku RC-a vožnja se zove „Ljeto 2020”. Organizator je Terezi dodijelio homologaciju 753656, a Damiru 753657. Terezina vožnja u Bihaću 20. lipnja iste godine dobila je broj 750819 i vrijeme 11 h 55 min. [Laktaši](https://www.weebly.com/uploads/1/0/0/0/10009147/published/rezultat-200k-8-avg-2020-la.png?1597082745) · [Bihać](https://www.weebly.com/uploads/1/0/0/0/10009147/published/rez-20-6-2020-bihac.png?1593116490)
+
+Rezultat iz Štrigove 8. travnja 2017., upisan pod prezimenom Husajina, pribraja se profilu Andree Heged. Svih devet njezinih domaćih završetaka sada ima pojedinačni zapis. [Rezultat 557729](https://randonneurscroatie.hr/brm-200-km-strigova-2017-rezultati/) · [Profil s oba prezimena](https://cqranking.com/women/asp/gen/rider.asp?riderid=11071)
 
 ### v4.8o – Rajsavac i oznake u Novostima
 
