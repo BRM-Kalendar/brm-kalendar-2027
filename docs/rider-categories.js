@@ -3606,5 +3606,154 @@ const hrCategorySources = [
     "Z": [
       "Simona Cokan Zaman"
     ]
+  },
+  {
+    "source": "https://randonneurscroatie.hr/brm-300-km-zagreb-vukovar-homologacije/",
+    "editorConfirmed": true,
+    "M": [
+      "Saša Depeder"
+    ]
+  },
+  {
+    "source": "https://randonneurscroatie.hr/brm-200-km-zapresic-2025/",
+    "editorConfirmed": true,
+    "M": [
+      "Saša Tomičić"
+    ]
+  },
+  {
+    "source": "https://randonneurscroatie.hr/rezultati-brm-200-km-4-mosta-zadar-2017/",
+    "editorConfirmed": true,
+    "M": [
+      "Gogo Herrmann"
+    ]
+  },
+  {
+    "source": "https://randonneurscroatie.hr/brm-200-km-velika-gorica-homologacije-2/",
+    "editorConfirmed": true,
+    "M": [
+      "Saša Marković",
+      "Borna Leš"
+    ]
+  },
+  {
+    "source": "https://randonneurscroatie.hr/brm-200-km-sveta-nedelja-homologacije/",
+    "editorConfirmed": true,
+    "M": [
+      "Saša Knapek",
+      "Šefi Ademi"
+    ]
+  },
+  {
+    "source": "https://randonneurscroatie.hr/brm-200-km-senj-homologacije/",
+    "editorConfirmed": true,
+    "M": [
+      "Jani Bálint"
+    ]
+  },
+  {
+    "source": "https://randonneurscroatie.hr/brm-200-km-ivanic-grad-homologacije-2/",
+    "editorConfirmed": true,
+    "M": [
+      "Matija Antolković"
+    ]
+  },
+  {
+    "source": "https://randonneurscroatie.hr/brm-200-300-km-novigrad-homologacija/",
+    "editorConfirmed": true,
+    "M": [
+      "Matija Knežević"
+    ]
+  },
+  {
+    "source": "https://randonneurscroatie.hr/izvjestaj-brm-200-km-bjelovar-2012/",
+    "editorConfirmed": true,
+    "M": [
+      "Matija Mikšec"
+    ]
+  },
+  {
+    "source": "https://randonneurscroatie.hr/brm-200-km-novi-vinodolski-2025/",
+    "editorConfirmed": true,
+    "M": [
+      "Matija Vukelić"
+    ]
+  },
+  {
+    "source": "https://randonneurscroatie.hr/sretan-bozic-i-nova-2013-godina/",
+    "editorConfirmed": true,
+    "M": [
+      "Saša Avirović"
+    ]
+  },
+  {
+    "source": "https://randonneurscroatie.hr/brm-200-km-nova-gradiska-homologacije/",
+    "editorConfirmed": true,
+    "M": [
+      "Saša Buneta"
+    ]
+  },
+  {
+    "source": "https://randonneurscroatie.hr/brm-200-km-osijek-2025/",
+    "editorConfirmed": true,
+    "M": [
+      "Saša Dec"
+    ]
+  },
+  {
+    "source": "https://randonneurscroatie.hr/rezultati-brm-200-km-buzet-2015/",
+    "editorConfirmed": true,
+    "M": [
+      "Saša Kovačić"
+    ]
+  },
+  {
+    "source": "https://randonneurscroatie.hr/rezultati-brm-200-km-bjelovar-2016/",
+    "editorConfirmed": true,
+    "M": [
+      "Saša Mačkić"
+    ]
+  },
+  {
+    "source": "https://randonneurscroatie.hr/rezultati-brm-200-bjelovar/",
+    "editorConfirmed": true,
+    "M": [
+      "Sony Birač"
+    ]
+  },
+  {
+    "source": "https://randonneurscroatie.hr/brm-200-km-zapresic-2018-homologacije/",
+    "editorConfirmed": true,
+    "M": [
+      "Borna Šimić"
+    ]
+  },
+  {
+    "source": "https://randonneurscroatie.hr/brm-200-300-km-mursko-sredisce-2018-homologacije/",
+    "editorConfirmed": true,
+    "M": [
+      "Matija Nežić"
+    ]
+  },
+  {
+    "source": "https://randonneurscroatie.hr/brm-200-km-luka-homologacije-2/",
+    "editorConfirmed": true,
+    "M": [
+      "Borna Šipek"
+    ]
+  },
+  {
+    "source": "https://randonneurscroatie.hr/brm-200-km-samobor-2024/",
+    "editorConfirmed": true,
+    "M": [
+      "Matija Brkić"
+    ]
+  },
+  {
+    "source": "https://randonneurscroatie.hr/brm-200-km-luka-2025/",
+    "editorConfirmed": true,
+    "M": [
+      "Matija Kurtanjek"
+    ]
   }
 ];

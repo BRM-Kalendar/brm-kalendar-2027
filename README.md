@@ -4,7 +4,11 @@ Regionalni i međunarodni kalendar breveta, osobno planiranje, evidencija rezult
 
 **[Otvori aplikaciju / Open the app](https://brm-kalendar.github.io/brm-kalendar-2027/)**
 
-Aktualna verzija aplikacije: **v4.8**. Robot za prijave: **v4.3**.
+Aktualna verzija aplikacije: **v4.8a**. Robot za prijave: **v4.3**.
+
+### v4.8a – Potvrđene kategorije u arhivskom poretku
+
+Urednik je potvrdio kategoriju M za preostala 23 vozača. Njihovih 47 već evidentiranih vožnji sada je uključeno u muški poredak. U profilu svakog vozača nalazi se poveznica na rezultat RC-a.
 
 ### v4.8 – Međunarodne vožnje i provjera homologacija
 
