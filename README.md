@@ -4,7 +4,11 @@ Regionalni i međunarodni kalendar breveta, osobno planiranje, evidencija rezult
 
 **[Otvori aplikaciju / Open the app](https://brm-kalendar.github.io/brm-kalendar-2027/)**
 
-Aktualna verzija aplikacije: **v4.8i**. Robot za prijave: **v4.3**.
+Aktualna verzija aplikacije: **v4.8j**. Robot za prijave: **v4.3**.
+
+### v4.8j – Završne liste iz BiH i Srbije, 2015.–2020.
+
+Sedamnaest pojedinačnih inozemnih rezultata zamjenjuje dopune RC-a. Za još 18 već evidentiranih vožnji dodani su podaci sa završnih lista. Zec i Horvat dobili su poimenične homologacije za 431 km na Flècheu Srbije 2019. Sveukupno preostaje sedam dopuna kod pet vozača. [Završne liste i izvorne poveznice](docs/rezultati/BRM_BiH_Srbija_2015-2020_zavrsne_liste.pdf).
 
 ### v4.8i – Godišnjaci RC-a od 2009. i tri Kosova breveta u Banjoj Luci
 
