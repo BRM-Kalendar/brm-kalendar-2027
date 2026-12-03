@@ -3753,5 +3753,22 @@ const hrCategorySources = [
     "M": [
       "Matija Kurtanjek"
     ]
+  },
+  {
+    "source": "",
+    "editorConfirmed": true,
+    "M": [
+      "Bojan Grbić",
+      "Mario Horvat",
+      "Saša Jambrošić",
+      "Tomislav Kezele",
+      "Attila Murlasits",
+      "J. Iván Stefuly",
+      "Attila Szücs"
+    ],
+    "Z": [
+      "Kinga Tánczos",
+      "Kristijana Pavlić"
+    ]
   }
 ];

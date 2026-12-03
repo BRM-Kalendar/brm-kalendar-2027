@@ -4,7 +4,11 @@ Regionalni i međunarodni kalendar breveta, osobno planiranje, evidencija rezult
 
 **[Otvori aplikaciju / Open the app](https://brm-kalendar.github.io/brm-kalendar-2027/)**
 
-Aktualna verzija aplikacije: **v4.8k**. Robot za prijave: **v4.3**.
+Aktualna verzija aplikacije: **v4.8l**. Robot za prijave: **v4.3**.
+
+### v4.8l – Potvrđene kategorije za devet vozača
+
+Urednik je potvrdio kategorije za osam sudionika breveta u Prelogu 2013. i za Kristijanu Pavlić. Sveukupni poredak obuhvaća 1.892 muškarca i 159 žena. Svi profili imaju dodijeljenu kategoriju i u izvanmrežnom prikazu.
 
 ### v4.8k – Pojedinačni rezultati Kosa, Babića i Zeca
 
