@@ -14,7 +14,7 @@
         "p": "Zivkovic Jovan",
         "type": "brm"
       },
-      "confirmedAt": "2026-11-29",
+      "confirmedAt": "2026-12-03T16:07:43Z",
       "source": "https://www.randonneurs-srpska-bih.com/najava-5-decembar-2026-ora%C5%A1je",
       "fields": {
         "t": "Orašje",
@@ -41,11 +41,11 @@
       "registration": {
         "reg": "https://docs.google.com/forms/d/e/1FAIpQLSe7cUVl35PmGi5kMMrQTW6FvvuBv8-TMNpfrYoJAisULC8OBQ/viewform",
         "regKind": "direct",
-        "regState": "link",
+        "regState": "open",
         "regVerified": true,
-        "regVerifiedAt": "2026-11-29",
+        "regVerifiedAt": "2026-12-03T16:07:43Z",
         "regSource": "https://www.randonneurs-srpska-bih.com/prijava-5-decembar-2026-ora%C5%A1je",
-        "regVerificationSource": "manual: administrator confirmed embedded Google Forms link"
+        "regVerificationSource": "Organizer registration page and matching Google form with an active Submit button verified on 2026-12-03"
       }
     }
   ],

@@ -16,7 +16,42 @@ function zonedNow(zone){try{const p=Object.fromEntries(new Intl.DateTimeFormat('
 function registrationMoment(e,key){return e[key]+'T'+(/^\d{2}:\d{2}$/.test(e[key+'Time']||'')?e[key+'Time']:key==='regClose'?'23:59':'00:00')}
 function registrationDeadlinePassed(e){return !!e.regClose&&registrationMoment(e,'regClose')<zonedNow(e.regCloseTimezone||zoneFor(e))}
 function deadlineLabel(e){return fullDate(e.regClose)+(e.regCloseTime?' · '+e.regCloseTime:'')}
-function newsItems(){let out=[];for(const e of official){if(e.date<today)continue;let signals=[];const change=window.BRM_SYNC?.data?.changes?.[e.id], kind=BRMChanges.kind(e);if(kind&&change&&stamp43(change.at)>Date.now()-14*86400000)signals.push({key:JSON.stringify([e.id,'change',kind,change.at]),label:({new:t('Novi brevet','New brevet'),changed:t('Izmijenjeno','Changed'),cancelled:t('Otkazano','Cancelled')})[kind]});else if(isCancelled43(e))signals.push({key:JSON.stringify([e.id,'cancelled']),label:t('Otkazano','Cancelled')});const st=registrationState(e);if(st==='open')signals.push({key:JSON.stringify([e.id,'open',e.regChangedAt||e.regOpen||e.reg]),label:t('Prijave otvorene','Entries open')});if(e.regClose&&!registrationDeadlinePassed(e)&&!['closed','full'].includes(st)&&e.regClose>=today&&e.regClose<=iso(new Date(new Date(today+'T12:00:00').getTime()+7*86400000)))signals.push({key:JSON.stringify([e.id,'deadline',e.regClose,e.regCloseTime]),label:t('Rok prijave se približava','Entry deadline approaching')});if(signals.length)out.push({e,signals})}return out.sort((a,b)=>a.e.date.localeCompare(b.e.date)||a.e.k-b.e.k)}
+const changeLabels43 = {
+ date:['datum','date'], t:['mjesto starta','start town'], c:['država','country'],
+ startLocation:['mjesto starta','start location'], k:['distanca','distance'], actual:['duljina rute','route length'],
+ time:['vrijeme starta','start time'], end:['vrijeme završetka','finish time'], endDate:['datum završetka','finish date'],
+ route:['ruta','route'], elev:['uspon','elevation gain'], reg:['poveznica za prijavu','registration link'],
+ regOpen:['početak prijava','entries opening'], regOpenTime:['početak prijava','entries opening'],
+ regClose:['rok prijave','entry deadline'], regCloseTime:['rok prijave','entry deadline'],
+ fee:['startnina','entry fee'], type:['vrsta breveta','brevet type'], surface:['podloga','surface'],
+ p:['kontakt organizatora','organiser contact'], clubName:['organizator','organiser'], page:['stranica breveta','event page'],
+ note:['napomena','note'], status:['status','status'], lrmDistance:['LRM distanca','LRM distance'],
+ lrmElev:['LRM uspon','LRM elevation gain'], lrmLimit:['vremenski limit','time limit']
+};
+function registrationNews43(entry) {
+ if (Array.isArray(entry.newsFields)) return {at:entry.newsAt,fields:entry.newsFields};
+ // Older feeds also timestamped unsuccessful checks. A verified link is the
+ // only positive detail that can safely be recovered from such a record.
+ const linked=['link','open'].includes(entry.regState) && entry.reg && entry.regVerifiedAt;
+ return {at:entry.changedAt,fields:linked?['reg']:entry.regState==='closed'?['regState']:[]};
+}
+function changedLabel43(e,change) {
+ const parts=[], fields=change.fields||[], status=registrationState(e);
+ for (const field of fields) {
+  if (field==='cancelled') { parts.push(t('otkazivanje','cancellation')); continue; }
+  if (field==='regState') {
+   if (status==='closed') parts.push(t('Prijave zatvorene','Entries closed'));
+   continue;
+  }
+  if (field==='reg' && status==='open') continue;
+  if (changeLabels43[field]) parts.push(t(...changeLabels43[field]));
+ }
+ if (!parts.length) return fields.some(f=>f==='reg'||f==='regState')?'':t('Izmijenjeno','Changed');
+ const unique=[...new Set(parts)];
+ if (fields.every(f=>f==='reg'||f==='regState')) return status==='closed'?t('Prijave zatvorene','Entries closed'):t('Objavljena poveznica za prijavu','Registration link published');
+ return t('Izmijenjeno','Changed')+' · '+unique.join(', ');
+}
+function newsItems(){let out=[];for(const e of official){if(e.date<today)continue;let signals=[];const change=BRMChanges.change(e), kind=BRMChanges.kind(e);if(kind&&change&&stamp43(change.at)>Date.now()-14*86400000){const label=kind==='changed'?changedLabel43(e,change):kind==='new'?t('Novi brevet','New brevet'):t('Otkazano','Cancelled');if(label)signals.push({key:JSON.stringify([e.id,'change',kind,change.at]),label})}else if(isCancelled43(e))signals.push({key:JSON.stringify([e.id,'cancelled']),label:t('Otkazano','Cancelled')});const st=registrationState(e);if(st==='open')signals.push({key:JSON.stringify([e.id,'open',e.regChangedAt||e.regOpen||e.reg]),label:t('Prijave otvorene','Entries open')});if(e.regClose&&!registrationDeadlinePassed(e)&&!['closed','full'].includes(st)&&e.regClose>=today&&e.regClose<=iso(new Date(new Date(today+'T12:00:00').getTime()+7*86400000)))signals.push({key:JSON.stringify([e.id,'deadline',e.regClose,e.regCloseTime]),label:t('Rok prijave se približava','Entry deadline approaching')});if(signals.length)out.push({e,signals})}return out.sort((a,b)=>a.e.date.localeCompare(b.e.date)||a.e.k-b.e.k)}
 function seenNews(){const s=state.newsSeen;return s&&typeof s==='object'&&!Array.isArray(s)?s:{}}
 function unreadCount(items=newsItems()){const s=seenNews();return items.reduce((n,i)=>n+Number(i.signals.some(x=>!s[x.key])),0)}
 function newsNavLabel(){let n=unreadCount();return t('Novosti','News')+(n?' ('+n+')':'')}

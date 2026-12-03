@@ -166,9 +166,18 @@ function riderReport(rider,year) {
     esc(rcRideTitle(r))+(r.team?' · '+esc(r.team):''),esc(r.kind==='perm'?'Permanent':r.kind==='fleche'?'Flèche':r.kind.toUpperCase()),rcRideKm(r),hrHomLink(r)+(r.acpHom && r.acpSource?' · '+link(r.acpSource,'ACP '+r.acpHom):''),
     r.country==='HR'?link(r.homSource || r.url,t('Rezultat','Result')):rcAbroadSources(r)
   ]);
+  let archiveNote = '';
+  if (rider.key === 'ares buršić' && (!year || String(year) === '2009')) {
+    archiveNote = '<p class="muted">'+t(
+      'Za 2009. RC navodi četiri završena breveta u Sloveniji, ukupno 1.100 km. U Kopru je Buršić završio 200 km, a u Črnučama 300, 400 i 200 km. Na završnoj listi breveta Sveta Nedelja od 3. listopada nema njegova imena.',
+      'RC lists four Slovenian finishes for Buršić in 2009, totalling 1,100 km. He completed 200 km in Koper and 300, 400 and 200 km in Črnuče. His name does not appear on the finish list for Sveta Nedelja on 3 October.')+' '+
+      link('https://randonneurscroatie.hr/kraj-godine/',t('Godišnji pregled RC-a','RC annual record'))+' · '+
+      link('https://randonneurscroatie.hr/results-of-brevet-200-km-sveta-nedelja-on-3-10-2009/',t('Rezultati Svete Nedelje','Sveta Nedelja results'))+'</p>';
+  }
   return '<section class="panel rider-summary"><h3 tabindex="-1" id="rider-summary-title">'+esc(rider.name)+' · '+esc(year || t('Sve godine','All years'))+'</h3>'+
     hrCategoryEvidence(rider)+(rider.rcBase?'<p>'+rcTotalsSource()+' · '+t('Ukupno do kraja 2025.','Total through 2025')+' · '+fmt(rider.rcBase)+'</p>':'')+hrTable([t('Vrsta vožnje','Ride type'),'km',t('Broj vožnji','Rides')],metrics)+(year?'':riderYearTable(entries))+'<h4>'+t('Pojedinačno evidentirane vožnje','Individually recorded rides')+'</h4>'+
     hrTable([t('Start / godina','Start / year'),t('Država','Country'),t('Vožnja','Ride'),t('Vrsta','Type'),'km',entries.some(r=>r.pbpPlate)?t('Broj / oznaka','Number / ID'):t('Homologacija','Homologation'),t('Izvor','Source')],details)+
+    archiveNote+
     (entries.some(r=>r.km==null)?'<p class="muted">'+rcMissingKmNote()+'</p>':'')+
     '<p class="muted">'+t('Ako izvor navodi samo godinu, prikazujemo godinu. Crtica označava da broj homologacije nije objavljen.','A year alone means the source gives no exact date. A dash means no homologation number was published.')+'</p></section>';
 }

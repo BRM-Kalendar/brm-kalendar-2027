@@ -200,7 +200,7 @@ def announced(soup,url,c):
  return out
 
 def page_key(u):
- p=urlparse(u);return (host(u),p.path.rstrip('/') or '/',p.query)
+ p=urlparse(u);return (host(u),unicodedata.normalize('NFC',unquote(p.path)).rstrip('/') or '/',p.query)
 def is_archive(u,label,today):
  path=urlparse(u).path.lower()
  # Calendar month archives, historical year links, results and participant lists.
@@ -275,7 +275,7 @@ def distance_matches(e,text):
  distances={float(e['k'])}
  if isinstance(e.get('actual'),(float,int)):distances.add(float(e['actual']))
  vals=[]
- for m in re.finditer(r'(?<![\d.,])(\d{2,5}(?:[.,]\d+)?)\s*(?:[- ]?km\b|kilomet\w*)|\b(?:BRM|LRM)\s*[- ]?(\d{2,5})(?![\d.,])',text,re.I):
+ for m in re.finditer(r'(?<![\d.,])(\d{2,5}(?:[.,]\d+)?)\s*(?:[- ]?km?\b|kilomet\w*)|\b(?:BRM|LRM)\s*[- ]?(\d{2,5})(?![\d.,])',text,re.I):
   try:vals.append(float((m[1] or m[2]).replace(',','.')))
   except ValueError:pass
  return any(x in distances for x in vals)
@@ -334,16 +334,17 @@ def form_identity(u):
 
 def follow_confirmed_registration(e,body,page,allowed):
  """Only the exact confirmed organizer info page and exact embedded form.
- Never infer openness from the presence of the form; no form submission.
+ Verify the published form without submitting a registration.
  """
  x=correction(e)
  if not x:return None
  info=x['fields'].get('registrationInfo'); expected=x['registration'].get('reg')
  if not info or not expected or host(info)!=host(page) or page_key(page)!=page_key(x['fields']['page']):return None
+ if not any(page_key(urljoin(page,a['href']))==page_key(info) for a in body.select('a[href]')):return None
  status,_=registration_state(body,page)
  if status=='closed':return ('closed',None,info)
  soup=fetch(info,allowed)
- if soup is None:return ('unconfirmed',None,info)
+ if soup is None:return ('unavailable',None,info)
  b=event_body(soup); status,_=registration_state(b,info)
  if status=='closed':return ('closed',None,info)
  matches=set(); others=set()
@@ -355,6 +356,29 @@ def follow_confirmed_registration(e,body,page,allowed):
  if not matches or others:return ('unconfirmed',None,info)
  n=norm(b.get_text(' ',strip=True))+' '+norm(body.get_text(' ',strip=True))
  opened=bool(re.search(r'\b(?:prijave su otvorene|prijave otvorene|prijave so odprte|prijave odprte|registration (?:is )?open|entries (?:are )?open)\b',n))
+ if form_identity(expected)[0]=='google':
+  form_page=fetch(expected,{'docs.google.com'})
+  if form_page is None and not opened:return ('unavailable',None,info)
+  if form_page is not None:
+   text=form_page.get_text(' ',strip=True)
+   if re.search(r'no longer accepting responses|ne prihva[ćč]a više odgovore|više ne (?:prima|prihvaća) odgovore',text,re.I):
+    return ('closed',None,info)
+   form=next((f for f in form_page.select('form[action]') if form_identity(urljoin(expected,f['action']))==form_identity(expected)),None)
+   if form is not None:
+    text=form.get_text(' ',strip=True)
+    enabled=any((el.get('type')=='submit' or norm(el.get_text(' ',strip=True)) in {'submit','posalji','oddaj','send'}) and not el.has_attr('disabled') and el.get('aria-disabled')!='true' for el in form.select('input[type=submit],button,[role=button]'))
+    choices=form.select('[role=radio][data-value],[role=option][data-value],option')
+    # Google renders its initial form controls disabled until its viewer starts.
+    # An event offered by the live viewer must also appear in its published form configuration.
+    config=next((x.get_text() for x in form_page.select('script') if 'var FB_PUBLIC_LOAD_DATA_ =' in x.get_text()),'')
+    labels=[]
+    for el in choices:
+     label=el.get('data-value') or el.get_text(' ',strip=True)
+     initialized=el.get('aria-disabled')!='true' or (el.has_attr('jscontroller') and json.dumps(label,ensure_ascii=False) in config)
+     if initialized and not el.has_attr('disabled'):labels.append(label)
+    # Match the town, date and distance in the same option.
+    if enabled and any(has_date(dt.date.fromisoformat(e['date']),label) and town_matches(e,label) and distance_matches(e,label) for label in (labels if choices else [text])):
+     return ('open',expected,info)
  return ('open' if opened else 'link',expected,info)
 
 def save_entry(old,page,stamp,status,r=None,kind=None):
@@ -375,6 +399,23 @@ def save_entry(old,page,stamp,status,r=None,kind=None):
  if r or status=='closed':new.pop('lastObservation',None)
  if any(old.get(k)!=new.get(k) for k in ('page','reg','regState','regKind')):new['changedAt']=stamp
  return new
+
+def update_registration_news(previous, entry, stamp):
+ # Keep public changes separate from crawler observations and verification times.
+ fields=[k for k in ('time','startLocation','actual','elev','route','fee','regOpen','regOpenTime','regClose','regCloseTime','endDate','cancelled')
+         if entry.get(k) not in (None,'') and entry[k]!=previous.get(k)]
+ state=entry.get('regState')
+ if state in ('link','open') and entry.get('reg') and entry['reg']!=previous.get('reg'):
+  fields.append('reg')
+ if state in ('open','closed') and state!=previous.get('regState'):
+  fields.append('regState')
+ if fields:
+  entry.update(newsAt=stamp,newsFields=fields)
+ else:
+  entry['newsFields']=previous.get('newsFields',[])
+  entry['newsAt']=previous.get('newsAt')
+ if state not in ('link','open','closed'):
+  entry['newsFields']=[k for k in entry['newsFields'] if k not in ('reg','regState')]
 
 def slovenia_fields(body,page,e):
  # Read only the event page after identity is confirmed. Dates use labels,
@@ -471,6 +512,7 @@ def main():
   allowed={host(u) for urls in SOURCES.values() for u in urls}
   today=dt.date.today();events=[apply_override(dict(e)) for e in calendar['events']+world['events'] if e['date']>=today.isoformat()]
   pages={};review=[];entries=reg['entries'];ann={x['id']:x for x in reg.get('events',[])}
+  previous_entries={eid:dict(row) for eid,row in entries.items()}
   clean_prior(entries,events)
   roots={page_key(u) for urls in SOURCES.values() for u in urls};seen_keys={};known={};skipped=0;excluded=0;root_checks={}
   def add_page(u,c,rank,date='9999'):
@@ -504,7 +546,7 @@ def main():
      if not event_url(link,c):excluded+=1;continue
      add_page(link,c,1)
   checks=reg.get('pageChecks',{});checks=checks if isinstance(checks,dict) else {};checks={u:v for u,v in checks.items() if u in pages and isinstance(v,str)}
-  batch=fair_batch(pages,checks,59);success=0;changed=0;found=0;shared=0;matched=0;per_country={};confirmed=set();checked_ids=set()
+  batch=fair_batch(pages,checks,59);success=0;found=0;shared=0;matched=0;per_country={};confirmed=set();checked_ids=set()
   for u in batch:
    c=pages[u]['c'];per_country[c]=per_country.get(c,0)+1;checks[u]=stamp
    soup=fetch(u,allowed)
@@ -515,6 +557,11 @@ def main():
    # have a unique match in their introductory content, not the whole site.
    pool=own if own else [e for e in events if e['c']==c]
    hits=[e for e in pool if page_has_identity(e,body,bool(own))]
+   # Some organizer announcements put the start date in the page title.
+   if not hits and len(own)==1 and correction(own[0]) and soup.title:
+    title=soup.title.get_text(' ',strip=True)
+    if town_matches(own[0],title) and has_date(dt.date.fromisoformat(own[0]['date']),title) and distance_matches(own[0],body.get_text(' ',strip=True)):
+     hits=own
    if len(hits)!=1:
     candidates=announced(soup,u,c)
     for candidate in candidates:
@@ -537,7 +584,11 @@ def main():
    else:
     status,r=verified_reg(body,u,e)
     follow=follow_confirmed_registration(e,body,u,allowed)
-    if follow:status,r,reg_source=follow
+    if follow:
+     status,r,reg_source=follow
+     if status=='unavailable':
+      review.append({'page':reg_source,'reason':'registration form unavailable; previous verification retained'})
+      continue
     if c=='SI' and status in ('missing','ambiguous'):
      # Match an existing official form URL if it is the unique labelled registration link.
      exact=[]
@@ -554,7 +605,7 @@ def main():
       if e.get(f):new[f]=e[f]
     if c=='SI':new.update(slovenia_fields(soup,u,e))
     if r:confirmed.add(eid)
-   entries[eid]=new;changed+=int(new.get('changedAt')==stamp and old.get('changedAt')!=stamp)
+   entries[eid]=new
   # Separate Austria shared-form adapter: only exact per-option matches.
   per_country['AT']=per_country.get('AT',0)+1
   form=fetch(AT_FORM,allowed)
@@ -566,7 +617,7 @@ def main():
     eid=e['id'];old=entries.get(eid,{});detail=old.get('page') or e.get('page')
     if not detail or not event_url(detail,'AT'):detail=AT_FORM
     new=save_entry(old,detail,stamp,status,AT_FORM if status=='link' else None,'shared');new['source']=AT_FORM;new['pageVerified']=detail!=AT_FORM
-    entries[eid]=new;shared+=int(status=='link');changed+=int(new.get('changedAt')==stamp and old.get('changedAt')!=stamp)
+    entries[eid]=new;shared+=int(status=='link')
   else:review.append({'page':AT_FORM,'reason':'shared form unavailable; previous data retained'})
   if root_checks.get(serbia.HOME)=='ok':
    per_country['RS']=1
@@ -584,8 +635,11 @@ def main():
     review.extend(skipped_rs)
     for eid,entry in updates.items():
      if entry['regState']=='open':confirmed.add(eid);matched+=1
-     changed+=int(entry.get('changedAt')==stamp)
     entries.update(updates);success+=1;root_checks[serbia.HOME]='Najave checked'
+  for eid,entry in entries.items():
+   if entry.get('checkedAt')==stamp:
+    update_registration_news(previous_entries.get(eid,{}),entry,stamp)
+  changed=sum(1 for entry in entries.values() if entry.get('newsAt')==stamp and entry.get('newsFields'))
   found=len(confirmed)
   reg['events']=list(ann.values());reg.update(cursor=0,pageChecks=checks,byCountry=per_country,archiveSkipped=skipped,excludedPages=excluded,eligiblePages=len(pages),sourceChecks=root_checks,attemptedAt=stamp,status='success' if success else 'failed',review=review,scanned=success,changed=changed,found=found,shared=shared,matched=matched,attempted=len(batch)+1+int('RS' in per_country),monitorVersion='4.3');print('Organiser pages',success,'/',reg['attempted'],'direct links',found,'shared form events',shared,'matched pages',matched,'changes',changed,'review',len(review));print('Eligible pages',len(pages),'archive links skipped',skipped,'non-event links skipped',excluded,'by country',json.dumps(per_country,sort_keys=True));print('Source checks',json.dumps(root_checks,ensure_ascii=False))
   if success:reg['checkedAt']=stamp

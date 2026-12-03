@@ -4,7 +4,15 @@ Regionalni i međunarodni kalendar breveta, osobno planiranje, evidencija rezult
 
 **[Otvori aplikaciju / Open the app](https://brm-kalendar.github.io/brm-kalendar-2027/)**
 
-Aktualna verzija aplikacije: **v4.8l**. Robot za prijave: **v4.3**.
+Aktualna verzija aplikacije: **v4.8n**. Robot za prijave: **v4.3**.
+
+### v4.8n – Ares Buršić u 2009. godini
+
+Godišnji pregled RC-a priznaje Aresu Buršiću četiri breveta u Sloveniji, ukupno 1.100 km. Završna lista prvog hrvatskog breveta u Svetoj Nedelji ne sadrži njegovo ime.
+
+### v4.8m – Prijave za Orašje i promjene u Novostima
+
+Za Orašje 5. prosinca 2026. provjereni su obrazac i rok prijave. Novosti navode promijenjeni podatak. Posjet stranici organizatora bez nove informacije ne označava hrvatski brevet izmijenjenim. Dnevna provjera ACP-a izvršava se i kad GitHub kasnije pokrene planirani zadatak.
 
 ### v4.8l – Potvrđene kategorije za devet vozača
 
