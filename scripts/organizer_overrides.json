@@ -47,6 +47,35 @@
         "regSource": "https://www.randonneurs-srpska-bih.com/prijava-5-decembar-2026-ora%C5%A1je",
         "regVerificationSource": "Organizer registration page and matching Google form with an active Submit button verified on 2026-12-03"
       }
+    },
+    {
+      "id": "HR|2026-12-19|200|Rajsavac|Petar Gerstman",
+      "match": {
+        "c": "HR",
+        "date": "2026-12-19",
+        "k": 200,
+        "towns": [
+          "Rajsavac"
+        ],
+        "p": "Petar Gerstman",
+        "type": "brm"
+      },
+      "confirmedAt": "2026-12-03T16:26:19Z",
+      "source": "https://randonneurscroatie.hr/brm/brm-200-km-pozega-najduza-noc-2026/",
+      "fields": {
+        "page": "https://randonneurscroatie.hr/brm/brm-200-km-pozega-najduza-noc-2026/"
+      },
+      "registration": {
+        "reg": "https://forms.gle/GGCc4tRrJ8VnX7at8",
+        "regKind": "direct",
+        "regState": "open",
+        "regVerified": true,
+        "regVerifiedAt": "2026-12-03T16:26:19Z",
+        "regSource": "https://randonneurscroatie.hr/brm/brm-200-km-pozega-najduza-noc-2026/",
+        "regClose": "2026-12-17",
+        "regCloseTime": "23:59",
+        "regCloseTimezone": "Europe/Zagreb"
+      }
     }
   ],
   "serbiaAnnouncements": {

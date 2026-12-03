@@ -4,7 +4,11 @@ Regionalni i međunarodni kalendar breveta, osobno planiranje, evidencija rezult
 
 **[Otvori aplikaciju / Open the app](https://brm-kalendar.github.io/brm-kalendar-2027/)**
 
-Aktualna verzija aplikacije: **v4.8n**. Robot za prijave: **v4.3**.
+Aktualna verzija aplikacije: **v4.8o**. Robot za prijave: **v4.3**.
+
+### v4.8o – Rajsavac i oznake u Novostima
+
+Za BRM 200 km Rajsavac 19. prosinca 2026. RC prima prijave do 17. prosinca u 23:59. Robot prepoznaje rok u rečenici uz prijavni obrazac. Novosti prikazuju status prijava i navode konkretne promjene datuma, vremena starta, rute ili roka.
 
 ### v4.8n – Ares Buršić u 2009. godini
 

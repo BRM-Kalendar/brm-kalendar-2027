@@ -4,6 +4,7 @@ match on a trusted organizer page can attach a registration link automatically.
 """
 import argparse,csv,datetime as dt,hashlib,io,json,re,unicodedata,time,urllib.robotparser
 from pathlib import Path
+from zoneinfo import ZoneInfo
 from urllib.parse import urlparse,urljoin,urldefrag,parse_qs,unquote
 import requests,pycountry
 import serbia
@@ -327,6 +328,27 @@ def verified_reg(body,page,e):
  r=next(iter(candidates))
  return ('open' if host(r) in {'forms.gle','docs.google.com','form.jotform.com','forms.office.com'} and re.search(r'\b(?:prijave su otvorene|prijave otvorene|prijave so odprte|prijave odprte|registration (?:is )?open|entries (?:are )?open)\b',n) else 'link'),r
 
+def croatian_registration_window(body,page,form,event_date,checked_at):
+ # Dates in the route description and start-control hours are unrelated to entry.
+ if host(page)!='randonneurscroatie.hr' or not form:return {}
+ for link in body.select('a[href]'):
+  if urldefrag(urljoin(page,link['href']))[0]!=form:continue
+  block=link.find_parent(['p','li','td'])
+  if not block:continue
+  text=block.get_text(' ',strip=True)
+  match=re.search(r'\b(?:prijaviti se možete|možete se prijaviti|prijave su (?:otvorene|moguće)|otvorene su prijave)\s+do\s+(?:(?:ponedjeljka|utorka|srijede|četvrtka|petka|subote|nedjelje)\s*,?\s*)?(\d{1,2})\.\s*(\d{1,2})\.\s*(20\d\d)\.?(?:\s+(?:do\s+|u\s+)?(\d{1,2}):(\d{2}))?',text,re.I)
+  if not match or re.search(r'\b(?:ne možete|nije moguće|nisu otvorene|moći ćete|otvaraju se|odgođene)\b',text,re.I):continue
+  day,month,year,hour,minute=match.groups()
+  try:
+   deadline=dt.datetime(int(year),int(month),int(day),int(hour or 23),int(minute or 59),tzinfo=ZoneInfo('Europe/Zagreb'))
+  except ValueError:continue
+  if deadline.date()>dt.date.fromisoformat(event_date):continue
+  active=dt.datetime.fromisoformat(checked_at.replace('Z','+00:00')) < deadline+dt.timedelta(minutes=1)
+  fields={'regClose':deadline.date().isoformat(),'regCloseTimezone':'Europe/Zagreb','regState':'open' if active else 'closed'}
+  if hour is not None:fields['regCloseTime']=deadline.strftime('%H:%M')
+  return fields
+ return {}
+
 def form_identity(u):
  p=urlparse(u); m=re.fullmatch(r'/forms/d/(?:e/)?([^/]+)/(?:viewform|formResponse)/?',p.path)
  if host(u)=='docs.google.com' and m:return ('google',m[1])
@@ -405,6 +427,8 @@ def update_registration_news(previous, entry, stamp):
  fields=[k for k in ('time','startLocation','actual','elev','route','fee','regOpen','regOpenTime','regClose','regCloseTime','endDate','cancelled')
          if entry.get(k) not in (None,'') and entry[k]!=previous.get(k)]
  state=entry.get('regState')
+ if state=='open' and not previous.get('regClose'):
+  fields=[k for k in fields if k not in ('regClose','regCloseTime')]
  if state in ('link','open') and entry.get('reg') and entry['reg']!=previous.get('reg'):
   fields.append('reg')
  if state in ('open','closed') and state!=previous.get('regState'):
@@ -598,7 +622,14 @@ def main():
      if exact and status=='missing':status,r='link',exact[0]
     # B-HARD portal covers different event categories; a shared portal
     # does not qualify as a specific direct form.
+    window=croatian_registration_window(body,u,r,e['date'],stamp) if c=='HR' and r else {}
+    if window:
+     status=window['regState']
+     if status=='closed':r=None
     new=save_entry(old,u,stamp,status,r)
+    if window:
+     new.update(window)
+     if 'regCloseTime' not in window:new.pop('regCloseTime',None)
     if follow:
      new.update(regSource=reg_source,registrationInfo=reg_source)
      for f in ('regClose','regCloseTime','regCloseTimezone'):

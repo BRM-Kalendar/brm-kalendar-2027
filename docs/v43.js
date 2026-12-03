@@ -38,26 +38,35 @@ function registrationNews43(entry) {
 function changedLabel43(e,change) {
  const parts=[], fields=change.fields||[], status=registrationState(e);
  for (const field of fields) {
-  if (field==='cancelled') { parts.push(t('otkazivanje','cancellation')); continue; }
+  let label='';
   if (field==='regState') {
-   if (status==='closed') parts.push(t('Prijave zatvorene','Entries closed'));
-   continue;
+   if (status==='closed') label=t('Prijave zatvorene','Entries closed');
+  } else if (field==='reg') {
+   if (status==='link'||status==='shared') label=t('Objavljena poveznica za prijavu','Registration link published');
+  } else if (field==='date' && e.date) {
+   label=t('Novi datum','New date')+' · '+fullDate(e.date);
+  } else if (field==='time' && e.time) {
+   label=t('Novo vrijeme starta','New start time')+' · '+e.time;
+  } else if ((field==='regClose'||field==='regCloseTime') && e.regClose) {
+   label=t('Novi rok prijave','New entry deadline')+' · '+deadlineLabel(e);
+  } else if (field==='route') {
+   label=t('Promjena rute','Route changed');
+  } else if (field==='cancelled') {
+   label=isCancelled43(e)?t('Otkazano','Cancelled'):t('Otkazivanje povučeno','Cancellation withdrawn');
+  } else if (changeLabels43[field]) {
+   label=t('Promjena','Change')+' · '+t(...changeLabels43[field]);
   }
-  if (field==='reg' && status==='open') continue;
-  if (changeLabels43[field]) parts.push(t(...changeLabels43[field]));
+  if (label && !parts.includes(label)) parts.push(label);
  }
- if (!parts.length) return fields.some(f=>f==='reg'||f==='regState')?'':t('Izmijenjeno','Changed');
- const unique=[...new Set(parts)];
- if (fields.every(f=>f==='reg'||f==='regState')) return status==='closed'?t('Prijave zatvorene','Entries closed'):t('Objavljena poveznica za prijavu','Registration link published');
- return t('Izmijenjeno','Changed')+' · '+unique.join(', ');
+ return parts.join(' / ');
 }
-function newsItems(){let out=[];for(const e of official){if(e.date<today)continue;let signals=[];const change=BRMChanges.change(e), kind=BRMChanges.kind(e);if(kind&&change&&stamp43(change.at)>Date.now()-14*86400000){const label=kind==='changed'?changedLabel43(e,change):kind==='new'?t('Novi brevet','New brevet'):t('Otkazano','Cancelled');if(label)signals.push({key:JSON.stringify([e.id,'change',kind,change.at]),label})}else if(isCancelled43(e))signals.push({key:JSON.stringify([e.id,'cancelled']),label:t('Otkazano','Cancelled')});const st=registrationState(e);if(st==='open')signals.push({key:JSON.stringify([e.id,'open',e.regChangedAt||e.regOpen||e.reg]),label:t('Prijave otvorene','Entries open')});if(e.regClose&&!registrationDeadlinePassed(e)&&!['closed','full'].includes(st)&&e.regClose>=today&&e.regClose<=iso(new Date(new Date(today+'T12:00:00').getTime()+7*86400000)))signals.push({key:JSON.stringify([e.id,'deadline',e.regClose,e.regCloseTime]),label:t('Rok prijave se približava','Entry deadline approaching')});if(signals.length)out.push({e,signals})}return out.sort((a,b)=>a.e.date.localeCompare(b.e.date)||a.e.k-b.e.k)}
+function newsItems(){const currentDate=iso(new Date());let out=[];for(const e of official){if(e.date<currentDate)continue;let signals=[];const change=BRMChanges.change(e), kind=BRMChanges.kind(e);if(kind&&change&&stamp43(change.at)>Date.now()-14*86400000){const label=kind==='changed'?changedLabel43(e,change):kind==='new'?t('Novi brevet','New brevet'):t('Otkazano','Cancelled');if(label)signals.push({key:JSON.stringify([e.id,'change',kind,change.at]),label})}else if(isCancelled43(e))signals.push({key:JSON.stringify([e.id,'cancelled']),label:t('Otkazano','Cancelled')});const st=registrationState(e);if(st==='open')signals.push({key:JSON.stringify([e.id,'open',e.regChangedAt||e.regOpen||e.reg]),label:t('Prijave otvorene','Entries open')});if(e.regClose&&!registrationDeadlinePassed(e)&&!['closed','full'].includes(st)&&e.regClose>=currentDate&&e.regClose<=iso(new Date(new Date(currentDate+'T12:00:00').getTime()+7*86400000)))signals.push({key:JSON.stringify([e.id,'deadline',e.regClose,e.regCloseTime]),label:t('Rok prijave se približava','Entry deadline approaching')});if(signals.length)out.push({e,signals})}return out.sort((a,b)=>a.e.date.localeCompare(b.e.date)||a.e.k-b.e.k)}
 function seenNews(){const s=state.newsSeen;return s&&typeof s==='object'&&!Array.isArray(s)?s:{}}
 function unreadCount(items=newsItems()){const s=seenNews();return items.reduce((n,i)=>n+Number(i.signals.some(x=>!s[x.key])),0)}
 function newsNavLabel(){let n=unreadCount();return t('Novosti','News')+(n?' ('+n+')':'')}
 function markNewsRead(){let s=seenNews(),now=Date.now();s=Object.fromEntries(Object.entries(s).filter(([,v])=>typeof v==='number'&&v>now-400*86400000));for(const i of newsItems())for(const x of i.signals)s[x.key]=now;state.newsSeen=s;save();render()}
 function newsLine(i){const unread=i.signals.some(x=>!seenNews()[x.key]);return `<div class="news-line"><b>${esc(fullDate(i.e.date))} · ${esc(dm(i.e))} · ${esc(i.e.t)}</b> ${unread?`<span class="pill">${t('Nepročitano','Unread')}</span>`:''}<p>${esc(i.signals.map(x=>x.label).join(' · '))}${i.e.regClose?' · '+esc(t('Rok: ','Deadline: ')+deadlineLabel(i.e)):''}</p></div>`}
-function renderNews(){const items=newsItems(),n=unreadCount(items);$('other').innerHTML=`<h2>${t('Novosti','News')}</h2><p class="muted">${t('Promjene u posljednjih 14 dana, potvrđene otvorene prijave i rokovi u sljedećih sedam dana.','Changes in the past 14 days, verified open entries and deadlines in the next seven days.')}</p><div class="row">${btn('newsRead',t('Označi sve pročitanim','Mark all as read'))}<span class="muted">${n} ${t('nepročitanih breveta','unread brevets')}</span></div>${items.length?items.map(i=>`<section>${newsLine(i)}${card(i.e)}</section>`).join(''):`<div class="empty">${t('Nema aktualnih novosti.','No current news.')}</div>`}`}
+function renderNews(){const items=newsItems(),n=unreadCount(items);$('other').innerHTML=`<h2>${t('Novosti','News')}</h2><p class="muted">${t('Promjene u posljednjih 14 dana, potvrđene otvorene prijave i rokovi u sljedećih sedam dana.','Changes in the past 14 days, verified open entries and deadlines in the next seven days.')}</p><div class="row">${btn('newsRead',t('Označi sve pročitanim','Mark all as read'))}<span class="muted">${n} ${t('nepročitanih breveta','unread brevets')}</span></div>${items.length?items.map(i=>`<section>${newsLine(i)}${card(i.e, false)}</section>`).join(''):`<div class="empty">${t('Nema aktualnih novosti.','No current news.')}</div>`}`}
 function planNews(p){const ids=new Set(p.map(e=>e.id)),items=newsItems().filter(i=>ids.has(i.e.id));return items.length?`<div class="panel plan-news"><h3>${t('Obavijesti za moj plan','My plan alerts')}</h3>${items.map(newsLine).join('')}</div>`:''}
 function eventShareURL(e){const u=new URL(location.href);u.hash='';u.search='';u.searchParams.set('event',e.id);return u.href}
 async function shareBrevet(e){if(isOwn(e)||!official.some(x=>x.id===e.id))return;const url=eventShareURL(e), title=titleEvent(e),text=fullDate(e.date)+' · '+country(e.c);try{if(navigator.share){await navigator.share({title,text,url});return}}catch(err){if(err.name==='AbortError')return}try{await navigator.clipboard.writeText(url);alert(t('Poveznica je kopirana.','Link copied.'));return}catch{}prompt(t('Kopiraj poveznicu na brevet:','Copy the brevet link:'),url)}
