@@ -4,7 +4,13 @@ Regionalni i međunarodni kalendar breveta, osobno planiranje, evidencija rezult
 
 **[Otvori aplikaciju / Open the app](https://brm-kalendar.github.io/brm-kalendar-2027/)**
 
-Aktualna verzija aplikacije: **v4.8a**. Robot za prijave: **v4.3**.
+Aktualna verzija aplikacije: **v4.8b**. Robot za prijave: **v4.3**.
+
+### v4.8b – Pojedinačni rezultati iz arhive
+
+Za 11 vozača iz kumulativnog poretka RC-a pronađeno je 30 dodatnih završetaka, a četiri postojeće homologacije Petra Gerstmana spojene su s njegovim profilom. Ručna dopuna za sve vozače smanjena je sa 170 na 136. Domaći nastupi na Croatian Super Randonnée vode se kao permanenti. U poretku se može otvoriti broj homologacije za svaki od tih nastupa.
+
+Poimenični godišnji izvještaj RC-a potvrdio je 16 završitelja na BRM-u Stara Vaga u Čakovcu 13. listopada 2012. Za četiri završitelja na Four Corners of Croatia upisan je ispravan datum 21. lipnja 2023. prema registru LRM-a.
 
 ### v4.8a – Potvrđene kategorije u arhivskom poretku
 

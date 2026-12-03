@@ -134,6 +134,11 @@ function riderReport(rider,year) {
   if (rider.awayPermanentCount) {
     metrics.splice(2,0,[t('Od toga permanenti u inozemstvu','Of which permanents abroad'),fmt(rider.awayPermanentKm),fmt(rider.awayPermanentCount)]);
   }
+  const homePermanents = rider.rides.filter(ride=>ride.country==='HR' && ride.kind==='perm');
+  if (homePermanents.length) {
+    metrics.splice(1,0,[t('Od toga permanenti u Hrvatskoj','Of which domestic permanents'),
+      fmt(homePermanents.reduce((sum,ride)=>sum+ride.km,0)),fmt(homePermanents.length)]);
+  }
   const fleche = rider.rides.filter(ride=>ride.country==='HR' && ride.kind==='fleche');
   if (fleche.length) {
     metrics.splice(1,0,[t('Od toga Flèche u Hrvatskoj','Of which domestic Flèche'),fmt(fleche.reduce((sum,ride)=>sum+ride.km,0)),fmt(fleche.length)]);
@@ -148,7 +153,7 @@ function riderReport(rider,year) {
   const details=entries.map(r=>[
     esc(r.date?fullDate(r.date)+(r.endDate?' – '+fullDate(r.endDate):''):String(r.year)),esc(r.country==='HR'?t('Hrvatska','Croatia'):rcCountry(r.country)),
     esc(rcRideTitle(r))+(r.team?' · '+esc(r.team):''),esc(r.kind==='perm'?'Permanent':r.kind==='fleche'?'Flèche':r.kind.toUpperCase()),fmt(r.km),hrHomLink(r)+(r.acpHom && r.acpSource?' · '+link(r.acpSource,'ACP '+r.acpHom):''),
-    r.country==='HR'?link(r.url,t('RC rezultati','RC results')):rcAbroadSources(r)
+    r.country==='HR'?link(r.homSource || r.url,t('Rezultat','Result')):rcAbroadSources(r)
   ]);
   return '<section class="panel rider-summary"><h3 tabindex="-1" id="rider-summary-title">'+esc(rider.name)+' · '+esc(year || t('Sve godine','All years'))+'</h3>'+
     hrCategoryEvidence(rider)+(rider.rcBase?'<p>'+rcTotalsSource()+' · '+t('Ukupno do kraja 2025.','Total through 2025')+' · '+fmt(rider.rcBase)+'</p>':'')+hrTable([t('Vrsta vožnje','Ride type'),'km',t('Broj vožnji','Rides')],metrics)+(year?'':riderYearTable(entries))+'<h4>'+t('Pojedinačno evidentirane vožnje','Individually recorded rides')+'</h4>'+
@@ -198,8 +203,8 @@ function riderPage() {
   const totals=[...riderView.season.values()];
   riderView.visible=totals.filter(hrInCategory);
   $('other').innerHTML='<h2>'+t('Pregled po vozaču','Rider overview')+'</h2><p class="hr-scope-note">'+
-    t('Testna faza. Hrvatska obuhvaća završetke na hrvatskim brevetima svih evidentiranih vozača, uključujući Flèche. U poredak vozača ulaze i evidentirani inozemni završeci BRM-a, LRM-a, PBP-a i permanenata iz rezultata organizatora ili godišnjih evidencija. Kilometraži se mogu pribrojiti i ostale evidentirane ultra vožnje. Broj breveta računa se zasebno.',
-      'Test phase. Croatia covers all recorded finishers of Croatian brevets, including Flèche. The rider standings also include BRM, LRM, PBP and permanent finishes abroad documented in organisers’ results or annual records. Mileage can also include other recorded ultra rides. Brevet counts are calculated separately.')+
+    t('Testna faza. Hrvatska obuhvaća završetke na hrvatskim brevetima svih evidentiranih vozača, uključujući Flèche i evidentirane domaće permanente. U poredak vozača ulaze i evidentirani inozemni završeci BRM-a, LRM-a, PBP-a i permanenata iz rezultata organizatora ili godišnjih evidencija. Kilometraži se mogu pribrojiti i ostale evidentirane ultra vožnje. Broj breveta računa se zasebno.',
+      'Test phase. Croatia covers all recorded finishers of Croatian brevets, including Flèche and recorded domestic permanents. The rider standings also include BRM, LRM, PBP and permanent finishes abroad documented in organisers’ results or annual records. Mileage can also include other recorded ultra rides. Brevet counts are calculated separately.')+
     '</p>'+hrCategoryFilter()+'<div class="hr-rank-filters rider-filters"><label>'+t('Godina','Year')+'<select id="rider-year"><option value="">'+t('Sve godine','All years')+'</option>'+options.map(y=>'<option'+(y===riderView.year?' selected':'')+'>'+esc(y)+'</option>').join('')+
     '</select></label><label>'+t('Pronađi vozača','Find a rider')+'<input id="rider-search" type="search" value="'+esc(riderView.search)+'"></label><label>'+t('Vozač','Rider')+
     '<select id="rider-choice">'+riderOptions()+'</select></label></div><div id="rider-summary">'+riderSummary()+'</div>'+

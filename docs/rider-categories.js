@@ -1936,7 +1936,6 @@ const hrCategorySources = [
       "Pavle Vlainić",
       "Paško Komadina",
       "Paško Tomić",
-      "Petar Gertsman",
       "Petar Glebov",
       "Petar Krpan",
       "Petar Pavlic",

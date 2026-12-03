@@ -10,6 +10,8 @@ function hrResetBoards() {
   }
 }
 const hrNameSpellings = new Map([
+  // RC lists Gerstman at registration and Gertsman for finish 340287 in the same event.
+  ['petar gertsman','Petar Gerstman'],
   // Identitet potvrdio urednik: Zaprešić, 12. 4. 2025.
   ['tereze vuković','Tereza Vuković'],
   // Sveta Nedelja, homologacija 1012058; RC 2025, str. 22.

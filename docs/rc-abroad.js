@@ -57,3 +57,19 @@ RC_ABROAD.push(
   {"year":2018,"date":"2018-08-11","country":"SI","kind":"lrm","title":"6 Prestolnic - 6 Kultur","name":"Matija Kovačević","km":1200,"time":"91:47","hom":"12244","riderCountry":"HR","resultSource":"https://www.randonneur.me/index.html#eyJzIjp7ImNlcnQiOiIxMjI0NCIsInllYXIiOiIyMDE4IiwiY2lkIjoic2kifX0=","clubUnverified":true},
   {"year":2019,"date":"2019-06-23","country":"BA","kind":"lrm","title":"Laktaši 2000","name":"Goran Zec","km":2000,"time":"199:56","hom":"13501","riderCountry":"HR","resultSource":"https://www.randonneur.me/index.html#eyJzIjp7ImNlcnQiOiIxMzUwMSIsInllYXIiOiIyMDE5IiwiY2lkIjoiYmEifX0=","clubUnverified":true}
 );
+
+/* Individual finishes from the club annuals and organisers’ registers. */
+RC_ABROAD.push(
+  {"year":2018,"country":"AT","kind":"perm","title":"Aufi muss i","km":600,"name":"Siniša Babić","date":"2018-08-13","hom":"AT-AU-R-24","resultSource":"https://docs.google.com/spreadsheets/d/1QwIxPjkNXgjjVxnNPStIKdIdMy7_foQkNYZd2dKD1wY/edit#range=A25:H25","source":"https://randonneurs-austria.at/superrandonee-aufi-muss-i","riderCountry":"HR","clubUnverified":true},
+  {"year":2011,"country":"SI","kind":"brm","title":"BRM 200 km Koper","km":200,"name":"Ares Buršić","source":"https://randonneurscroatie.hr/sretan-bozic-i-nova-2012-godina/","riderCountry":"HR"},
+  {"year":2011,"country":"SI","kind":"brm","title":"BRM 600 km Koper","km":600,"name":"Ares Buršić","source":"https://randonneurscroatie.hr/sretan-bozic-i-nova-2012-godina/","riderCountry":"HR"},
+  {"year":2012,"country":"SI","kind":"brm","title":"BRM 600 km Koper","km":600,"name":"Ares Buršić","source":"https://randonneurscroatie.hr/sretan-bozic-i-nova-2013-godina/","riderCountry":"HR"},
+  {"year":2012,"country":"SI","kind":"brm","title":"BRM 1000 km Ajdovščina","km":1000,"name":"Ares Buršić","source":"https://randonneurscroatie.hr/sretan-bozic-i-nova-2013-godina/","riderCountry":"HR"},
+  {"year":2012,"country":"SI","kind":"brm","title":"Goričko","km":200,"name":"Roberto Setnik","source":"https://randonneurscroatie.hr/sretan-bozic-i-nova-2013-godina/","riderCountry":"HR","date":"2012-09-08","startSource":"https://andrejzaman-many.blogspot.com/2012/08/"},
+  {"year":2012,"country":"HU","kind":"brm","title":"Au bord de l’eau","km":200,"name":"Roberto Setnik","source":"https://randonneurscroatie.hr/sretan-bozic-i-nova-2013-godina/","riderCountry":"HR"},
+  {"year":2012,"country":"SI","kind":"brm","title":"BRM 400 km Ljubljana","km":400,"name":"Roberto Setnik","source":"https://randonneurscroatie.hr/sretan-bozic-i-nova-2013-godina/","riderCountry":"HR"},
+  {"year":2019,"country":"IT","kind":"brm","title":"Quartu Sant’Elena","km":600,"name":"Roberto Setnik","date":"2019-04-24","hom":"115449","resultSource":"https://www.audaxitalia.it/media/docUMENTI_2019/omologati-strada/0056_QUARTU-S_ELENA_ST-ACP_240419.pdf#page=3"},
+  {"year":2019,"country":"IT","kind":"brm","title":"Palermo","km":600,"name":"Roberto Setnik","date":"2019-04-27","hom":"115642","time":"37:00","resultSource":"https://www.audaxitalia.it/media/docUMENTI_2019/omologati-strada/0057_PALERMO_ST_ACP_270419.pdf#page=3"},
+  {"year":2018,"country":"RS","kind":"brm","title":"BRM 300 km","km":300,"name":"Ksenija Oletić","date":"2018-10-28","hom":"224339","time":"15:45","riderCountry":"HR","resultSource":"https://func-randonneurs-serbia-prod.azurewebsites.net/api/v1/results?season=2018"},
+  {"year":2018,"country":"RS","kind":"brm","title":"BRM 300 km","km":300,"name":"Goran Zec","date":"2018-10-28","hom":"224343","time":"15:45","riderCountry":"HR","resultSource":"https://func-randonneurs-serbia-prod.azurewebsites.net/api/v1/results?season=2018"}
+);

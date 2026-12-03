@@ -253,8 +253,8 @@ function hrPage() {
   const views='<div class="hr-views" role="group" aria-label="'+t('Prikaz hrvatskih rezultata','Croatian results view')+'">'+
     viewButtons.map(([key,label])=>'<button type="button" data-hr-view="'+key+'" aria-pressed="'+(hrStats.view===key)+'">'+label+'</button>').join('')+'</div>';
   const scopeNote='<aside class="hr-scope-note"><strong>'+t('Napomena','Note')+'</strong> '+
-    t('Pregled je u testnoj fazi. U ukupnu kilometražu i broj završenih breveta ubrajaju se samo hrvatski breveti iz evidencije Randonneurs Croatie.',
-      'This view is in testing. Total kilometres and finish counts include only Croatian brevets recorded by Randonneurs Croatie.')+'</aside>';
+    t('Pregled je u testnoj fazi. Zbroj uključuje evidentirane završetke u Hrvatskoj, među njima Flèche i homologirane permanente.',
+      'This view is in testing. Totals include recorded finishes in Croatia, including Flèche and homologated permanents.')+'</aside>';
   const flecheStatus=!hrStats.year || hrStats.year==='2026'
     ? '<p class="muted">'+t('Flèche Croatie 2026. nije održan.','Flèche Croatie was not held in 2026.')+'</p>' : '';
   const heading='<h2>'+t('Hrvatski breveti','Croatian brevets')+'</h2>'+views+scopeNote+flecheStatus;
@@ -265,7 +265,7 @@ function hrPage() {
   other.innerHTML=heading+auditPanel()+hrHistory()+hrYearbooks()+
     '<div class="panel"><h3>'+t('Objavljeni rezultati po vozačima','Published rider results')+'</h3>'+
     '<p class="muted">'+esc(source)+(stamp?' '+t('Zadnja provjera objava','Publication list checked')+' · '+esc(stamp)+' (Zagreb).':'')+
-    ' '+t('Zbroj obuhvaća dosad učitane rezultate. U starijoj arhivi crtica označava završetak s objavljenim vremenom bez broja homologacije.','Totals cover the results loaded so far. A dash in the older archive means a published finish time without a homologation number.')+'</p>'+
+    ' '+t('Zbroj obuhvaća dosad učitane rezultate. U starijoj arhivi crtica u stupcu homologacije znači da izvor potvrđuje završetak, ali ne navodi broj.','Totals cover the results loaded so far. A dash in the homologation column means the source confirms the finish without giving a number.')+'</p>'+
     '<div class="hr-filters">'+yearSelect+
     '<label>'+t('Brevet, vozač ili homologacija','Brevet, rider or homologation')+'<input type="search" id="hr-query" value="'+esc(hrStats.query)+'"></label>'+
     '<button type="button" id="hr-refresh" '+(hrStats.loading?'disabled':'')+'>'+t(hrStats.loading?'Učitavanje…':'Osvježi rezultate',hrStats.loading?'Loading…':'Refresh results')+'</button></div>'+
