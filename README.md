@@ -4,7 +4,11 @@ Regionalni i međunarodni kalendar breveta, osobno planiranje, evidencija rezult
 
 **[Otvori aplikaciju / Open the app](https://brm-kalendar.github.io/brm-kalendar-2027/)**
 
-Aktualna verzija aplikacije: **v4.8j**. Robot za prijave: **v4.3**.
+Aktualna verzija aplikacije: **v4.8k**. Robot za prijave: **v4.3**.
+
+### v4.8k – Pojedinačni rezultati Kosa, Babića i Zeca
+
+Pet inozemnih breveta dobilo je poimeničnu potvrdu. Goran Zec završio je 2014. godine 600 km u Banjoj Luci i 200 km u Inđiji, a Siniša Babić u Mađarskoj 600 km 2014. i 1.000 km 2016. Darko Kos završio je u BiH dvije odvojene vožnje od 300 km u lipnju i srpnju 2023. Za njih trojicu time su riješene sve dopune RC-a. U poretku ostaju po jedna za Aresa Buršića i Andreu Heged. [Završne liste, pojedinačne homologacije i usporedba s godišnjacima](docs/rezultati/RC_Kos_Babic_Zec_2014-2023.pdf).
 
 ### v4.8j – Završne liste iz BiH i Srbije, 2015.–2020.
 
