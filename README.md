@@ -4,7 +4,11 @@ Regionalni i međunarodni kalendar breveta, osobno planiranje, evidencija rezult
 
 **[Otvori aplikaciju / Open the app](https://brm-kalendar.github.io/brm-kalendar-2027/)**
 
-Aktualna verzija aplikacije: **v4.8p**. Robot za prijave: **v4.3**.
+Aktualna verzija aplikacije: **v4.8q**. Robot za prijave: **v4.3**.
+
+### v4.8q – Prikaz dopuna u poretku po broju breveta
+
+U poretku za sve godine stupac „Dopuna RC-a” i njegovo objašnjenje prikazuju se kad barem jedna osoba u prikazanim retcima ima dopunu. Prikaz se prilagođava odabranoj kategoriji i proširenju popisa.
 
 ### v4.8p – Laktaši 2020. i Štrigova 2017.
 
