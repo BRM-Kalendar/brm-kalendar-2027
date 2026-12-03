@@ -1,0 +1,74 @@
+name: Provjera homologacija
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/hr-results.yml'
+      - 'scripts/result_*.py'
+      - 'scripts/audit_snapshot.mjs'
+      - 'data/result-sources.json'
+  workflow_dispatch:
+  schedule:
+    - cron: '41 5 * * *'
+permissions:
+  contents: write
+concurrency:
+  group: croatian-brevet-homologations
+  cancel-in-progress: false
+jobs:
+  results:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install reader
+        run: |
+          pip install playwright==1.55.0 cryptography
+          python -m playwright install --with-deps chromium
+      - name: Load calendar and published results
+        run: |
+          set -euo pipefail
+          git fetch origin refs/heads/calendar-data
+          git worktree add --detach /tmp/calendar-feed FETCH_HEAD
+          branch=$(git ls-remote --heads origin refs/heads/hr-results)
+          if [[ -n "$branch" ]]; then
+            git fetch origin refs/heads/hr-results
+            git worktree add --detach /tmp/results-feed FETCH_HEAD
+          else
+            git worktree add --detach /tmp/results-feed HEAD
+            git -C /tmp/results-feed switch --orphan hr-results
+          fi
+          git -C /tmp/results-feed config user.name 'BRM results updater'
+          git -C /tmp/results-feed config user.email 'github-actions[bot]@users.noreply.github.com'
+      - name: Check due brevets and prepare private mail
+        env:
+          BRM_MAIL_USER: ${{ secrets.BRM_MAIL_USER }}
+          BRM_MAIL_PASSWORD: ${{ secrets.BRM_MAIL_PASSWORD }}
+          BRM_REPORT_KEY: ${{ secrets.BRM_REPORT_KEY }}
+        run: python scripts/result_audit.py --feed /tmp/results-feed --calendar /tmp/calendar-feed
+      - name: Save progress before sending
+        working-directory: /tmp/results-feed
+        run: |
+          git add hr-results.json result-audit.json
+          if ! git diff --cached --quiet; then
+            git commit -m 'Provjera dospjelih breveta'
+            git push origin HEAD:refs/heads/hr-results
+          fi
+      - name: Deliver pending reports
+        env:
+          BRM_MAIL_USER: ${{ secrets.BRM_MAIL_USER }}
+          BRM_MAIL_PASSWORD: ${{ secrets.BRM_MAIL_PASSWORD }}
+          BRM_REPORT_KEY: ${{ secrets.BRM_REPORT_KEY }}
+          BRM_MAIL_TO: ${{ secrets.BRM_MAIL_TO }}
+        run: python scripts/result_audit.py --feed /tmp/results-feed --deliver
+      - name: Record deliveries
+        working-directory: /tmp/results-feed
+        run: |
+          git add result-audit.json
+          if ! git diff --cached --quiet; then
+            git commit -m 'Potvrda isporuke obavijesti'
+            git push origin HEAD:refs/heads/hr-results
+          fi
