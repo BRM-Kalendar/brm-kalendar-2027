@@ -4,7 +4,15 @@ Regionalni i međunarodni kalendar breveta, osobno planiranje, evidencija rezult
 
 **[Otvori aplikaciju / Open the app](https://brm-kalendar.github.io/brm-kalendar-2027/)**
 
-Aktualna verzija aplikacije: **v4.8d**. Robot za prijave: **v4.3**.
+Aktualna verzija aplikacije: **v4.8e**. Robot za prijave: **v4.3**.
+
+### v4.8e – Trn u BiH i rezultati ekipnih breveta
+
+Petru Gerstmanu BRM Trn od 200 km iz 2025. pribraja se vožnjama u Bosni i Hercegovini. Godišnjak RC-a navodi njegov završetak na stranici 29.
+
+Dodano je šest pojedinačnih završetaka na Flèche Slovenija 2014. i pet na Flèche Hongrie 2016. Ekipi Randonneurs Croatie II sa startom u Zagrebu ACP je priznao 430 km. Ta udaljenost vrijedi za svih pet vozača, uključujući Sinišu Babića. Za dva breveta Silvija Pale-Halića na Sardiniji i jedan Darka Gelda iz 2023. upisani su datumi, brojevi homologacija i vremena iz talijanske završne liste.
+
+Za 17 već evidentiranih rezultata Siniše Babića, Gorana Zeca i Darka Kosa dodane su poveznice na pojedinačne objave RC-a sa završnim listama. U poretku za razdoblje do kraja 2025. preostaje 45 dopuna kod deset vozača.
 
 ### v4.8d – Homologacije u Italiji i Austriji
 
