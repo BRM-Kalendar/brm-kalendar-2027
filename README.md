@@ -4,7 +4,11 @@ Regionalni i međunarodni kalendar breveta, osobno planiranje, evidencija rezult
 
 **[Otvori aplikaciju / Open the app](https://brm-kalendar.github.io/brm-kalendar-2027/)**
 
-Aktualna verzija aplikacije: **v4.8c**. Robot za prijave: **v4.3**.
+Aktualna verzija aplikacije: **v4.8d**. Robot za prijave: **v4.3**.
+
+### v4.8d – Homologacije u Italiji i Austriji
+
+Tri homologacije iz talijanske arhive zamjenjuju tri dopune RC-a. Ares Buršić završio je brevete od 600 km na Sardiniji i Siciliji, a Roberto Setnik brevet od 300 km u Veroni. Za Robertovih 600 km na Sardiniji potvrđeno je vrijeme od 38 sati i 15 minuta. Sinišinom brevetu od 600 km iz Haida preko Mariazella dodani su datum i broj homologacije uz postojeći izvor iz godišnjaka. Dopuna do kraja 2025. sada iznosi 45 vožnji kod deset vozača.
 
 ### v4.8c – Arhivske homologacije i ekipne vožnje
 
