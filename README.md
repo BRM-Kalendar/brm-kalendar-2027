@@ -4,7 +4,11 @@ Regionalni i međunarodni kalendar breveta, osobno planiranje, evidencija rezult
 
 **[Otvori aplikaciju / Open the app](https://brm-kalendar.github.io/brm-kalendar-2027/)**
 
-Aktualna verzija aplikacije: **v4.8h**. Robot za prijave: **v4.3**.
+Aktualna verzija aplikacije: **v4.8i**. Robot za prijave: **v4.3**.
+
+### v4.8i – Godišnjaci RC-a od 2009. i tri Kosova breveta u Banjoj Luci
+
+U Statistici su poimenične tablice za 2009.–2012., izvorni godišnjak i statistika za 2015. te obje datoteke za 2017. Dostupna je i statistika od 20. listopada 2016. Za 2013., 2014., 2016., 2018. i 2019. još se traži cjelovit poimenični godišnjak. Iz ranih tablica i godišnjaka za 2015. dodana su 73 inozemna završetka i dva hrvatska permanenta. Darko Kos dobiva tri potvrđene vožnje u Banjoj Luci (300, 400 i 600 km) iz 2015. Preostaju 24 pojedinačno nerazriješena završetka kod devet vozača.
 
 ### v4.8h – Prelog 2013., inozemni breveti 2017. i Rumunjska 2018.
 
@@ -396,7 +400,7 @@ Za Flèche su provjereni pojedinačni brojevi i kilometri iz službenih rezultat
 
 [Izravni pregled 2025. nakon objave v4.4.2c](https://brm-kalendar.github.io/brm-kalendar-2027/?statistika=hr&godina=2025)
 
-U istom prikazu otvori **Godišnjaci Randonneurs Croatie**. Za svaku godinu od 2020. do 2025. dostupna su dva izvorna PDF-a, s vožnjama i kilometrima članova te s klupskim titulama, rekordima i statistikom. Godišnji zbrojevi članova uključuju i međunarodne vožnje.
+U istom prikazu otvori **Godišnjaci Randonneurs Croatie**. Pregled obuhvaća sezone 2009.–2025. Za 2009.–2012. dostupne su poimenične tablice, a za 2015., 2017. i 2020.–2025. klupski PDF-ovi. Godine s dostupnim sažetkom i bez cjelovite poimenične tablice posebno su označene. Godišnji zbrojevi članova uključuju i međunarodne vožnje.
 
 ## RC u inozemstvu u v4.4.2d
 

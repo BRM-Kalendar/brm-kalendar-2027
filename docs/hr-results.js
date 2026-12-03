@@ -191,17 +191,37 @@ function hrHistory() {
     hrTable([t('Godina','Year'),...hrClasses.map(k=>k+' km'),'Flèche',t('Ukupno završetaka','Total finishes'),'km'],rows)+'</details>';
 }
 function hrYearbooks() {
-  const years=[2025,2024,2023,2022,2021,2020];
+  const summaries = {
+    2013: 'sretna-nova-2014-godina/',
+    2014: 'sretan-bozic-i-sretna-nova-2015-godina/',
+    2016: 'jos-jedna-rekordna-sezona/',
+    2018: 'sretan-bozic-i-nova-2019-godina/',
+    2019: 'sretan-bozic-i-nova-2020-godina/'
+  };
+  const years=Array.from({length:17},(_,index)=>2025-index);
   const selected=Number(hrStats.year);
   const shown=years.includes(selected)?[selected]:years;
+  const source=(url,label)=>'<a href="'+url+'" target="_blank" rel="noopener">'+label+'</a>';
   const rows=shown.map(year=>{
     const base='arhiva-rc/'+year+'-';
-    const pdf=(file,label)=>'<a href="'+base+file+'.pdf" target="_blank" rel="noopener">'+label+' (PDF)</a>';
-    return [String(year),pdf('homologirani-kilometri',t('Kilometri i vožnje članova','Members’ kilometres and rides')),
-      pdf('statistika',t('Titule, rekordi i statistika','Awards, records and statistics'))];
+    const memberLabel=t('Kilometri i vožnje članova','Members’ kilometres and rides');
+    const member=summaries[year]
+      ? source('https://randonneurscroatie.hr/'+summaries[year],t('Sažetak sezone RC-a','RC season summary'))+
+        '<br><small>'+t('Traži se poimenična tablica','Individual rider list still missing')+'</small>'
+      : year<=2012 ? source(base+'homologirani-kilometri.html',memberLabel)
+      : source(base+'homologirani-kilometri.pdf',memberLabel+' (PDF)');
+    let statistics='—';
+    if (year===2016) {
+      statistics=source(base+'statistika-listopad.pdf',t('Statistika na dan 20. 10. 2016.','Statistics as of 20 Oct 2016')+' (PDF)');
+    } else if (year===2015 || year===2017 || year>=2020) {
+      const label=year===2015 ? t('Statistika na dan 12. 10. 2015.','Statistics as of 12 Oct 2015') :
+        t('Titule, rekordi i statistika','Awards, records and statistics');
+      statistics=source(base+'statistika.pdf',label+' (PDF)');
+    }
+    return [String(year),member,statistics];
   });
   return '<details class="panel hr-yearbooks"><summary><b>'+t('Godišnjaci Randonneurs Croatie','Randonneurs Croatie yearbooks')+
-    ' · '+(shown.length===1?String(selected):'2020.–2025.')+'</b></summary><p class="muted">'+
+    ' · '+(shown.length===1?String(selected):'2009.–2025.')+'</b></summary><p class="muted">'+
     t('Godišnjaci obuhvaćaju i vožnje članova RC-a u inozemstvu. Za broj homologacije pojedine vožnje otvori rezultate breveta.',
       'The yearbooks include RC members’ rides abroad. Open the brevet results for individual homologation numbers.')+'</p>'+
     hrTable([t('Godina','Year'),t('Godišnji pregled po vozačima','Annual rider records'),t('Klupska statistika','Club statistics')],rows)+'</details>';

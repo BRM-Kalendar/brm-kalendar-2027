@@ -987,3 +987,8 @@ RC_ARCHIVE.push({
     }
   ]
 });
+
+// The 2015 ACP Super Randonnée results confirm the date and individual certificates.
+RC_ARCHIVE.push(
+  {"url":"https://www.audax-club-parisien.com/download/Result2015_07.pdf#page=2","title":"Croatian Super Randonnée – permanent","events":[{"date":"2015-07-10","place":"Hrvatska","km":600,"kind":"perm","annualList":true,"riders":[{"name":"Darko Fojs","km":600,"hom":"HR-R-8","homSource":"https://www.audax-club-parisien.com/download/Result2015_07.pdf#page=2","time":""},{"name":"Dubravko Prohaska","km":600,"hom":"HR-R-7","homSource":"https://www.audax-club-parisien.com/download/Result2015_07.pdf#page=2","time":""}]}]}
+);
