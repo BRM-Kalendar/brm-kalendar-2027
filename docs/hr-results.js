@@ -112,6 +112,7 @@ function hrZagreb2023Results(event) {
   });
 }
 function hrHomLink(row) {
+  if (row.nonAcpSource) return link(row.nonAcpSource,t('Bez homologacije ACP-a','No ACP homologation'));
   if (!row.hom && row.archiveRef) return link(row.resultSource,t('Arh. oznaka ','Archive ID ')+row.archiveRef);
   const hom=row.homSource && row.hom ? link(row.homSource,row.hom) : esc(row.hom || '');
   if (row.kind!=='pbp' || !row.pbpPlate) return hom || '—';
@@ -136,7 +137,7 @@ function hrPublicEvents() {
       return name===row.name ? row : {...row,name};
     }).filter(r=>{
       const finish=JSON.stringify([e.date,e.kind,r.km,r.name.toLocaleLowerCase('hr')]);
-      if(e.annualList && finishesByDay.has(finish)) return false;
+      if((e.annualList || e.finishSheet) && finishesByDay.has(finish)) return false;
       finishesByDay.add(finish);
       const key=e.kind==='fleche'
         ?JSON.stringify([e.kind,e.date,r.name.toLocaleLowerCase('hr')])

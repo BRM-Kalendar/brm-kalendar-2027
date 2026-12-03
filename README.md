@@ -4,7 +4,11 @@ Regionalni i međunarodni kalendar breveta, osobno planiranje, evidencija rezult
 
 **[Otvori aplikaciju / Open the app](https://brm-kalendar.github.io/brm-kalendar-2027/)**
 
-Aktualna verzija aplikacije: **v4.8g**. Robot za prijave: **v4.3**.
+Aktualna verzija aplikacije: **v4.8h**. Robot za prijave: **v4.3**.
+
+### v4.8h – Prelog 2013., inozemni breveti 2017. i Rumunjska 2018.
+
+U Prelogu je 21. rujna 2013. zabilježeno 35 završetaka s vremenom. Poimenični godišnjak RC-a za 2017. potvrđuje brevete u Banjoj Luci i Obudovcu te Velofrecciu Italianu. Za talijansku vožnju RC priznaje kilometre, a ACP u izvješću za 2017. navodi da vožnja nema njegovu homologaciju. Rumunjski registar za 2018. potvrđuje 600 km Gorana Zeca, vrijeme 39:25 i homologaciju 110642. Ukupni broj dopuna smanjen je s 45 na 27.
 
 ### v4.8g – Sveta Nedelja Classic 2017.
 

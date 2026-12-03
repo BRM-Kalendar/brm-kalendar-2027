@@ -760,3 +760,230 @@ RC_ARCHIVE.push({
     }
   ]
 });
+
+// MBK Mura, riders with a recorded finish time.
+RC_ARCHIVE.push({
+  "url": "https://haw.nsk.hr/wayback/20131221043603id_/http://mbk-mura.hr/wp-content/uploads/2013/09/STARTNA-LISTA-abeceda1.xlsx",
+  "title": "BRM 200 km Prelog",
+  "events": [
+    {
+      "date": "2013-09-21",
+      "kind": "brm",
+      "place": "Prelog",
+      "km": 200,
+      "finishSheet": true,
+      "riders": [
+        {
+          "name": "Siniša Babić",
+          "km": 200,
+          "hom": "",
+          "time": "8:37"
+        },
+        {
+          "name": "Tihomir Baranašić",
+          "km": 200,
+          "hom": "",
+          "time": "7:48"
+        },
+        {
+          "name": "Tihomir Bogomolec",
+          "km": 200,
+          "hom": "",
+          "time": "9:56"
+        },
+        {
+          "name": "Kornél Boros",
+          "km": 200,
+          "hom": "",
+          "time": "7:43"
+        },
+        {
+          "name": "Ivan Ćirović",
+          "km": 200,
+          "hom": "",
+          "time": "8:35"
+        },
+        {
+          "name": "Damir Ćurić",
+          "km": 200,
+          "hom": "",
+          "time": "9:30"
+        },
+        {
+          "name": "Josip Dikon",
+          "km": 200,
+          "hom": "",
+          "time": "9:00"
+        },
+        {
+          "name": "Tomislav Drvoderić",
+          "km": 200,
+          "hom": "",
+          "time": "8:36"
+        },
+        {
+          "name": "Bojan Grbić",
+          "km": 200,
+          "hom": "",
+          "time": "11:38"
+        },
+        {
+          "name": "Danijel Horvat",
+          "km": 200,
+          "hom": "",
+          "time": "9:57"
+        },
+        {
+          "name": "Mario Horvat",
+          "km": 200,
+          "hom": "",
+          "time": "10:22"
+        },
+        {
+          "name": "Marijan Huzjak",
+          "km": 200,
+          "hom": "",
+          "time": "10:22"
+        },
+        {
+          "name": "Ivan Ivandić",
+          "km": 200,
+          "hom": "",
+          "time": "11:40"
+        },
+        {
+          "name": "Saša Jambrošić",
+          "km": 200,
+          "hom": "",
+          "time": "10:22"
+        },
+        {
+          "name": "Kristijan Janušić",
+          "km": 200,
+          "hom": "",
+          "time": "8:25"
+        },
+        {
+          "name": "Marko Kancijan",
+          "km": 200,
+          "hom": "",
+          "time": "10:24"
+        },
+        {
+          "name": "Tanja Kavčič",
+          "km": 200,
+          "hom": "",
+          "time": "7:32"
+        },
+        {
+          "name": "Tomislav Kezele",
+          "km": 200,
+          "hom": "",
+          "time": "11:40"
+        },
+        {
+          "name": "Antun Kolar",
+          "km": 200,
+          "hom": "",
+          "time": "8:31"
+        },
+        {
+          "name": "Ivan Kos",
+          "km": 200,
+          "hom": "",
+          "time": "11:37"
+        },
+        {
+          "name": "Marko Kosmačin",
+          "km": 200,
+          "hom": "",
+          "time": "11:44"
+        },
+        {
+          "name": "Zlatko Kovač",
+          "km": 200,
+          "hom": "",
+          "time": "11:40"
+        },
+        {
+          "name": "Attila Murlasits",
+          "km": 200,
+          "hom": "",
+          "time": "12:06"
+        },
+        {
+          "name": "Luka Pisac",
+          "km": 200,
+          "hom": "",
+          "time": "8:25"
+        },
+        {
+          "name": "Janko Poturica",
+          "km": 200,
+          "hom": "",
+          "time": "11:38"
+        },
+        {
+          "name": "J. Iván Stefuly",
+          "km": 200,
+          "hom": "",
+          "time": "12:05"
+        },
+        {
+          "name": "Attila Szücs",
+          "km": 200,
+          "hom": "",
+          "time": "11:37"
+        },
+        {
+          "name": "Tihomir Šaško",
+          "km": 200,
+          "hom": "",
+          "time": "8:38"
+        },
+        {
+          "name": "Ozren Šimić",
+          "km": 200,
+          "hom": "",
+          "time": "8:35"
+        },
+        {
+          "name": "Matija Šimunić",
+          "km": 200,
+          "hom": "",
+          "time": "10:22"
+        },
+        {
+          "name": "Csaba Tagai",
+          "km": 200,
+          "hom": "",
+          "time": "12:07"
+        },
+        {
+          "name": "Kinga Tánczos",
+          "km": 200,
+          "hom": "",
+          "time": "12:07"
+        },
+        {
+          "name": "Danijel Turek",
+          "km": 200,
+          "hom": "",
+          "time": "7:32"
+        },
+        {
+          "name": "Andrej Zaman",
+          "km": 200,
+          "hom": "",
+          "time": "7:32"
+        },
+        {
+          "name": "Goran Zec",
+          "km": 200,
+          "hom": "",
+          "time": "11:38"
+        }
+      ]
+    }
+  ]
+});
