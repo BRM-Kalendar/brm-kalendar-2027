@@ -66,3 +66,23 @@ body.dark #author-bike-slot img {
 .contact-dialog .contact-status { margin: .65rem 0 0; }
 .contact-dialog .contact-status:empty { margin: 0; }
 @media (max-width: 24rem) { .contact-actions > * { flex: 1 1 100%; } }
+
+/* Quick registration from either regional calendar view. */
+.open-filter {
+  min-height: 44px; margin: 0 0 1rem; padding: .55rem 1rem;
+  color: #fff; background: transparent; border: 1px solid #a7c7b9;
+  border-radius: .4rem; font-weight: 700;
+}
+.open-filter[aria-pressed="true"] { background: #d7f0df; color: #143f2b; }
+.open-filter[aria-pressed="true"]::before { content: "✓ "; }
+.calendar-entry { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; margin: .4rem 0 .7rem; font-size: .9rem; }
+.calendar-register { display: inline-flex; align-items: center; min-height: 44px; padding: .45rem .9rem;
+  background: #22623f; color: white; border-radius: .35rem; font-weight: 700; text-decoration: none; }
+.calendar-register:hover { background: #15482d; }
+#events { scroll-margin-top: 5rem; }
+
+.year-grid a.year-event { box-sizing: border-box; text-decoration: none; }
+.ride-more > summary { cursor: pointer; color: var(--ink); font-weight: 650; margin: .45rem 0; }
+@media (max-width: 690px) {
+  .ride-more > summary { padding: .6rem 0; }
+}

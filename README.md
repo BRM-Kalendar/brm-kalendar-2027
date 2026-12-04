@@ -8,7 +8,13 @@ Osobni plan i ručno upisane vožnje spremaju se u preglednik. Za prijenos na dr
 
 [Korisničke upute (PDF)](https://brm-kalendar.github.io/brm-kalendar-2027/BRM_2027_Korisnicke_upute.pdf)
 
-## Aktualna verzija · v4.8v
+## Aktualna verzija · v4.9
+
+- U regionalnom kalendaru uključi **Prijave otvorene**. Uz vožnju vidiš mjesto i državu starta, udaljenost, objavljeni rok te gumb **Prijavi se** za obrazac organizatora.
+- U godišnjem kalendaru odaberi naziv breveta za javne podatke o startu, prijavi i trasi. **Uredi moj zapis** služi za tvoju osobnu evidenciju.
+- **Novosti** prikazuju konkretne promjene. Kada su dostupna oba vremena starta, vidiš prijašnje i novo vrijeme. Promjene spremljenih vožnji nalaze se i u **Mojem planu**.
+
+## v4.8v
 
 - Ažurirane su korisničke upute za kalendar i statistiku.
 - U rezultatima vožnje **Flèche Slovenija 2018.** dvjema je postojećim homologacijama dodano po **438,9 km** prema trasi ekipe *Slow Dance*. Svakom se vozaču i dalje računa jedan završetak.

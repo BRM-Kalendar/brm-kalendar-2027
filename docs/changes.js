@@ -1,10 +1,16 @@
 window.BRMChanges = {
+  recent(event) {
+    const calendar=window.BRM_SYNC?.data?.changes?.[event.id];
+    const cutoff=Date.now()-14*86400000;
+    return [calendar,event.organizerChange].filter(item=>{
+      if (!item || !(Date.parse(item.at)>cutoff)) return false;
+      if (isCancelled43(event)) return item.kind==='cancelled' || (item.fields||[]).includes('cancelled');
+      if (item.kind==='new') return Boolean(event.time || event.startLocation || event.route || registrationState(event)==='open');
+      return item.kind==='changed' && Boolean(changedLabel43(event,item));
+    }).sort((a,b)=>Date.parse(b.at)-Date.parse(a.at));
+  },
   change(event) {
-    const calendar = window.BRM_SYNC?.data?.changes?.[event.id];
-    const cutoff = Date.now() - 14 * 86400000;
-    return [calendar, event.organizerChange].find(item =>
-      item && ['new','changed','cancelled'].includes(item.kind) && Date.parse(item.at) > cutoff &&
-      (item.kind !== 'changed' || changedLabel43(event,item)));
+    return this.recent(event)[0];
   },
   kind(event) {
     if (event.cancelled === true || ['cancelled','canceled'].includes(String(event.status || '').toLowerCase())) return 'cancelled';

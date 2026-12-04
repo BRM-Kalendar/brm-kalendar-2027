@@ -423,23 +423,17 @@ def save_entry(old,page,stamp,status,r=None,kind=None):
  return new
 
 def update_registration_news(previous, entry, stamp):
- # Keep public changes separate from crawler observations and verification times.
+ # An open form is a calendar status. Keep the last material notice across routine checks.
  fields=[k for k in ('time','startLocation','actual','elev','route','fee','regOpen','regOpenTime','regClose','regCloseTime','endDate','cancelled')
          if entry.get(k) not in (None,'') and entry[k]!=previous.get(k)]
- state=entry.get('regState')
- if state=='open' and not previous.get('regClose'):
-  fields=[k for k in fields if k not in ('regClose','regCloseTime')]
- if state in ('link','open') and entry.get('reg') and entry['reg']!=previous.get('reg'):
-  fields.append('reg')
- if state in ('open','closed') and state!=previous.get('regState'):
+ if entry.get('regState')=='closed' and previous.get('regState') in ('open','link'):
   fields.append('regState')
  if fields:
-  entry.update(newsAt=stamp,newsFields=fields)
+  entry.update(newsAt=stamp,newsFields=fields,
+               newsBefore={k:previous.get(k) for k in fields},newsAfter={k:entry.get(k) for k in fields})
  else:
-  entry['newsFields']=previous.get('newsFields',[])
-  entry['newsAt']=previous.get('newsAt')
- if state not in ('link','open','closed'):
-  entry['newsFields']=[k for k in entry['newsFields'] if k not in ('reg','regState')]
+  for k in ('newsAt','newsFields','newsBefore','newsAfter'):
+   if k in previous:entry[k]=previous[k]
 
 def slovenia_fields(body,page,e):
  # Read only the event page after identity is confirmed. Dates use labels,

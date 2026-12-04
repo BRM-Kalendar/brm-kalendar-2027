@@ -26,7 +26,11 @@ def compare(old,new):
   else:
    fields=[k for k in FIELDS if p.get(k)!=e.get(k)]
    if fields:kind='changed'
-  if kind:out[i]={'kind':kind,'at':new['checkedAt'],'fields':fields}
+  if kind:
+   out[i]={'kind':kind,'at':new['checkedAt'],'fields':fields}
+   if kind=='changed':
+    out[i]['before']={k:p.get(k) for k in fields}
+    out[i]['after']={k:e.get(k) for k in fields}
   elif i in history:out[i]=history[i]
  new['changes']=out
  return new
