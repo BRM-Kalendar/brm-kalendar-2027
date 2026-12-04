@@ -324,9 +324,8 @@ RC_ABROAD.push(
 const REGIONAL_FINISHES = [
   {
     year:2026, date:'2026-07-25', country:'BA', kind:'brm', title:'BRM 200 km Orašje', km:200,
-    name:'Mensur Krdžalić', time:'9:50', hom:'1067502', publishedHom:'1067503',
-    resultSource:'https://www.randonneurs-srpska-bih.com/rezultati#h.i1fziomfji9i_l',
-    homSource:'https://github.com/BRM-Kalendar/brm-kalendar-2027/blob/main/README.md#orasje-2026-07-25'
+    name:'Mensur Krdžalić', time:'9:50', hom:'1067502',
+    resultSource:'https://www.randonneurs-srpska-bih.com/rezultati#h.i1fziomfji9i_l'
   },
   {
     year:2026, date:'2026-07-25', country:'BA', kind:'brm', title:'BRM 200 km Orašje', km:200,
