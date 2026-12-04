@@ -4,7 +4,13 @@ Regionalni i međunarodni kalendar breveta, osobno planiranje, evidencija rezult
 
 **[Otvori aplikaciju / Open the app](https://brm-kalendar.github.io/brm-kalendar-2027/)**
 
-Aktualna verzija aplikacije: **v4.8r**. Robot za prijave: **v4.3**.
+Aktualna verzija aplikacije: **v4.8s**. Robot za prijave: **v4.3**.
+
+<a id="orasje-2026-07-25"></a>
+
+### v4.8s – Homologacije za BRM 200 km Orašje
+
+Na brevetu u Orašju 25. srpnja 2026. **Mensur Krdžalić** završio je za **9 h 50 min** i ima broj **1067502**. **Tunjo Dominković** završio je za **11 h 40 min** i ima broj **1067503**. Organizatorova lista navodi 1067503 uz oba imena. Ispravak za Krdžalića potvrđen je uredniku 4. prosinca 2026. Obje su vožnje u glavnom registru homologacija i izvozu za Excel i Access. [Završna lista organizatora](https://www.randonneurs-srpska-bih.com/rezultati#h.i1fziomfji9i_l)
 
 ### v4.8r – Pretraga po broju homologacije
 

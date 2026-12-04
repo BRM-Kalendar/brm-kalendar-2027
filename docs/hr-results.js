@@ -238,6 +238,14 @@ function hrNumberedRides() {
       if ((ride.hom || ride.acpHom) && !ride.nonAcpSource) rows.push({...ride, name:rider.name});
     }
   }
+  for (const regional of REGIONAL_FINISHES) {
+    // Match the rider and finish: two riders can share a misprinted number on the source sheet.
+    const index = rows.findIndex(r => r.name === regional.name && r.date === regional.date &&
+      r.country === regional.country && r.kind === regional.kind && r.km === regional.km &&
+      (r.resultSource === regional.resultSource || r.title === regional.title));
+    if (index < 0) rows.push(regional);
+    else rows[index] = {...rows[index], ...regional};
+  }
   hrCertificateCache = {feed:hrStats.feed, rows};
   return rows;
 }
@@ -265,7 +273,8 @@ function hrCertificateList() {
     t('Brevet','Brevet'),'km',t('Broj u evidenciji','Recorded number'),t('Zasebna oznaka ACP-a','Separate ACP ID'),t('Izvor','Source')];
   const rows = matches.map(r => [esc(r.name),esc(r.date ? fullDate(r.date) : String(r.year)),esc(rcRideCountry(r)),
     esc(r.title),r.km == null ? '—' : fmt(r.km),esc(r.hom || '—'),esc(r.acpHom || '—'),
-    [link(r.resultSource || r.url || r.source,t('Rezultat','Result')),r.homSource && link(r.homSource,t('Homologacija','Homologation')),
+    [link(r.resultSource || r.url || r.source,t('Rezultat','Result')),r.homSource && link(r.homSource,
+        r.publishedHom ? t('Ispravak broja s izvorne liste','Correction to the published number')+' ('+r.publishedHom+')' : t('Homologacija','Homologation')),
       r.acpHom && r.acpSource && link(r.acpSource,'ACP')].filter(Boolean).join(' · ') || '—']);
   return '<p role="status">'+t('Pronađeni zapisi','Matching records')+' · '+fmt(matches.length)+'</p>'+hrTable(headers,rows,{mobileLabels:true});
 }

@@ -319,3 +319,18 @@ RC_ABROAD.push(
   {"year":2016,"country":"HU","kind":"brm","title":"BRM 1000 km – Tour of Hungary, Veszprém","km":1000,"name":"Siniša Babić","riderCountry":"HR","clubUnverified":true,"source":"https://web.archive.org/web/20161021231414/http://brmtourofhungary.hu/index.php/hu/eredmenyek/2016-brm-tour-of-hungary","resultSource":"https://brm-kalendar.github.io/brm-kalendar-2027/rezultati/RC_Kos_Babic_Zec_2014-2023.pdf#page=2","startSource":"https://www.teljesitmenyturazoktarsasaga.hu/tura?id=6949","hom":"11338","homSource":"https://web.archive.org/web/20161021231414/http://brmtourofhungary.hu/index.php/hu/eredmenyek/2016-brm-tour-of-hungary","time":"57:26","date":"2016-07-09"},
   {"year":2023,"country":"BA","kind":"brm","title":"BRM 300 km Banja Luka/Srbac","km":300,"name":"Darko Kos","riderCountry":"HR","clubUnverified":true,"source":"https://www.weebly.com/uploads/1/0/0/0/10009147/published/300k-2023-juli-08-srbac-5-rezultati.png","resultSource":"https://brm-kalendar.github.io/brm-kalendar-2027/rezultati/RC_Kos_Babic_Zec_2014-2023.pdf#page=3","hom":"315182","homSource":"https://www.weebly.com/uploads/1/0/0/0/10009147/published/300k-2023-juli-08-srbac-5-rezultati.png","time":"13:20","date":"2023-07-08"}
 );
+
+// Numbered regional finishes that can be looked up independently of RC standings.
+const REGIONAL_FINISHES = [
+  {
+    year:2026, date:'2026-07-25', country:'BA', kind:'brm', title:'BRM 200 km Orašje', km:200,
+    name:'Mensur Krdžalić', time:'9:50', hom:'1067502', publishedHom:'1067503',
+    resultSource:'https://www.randonneurs-srpska-bih.com/rezultati#h.i1fziomfji9i_l',
+    homSource:'https://github.com/BRM-Kalendar/brm-kalendar-2027/blob/main/README.md#orasje-2026-07-25'
+  },
+  {
+    year:2026, date:'2026-07-25', country:'BA', kind:'brm', title:'BRM 200 km Orašje', km:200,
+    name:'Tunjo Dominković', time:'11:40', hom:'1067503',
+    resultSource:'https://www.randonneurs-srpska-bih.com/rezultati#h.i1fziomfji9i_l'
+  }
+];
