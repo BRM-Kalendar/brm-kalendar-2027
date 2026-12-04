@@ -8,4 +8,29 @@ Osobni plan i ručno upisane vožnje spremaju se u preglednik. Za prijenos na dr
 
 [Korisničke upute (PDF)](https://brm-kalendar.github.io/brm-kalendar-2027/BRM_2027_Korisnicke_upute.pdf)
 
+## Aktualna verzija · v4.8v
+
+- Ažurirane su korisničke upute za kalendar i statistiku.
+- U rezultatima vožnje **Flèche Slovenija 2018.** dvjema je postojećim homologacijama dodano po **438,9 km** prema trasi ekipe *Slow Dance*. Svakom se vozaču i dalje računa jedan završetak.
+- Iz javne Statistike uklonjena je zbirka godišnjaka. Pojedinačni rezultati i poredak vozača i dalje su dostupni.
+
+## Pregled ranijih dorada
+
+| Verzija | Dorada |
+| --- | --- |
+| v4.8u | Pojednostavljena je početna stranica repozitorija. S nje se otvaraju kalendar i korisničke upute. |
+| v4.8t | Godišnji kalendar uz mjesto starta prikazuje državu, primjerice **Orašje (BiH)** i **Rajsavac (HR)**. Kad su prijave otvorene i obrazac provjeren, poveznica uz termin vodi na prijavu. |
+| v4.8s | Ispravljeni su podaci o homologacijama za BRM 200 km Orašje u registru i izvozu rezultata. |
+| v4.8r | U odjeljku **Statistika → Broj homologacije** možeš pretražiti domaće i inozemne rezultate. Ako je uz vožnju evidentirana i zasebna oznaka ACP-a, možeš je pronaći po objema oznakama. |
+| v4.8p–v4.8q | Usklađeni su rezultati iz Laktaša i Štrigove. Stupac s dopunama RC-a prikazuje se kada ih ima u odabranom poretku. |
+| v4.8m–v4.8o | U **Novostima** se vidi što se promijenilo kod pojedinog breveta, primjerice datum, vrijeme starta, ruta ili rok prijave. |
+| v4.8a–v4.8l | Dopunjeni su domaći i inozemni rezultati, sastavi ekipa i kategorije vozača. Više završetaka ima pojedinačni zapis s izvorom. |
+| v4.8 | U odjeljku **Međunarodne** početni je prikaz Europa. Za ostale zemlje u filtru **Područje** odaberi **Izvan Europe**. |
+| v4.7 | Proširena je evidencija regionalnih homologacija, objedinjeni su zapisi istih vozača i dorađeni obrasci za priznanja SR i RC12. |
+| v4.6 | Usporedba dvaju ili triju breveta prikazuje datum, mjesto starta, udaljenost, uspon i prijave. U **Priznanjima** možeš pronaći vožnju koja ti nedostaje za odabranu seriju i dodati je u **Moj plan**. |
+| v4.5 | **Pregled po vozaču** povezuje domaće i inozemne rezultate. Poredak po kilometrima i poredak po broju završenih vožnji možeš pregledati po godini i kategoriji. |
+| v4.4 | Uvedena je pretraga hrvatskih rezultata po brevetu, vozaču i broju homologacije. |
+
+## Izvori
+
 Podaci o brevetima potječu iz kalendara organizatora, Audax Club Parisien i Les Randonneurs Mondiaux. Karta koristi Natural Earth i [OpenStreetMap](https://www.openstreetmap.org/copyright).
