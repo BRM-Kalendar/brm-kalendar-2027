@@ -49,7 +49,7 @@ function hrRedraw() {
       $(inputId).focus({preventScroll:true}); $(inputId).setSelectionRange(...caret);
     }
   }
-  if (tab==='statistics' && (['hr','combined'].includes(hrStats.scope) || (hrStats.scope==='personal' && personalSource()==='published'))) renderStatistics();
+  if (tab==='statistics' && (['hr','combined','certificates'].includes(hrStats.scope) || (hrStats.scope==='personal' && personalSource()==='published'))) renderStatistics();
 }
 async function hrLoad(force=false) {
   if (hrStats.loading || (!force && Date.now()-hrStats.tried<300000)) return;
@@ -77,7 +77,7 @@ async function hrLoad(force=false) {
 }
 function hrSwitcher() {
   return '<div class="hr-switch" role="group" aria-label="'+esc(t('Pregled statistike','Statistics view'))+'">'+
-    [['personal',t('Osobna statistika','Personal statistics')],['hr',t('Hrvatski breveti','Croatian brevets')],['abroad',t('RC u inozemstvu','RC abroad')],['combined',t('Pregled po vozaču · M/Ž','Rider overview · M/W')]].map(([key,label])=>
+    [['personal',t('Osobna statistika','Personal statistics')],['hr',t('Hrvatski breveti','Croatian brevets')],['abroad',t('RC u inozemstvu','RC abroad')],['combined',t('Pregled po vozaču · M/Ž','Rider overview · M/W')],['certificates',t('Broj homologacije','Homologation number')]].map(([key,label])=>
       '<button type="button" data-hr-scope="'+key+'" aria-pressed="'+(hrStats.scope===key)+'">'+esc(label)+'</button>').join('')+'</div>';
 }
 // Verified historical team sheets also supply team and ACP references absent from the live feed.
@@ -227,6 +227,58 @@ function hrYearbooks() {
     hrTable([t('Godina','Year'),t('Godišnji pregled po vozačima','Annual rider records'),t('Klupska statistika','Club statistics')],rows)+'</details>';
 }
 function hrSearchText(s) { return norm(s).replace(/[^\p{L}\p{N}]+/gu,' ').trim(); }
+let hrCertificateQuery = '';
+let hrCertificateCache;
+
+function hrNumberedRides() {
+  if (hrCertificateCache && hrCertificateCache.feed === hrStats.feed) return hrCertificateCache.rows;
+  const rows = [];
+  for (const rider of riderSeason(hrPublicEvents(), RC_ABROAD, '').values()) {
+    for (const ride of rider.rides) {
+      if ((ride.hom || ride.acpHom) && !ride.nonAcpSource) rows.push({...ride, name:rider.name});
+    }
+  }
+  hrCertificateCache = {feed:hrStats.feed, rows};
+  return rows;
+}
+
+function hrCertificateKey(value) {
+  return String(value ?? '').trim().toUpperCase().replace(/[‐‑‒–—−]/g, '-').replace(/\s+/g, ' ');
+}
+
+function hrCertificateResults(query) {
+  const key = hrCertificateKey(query);
+  if (!key) return [];
+  return hrNumberedRides().filter(r => hrCertificateKey(r.hom) === key || hrCertificateKey(r.acpHom) === key)
+    .sort((a,b) => Number(b.year)-Number(a.year) || String(b.date||'').localeCompare(String(a.date||'')) || a.name.localeCompare(b.name,'hr'));
+}
+
+function hrCertificateList() {
+  if (!hrCertificateQuery.trim()) return '';
+  const matches = hrCertificateResults(hrCertificateQuery);
+  if (!matches.length) {
+    const message = hrStats.loading ? t('Učitavanje rezultata…','Loading results…') :
+      t('Nema podudaranja u učitanim rezultatima.','No match in the loaded results.');
+    return '<p role="status">'+message+'</p>';
+  }
+  const headers = [t('Vozač','Rider'),t('Datum ili godina','Date or year'),t('Država','Country'),
+    t('Brevet','Brevet'),'km',t('Broj u evidenciji','Recorded number'),t('Zasebna oznaka ACP-a','Separate ACP ID'),t('Izvor','Source')];
+  const rows = matches.map(r => [esc(r.name),esc(r.date ? fullDate(r.date) : String(r.year)),esc(rcRideCountry(r)),
+    esc(r.title),r.km == null ? '—' : fmt(r.km),esc(r.hom || '—'),esc(r.acpHom || '—'),
+    [link(r.resultSource || r.url || r.source,t('Rezultat','Result')),r.homSource && link(r.homSource,t('Homologacija','Homologation')),
+      r.acpHom && r.acpSource && link(r.acpSource,'ACP')].filter(Boolean).join(' · ') || '—']);
+  return '<p role="status">'+t('Pronađeni zapisi','Matching records')+' · '+fmt(matches.length)+'</p>'+hrTable(headers,rows,{mobileLabels:true});
+}
+
+function hrCertificatePage() {
+  $('other').innerHTML = '<div class="panel"><h2>'+t('Broj homologacije','Homologation number')+'</h2>'+
+    '<p>'+t('Upiši cijeli broj ili oznaku. Pretraga obuhvaća sve godine, hrvatske brevete i evidentirane vožnje u inozemstvu.',
+    'Enter a complete number or code to search all years, Croatian brevets and recorded foreign rides.')+'</p>'+
+    '<div class="hr-filters"><label>'+t('Broj homologacije','Homologation number')+
+    '<input type="search" id="hr-certificate" value="'+esc(hrCertificateQuery)+'"></label></div>'+
+    '<div id="hr-certificates">'+hrCertificateList()+'</div></div>';
+}
+
 function hrRecords(events) {
   const q=hrSearchText(hrRiderName(hrStats.query));
   const entries=events.filter(e=>!hrStats.year || e.date.startsWith(hrStats.year)).map(e=>{
@@ -298,20 +350,21 @@ function hrPage() {
 function renderPublicStatistics() {
   const target=$('other');
   const searchInput=document.activeElement;
-  const searchId=['hr-query','hr-rank-search','rider-search','personal-rider-search'].includes(searchInput?.id)?searchInput.id:'';
+  const searchId=['hr-query','hr-certificate','hr-rank-search','rider-search','personal-rider-search'].includes(searchInput?.id)?searchInput.id:'';
   const caret=searchId?[searchInput.selectionStart,searchInput.selectionEnd]:null;
   const historyOpen=!!target.querySelector('.hr-history[open]');
   const yearbooksOpen=!!target.querySelector('.hr-yearbooks[open]');
   if (hrStats.scope==='personal') renderPersonalStatistics();
   else if(hrStats.scope==='combined')riderPage();
   else if(hrStats.scope==='abroad')rcAbroadPage();
+  else if(hrStats.scope==='certificates') hrCertificatePage();
   else hrPage();
   target.insertAdjacentHTML('afterbegin',hrSwitcher());
   const publishedPersonal = hrStats.scope === 'personal' && personalSource() === 'published';
   if (hrStats.scope !== 'personal' || publishedPersonal) {
     target.insertAdjacentHTML('beforeend', resultContactPanel());
   }
-  if (hrStats.scope === 'combined' || publishedPersonal) void hrLoad();
+  if (['combined','certificates'].includes(hrStats.scope) || publishedPersonal) void hrLoad();
   if(hrStats.scope==='hr') {
     const history=target.querySelector('.hr-history');if(history)history.open=historyOpen;
     const yearbooks=target.querySelector('.hr-yearbooks');if(yearbooks)yearbooks.open=yearbooksOpen;
@@ -363,6 +416,10 @@ document.addEventListener('input',ev=>{
   if(ev.target.id==='hr-rank-search'){
     hrRank.search=ev.target.value;hrResetBoards();
     $('hr-rank-results').innerHTML=hrRankRows(hrPublicEvents());
+  }
+  if(ev.target.id==='hr-certificate'){
+    hrCertificateQuery=ev.target.value;
+    $('hr-certificates').innerHTML=hrCertificateList();
   }
   if(ev.target.id==='hr-query'){hrStats.query=ev.target.value;$('hr-entries').innerHTML=hrRecords(hrPublicEvents());}
 });

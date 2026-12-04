@@ -4,7 +4,13 @@ Regionalni i međunarodni kalendar breveta, osobno planiranje, evidencija rezult
 
 **[Otvori aplikaciju / Open the app](https://brm-kalendar.github.io/brm-kalendar-2027/)**
 
-Aktualna verzija aplikacije: **v4.8q**. Robot za prijave: **v4.3**.
+Aktualna verzija aplikacije: **v4.8r**. Robot za prijave: **v4.3**.
+
+### v4.8r – Pretraga po broju homologacije
+
+U odjeljku **Statistika → Broj homologacije** upiši cijeli broj ili oznaku za pretragu svih godina u hrvatskim i evidentiranim inozemnim rezultatima. Ako RC i ACP objavljuju različite oznake za isti završetak, obje vode do zapisa. Kod podudaranja više zapisa usporedi vozača, datum, udaljenost i izvor.
+
+Za lokalni izvoz u Excel ili Access iz korijena preuzete kopije repozitorija pokreni `node scripts/izvezi-homologacije.mjs` (Node.js 18 ili noviji). Skripta čita svježe hrvatske rezultate i uključuje inozemne vožnje iz preuzete verzije. Sprema `Homologacije_Access.csv` u trenutačnu mapu. U čarobnjaku za uvoz odaberi UTF-8, razdjelnik točku sa zarezom i tekst za oba stupca s homologacijskim oznakama.
 
 ### v4.8q – Prikaz dopuna u poretku po broju breveta
 
