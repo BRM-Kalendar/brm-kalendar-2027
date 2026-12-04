@@ -119,9 +119,42 @@
   #abroad-list > .hr-table td { min-width: 0; padding: 0; border: 0; }
   #abroad-list > .hr-table td:is(:first-child, :nth-child(4)) { grid-column: 1 / -1; }
   #abroad-list > .hr-table td:first-child { font-weight: 700; }
-  .hr-cell-label { display: block; color: var(--muted); font-size: .85em; font-weight: 600; }
+  #abroad-list .hr-cell-label { display: block; color: var(--muted); font-size: .85em; font-weight: 600; }
 }
 
 .result-contact h3{margin-top:0}
 .result-contact .row{align-items:center}
 .result-contact a.primary{text-decoration:none}
+
+.hr-ride-table { container-type: inline-size; width: 100%; }
+.hr-ride-table :is(td, th) { white-space: normal; overflow-wrap: anywhere; }
+.hr-ride-table :is(button, a, summary) { max-width: 100%; white-space: normal; }
+.hr-ride-table td:last-child button { min-height: 44px; color: var(--ink); }
+.hr-ride-table .abroad-sources ul { padding-inline-start: .25rem; }
+
+@container (max-width: 58rem) {
+  .hr-ride-table table, .hr-ride-table tbody { display: block; }
+  .hr-ride-table thead {
+    position: absolute; width: 1px; height: 1px;
+    overflow: hidden; clip-path: inset(50%);
+  }
+  .hr-ride-table tbody tr {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .45rem .8rem; padding: .8rem; margin-block-end: .65rem;
+    border: 1px solid var(--border); border-radius: .5rem;
+  }
+  .hr-ride-table td { min-width: 0; padding: 0; border: 0; }
+  .hr-ride-table .hr-cell-label {
+    display: block; color: var(--muted); font-size: .8rem; font-weight: 600;
+  }
+  .hr-certificate-cards td:first-child { order: -3; font-weight: 700; }
+  .hr-certificate-cards td:nth-child(6) { order: -2; font-weight: 700; }
+  .hr-certificate-cards td:nth-child(4) { order: -1; grid-column: 1 / -1; }
+  .hr-certificate-cards td:nth-child(7).hr-missing-value { display: none; }
+  .hr-rider-cards td:nth-child(3) { order: -3; grid-column: 1 / -1; font-weight: 700; }
+  .hr-rider-cards td:nth-child(6) { order: -2; font-weight: 700; }
+  .hr-rider-cards td:nth-child(5) { order: -1; }
+  .hr-ride-table td:nth-last-child(-n+2) { grid-column: 1 / -1; }
+  .hr-ride-table td:nth-last-child(2) :is(a, summary) { display: inline-flex; min-height: 44px; align-items: center; }
+  .hr-ride-table td:last-child .hr-cell-label { display: none; }
+}

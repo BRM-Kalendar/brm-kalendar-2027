@@ -158,7 +158,7 @@ function riderReport(rider,year) {
   const entries=[...rider.rides,...rider.ultraRides].sort((a,b)=>String(b.date||b.year).localeCompare(String(a.date||a.year))||a.title.localeCompare(b.title,'hr'));
   const details=entries.map(r=>[
     esc(r.date?fullDate(r.date)+(r.endDate?' – '+fullDate(r.endDate):''):String(r.year)),esc(rcRideCountry(r)),
-    esc(rcRideTitle(r))+(r.team?' · '+esc(r.team):''),esc(r.kind==='perm'?'Permanent':r.kind==='fleche'?'Flèche':r.kind.toUpperCase()),rcRideKm(r),hrHomLink(r)+(r.acpHom && r.acpSource?' · '+link(r.acpSource,'ACP '+r.acpHom):''),
+    esc(rcRideTitle(r))+(r.team?' · '+esc(r.team):''),esc(r.kind==='perm'?'Permanent':r.kind==='fleche'?'Flèche':r.kind.toUpperCase()),rcRideKm(r),hrHomLink(r)+(r.acpHom && r.acpHom!==r.hom?' · '+(link(r.acpSource,'ACP '+r.acpHom)||esc('ACP '+r.acpHom)):''),
     r.country==='HR'?link(r.homSource || r.url,t('Rezultat','Result')):rcAbroadSources(r), resultFixButton({...r,name:rider.name})
   ]);
   let archiveNote = '';
@@ -171,7 +171,7 @@ function riderReport(rider,year) {
   }
   return '<section class="panel rider-summary"><h3 tabindex="-1" id="rider-summary-title">'+esc(rider.name)+' · '+esc(year || t('Sve godine','All years'))+'</h3>'+
     hrCategoryEvidence(rider)+(rider.rcBase?'<p>'+t('Statistike RC-a za 2025., str. 18','RC statistics for 2025, p. 18')+' · '+t('Ukupno do kraja 2025.','Total through 2025')+' · '+fmt(rider.rcBase)+'</p>':'')+hrTable([t('Vrsta vožnje','Ride type'),'km',t('Broj vožnji','Rides')],metrics)+(year?'':riderYearTable(entries))+'<h4>'+t('Pojedinačno evidentirane vožnje','Individually recorded rides')+'</h4>'+
-    hrTable([t('Start / godina','Start / year'),t('Država','Country'),t('Vožnja','Ride'),t('Vrsta','Type'),'km',entries.some(r=>r.pbpPlate)?t('Broj / oznaka','Number / ID'):t('Homologacija','Homologation'),t('Izvor','Source'),t('Ispravak','Correction')],details)+
+    hrTable([t('Start / godina','Start / year'),t('Država','Country'),t('Vožnja','Ride'),t('Vrsta','Type'),'km',entries.some(r=>r.pbpPlate)?t('Broj / oznaka','Number / ID'):t('Homologacija','Homologation'),t('Izvor','Source'),t('Ispravak','Correction')],details,{mobileLabels:true,layout:'rider-cards'})+
     archiveNote+
     (entries.some(r=>r.km==null)?'<p class="muted">'+rcMissingKmNote()+'</p>':'')+
     '<p class="muted">'+t('Ako izvor navodi samo godinu, prikazujemo godinu. Crtica označava da broj homologacije nije objavljen.','A year alone means the source gives no exact date. A dash means no homologation number was published.')+'</p></section>';

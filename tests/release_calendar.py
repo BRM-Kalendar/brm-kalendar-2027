@@ -68,6 +68,48 @@ def navigate(page, tab):
         page.locator('#nav [data-tab="'+tab+'"]').click()
 
 
+def check_result_widths(page, selector):
+    row = page.locator(selector).filter(has_text='1072285')
+    expect(row).to_have_count(1)
+    for width in (320, 390, 1058, 1440):
+        page.set_viewport_size({'width':width, 'height':850})
+        sizes = row.evaluate("""row => {
+            const box = row.closest('.hr-ride-table');
+            const actions = [row.querySelector('a[href*="ob-krki-savi-in-sotli"]'), row.querySelector('button')];
+            const within = el => {
+                const r = el.getBoundingClientRect();
+                return r.width > 0 && r.left >= 0 && r.right <= innerWidth + 1;
+            };
+            return [getComputedStyle(row).display, box.scrollWidth - box.clientWidth, actions.every(within)];
+        }""")
+        assert sizes[1] <= 1 and sizes[2], (selector, width, sizes)
+        if width <= 390:
+            assert sizes[0] == 'grid', sizes
+        if width == 1440:
+            assert sizes[0] == 'table-row', sizes
+    page.set_viewport_size({'width':390, 'height':850})
+    row.get_by_role('button',name='Prijavi ispravak').click()
+    dialog = page.get_by_role('dialog',name='Prijavi ispravak')
+    expect(dialog).to_contain_text('Dario Abičić')
+    expect(dialog).to_contain_text('1072285')
+    page.keyboard.press('Escape')
+
+
+def import_file(page, path, *, accept=True):
+    messages = []
+    def answer(dialog):
+        messages.append(dialog.message)
+        if accept:
+            dialog.accept()
+        else:
+            dialog.dismiss()
+    page.once('dialog',answer)
+    page.locator('#importFile').set_input_files(path)
+    page.wait_for_function("document.getElementById('importFile').value === ''")
+    assert len(messages) == 1
+    return messages[0]
+
+
 def release_check(browser, url, directory):
     def device(width):
         ctx = browser.new_context(viewport={'width': width, 'height': 850}, service_workers='block',
@@ -157,7 +199,24 @@ def release_check(browser, url, directory):
     expect(page.locator('#hr-certificates tbody tr')).to_have_count(1)
     expect(page.locator('#hr-certificates tbody')).to_contain_text('Roberto Setnik')
     expect(page.locator('#hr-certificates tbody')).to_contain_text('593')
+    page.locator('#hr-certificate').fill('202138')
+    duplicate_rows = page.locator('#hr-certificates tbody tr')
+    assert duplicate_rows.count() >= 2
+    for row in duplicate_rows.all():
+        row.locator('[data-result-fix]').click()
+        expect(dialog).to_contain_text(row.locator('td').first.evaluate('td=>td.lastChild.textContent'))
+        page.keyboard.press('Escape')
+    page.locator('#hr-certificate').fill('HR-2024-1150')
+    acp_row = page.locator('#hr-certificates tbody tr').filter(has_text='HR-2024-1146')
+    expect(acp_row.locator('td').nth(6)).to_contain_text('HR-2024-1150')
+    expect(acp_row.locator('td').nth(6)).to_be_visible()
+    page.locator('#hr-certificate').fill('1072285')
+    expect(page.locator('#hr-certificates tbody')).to_contain_text('Dario Abičić')
+    check_result_widths(page,'#hr-certificates tbody tr')
     page.locator('[data-hr-scope="combined"]').click()
+    page.locator('#rider-year').select_option('2026')
+    page.locator('#rider-choice').select_option(label='Dario Abičić')
+    check_result_widths(page,'#rider-summary .hr-rider-cards tbody tr')
     page.locator('#rider-year').select_option('2016')
     page.locator('#rider-choice').select_option(label='Roberto Setnik')
     rank_row = page.locator('#rider-summary tr').filter(has_text='SLO 16 0683')
@@ -168,6 +227,10 @@ def release_check(browser, url, directory):
     expect(dialog).to_contain_text('SLO 16 0683')
     dialog.get_by_role('button',name='Zatvori').click()
     navigate(page,'settings')
+    expect(page.locator('#release-version')).to_have_text(page.evaluate('BRM_RELEASE.version'))
+    expect(page.locator('#release-build')).to_have_text(page.evaluate('BRM_RELEASE.build'))
+    page.locator('#langEN').click()
+    page.locator('#themeToggle').click()
     with page.expect_download() as downloading:
         page.locator('#backup').click()
     backup=Path(directory)/'plan.json'
@@ -175,14 +238,86 @@ def release_check(browser, url, directory):
     assert json.loads(backup.read_text())['records'][RIDE]['status']=='planned'
     desktop, fresh, _ = device(1280)
     navigate(fresh,'settings')
-    fresh.once('dialog',lambda dialog:dialog.accept())
-    fresh.locator('#importFile').set_input_files(backup)
-    fresh.wait_for_function("state.records["+json.dumps(RIDE)+"]?.status==='planned'")
+    expect(fresh.locator('#restore-prefs')).to_be_checked()
+    assert 'Nove vožnje: 1' in import_file(fresh,backup)
+    expect(fresh.locator('#backup-summary')).to_contain_text('New rides: 1. Already recorded: 0. Conflicting: 0.')
+    assert fresh.evaluate("state.prefs.lang === 'en' && state.prefs.dark === true")
     fresh.reload()
     navigate(fresh,'plan')
     expect(fresh.locator('#other article h3').filter(has_text='Rajsavac')).to_be_visible()
+    navigate(fresh,'settings')
+    fresh.locator('#langHR').click()
+    expect(fresh.locator('#restore-prefs')).not_to_be_checked()
+    import_file(fresh,backup)
+    expect(fresh.locator('#backup-summary')).to_contain_text('Nove vožnje: 0. Već evidentirane: 1. Sa sukobom: 0.')
+    original = json.loads(backup.read_text())
+    original['records'][RIDE]['status'] = 'done'
+    original['records'][RIDE]['note'] = 'Provjeren završetak'
+    changed = Path(directory)/'changed.json'
+    changed.write_text(json.dumps(original))
+    assert 'Sa sukobom: 1' in import_file(fresh,changed,accept=False)
+    assert fresh.evaluate('(id)=>state.records[id].status',RIDE) == 'planned'
+    import_file(fresh,changed)
+    expect(fresh.locator('#backup-summary')).to_contain_text('Nove vožnje: 0. Već evidentirane: 0. Sa sukobom: 1.')
+    assert fresh.evaluate('(id)=>state.importConflicts[id].status',RIDE) == 'planned'
+    assert fresh.evaluate('(id)=>state.records[id].status',RIDE) == 'done'
+    fresh.locator('#restore-prefs').check()
+    import_file(fresh,changed)
+    expect(fresh.locator('#backup-summary')).to_contain_text('Already recorded: 1')
+    changed.write_text('{"schema":2,"records":[]}')
+    assert import_file(fresh,changed) == 'Invalid backup file.'
+    assert fresh.evaluate('(id)=>state.records[id].status',RIDE) == 'done'
+    # Transfer a schema-2 file with an extra ride, award periods and an earlier conflict.
+    manual = 'own:backup-check'
+    original['extra'] = [{'id':manual, 'c':'HR', 'date':'2026-09-06', 'k':200,
+                          't':'Test', 'p':'', 'type':'brm'}]
+    original['records'][manual] = {'status':'done', 'note':'A'}
+    original['prefs'].update(statisticsRider='Dario Abičić', seasonSource='published', srYear=2027,
+                             rcStart='2025-11', r5Start='2021-01-01', r10Start='2018-01-01')
+    original['importConflicts'] = {RIDE:{'status':'cancelled'}}
+    changed.write_text(json.dumps(original))
+    fresh.locator('#restore-prefs').check()
+    import_file(fresh,changed)
+    expect(fresh.locator('#backup-summary')).to_contain_text('New rides: 1. Already recorded: 1. Conflicting: 0.')
+    fresh.reload()
+    navigate(fresh,'settings')
+    expect(fresh.locator('html')).to_have_attribute('lang','en')
+    assert fresh.locator('body').evaluate("e => e.classList.contains('dark')")
+    # Object field order and repeated imports must not create spurious conflicts.
+    original['records'][manual] = {'note':'A', 'status':'done'}
+    changed.write_text(json.dumps(original))
+    import_file(fresh,changed)
+    expect(fresh.locator('#backup-summary')).to_contain_text('Already recorded: 2. Conflicting: 0.')
+    original['extra'][0]['k'] = 300
+    changed.write_text(json.dumps(original))
+    import_file(fresh,changed)
+    expect(fresh.locator('#backup-summary')).to_contain_text('Already recorded: 1. Conflicting: 1.')
+    with fresh.expect_download() as downloading:
+        fresh.locator('#backup').click()
+    exported = Path(directory)/'roundtrip.json'
+    downloading.value.save_as(exported)
+    restored = json.loads(exported.read_text())
+    assert restored['extra'][0]['k'] == 200 and restored['importConflicts'][manual]['event']['k'] == 300
+    assert {v['status'] for v in restored['importConflicts'][RIDE]} == {'planned','cancelled'}
+    assert restored['prefs'] == original['prefs']
     mobile.close()
     desktop.close()
+
+
+def check_offline_build(browser, url):
+    context = browser.new_context()
+    install_feeds(context)
+    page = context.new_page()
+    page.goto(url)
+    page.wait_for_function('navigator.serviceWorker.controller !== null')
+    expected = page.evaluate('BRM_RELEASE')
+    context.set_offline(True)
+    page.reload()
+    navigate(page,'settings')
+    expect(page.locator('#release-version')).to_have_text(expected['version'])
+    expect(page.locator('#release-build')).to_have_text(expected['build'])
+    expect(page.locator('#restore-prefs')).to_be_visible()
+    context.close()
 
 
 if __name__ == '__main__':
@@ -192,7 +327,8 @@ if __name__ == '__main__':
             with sync_playwright() as pw, TemporaryDirectory() as work:
                 browser=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'))
                 release_check(browser,'http://127.0.0.1:'+str(site.server_port)+'/',work)
+                check_offline_build(browser, 'http://127.0.0.1:'+str(site.server_port)+'/')
                 browser.close()
         finally:
             site.shutdown()
-    print('Calendar, registration, news, rider lookup and backup transfer passed.')
+    print('Calendar, entry, news, responsive results, backup round-trip and offline build passed.')

@@ -8,7 +8,13 @@ Osobni plan i ručno upisane vožnje spremaju se u preglednik. Za prijenos na dr
 
 [Korisničke upute (PDF)](https://brm-kalendar.github.io/brm-kalendar-2027/BRM_2027_Korisnicke_upute.pdf)
 
-## Aktualna verzija · v4.10
+## Aktualna verzija · v4.11
+
+- U **Statistika → Broj homologacije** i u pregledu vozača svaki se rezultat na užem zaslonu prikazuje kao kartica s brojem homologacije, izvorom i gumbom **Prijavi ispravak**.
+- Pri uvozu sigurnosne kopije vidiš broj novih, već evidentiranih i konfliktnih vožnji. Na novom uređaju aplikacija nudi prijenos postavki. Na uređaju koji već koristiš tu mogućnost možeš uključiti ručno.
+- U **Postavkama** uz verziju vidiš i oznaku izdanja. Automatske provjere obuhvaćaju kalendar, prijave, rezultate i prijenos sigurnosne kopije.
+
+## v4.10
 
 Uz pojedinačni rezultat odaberi **Prijavi ispravak**. Obrazac preuzima vozača, brevet i evidentirani broj homologacije. Upiši što treba ispraviti i, ako je imaš, dodaj poveznicu na završnu listu. Gumb **Pripremi e-poštu** otvara poruku koju možeš pregledati i poslati uredniku. Gumb **Kopiraj prijavu** priprema isti sadržaj za ručno slanje.
 

@@ -149,14 +149,14 @@ function hrPublicEvents() {
   }
   return events.sort((a,b)=>b.date.localeCompare(a.date)||a.title.localeCompare(b.title));
 }
-function hrTable(cols, rows, {mobileLabels = false} = {}) {
+function hrTable(cols, rows, {mobileLabels = false, layout = ''} = {}) {
   const headers = cols.map(label => '<th scope="col">'+esc(label)+'</th>').join('');
   const labels = cols.map(label => mobileLabels
     ? '<span class="hr-cell-label" aria-hidden="true">'+esc(label)+'</span>'
     : '');
   const body = rows.map(row => '<tr>'+row.map((cell, index) =>
-    '<td>'+(labels[index] || '')+cell+'</td>').join('')+'</tr>').join('');
-  return '<div class="hr-table"><table><thead><tr>'+headers+'</tr></thead><tbody>'+body+'</tbody></table></div>';
+    (layout && cell === '—' ? '<td class="hr-missing-value">' : '<td>')+(labels[index] || '')+cell+'</td>').join('')+'</tr>').join('');
+  return '<div class="hr-table'+(layout ? ' hr-ride-table hr-'+layout : '')+'"><table><thead><tr>'+headers+'</tr></thead><tbody>'+body+'</tbody></table></div>';
 }
 function hrHistory() {
   const flecheByYear = new Map();
@@ -239,7 +239,7 @@ function hrCertificateList() {
     esc(r.title),r.km == null ? '—' : fmt(r.km),esc(r.hom || '—'),esc(r.acpHom || '—'),
     [link(r.resultSource || r.url || r.source,t('Rezultat','Result')) || esc(rcBookReference(r,t('str.','p.'))),r.homSource && link(r.homSource,t('Homologacija','Homologation')),
       r.acpHom && r.acpSource && link(r.acpSource,'ACP')].filter(Boolean).join(' · ') || '—', resultFixButton(r)]);
-  return '<p role="status">'+t('Pronađeni zapisi','Matching records')+' · '+fmt(matches.length)+'</p>'+hrTable(headers,rows,{mobileLabels:true});
+  return '<p role="status">'+t('Pronađeni zapisi','Matching records')+' · '+fmt(matches.length)+'</p>'+hrTable(headers,rows,{mobileLabels:true,layout:'certificate-cards'});
 }
 
 function hrCertificatePage() {
