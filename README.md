@@ -12,6 +12,7 @@ Osobni plan i ručno upisane vožnje spremaju se u preglednik. Za prijenos na dr
 
 - Ažurirane su korisničke upute za kalendar i statistiku.
 - U rezultatima vožnje **Flèche Slovenija 2018.** dvjema je postojećim homologacijama dodano po **438,9 km** prema trasi ekipe *Slow Dance*. Svakom se vozaču i dalje računa jedan završetak.
+- Dopunjeni su ekipni kilometri u rezultatima za Flèche Slovenija 2016. i 2018.
 - Iz javne Statistike uklonjena je zbirka godišnjaka. Pojedinačni rezultati i poredak vozača i dalje su dostupni.
 
 ## Pregled ranijih dorada

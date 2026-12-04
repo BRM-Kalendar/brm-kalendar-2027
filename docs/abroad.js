@@ -10,8 +10,8 @@ function rcRideCountry(ride) {
 }
 function rcRideKm(ride) { return ride.km == null ? '—' : fmt(ride.km); }
 function rcMissingKmNote() {
-  return t('Crtica u stupcu km označava potvrđen završetak za koji još nedostaje ostvarena kilometraža ekipe. U zbroj kilometara ulaze poznate udaljenosti.',
-    'A dash in the km column marks a confirmed finish with team distance still unknown. Mileage totals include known distances.');
+  return t('Crtica u stupcu km znači da je završetak potvrđen, a kilometraža ekipe još nije poznata.',
+    'A dash in the km column means the finish is confirmed and the team distance is still unknown.');
 }
 function rcMembership(ride) {
   if (ride.priorRoster) return 'prior';

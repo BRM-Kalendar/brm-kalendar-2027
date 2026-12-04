@@ -301,9 +301,7 @@ function hrPage() {
   const scopeNote='<aside class="hr-scope-note"><strong>'+t('Napomena','Note')+'</strong> '+
     t('Pregled je u testnoj fazi. Zbroj uključuje evidentirane završetke u Hrvatskoj, među njima Flèche i homologirane permanente.',
       'This view is in testing. Totals include recorded finishes in Croatia, including Flèche and homologated permanents.')+'</aside>';
-  const flecheStatus=!hrStats.year || hrStats.year==='2026'
-    ? '<p class="muted">'+t('Flèche Croatie 2026. nije održan.','Flèche Croatie was not held in 2026.')+'</p>' : '';
-  const heading='<h2>'+t('Hrvatski breveti','Croatian brevets')+'</h2>'+views+scopeNote+flecheStatus;
+  const heading='<h2>'+t('Hrvatski breveti','Croatian brevets')+'</h2>'+views+scopeNote;
   if (hrStats.view==='riders') {
     other.innerHTML=heading+hrRankPanel(events,yearSelect);
     return;
