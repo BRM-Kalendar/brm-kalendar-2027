@@ -1,5 +1,3 @@
-const calendarContactEmail = 'randonneur.kalendar@gmail.com';
-
 function resultContactPanel() {
   const subject = t('Randonneur Kalendar – dopune i ispravci rezultata', 'Randonneur Kalendar – results updates and corrections');
   const body = [

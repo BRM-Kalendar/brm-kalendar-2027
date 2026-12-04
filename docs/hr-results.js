@@ -234,11 +234,11 @@ function hrCertificateList() {
     return '<p role="status">'+message+'</p>';
   }
   const headers = [t('Vozač','Rider'),t('Datum ili godina','Date or year'),t('Država','Country'),
-    t('Brevet','Brevet'),'km',t('Broj u evidenciji','Recorded number'),t('Zasebna oznaka ACP-a','Separate ACP ID'),t('Izvor','Source')];
+    t('Brevet','Brevet'),'km',t('Broj u evidenciji','Recorded number'),t('Zasebna oznaka ACP-a','Separate ACP ID'),t('Izvor','Source'),t('Ispravak','Correction')];
   const rows = matches.map(r => [esc(r.name),esc(r.date ? fullDate(r.date) : String(r.year)),esc(rcRideCountry(r)),
     esc(r.title),r.km == null ? '—' : fmt(r.km),esc(r.hom || '—'),esc(r.acpHom || '—'),
     [link(r.resultSource || r.url || r.source,t('Rezultat','Result')) || esc(rcBookReference(r,t('str.','p.'))),r.homSource && link(r.homSource,t('Homologacija','Homologation')),
-      r.acpHom && r.acpSource && link(r.acpSource,'ACP')].filter(Boolean).join(' · ') || '—']);
+      r.acpHom && r.acpSource && link(r.acpSource,'ACP')].filter(Boolean).join(' · ') || '—', resultFixButton(r)]);
   return '<p role="status">'+t('Pronađeni zapisi','Matching records')+' · '+fmt(matches.length)+'</p>'+hrTable(headers,rows,{mobileLabels:true});
 }
 
@@ -264,11 +264,11 @@ function hrRecords(events) {
   const data=entries.map(e=>{
     const open=e.key===hrStats.event || !!q;
     const includeTeam=e.kind==='fleche' && e.visible.some(r=>r.team);
-    const row=e.visible.map(r=>[esc(r.name),...(includeTeam?[esc(r.team||'—')]:[]),fmt(r.km),esc(r.time||'—'),hrHomLink(r)+(r.acpHom && e.acpSource?' · '+link(e.acpSource,'ACP '+r.acpHom):'')]);
+    const row=e.visible.map(r=>[esc(r.name),...(includeTeam?[esc(r.team||'—')]:[]),fmt(r.km),esc(r.time||'—'),hrHomLink(r)+(r.acpHom && e.acpSource?' · '+link(e.acpSource,'ACP '+r.acpHom):''),homeResultFixButton(e,r)]);
     return '<details class="hr-event" data-hr-event="'+esc(e.key)+'" '+(open?'open':'')+'><summary><b>'+esc(e.title)+'</b> <span>'+
       esc(fullDate(e.date))+' · '+t('Završeci','Finishes')+' ('+fmt(e.visible.length)+')'+'</span></summary>'+
       '<p>'+link(e.url,t('Službeni rezultati','Official results'))+(e.pending?' · '+t('U tijeku je provjera izmjene.','Update awaiting verification.'):'')+'</p>'+
-      hrTable([t('Vozač','Rider'),...(includeTeam?[t('Ekipa','Team')]:[]),'km',t('Vrijeme','Time'),t('Homologacija','Homologation')],row)+'</details>';
+      hrTable([t('Vozač','Rider'),...(includeTeam?[t('Ekipa','Team')]:[]),'km',t('Vrijeme','Time'),t('Homologacija','Homologation'),t('Ispravak','Correction')],row)+'</details>';
   }).join('');
   return '<p class="muted" role="status">'+t('Prikazani breveti','Brevet entries shown')+' · '+fmt(entries.length)+' &nbsp; | &nbsp; '+
     t('Završeci','Finishes')+' · '+fmt(sum)+' &nbsp; | &nbsp; '+

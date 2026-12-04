@@ -165,11 +165,11 @@ function hrRiderResults(rider) {
   const distances=new Map();
   const rows=rider.rides.map(({event,result})=>{
     distances.set(result.km,1+(distances.get(result.km)||0));
-    return [esc(fullDate(event.date)),link(event.url,event.title),fmt(result.km),esc(result.time||'—'),hrHomLink(result)];
+    return [esc(fullDate(event.date)),link(event.url,event.title),fmt(result.km),esc(result.time||'—'),hrHomLink(result),homeResultFixButton(event,result)];
   });
   const breakdown=[...distances].sort((a,b)=>a[0]-b[0]).map(([km,n])=>fmt(n)+' × '+fmt(km)+' km').join(' · ');
   return '<div class="hr-rider-log"><b>'+esc(rider.name)+'</b>'+hrCategoryEvidence(rider)+'<p>'+breakdown+'</p>'+
-    hrTable([t('Datum','Date'),t('Brevet','Brevet'),'km',t('Vrijeme','Time'),t('Homologacija','Homologation')],rows)+'</div>';
+    hrTable([t('Datum','Date'),t('Brevet','Brevet'),'km',t('Vrijeme','Time'),t('Homologacija','Homologation'),t('Ispravak','Correction')],rows)+'</div>';
 }
 
 function hrRankBoard(totals, metric) {

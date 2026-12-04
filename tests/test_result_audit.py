@@ -70,6 +70,15 @@ class AuditTest(unittest.TestCase):
         )
         self.assertEqual(record["hom"], "13425")
 
+    def test_spelling_without_accents_requires_one_matching_number(self):
+        e = dict(c="SI", type="brm")
+        saved = [dict(name="Jana Babić", hom="0012")]
+        published = [dict(name="Jana Babic", hom="0012", country="HR")]
+        self.assertEqual(differences(e, saved, published, {}, ""), [])
+        for change in [dict(hom="0013"), dict(name="Jana Babiš")]:
+            self.assertTrue(differences(e, saved, [dict(published[0], **change)], {}, ""))
+        self.assertTrue(differences(e, saved+[dict(name="Jana Babič", hom="0012")], published, {}, ""))
+
     def test_dates(self):
         e = dict(
             id="hr", c="HR", date="2026-12-01", endDate="2026-12-03", t="Zagreb", k=600

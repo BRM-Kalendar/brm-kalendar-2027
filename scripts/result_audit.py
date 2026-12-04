@@ -104,6 +104,7 @@ def differences(event, existing, source, aliases, url):
         known[name].append(hom)
         if hom:
             by_number[hom].add(name)
+    regional_only = {key(r["name"]) for r in existing if r.get("regionalOnly")}
     findings = []
     seen = set()
     numbers = {}
@@ -115,6 +116,12 @@ def differences(event, existing, source, aliases, url):
     for r in source:
         name = key(r["name"])
         hom = str(r.get("hom") or "")
+        # Bind a spelling without accents only to one rider with this exact number at this event.
+        candidates = by_number.get(hom, set())
+        if name not in known and len(candidates) == 1:
+            same_number = next(iter(candidates))
+            if simple(name) == simple(same_number):
+                name = same_number
         country = simple(r.get("country"))
         if (
             event["c"] != "HR"
@@ -136,6 +143,7 @@ def differences(event, existing, source, aliases, url):
             event["c"] != "HR"
             and country
             and country not in COUNTRY_HR
+            and name not in regional_only
             and (name in known or hom in by_number)
         ):
             add("U izvoru se razlikuje država vozača", r["name"], "HR", r["country"])

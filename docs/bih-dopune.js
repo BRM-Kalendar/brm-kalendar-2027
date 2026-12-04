@@ -52,3 +52,28 @@
     section.querySelector('a[href$=".csv"]').textContent = hr ? 'Preuzmi završetke (' + total + ', CSV)' : 'Download finishes (' + total + ', CSV)';
   }
 })();
+
+// Add the same reporting action to individual results on the standalone coverage page.
+for (const main of document.querySelectorAll?.('main[data-bih-coverage]') || []) {
+  const sections = main.querySelectorAll(':scope > details');
+  const addColumn = (section, readRide) => {
+    const table = section.querySelector('table');
+    const heading = document.createElement('th');
+    heading.scope = 'col';
+    heading.textContent = main.lang === 'hr' ? 'Ispravak' : 'Correction';
+    table.tHead.rows[0].append(heading);
+    for (const row of table.tBodies[0].rows) {
+      const ride = readRide(row);
+      row.insertCell().innerHTML = resultFixButton(ride);
+    }
+  };
+  addColumn(sections[1], row => {
+    const [day, town, name, km, time, number] = Array.from(row.cells, cell => cell.textContent.trim());
+    return {name, date:day, title:'BRM '+km+' km '+town, km, time, hom:number === '—' ? '' : number,
+      resultSource:row.cells[5].querySelector('a')?.href};
+  });
+  addColumn(sections[2], row => ({
+    name:row.cells[0].textContent, title:'B-HARD 2026 · '+row.cells[1].textContent, year:2026,
+    km:1220, time:row.cells[2].textContent, resultSource:sections[2].querySelector('p a')?.href
+  }));
+}

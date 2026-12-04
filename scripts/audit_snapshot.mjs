@@ -11,4 +11,7 @@ context.feed=JSON.parse(fs.readFileSync(process.argv[2],'utf8'));
 const snapshot=vm.runInContext(`hrStats.feed=feed; ({aliases:Object.fromEntries(hrNameSpellings),
   home:hrPublicEvents().map(({date,kind,km,place,url,riders})=>({date,kind,km,place,url,riders:riders.map(({name,hom})=>({name,hom}))})),
   abroad:RC_ABROAD.filter(r=>r.date && ['brm','lrm','pbp','fleche'].includes(r.kind)).map(({date,kind,country,organizerCountry,km,name,hom,title,resultSource})=>({date,kind,country,organizerCountry,km,name,hom,title,resultSource}))})`,context);
+if (process.argv.includes('--regional')) {
+  snapshot.regional = vm.runInContext('REGIONAL_FINISHES',context);
+}
 process.stdout.write(JSON.stringify(snapshot));

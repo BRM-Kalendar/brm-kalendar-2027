@@ -8,7 +8,11 @@ Osobni plan i ručno upisane vožnje spremaju se u preglednik. Za prijenos na dr
 
 [Korisničke upute (PDF)](https://brm-kalendar.github.io/brm-kalendar-2027/BRM_2027_Korisnicke_upute.pdf)
 
-## Aktualna verzija · v4.9
+## Aktualna verzija · v4.10
+
+Uz pojedinačni rezultat odaberi **Prijavi ispravak**. Obrazac preuzima vozača, brevet i evidentirani broj homologacije. Upiši što treba ispraviti i, ako je imaš, dodaj poveznicu na završnu listu. Gumb **Pripremi e-poštu** otvara poruku koju možeš pregledati i poslati uredniku. Gumb **Kopiraj prijavu** priprema isti sadržaj za ručno slanje.
+
+## v4.9
 
 - U regionalnom kalendaru uključi **Prijave otvorene**. Uz vožnju vidiš mjesto i državu starta, udaljenost, objavljeni rok te gumb **Prijavi se** za obrazac organizatora.
 - U godišnjem kalendaru odaberi naziv breveta za javne podatke o startu, prijavi i trasi. **Uredi moj zapis** služi za tvoju osobnu evidenciju.
