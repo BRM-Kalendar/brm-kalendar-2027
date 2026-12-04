@@ -12,6 +12,8 @@ Osobni plan i ručno upisane vožnje spremaju se u preglednik. Za prijenos na dr
 
 Uz pojedinačni rezultat odaberi **Prijavi ispravak**. Obrazac preuzima vozača, brevet i evidentirani broj homologacije. Upiši što treba ispraviti i, ako je imaš, dodaj poveznicu na završnu listu. Gumb **Pripremi e-poštu** otvara poruku koju možeš pregledati i poslati uredniku. Gumb **Kopiraj prijavu** priprema isti sadržaj za ručno slanje.
 
+Evidenciji inozemnih rezultata dodan je potvrđeni završetak slovenskog breveta iz rujna 2026.
+
 ## v4.9
 
 - U regionalnom kalendaru uključi **Prijave otvorene**. Uz vožnju vidiš mjesto i državu starta, udaljenost, objavljeni rok te gumb **Prijavi se** za obrazac organizatora.
