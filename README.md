@@ -4,7 +4,11 @@ Regionalni i međunarodni kalendar breveta, osobno planiranje, evidencija rezult
 
 **[Otvori aplikaciju / Open the app](https://brm-kalendar.github.io/brm-kalendar-2027/)**
 
-Aktualna verzija aplikacije: **v4.8s**. Robot za prijave: **v4.3**.
+Aktualna verzija aplikacije: **v4.8t**. Robot za prijave: **v4.3**.
+
+### v4.8t – Država starta i prijave u godišnjem kalendaru
+
+Godišnji kalendar prikazuje kraticu države uz mjesto starta, primjerice Orašje (BiH) i Rajsavac (HR). Za provjerene otvorene prijave poveznica **Prijave otvorene** ispod termina otvara obrazac organizatora.
 
 <a id="orasje-2026-07-25"></a>
 
