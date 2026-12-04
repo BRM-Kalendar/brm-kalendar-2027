@@ -68,6 +68,37 @@ def navigate(page, tab):
         page.locator('#nav [data-tab="'+tab+'"]').click()
 
 
+def check_sources(page):
+    finishes = {
+        '21669': 'https://www.bhardultrarace.com/2025-b-hard-results/',
+        '1067521': 'https://www.randonneurs-srpska-bih.com/rezultati#h.i1fziomfji9i_l'
+    }
+    def check_link(row, target):
+        source = row.locator('td').nth(-2)
+        expect(source.locator('a')).to_have_count(1)
+        expect(source.get_by_role('link', name='Rezultat ↗', exact=True)).to_have_attribute('href',target)
+        expect(source).not_to_contain_text('RC 2025')
+    for cert, target in finishes.items():
+        page.locator('#hr-certificate').fill(cert)
+        row = page.locator('#hr-certificates tbody tr').filter(has_text='Dario Abičić')
+        check_link(row,target)
+    page.locator('[data-hr-scope="combined"]').click()
+    for year, cert in [('2025','21669'),('2026','1067521')]:
+        page.locator('#rider-year').select_option(year)
+        page.locator('#rider-choice').select_option(label='Dario Abičić')
+        row = page.locator('.hr-rider-cards tbody tr').filter(has_text=cert)
+        check_link(row,finishes[cert])
+    page.locator('[data-hr-scope="abroad"]').click()
+    page.locator('#abroad-rider').fill('Dario Abičić')
+    for cert, target in finishes.items():
+        check_link(page.locator('#abroad-list > .hr-table tbody tr').filter(has_text=cert),target)
+    page.locator('#abroad-rider').fill('BRM 200 km Trn')
+    trn = page.locator('#abroad-list > .hr-table tbody tr').filter(has_text='Petar Gerstman')
+    expect(trn.locator('td').nth(-2)).to_contain_text('RC 2025, str. 29')
+    expect(trn.locator('td').nth(-2).locator('a')).to_have_count(0)
+    page.locator('[data-hr-scope="certificates"]').click()
+
+
 def check_result_widths(page, selector):
     row = page.locator(selector).filter(has_text='1072285')
     expect(row).to_have_count(1)
@@ -169,6 +200,7 @@ def release_check(browser, url, directory):
     expect(page.locator('.plan-news')).to_contain_text('Start pomaknut s 07:00 na 08:00')
     navigate(page,'statistics')
     page.locator('[data-hr-scope="certificates"]').click()
+    check_sources(page)
     page.locator('#hr-certificate').fill('1067502')
     expect(page.locator('#hr-certificates')).to_contain_text('Mensur Krdžalić')
     expect(page.locator('#hr-certificates')).not_to_contain_text('Tunjo Dominković')

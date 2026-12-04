@@ -5,11 +5,12 @@ function correctionText(hr, en) {
 }
 
 function resultFixButton(ride) {
+  const evidence = typeof rcRideSource === 'function' ? rcRideSource(ride,correctionText('str.','p.')) : {};
   const record = {
     name: ride.name, title: ride.title, date: ride.date || ride.year, country: ride.startCountry || ride.country,
     km: ride.km, time: ride.time, team: ride.team, hom: ride.hom, acpHom: ride.acpHom,
     bib: ride.pbpPlate, archive: ride.archiveRef, nonAcp: Boolean(ride.nonAcpSource),
-    source: ride.resultSource || ride.url || ride.homSource || ride.nonAcpSource || ride.source,
+    source: evidence.url || evidence.reference || ride.resultSource || ride.url || ride.homSource || ride.nonAcpSource || ride.source,
     numberSource: ride.homSource, acpSource: ride.acpHom && ride.acpSource
   };
   return '<button type="button" class="result-fix-link" data-result-fix="' +

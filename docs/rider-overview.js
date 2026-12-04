@@ -159,7 +159,7 @@ function riderReport(rider,year) {
   const details=entries.map(r=>[
     esc(r.date?fullDate(r.date)+(r.endDate?' – '+fullDate(r.endDate):''):String(r.year)),esc(rcRideCountry(r)),
     esc(rcRideTitle(r))+(r.team?' · '+esc(r.team):''),esc(r.kind==='perm'?'Permanent':r.kind==='fleche'?'Flèche':r.kind.toUpperCase()),rcRideKm(r),hrHomLink(r)+(r.acpHom && r.acpHom!==r.hom?' · '+(link(r.acpSource,'ACP '+r.acpHom)||esc('ACP '+r.acpHom)):''),
-    r.country==='HR'?link(r.homSource || r.url,t('Rezultat','Result')):rcAbroadSources(r), resultFixButton({...r,name:rider.name})
+    rcRideSourceCell(r), resultFixButton({...r,name:rider.name})
   ]);
   let archiveNote = '';
   if (rider.key === 'ares buršić' && (!year || String(year) === '2009')) {

@@ -10,6 +10,8 @@ Osobni plan i ručno upisane vožnje spremaju se u preglednik. Za prijenos na dr
 
 ## Aktualna verzija · v4.11
 
+- U stupcu **Izvor** odaberi **Rezultat ↗** za završnu listu. Uz vožnje koje potvrđuje samo godišnjak prikazuje se referenca RC-a. Broj homologacije i zasebna oznaka ACP-a otvaraju svoje izvore kada su poveznice dostupne.
+
 - U **Statistika → Broj homologacije** i u pregledu vozača svaki se rezultat na užem zaslonu prikazuje kao kartica s brojem homologacije, izvorom i gumbom **Prijavi ispravak**.
 - Pri uvozu sigurnosne kopije vidiš broj novih, već evidentiranih i konfliktnih vožnji. Na novom uređaju aplikacija nudi prijenos postavki. Na uređaju koji već koristiš tu mogućnost možeš uključiti ručno.
 - U **Postavkama** uz verziju vidiš i oznaku izdanja. Automatske provjere obuhvaćaju kalendar, prijave, rezultate i prijenos sigurnosne kopije.

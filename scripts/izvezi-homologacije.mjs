@@ -4,7 +4,7 @@ import vm from 'node:vm';
 import path from 'node:path';
 
 const docs = new URL('../docs/', import.meta.url);
-const document = {addEventListener() {}, querySelector() { return null; }};
+const document = {baseURI:'https://brm-kalendar.github.io/brm-kalendar-2027/', addEventListener() {}, querySelector() { return null; }};
 const norm = value => String(value).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/đ/g,'dj');
 const ctx = vm.createContext({document,window:{addEventListener(){}},norm,btoa,URL,URLSearchParams});
 for (const name of ['feed-config','hr-annual','rc-archive','rc-abroad','rezultati/BiH_2026_dopune','bih-dopune',
@@ -28,8 +28,11 @@ const rows = vm.runInContext(`
   hrStats.feed=hrMerge(bundled, latest);
   hrNumberedRides().slice().sort((a,b)=>a.name.localeCompare(b.name,'hr') || Number(a.year)-Number(b.year) ||
     String(a.date||'').localeCompare(String(b.date||'')) || a.title.localeCompare(b.title,'hr'))
-  .map(r=>[r.hom,r.acpHom,r.name,Number(r.year),r.date,r.country,rcCountryNames[r.country]?.[0],r.title,r.kind.toUpperCase(),
-    r.km,r.time,r.resultSource||r.url||r.source||rcBookReference(r),r.homSource,r.acpHom && r.acpSource])
+  .map(r=>{
+    const {url,reference}=rcRideSource(r);
+    return [r.hom,r.acpHom,r.name,Number(r.year),r.date,r.country,rcCountryNames[r.country]?.[0],r.title,r.kind.toUpperCase(),
+      r.km,r.time,url || reference,r.homSource,r.acpHom && r.acpSource];
+  })
 `,ctx);
 const header = ['Broj homologacije','Zasebna oznaka ACP-a','Vozač','Godina','Datum','Država ISO','Država','Brevet',
   'Vrsta','km','Vrijeme','Izvor rezultata','Izvor homologacije','Izvor oznake ACP-a'];

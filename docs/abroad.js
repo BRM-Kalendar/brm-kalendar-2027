@@ -19,7 +19,7 @@ function rcMembership(ride) {
 }
 function rcAbroadAwardEvents(){
   return RC_ABROAD.filter(r=>r.date && r.hom && ['brm','lrm'].includes(r.kind)).map(r=>({
-    date:r.date,originalDate:r.originalDate,rc12Month:r.rc12Month,kind:r.kind,km:r.km,title:r.title,countryLabel:rcCountry(r.country),url:r.resultSource||r.source,
+    date:r.date,originalDate:r.originalDate,rc12Month:r.rc12Month,kind:r.kind,km:r.km,title:r.title,countryLabel:rcCountry(r.country),url:rcRideSource(r).url,
     riders:[{name:r.name,km:r.km,time:r.time||'',hom:r.hom}]}));
 }
 function rcAbroadPage() {
@@ -40,30 +40,34 @@ function rcAbroadPage() {
 }
 function rcRideTitle(ride) {
   const p=ride.placing;
-  if (!p) return ride.title;
-  return ride.title+' · '+t('ukupno','overall')+' '+p.overall+'. · '+p.category+' '+p.rank+'.';
+  const placing = p ? ' · '+t('ukupno','overall')+' '+p.overall+'. · '+p.category+' '+p.rank+'.' : '';
+  const covered = ride.coveredKm ? ' · '+t('prijeđeno','distance covered')+' '+fmt(ride.coveredKm)+' km' : '';
+  return ride.title+placing+covered;
 }
 function rcBookReference(record, pageLabel = 'str.') {
   return record.bookYear && record.bookPage ? 'RC '+record.bookYear+', '+pageLabel+' '+record.bookPage : '';
 }
-function rcAbroadSources(r, {compact = false} = {}) {
-  const links=[];
-  if (r.bookYear && r.bookPage) {
-    links.push(esc(rcBookReference(r,t('str.','p.'))));
-  } else if (r.source && r.source!==r.resultSource) links.push(link(r.source,t('Evidencija','Record')));
-  if (r.riderSource && r.riderSource!==r.resultSource && (r.bookPage || r.riderSource!==r.source) && r.riderSource!==r.clubSource) links.push(link(r.riderSource,t('Dodatni izvor','Additional source')));
-  if (r.sportsCountrySource) links.push(link(r.sportsCountrySource,t('Sportska oznaka','Sporting nationality')));
-  if (r.clubSource && r.clubSource!==r.resultSource) links.push(link(r.clubSource,t('Klub','Club')));
-  if (r.startSource) links.push(link(r.startSource,t('Start','Start')));
-  if (r.resultSource) links.push(link(r.resultSource,t('Rezultat','Result')));
-  if (r.resultFile) {
-    const distance=r.coveredKm ? ' · '+t('prijeđeno','distance covered')+' '+fmt(r.coveredKm)+' km' : '';
-    links.push('<a class="link" href="rezultati/'+encodeURIComponent(r.resultFile)+'" target="_blank" rel="noopener">'+t('Završna lista (PDF)','Final results (PDF)')+'</a>'+distance);
+// A yearbook can establish a finish only if it covers that ride's season.
+function rcRideSource(ride, pageLabel = 'str.') {
+  if (ride.resultFile) {
+    const url = new URL('rezultati/'+encodeURIComponent(ride.resultFile),document.baseURI).href;
+    return {url, kind:'result'};
   }
-  const sources = links.filter(Boolean);
-  if (!compact || sources.length < 2) return sources.join(' · ');
-  return '<details class="abroad-sources"><summary>'+t('Izvori','Sources')+' ('+sources.length+
-    ')</summary><ul>'+sources.map(source => '<li>'+source+'</li>').join('')+'</ul></details>';
+  const url = ride.resultSource || ride.url || ride.homSource;
+  if (url) return {url, kind:'result'};
+  if (ride.source) return {url:ride.source, kind:'record'};
+  if (!ride.priorRoster && (!ride.bookYear || Number(ride.bookYear) === Number(ride.year))) {
+    const reference = rcBookReference(ride,pageLabel);
+    if (reference || ride.yearbookUrl) return {url:ride.yearbookUrl, reference, kind:'yearbook'};
+  }
+  return {};
+}
+function rcRideSourceCell(ride) {
+  const {url, kind, reference} = rcRideSource(ride,t('str.','p.'));
+  if (kind === 'result') return link(url,t('Rezultat','Result')) || '—';
+  if (kind === 'record') return link(url,t('Evidencija','Record')) || '—';
+  const label = reference || t('Godišnjak RC-a','RC yearbook');
+  return (url && link(url,label)) || esc(reference || '—');
 }
 function rcAbroadRows(){
   const f=rcForeign,q=hrSearchText(f.rider);
@@ -91,7 +95,7 @@ function rcAbroadRows(){
     (a.length?board('km',t('Po kilometrima','By kilometres'))+board('count',countTitle)+
     hrTable([t('Vozač','Rider'),t('Država','Country'),(a.some(r=>r.endDate)?t('Datum vožnje','Ride date'):t('Start / godina','Start / year')),t('Vožnja','Ride'),'km',t('Vrijeme vožnje','Ride time'),(a.some(r=>r.pbpPlate)?t('Broj / oznaka','Number / ID'):t('Homologacija','Homologation')),t('Izvor','Source'),t('Ispravak','Correction')],
       a.map(r=>[esc(r.name)+(r.riderCountryBasis==='residence'?' <small>'+esc(r.riderSportingNationality==='PL'?'POL':r.riderSportingNationality)+' · '+t('prebivalište RH','resident of Croatia')+'</small>':''),esc(rcRideCountry(r)),r.date?esc(fullDate(r.date)+(r.endDate?' – '+fullDate(r.endDate):'')):String(r.year),esc(rcRideTitle(r))+(r.kind==='perm'?' · Permanent':''),rcRideKm(r),esc(r.time||'—'),r.pbpPlate || r.archiveRef || r.nonAcpSource ? hrHomLink(r) : esc(r.hom||'—'),
-        rcAbroadSources(r, {compact: true}), resultFixButton(r)]), {mobileLabels: true}):'<p>'+t('U bazi još nema potvrđenih završetaka za ovaj odabir.','No verified finishes for this selection have been recorded yet.')+'</p>')+
+        rcRideSourceCell(r), resultFixButton(r)]), {mobileLabels: true}):'<p>'+t('U bazi još nema potvrđenih završetaka za ovaj odabir.','No verified finishes for this selection have been recorded yet.')+'</p>')+
     (a.some(r=>r.km==null)?'<p class="muted">'+rcMissingKmNote()+'</p>':'')+
     (a.some(r=>r.pbpPlate)?'<p class="muted">'+t('PBP prikazuje startni broj uz potvrđeni završetak. Klik na broj otvara službeni rezultat.','For PBP finishers, the bib number links to the official result.')+'</p>':'')+
     '<p class="muted">'+t('Crtica označava da izvor ne donosi osobni broj homologacije. Za takav nastup možeš pregledati izvor. U pregled serija SR i RC12 ulaze prihvatljive homologirane vožnje hrvatskih vozača. Za dodjelu priznanja RC12 vrijede pravila Randonneurs Croatie.','A dash means the source does not publish an individual homologation number. The SR and RC12 series include eligible homologated rides by Croatian riders. Randonneurs Croatie rules govern the RC12 award.')+'</p>';
