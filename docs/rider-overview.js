@@ -4,7 +4,7 @@ const riderView = {year:'', key:'', search:'', includeUltraKm:true, season:null,
 // RCStatistike2025, p. 18. Cumulative finishes through 31 December 2025.
 const rcTotals2025 = new Map([
   ['Siniša Babić',190], ['Goran Zec',185], ['Danijel Horvat',152], ['Silvijo Pale-Halić',137],
-  ['Ares Buršić',132], ['Petar Gerstman',116], ['Zdenko Grgurić',114], ['Roberto Setnik',113],
+  ['Petar Gerstman',116], ['Zdenko Grgurić',114], ['Roberto Setnik',113],
   ['Dario Abičić',112], ['Darko Kos',107], ['Ksenija Oletić',88], ['Tereza Vuković',44],
   ['Ivana Štukelj',33], ['Helena Nikolić',14], ['Agata Lenarska-Praljak',13], ['Renata Batur',12],
   ['Tijana Čižmek',10], ['Karla Čović',10], ['Andrea Heged',9], ['Kristina Koter',8]
@@ -214,8 +214,7 @@ function riderBoard(metric) {
   });
   const control=byKm?'<label class="rider-km-switch"><input type="checkbox" id="rider-ultra-km"'+
     (combined?' checked':'')+'> '+t('Uključi ostale ultra vožnje','Include other ultra rides')+'</label>':'';
-  const note=showAdjustment?'<p class="muted">'+t('Hrvatska i Inozemstvo broje pojedinačne zapise. Dopuna pokazuje koliko je dodatnih završetaka do 2025. RC objavio u poretku deset vozača i deset vozačica. Za ostale brojimo dostupne pojedinačne rezultate.','Croatia and Abroad count individual records. The adjustment adds earlier finishes documented in RC’s 2025 top ten men and women. Other riders are ranked by available individual results.')+' '+rcTotalsSource()+'</p>':'';
-  return '<section class="hr-board"><h4>'+title+'</h4>'+control+hrTable(columns, rows)+note+(byKm && shown.some(r=>r.rides.some(ride=>ride.km==null))?'<p class="muted">'+rcMissingKmNote()+'</p>':'')+(shown.length<ranked.length?'<button type="button" class="hr-more" data-season-more="'+metric+'" data-shown="'+shown.length+'">'+t('Prikaži još vozača','Show more riders')+'</button>':'')+'</section>';
+  return '<section class="hr-board"><h4>'+title+'</h4>'+control+hrTable(columns, rows)+(byKm && shown.some(r=>r.rides.some(ride=>ride.km==null))?'<p class="muted">'+rcMissingKmNote()+'</p>':'')+(shown.length<ranked.length?'<button type="button" class="hr-more" data-season-more="'+metric+'" data-shown="'+shown.length+'">'+t('Prikaži još vozača','Show more riders')+'</button>':'')+'</section>';
 }
 
 function riderPage() {
