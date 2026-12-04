@@ -29,7 +29,7 @@ const rows = vm.runInContext(`
   hrNumberedRides().slice().sort((a,b)=>a.name.localeCompare(b.name,'hr') || Number(a.year)-Number(b.year) ||
     String(a.date||'').localeCompare(String(b.date||'')) || a.title.localeCompare(b.title,'hr'))
   .map(r=>[r.hom,r.acpHom,r.name,Number(r.year),r.date,r.country,rcCountryNames[r.country]?.[0],r.title,r.kind.toUpperCase(),
-    r.km,r.time,r.resultSource||r.url||r.source,r.homSource,r.acpHom && r.acpSource])
+    r.km,r.time,r.resultSource||r.url||r.source||rcBookReference(r),r.homSource,r.acpHom && r.acpSource])
 `,ctx);
 const header = ['Broj homologacije','Zasebna oznaka ACP-a','Vozač','Godina','Datum','Država ISO','Država','Brevet',
   'Vrsta','km','Vrijeme','Izvor rezultata','Izvor homologacije','Izvor oznake ACP-a'];

@@ -97,8 +97,7 @@ function exportPersonalReport() {
   const hasArchiveRefs=rides.some(r=>r.archiveRef);
   if (hasArchiveRefs) rows[0].push(t('Arhivska oznaka','Archive ID'));
   for (const r of rides) {
-    const source=r.url || r.resultSource || (r.bookYear && r.bookPage ?
-      new URL('arhiva-rc/'+r.bookYear+'-homologirani-kilometri.pdf#page='+r.bookPage,location.href).href : r.source);
+    const source=r.url || r.resultSource || r.source || rcBookReference(r,t('str.','p.'));
     rows.push([rider.name,r.year,r.date,r.endDate,r.country,r.title,r.kind,r.km,r.hom,r.time,source,r.pbpPlate || '']);
     if (hasArchiveRefs) rows[rows.length-1].push(r.archiveRef || '');
   }

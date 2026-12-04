@@ -10,11 +10,6 @@ const rcTotals2025 = new Map([
   ['Tijana Čižmek',10], ['Karla Čović',10], ['Andrea Heged',9], ['Kristina Koter',8]
 ].map(([name,count]) => [hrRiderName(name).toLocaleLowerCase('hr'),count]));
 
-function rcTotalsSource() {
-  return '<a href="arhiva-rc/2025-statistika.pdf#page=18" target="_blank" rel="noopener">'+
-    t('Statistike RC-a za 2025., str. 18','RC statistics for 2025, p. 18')+'</a>';
-}
-
 function isForeignBrevet(ride) {
   return ['brm', 'lrm', 'pbp', 'perm', 'fleche'].includes(ride.kind);
 }
@@ -175,7 +170,7 @@ function riderReport(rider,year) {
       link('https://randonneurscroatie.hr/results-of-brevet-200-km-sveta-nedelja-on-3-10-2009/',t('Rezultati Svete Nedelje','Sveta Nedelja results'))+'</p>';
   }
   return '<section class="panel rider-summary"><h3 tabindex="-1" id="rider-summary-title">'+esc(rider.name)+' · '+esc(year || t('Sve godine','All years'))+'</h3>'+
-    hrCategoryEvidence(rider)+(rider.rcBase?'<p>'+rcTotalsSource()+' · '+t('Ukupno do kraja 2025.','Total through 2025')+' · '+fmt(rider.rcBase)+'</p>':'')+hrTable([t('Vrsta vožnje','Ride type'),'km',t('Broj vožnji','Rides')],metrics)+(year?'':riderYearTable(entries))+'<h4>'+t('Pojedinačno evidentirane vožnje','Individually recorded rides')+'</h4>'+
+    hrCategoryEvidence(rider)+(rider.rcBase?'<p>'+t('Statistike RC-a za 2025., str. 18','RC statistics for 2025, p. 18')+' · '+t('Ukupno do kraja 2025.','Total through 2025')+' · '+fmt(rider.rcBase)+'</p>':'')+hrTable([t('Vrsta vožnje','Ride type'),'km',t('Broj vožnji','Rides')],metrics)+(year?'':riderYearTable(entries))+'<h4>'+t('Pojedinačno evidentirane vožnje','Individually recorded rides')+'</h4>'+
     hrTable([t('Start / godina','Start / year'),t('Država','Country'),t('Vožnja','Ride'),t('Vrsta','Type'),'km',entries.some(r=>r.pbpPlate)?t('Broj / oznaka','Number / ID'):t('Homologacija','Homologation'),t('Izvor','Source')],details)+
     archiveNote+
     (entries.some(r=>r.km==null)?'<p class="muted">'+rcMissingKmNote()+'</p>':'')+

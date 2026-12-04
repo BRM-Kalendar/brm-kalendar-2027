@@ -70,7 +70,7 @@ const hrCategoryByRider = new Map();
 for (const group of hrCategorySources) {
   for (const code of ['M','Z']) {
     for (const name of group[code] || []) {
-      hrCategoryByRider.set(hrRiderName(name).toLocaleLowerCase('hr'), {code,source:group.source,editorConfirmed:group.editorConfirmed===true,editorRule:group.editorRule===true});
+      hrCategoryByRider.set(hrRiderName(name).toLocaleLowerCase('hr'), {code,source:group.source,bookYear:group.bookYear,bookPage:group.bookPage,editorConfirmed:group.editorConfirmed===true,editorRule:group.editorRule===true});
     }
   }
 }
@@ -121,6 +121,7 @@ function hrCategoryEvidence(rider) {
       (entry.source?' · <a href="'+esc(entry.source)+'" target="_blank" rel="noopener noreferrer">'+t('Rezultat RC-a','RC result')+'</a>':'')+'</p>';
   }
   const label=hrCategoryLabel(entry.code)+' · '+t('izvor kategorije','category source');
+  if (entry.bookYear) return '<p class="muted">'+esc(label)+' · '+esc(rcBookReference(entry,t('str.','p.')))+'</p>';
   return '<p class="muted"><a href="'+esc(entry.source)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+'</a></p>';
 }
 

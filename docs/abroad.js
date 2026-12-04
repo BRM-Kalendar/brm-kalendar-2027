@@ -43,11 +43,13 @@ function rcRideTitle(ride) {
   if (!p) return ride.title;
   return ride.title+' · '+t('ukupno','overall')+' '+p.overall+'. · '+p.category+' '+p.rank+'.';
 }
+function rcBookReference(record, pageLabel = 'str.') {
+  return record.bookYear && record.bookPage ? 'RC '+record.bookYear+', '+pageLabel+' '+record.bookPage : '';
+}
 function rcAbroadSources(r, {compact = false} = {}) {
   const links=[];
   if (r.bookYear && r.bookPage) {
-    const href='arhiva-rc/'+r.bookYear+'-homologirani-kilometri.pdf#page='+r.bookPage;
-    links.push('<a class="link" href="'+esc(href)+'" target="_blank" rel="noopener">'+esc('RC '+r.bookYear+', '+t('str.','p.')+' '+r.bookPage)+'</a>');
+    links.push(esc(rcBookReference(r,t('str.','p.'))));
   } else if (r.source && r.source!==r.resultSource) links.push(link(r.source,t('Evidencija','Record')));
   if (r.riderSource && r.riderSource!==r.resultSource && (r.bookPage || r.riderSource!==r.source) && r.riderSource!==r.clubSource) links.push(link(r.riderSource,t('Dodatni izvor','Additional source')));
   if (r.sportsCountrySource) links.push(link(r.sportsCountrySource,t('Sportska oznaka','Sporting nationality')));

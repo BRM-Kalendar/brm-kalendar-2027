@@ -92,7 +92,7 @@ const hrCategorySources = [
     ]
   },
   {
-    "source": "arhiva-rc/2020-statistika.pdf#page=10",
+    "bookYear": 2020, "bookPage": 10,
     "Z": [
       "Maja Bonačić",
       "Paula Barbarić Krajačić",
@@ -100,7 +100,7 @@ const hrCategorySources = [
     ]
   },
   {
-    "source": "arhiva-rc/2025-statistika.pdf#page=3",
+    "bookYear": 2025, "bookPage": 3,
     "Z": [
       "Agata Lenarska-Praljak",
       "Helena Nikolić",
@@ -131,7 +131,7 @@ const hrCategorySources = [
     ]
   },
   {
-    "source": "arhiva-rc/2025-statistika.pdf#page=2",
+    "bookYear": 2025, "bookPage": 2,
     "M": [
       "Alen Moše",
       "Ares Buršić",
@@ -144,7 +144,7 @@ const hrCategorySources = [
     ]
   },
   {
-    "source": "arhiva-rc/2025-statistika.pdf#page=18",
+    "bookYear": 2025, "bookPage": 18,
     "Z": [
       "Andrea Heged",
       "Renata Batur",
@@ -209,7 +209,7 @@ const hrCategorySources = [
     ]
   },
   {
-    "source": "arhiva-rc/2025-statistika.pdf#page=1",
+    "bookYear": 2025, "bookPage": 1,
     "M": [
       "Danijel Horvat",
       "Dario Abičić",
@@ -228,7 +228,7 @@ const hrCategorySources = [
     ]
   },
   {
-    "source": "arhiva-rc/2025-statistika.pdf#page=4",
+    "bookYear": 2025, "bookPage": 4,
     "Z": [
       "Irena Vadlja",
       "Majda Horvat",
