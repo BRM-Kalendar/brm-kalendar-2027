@@ -6,6 +6,17 @@ function seasonReportButton(source) {
     t('Izvezi izvješće PDF','Export report PDF')+'</button> <span role="status" class="subtle" data-pdf-status></span>';
 }
 
+function seasonReportNumbers(ride) {
+  const values = [];
+  if (ride.hom) values.push(ride.hom);
+  if (ride.acpHom && ride.acpHom !== ride.hom) values.push('ACP ' + ride.acpHom);
+  if (!ride.hom && !ride.acpHom && ride.archiveRef) {
+    values.push(t('Arh. oznaka ', 'Archive ID ') + ride.archiveRef);
+  }
+  if (ride.pbpPlate) values.push(t('Startni br. ', 'Bib ') + ride.pbpPlate);
+  return values.join(' · ') || '—';
+}
+
 function seasonReportData(source) {
   const allYears=t('Sve godine','All years');
   if (source==='published') {
@@ -15,7 +26,7 @@ function seasonReportData(source) {
     const rides=[...r.rides,...r.ultraRides];
     const hasPlates=rides.some(e=>e.pbpPlate);
     const items=rides.map(e=>[e.date||String(e.year),e.title,
-      rcRideCountry(e),e.kind==='fleche'?'Flèche':typeName(e.kind),rcRideKm(e),[e.hom || (e.archiveRef?t('Arh. oznaka ','Archive ID ')+e.archiveRef:''),e.pbpPlate?t('Startni br. ','Bib ')+e.pbpPlate:''].filter(Boolean).join(' · ')||'—']);
+      rcRideCountry(e),e.kind==='fleche'?'Flèche':typeName(e.kind),rcRideKm(e),seasonReportNumbers(e)]);
     const summary=[t('Pojedinačno evidentirani breveti','Individually recorded brevets')+'  '+fmt(r.count)+'  ·  '+fmt(r.km)+' km'];
     if (rides.some(e=>e.km==null)) summary.push(rcMissingKmNote());
     if (r.rcGap) summary.push(t('Dopuna RC-a do 2025.','RC historical adjustment through 2025')+'  '+fmt(r.rcGap),

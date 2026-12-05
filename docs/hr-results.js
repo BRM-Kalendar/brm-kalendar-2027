@@ -149,7 +149,11 @@ function hrPublicEvents() {
   }
   return events.sort((a,b)=>b.date.localeCompare(a.date)||a.title.localeCompare(b.title));
 }
-function hrTable(cols, rows, {mobileLabels = false, layout = ''} = {}) {
+function hrTable(cols, rows, {mobileLabels = false, layout = '', numbered = false} = {}) {
+  if (numbered) {
+    cols = [t('R. br.', 'No.'), ...cols];
+    rows = rows.map((row, index) => [String(index + 1) + '.', ...row]);
+  }
   const headers = cols.map(label => '<th scope="col">'+esc(label)+'</th>').join('');
   const labels = cols.map(label => mobileLabels
     ? '<span class="hr-cell-label" aria-hidden="true">'+esc(label)+'</span>'
@@ -263,11 +267,12 @@ function hrRecords(events) {
   const data=entries.map(e=>{
     const open=e.key===hrStats.event || !!q;
     const includeTeam=e.kind==='fleche' && e.visible.some(r=>r.team);
+    const count=e.visible.length===e.riders.length ? fmt(e.visible.length) : fmt(e.visible.length)+t(' od ',' of ')+fmt(e.riders.length);
     const row=e.visible.map(r=>[esc(r.name),...(includeTeam?[esc(r.team||'—')]:[]),fmt(r.km),esc(r.time||'—'),hrHomLink(r)+(r.acpHom && e.acpSource?' · '+link(e.acpSource,'ACP '+r.acpHom):''),homeResultFixButton(e,r)]);
     return '<details class="hr-event" data-hr-event="'+esc(e.key)+'" '+(open?'open':'')+'><summary><b>'+esc(e.title)+'</b> <span>'+
-      esc(fullDate(e.date))+' · '+t('Završeci','Finishes')+' ('+fmt(e.visible.length)+')'+'</span></summary>'+
+      esc(fullDate(e.date))+' · '+t('Završeci','Finishes')+' ('+count+')'+'</span></summary>'+
       '<p>'+link(e.url,t('Službeni rezultati','Official results'))+(e.pending?' · '+t('U tijeku je provjera izmjene.','Update awaiting verification.'):'')+'</p>'+
-      hrTable([t('Vozač','Rider'),...(includeTeam?[t('Ekipa','Team')]:[]),'km',t('Vrijeme','Time'),t('Homologacija','Homologation'),t('Ispravak','Correction')],row)+'</details>';
+      hrTable([t('Vozač','Rider'),...(includeTeam?[t('Ekipa','Team')]:[]),'km',t('Vrijeme','Time'),t('Homologacija','Homologation'),t('Ispravak','Correction')],row,{numbered:true})+'</details>';
   }).join('');
   return '<p class="muted" role="status">'+t('Prikazani breveti','Brevet entries shown')+' · '+fmt(entries.length)+' &nbsp; | &nbsp; '+
     t('Završeci','Finishes')+' · '+fmt(sum)+' &nbsp; | &nbsp; '+
