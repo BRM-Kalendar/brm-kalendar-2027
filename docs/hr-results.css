@@ -130,6 +130,8 @@
 .hr-ride-table :is(td, th) { white-space: normal; overflow-wrap: anywhere; }
 .hr-ride-table :is(button, a, summary) { max-width: 100%; white-space: normal; }
 .hr-ride-table td:last-child button { min-height: 44px; color: var(--ink); }
+/* Give country and ride type enough room for the longest word in each cell. */
+.hr-rider-cards td:is(:nth-child(3), :nth-child(5)) { overflow-wrap: normal; }
 .hr-rider-cards :is(th, td):nth-child(6),
 .hr-certificate-cards :is(th, td):nth-child(5) {
   white-space: nowrap;
