@@ -8,7 +8,11 @@ Osobni plan i ručno upisane vožnje spremaju se u preglednik. Za prijenos na dr
 
 [Korisničke upute (PDF)](https://brm-kalendar.github.io/brm-kalendar-2027/BRM_2027_Korisnicke_upute.pdf)
 
-## Aktualna verzija · v4.12.3
+## Aktualna verzija · v4.12.4
+
+- Dopunjen je rezultat breveta u Skoplju za 2025. U pretrazi homologacija dostupni su broj i poveznica na završnu listu organizatora.
+
+## v4.12.3
 
 - U pojedinačnim vožnjama i pretrazi homologacija kilometraža se prikazuje u jednom retku, uključujući udaljenosti od 1.200 km.
 
