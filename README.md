@@ -8,7 +8,11 @@ Osobni plan i ručno upisane vožnje spremaju se u preglednik. Za prijenos na dr
 
 [Korisničke upute (PDF)](https://brm-kalendar.github.io/brm-kalendar-2027/BRM_2027_Korisnicke_upute.pdf)
 
-## Aktualna verzija · v4.12.2
+## Aktualna verzija · v4.12.3
+
+- U pojedinačnim vožnjama i pretrazi homologacija kilometraža se prikazuje u jednom retku, uključujući udaljenosti od 1.200 km.
+
+## v4.12.2
 
 - Ispravljeno je ime vozača u hrvatskim i inozemnim rezultatima, poretku i godišnjem izvješću. Pretraga prihvaća oba zabilježena oblika imena.
 

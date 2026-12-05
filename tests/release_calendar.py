@@ -107,7 +107,7 @@ def check_sources(page):
 def check_result_widths(page, selector):
     row = page.locator(selector).filter(has_text='1072285')
     expect(row).to_have_count(1)
-    for width in (320, 390, 1058, 1440):
+    for width in (320, 390, 1037, 1058, 1440):
         page.set_viewport_size({'width':width, 'height':850})
         sizes = row.evaluate("""row => {
             const box = row.closest('.hr-ride-table');
@@ -277,6 +277,26 @@ def release_check(browser, url, directory):
     page.locator('#rider-year').select_option('2026')
     page.locator('#rider-choice').select_option(label='Dario Abičić')
     check_result_widths(page,'#rider-summary .hr-rider-cards tbody tr')
+    page.locator('#rider-year').select_option('')
+    page.locator('#rider-choice').select_option(label='Ares Buršić')
+    for width in (390, 1037, 1440):
+        page.set_viewport_size({'width':width, 'height':850})
+        distances = page.locator('#rider-summary .hr-rider-cards table').evaluate("""table => {
+            const index = [...table.tHead.rows[0].cells].findIndex(cell => cell.textContent === 'km');
+            return [...table.tBodies[0].rows].map(tr => {
+                const cell = tr.cells[index];
+                // The last child is the number, after the mobile label.
+                const range = document.createRange();
+                range.selectNodeContents(cell.lastChild);
+                const rects = [...range.getClientRects()];
+                const box = cell.getBoundingClientRect();
+                const fits = rects.length === 1 && rects[0].left >= box.left - 1 && rects[0].right <= box.right + 1;
+                return [cell.lastChild.textContent, fits];
+            });
+        }""")
+        assert {'200', '400', '1.200'}.issubset({value for value, _ in distances})
+        assert all(fits for _, fits in distances), (width, distances)
+    page.set_viewport_size({'width':390, 'height':850})
     page.locator('#rider-year').select_option('2016')
     page.locator('#rider-choice').select_option(label='Roberto Setnik')
     rank_row = page.locator('#rider-summary tr').filter(has_text='SLO 16 0683')
