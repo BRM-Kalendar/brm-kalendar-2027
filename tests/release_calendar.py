@@ -401,6 +401,20 @@ def check_offline_build(browser, url):
     expect(page.locator('#release-version')).to_have_text(expected['version'])
     expect(page.locator('#release-build')).to_have_text(expected['build'])
     expect(page.locator('#restore-prefs')).to_be_visible()
+    guide = page.locator('#nav a.nav-guide')
+    expect(guide).to_have_attribute('href', 'BRM_2027_Korisnicke_upute.pdf')
+    pdf = guide.evaluate("""async link => {
+        const response = await fetch(link.href);
+        if (!response.ok) throw Error('Could not open the offline guide');
+        return new TextDecoder('latin1').decode(await response.arrayBuffer());
+    }""")
+    assert pdf.startswith('%PDF-')
+    for section in ('titule', 'rekordi', 'napredak'):
+        assert '?priznanja=' + section in pdf, ('Missing guide link', section)
+    for query, scope in [('vozac&godina=sve', 'combined'), ('osobna', 'personal'), ('inozemstvo', 'abroad')]:
+        assert '?statistika=' + query in pdf, ('Missing guide link', query)
+        page.goto(url + '?statistika=' + query)
+        expect(page.locator(f'[data-hr-scope="{scope}"]')).to_have_attribute('aria-pressed', 'true')
     navigate(page,'statistics')
     expect(page.locator('[data-hr-scope="titles"]')).to_have_count(0)
     navigate(page,'awards')
