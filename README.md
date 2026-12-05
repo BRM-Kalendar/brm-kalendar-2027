@@ -8,7 +8,11 @@ Osobni plan i ručno upisane vožnje spremaju se u preglednik. Za prijenos na dr
 
 [Korisničke upute (PDF)](https://brm-kalendar.github.io/brm-kalendar-2027/BRM_2027_Korisnicke_upute.pdf)
 
-## Aktualna verzija · v4.12.7
+## Aktualna verzija · v4.12.8
+
+- U tablici **Pojedinačno evidentirane vožnje** stupci **Vrsta** i **Država** prikazuju cijele riječi. Oznaka „Permanent” i naziv „Slovenija” stanu u jedan red.
+
+## v4.12.7
 
 - Svih 46 evidentiranih završetaka Paris–Brest–Parisa iz 2011., 2015., 2019. i 2023. ima upisan datum starta vozača. Datum je vidljiv u pregledu vozača i u odjeljku **RC u inozemstvu**.
 
