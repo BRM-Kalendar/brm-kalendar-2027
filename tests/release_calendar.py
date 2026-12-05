@@ -92,6 +92,11 @@ def check_sources(page):
     page.locator('#abroad-rider').fill('Dario Abičić')
     for cert, target in finishes.items():
         check_link(page.locator('#abroad-list > .hr-table tbody tr').filter(has_text=cert),target)
+    for query in ('Kruno Petričko', 'Krunoslav Petričko'):
+        page.locator('#abroad-rider').fill(query)
+        paris = page.locator('#abroad-list > .hr-table tbody tr').filter(has_text='G333')
+        expect(paris).to_have_count(1)
+        expect(paris).to_contain_text('Kruno Petričko')
     page.locator('#abroad-rider').fill('BRM 200 km Trn')
     trn = page.locator('#abroad-list > .hr-table tbody tr').filter(has_text='Petar Gerstman')
     expect(trn.locator('td').nth(-2)).to_contain_text('RC 2025, str. 29')
@@ -212,13 +217,13 @@ def release_check(browser, url, directory):
     page.locator('#hr-query').fill('')
     page.locator('[data-hr-scope="certificates"]').click()
     check_sources(page)
-    for cert, name in [('977101', 'Krunoslav Petričko'), ('18742', 'Krunoslav Petričko'),
+    for cert, name in [('977101', 'Kruno Petričko'), ('18742', 'Kruno Petričko'),
                        ('223619', 'Damir Žibret'), ('352814', 'Damir Žibret')]:
         page.locator('#hr-certificate').fill(cert)
         expect(page.locator('#hr-certificates tbody tr').filter(has_text=name)).to_have_count(1)
     profiles = page.evaluate("""() => {
         const season = riderSeason(hrPublicEvents(), RC_ABROAD, '2025');
-        return ['krunoslav petričko', 'kruno petričko', 'damir žibret', 'damir žibert'].map(key => {
+        return ['kruno petričko', 'krunoslav petričko', 'damir žibret', 'damir žibert'].map(key => {
             const rider = season.get(key);
             return rider ? [rider.count, rider.km] : null;
         });
