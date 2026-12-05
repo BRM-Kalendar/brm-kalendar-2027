@@ -49,7 +49,6 @@
     section.querySelector('p').textContent = hr
       ? 'Breveti · ' + riders.size + ' vozača iz Hrvatske. S ultra vožnjama · ' + allRiders.size + ' vozača, ' + total + ' završetaka i ' + format(kilometres + 6100) + ' km. Herceg Novi i Šćepan Polje imaju start u Crnoj Gori i organizatora iz BiH.'
       : 'Brevet riders from Croatia · ' + riders.size + '. Including ultra rides · ' + allRiders.size + ' riders, ' + total + ' finishes and ' + format(kilometres + 6100) + ' km. Herceg Novi and Šćepan Polje start in Montenegro and are included by organiser country.';
-    section.querySelector('a[href$=".csv"]').textContent = hr ? 'Preuzmi završetke (' + total + ', CSV)' : 'Download finishes (' + total + ', CSV)';
   }
 })();
 
@@ -62,9 +61,14 @@ for (const main of document.querySelectorAll?.('main[data-bih-coverage]') || [])
     heading.scope = 'col';
     heading.textContent = main.lang === 'hr' ? 'Ispravak' : 'Correction';
     table.tHead.rows[0].append(heading);
+    const numberHeader = document.createElement('th');
+    numberHeader.scope = 'col';
+    numberHeader.textContent = main.lang === 'hr' ? 'R. br.' : 'No.';
+    table.tHead.rows[0].prepend(numberHeader);
     for (const row of table.tBodies[0].rows) {
       const ride = readRide(row);
       row.insertCell().innerHTML = resultFixButton(ride);
+      row.insertCell(0).textContent = (row.sectionRowIndex + 1) + '.';
     }
   };
   addColumn(sections[1], row => {

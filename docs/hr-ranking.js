@@ -170,7 +170,7 @@ function hrRiderResults(rider) {
   });
   const breakdown=[...distances].sort((a,b)=>a[0]-b[0]).map(([km,n])=>fmt(n)+' × '+fmt(km)+' km').join(' · ');
   return '<div class="hr-rider-log"><b>'+esc(rider.name)+'</b>'+hrCategoryEvidence(rider)+'<p>'+breakdown+'</p>'+
-    hrTable([t('Datum','Date'),t('Brevet','Brevet'),'km',t('Vrijeme','Time'),t('Homologacija','Homologation'),t('Ispravak','Correction')],rows)+'</div>';
+    hrTable([t('Datum','Date'),t('Brevet','Brevet'),'km',t('Vrijeme','Time'),t('Homologacija','Homologation'),t('Ispravak','Correction')],rows,{numbered:true})+'</div>';
 }
 
 function hrRankBoard(totals, metric) {
