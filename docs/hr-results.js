@@ -95,7 +95,7 @@ const hrZagreb2023Lrm = new Map([
   ["Zdenko Grgurić","18739"],
   ["Dario Matanić","18740"],
   ["Silvijo Pale-Halić","18741"],
-  ["Krunoslav Petričko","18742"],
+  ["Kruno Petričko","18742"],
   ["Damir Pučar","18743"],
   ["Ivana Štukelj","18744"],
   ["Marko Wagner","18745"]
