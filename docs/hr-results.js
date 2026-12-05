@@ -38,7 +38,7 @@ function hrMerge(base, incoming) {
   return {schema:1,checkedAt,audit,posts:[...byUrl.values()]};
 }
 function hrRedraw() {
-  if (tab==='awards') {
+  if (tab==='awards' && awardResultsNeeded()) {
     const active=document.activeElement, inputId=active?.id;
     const search=['series-search','personal-rider-search'].includes(inputId);
     const caret=search?[active.selectionStart,active.selectionEnd]:null;
@@ -77,7 +77,7 @@ async function hrLoad(force=false) {
 }
 function hrSwitcher() {
   return '<div class="hr-switch" role="group" aria-label="'+esc(t('Pregled statistike','Statistics view'))+'">'+
-    [['personal',t('Osobna statistika','Personal statistics')],['hr',t('Hrvatski breveti','Croatian brevets')],['abroad',t('RC u inozemstvu','RC abroad')],['combined',t('Pregled po vozaču · M/Ž','Rider overview · M/W')],['titles',t('Titule i rekordi','Titles and records')],['certificates',t('Broj homologacije','Homologation number')]].map(([key,label])=>
+    [['personal',t('Osobna statistika','Personal statistics')],['hr',t('Hrvatski breveti','Croatian brevets')],['abroad',t('RC u inozemstvu','RC abroad')],['combined',t('Pregled po vozaču · M/Ž','Rider overview · M/W')],['certificates',t('Broj homologacije','Homologation number')]].map(([key,label])=>
       '<button type="button" data-hr-scope="'+key+'" aria-pressed="'+(hrStats.scope===key)+'">'+esc(label)+'</button>').join('')+'</div>';
 }
 // Verified historical team sheets also supply team and ACP references absent from the live feed.
@@ -343,7 +343,6 @@ function renderPublicStatistics() {
   else if(hrStats.scope==='combined')riderPage();
   else if(hrStats.scope==='abroad')rcAbroadPage();
   else if(hrStats.scope==='certificates') hrCertificatePage();
-  else if(hrStats.scope==='titles') renderTitleRecords();
   else hrPage();
   target.insertAdjacentHTML('afterbegin',hrSwitcher());
   const publishedPersonal = hrStats.scope === 'personal' && personalSource() === 'published';
@@ -417,17 +416,6 @@ document.addEventListener('toggle',ev=>{
 document.addEventListener('DOMContentLoaded',()=>{
   const params=new URLSearchParams(location.search);
   const year=params.get('godina');
-  if (!sharedEventId() && params.get('statistika')==='titule') {
-    hrStats.scope='titles';
-    if (year==='sve') recordView.year='';
-    else if (/^\d{4}$/.test(year) && Number(year)>=2007 && Number(year)<=new Date().getFullYear()) recordView.year=year;
-    const board=params.get('poredak'), title=params.get('titula');
-    if (Object.hasOwn(recordBoardNames(),board)) { recordView.section='records'; recordView.board=board; }
-    else if (Object.hasOwn(rcPublishedTitles,title)) recordView.title=title;
-    tab='statistics';
-    render();
-    return;
-  }
   if (!sharedEventId && params.get('statistika')==='osobna') {
     hrStats.scope='personal';
     if (year==='sve' || /^\d{4}$/.test(year)) personalView.year=year==='sve'?'':year;

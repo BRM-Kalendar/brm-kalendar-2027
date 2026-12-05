@@ -8,7 +8,12 @@ Osobni plan i ručno upisane vožnje spremaju se u preglednik. Za prijenos na dr
 
 [Korisničke upute (PDF)](https://brm-kalendar.github.io/brm-kalendar-2027/BRM_2027_Korisnicke_upute.pdf)
 
-## Aktualna verzija · v4.13
+## Aktualna verzija · v4.13.1
+
+- Kartica **Priznanja i rekordi** okuplja [Titule](https://brm-kalendar.github.io/brm-kalendar-2027/?priznanja=titule), [Rekorde](https://brm-kalendar.github.io/brm-kalendar-2027/?priznanja=rekordi) i [Moj napredak](https://brm-kalendar.github.io/brm-kalendar-2027/?priznanja=napredak).
+- Za Super Randonneur i RC12 titulu i godinu odabereš jednom. Pregled **Službeni dobitnici** prikazuje objavljene titule, a **Tko je ispunio uvjete?** prikazuje serije iz evidentiranih vožnji i omogućuje pripremu zahtjeva. Ranije poveznice iz Statistike vode u novu karticu.
+
+## v4.13
 
 - **Statistika → [Titule i rekordi](https://brm-kalendar.github.io/brm-kalendar-2027/?statistika=titule)** prikazuje službeno objavljene dobitnike četiriju titula po godinama te godišnje i ukupne rekorde. Poredak po broju nastupa prikazuje deset najboljih pojedinačnih sezona.
 - Popis Super Randonneura u odjeljku **Priznanja** dopunjen je službenim popisom za 2025.

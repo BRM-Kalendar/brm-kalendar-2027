@@ -1,5 +1,5 @@
 // Club awards and annual records are published snapshots, independent of calculated qualifications.
-const recordView = { section: 'titles', title: 'sr', board: 'kmMen', year: null };
+const recordView = { title: 'sr', board: 'kmMen', year: null, boardYear: null, qualified: false };
 const rcStatisticsSource = 'https://randonneurscroatie.hr/statistike-za-2025/';
 
 function recordTitleNames() {
@@ -17,19 +17,44 @@ function recordBoardNames() {
   };
 }
 
+// Accept current links and bookmarks shared before this view moved out of Statistics.
+function readAwardsLink(params) {
+  const view=params.get('priznanja') || params.get('prikaz');
+  if (params.get('planiranje')==='priznanja' || view==='napredak') {
+    awardsView='progress';
+    return true;
+  }
+  if (!['titule','rekordi','serije','rc12'].includes(view) && params.get('statistika')!=='titule') return false;
+  const year=params.get('godina'), title=params.get('titula'), board=params.get('poredak');
+  const selectedYear=year==='sve' ? '' : /^\d{4}$/.test(year) && Number(year)>=2007 && Number(year)<=new Date().getFullYear() ? year : null;
+  if (view==='serije' || view==='rc12') {
+    recordView.title=view==='rc12'?'rc12':'sr';
+    recordView.qualified=true;
+    recordView.year=selectedYear || String(new Date().getFullYear());
+  } else {
+    if (Object.hasOwn(rcPublishedTitles,title)) recordView.title=title;
+    if (Object.hasOwn(recordBoardNames(),board)) recordView.board=board;
+    if (view==='rekordi' || Object.hasOwn(recordBoardNames(),board)) {
+      awardsView='records';
+      recordView.boardYear=selectedYear;
+    } else recordView.year=selectedYear;
+  }
+  return true;
+}
+
 function recordSelect(id, label, options, value) {
   return '<label>'+esc(label)+'<select id="'+id+'">'+Object.entries(options).map(([key,text])=>
     '<option value="'+esc(key)+'"'+(key===value?' selected':'')+'>'+esc(text)+'</option>').join('')+'</select></label>';
 }
 
-function recordYearFilter(years) {
+function recordYearFilter(years, selectedYear, singleYear=false) {
   const available = [...new Set(years)].sort().reverse();
-  const year = recordView.year ?? available[0];
+  const year = selectedYear ?? available[0];
   const last = Math.max(new Date().getFullYear(), Number(available[0]), Number(year));
   const first = Math.min(Number(available.at(-1)), Number(year || available.at(-1)));
   const options = Array.from({length:last-first+1}, (_,i)=>String(last-i));
   return {year, html:'<label>'+t('Godina','Year')+'<select id="records-year">'+
-    '<option value=""'+(year===''?' selected':'')+'>'+t('Sve godine','All years')+'</option>'+
+    (singleYear?'':'<option value=""'+(year===''?' selected':'')+'>'+t('Sve godine','All years')+'</option>')+
     options.map(y=>'<option'+(year===y?' selected':'')+'>'+esc(y)+'</option>').join('')+'</select></label>'};
 }
 
@@ -41,16 +66,13 @@ function publishedTitleTable(kind, year) {
   const rows = rcPublishedTitles[kind].filter(([y])=>!year || y===year)
     .map(([y,name])=>[y,hrRiderName(name)])
     .sort(([a,n],[b,m])=>b.localeCompare(a)||n.localeCompare(m,'hr'));
-  const series = kind==='sr' || kind==='rc12';
   const official = link(seriesRules,t('Službeni popis RC-a','Official RC list'));
   const sources = kind==='sr' ? official+' · '+recordYearbookLink('5–10') : official;
-  const progress = series ? '<p><a href="?priznanja='+(kind==='sr'?'serije':'rc12')+(year?'&amp;godina='+year:'')+'">'+
-    t('Provjeri ispunjene uvjete i pripremi zahtjev','Check qualifications and prepare an application')+'</a></p>' : '';
   return (rows.length ? '<p>'+t('Objavljene titule','Published awards')+' · <strong>'+fmt(rows.length)+'</strong></p>'+
     hrTable([t('Godina','Year'),t('Ime i prezime','Rider')],rows.map(([y,n])=>[esc(y),esc(n)]),{numbered:true}) :
     '<p role="status">'+t('U preuzetim popisima RC-a nema objavljenih dobitnika za ovu godinu.',
       'The published RC lists in this edition contain no recipients for this year.')+'</p>')+
-    '<p class="muted">'+sources+'</p>'+progress;
+    '<p class="muted">'+sources+'</p>';
 }
 
 function recordTable(board, year) {
@@ -97,34 +119,42 @@ function recordTable(board, year) {
 }
 
 function renderTitleRecords() {
-  const titles = recordView.section==='titles';
+  const titles = awardsView==='titles';
   const names = titles ? recordTitleNames() : recordBoardNames();
   const key = titles ? recordView.title : recordView.board;
+  const series = titles && (key==='sr' || key==='rc12');
+  const qualified = series && recordView.qualified;
   const annual = key==='kmMen' || key==='kmWomen';
-  const filter = titles ? recordYearFilter(rcPublishedTitles[key].map(([y])=>y)) :
-    annual ? recordYearFilter(Object.keys(rcPublishedRecords[key])) : null;
-  const views = {titles:t('Titule','Titles'),records:t('Rekorderi i rekorderke','Record holders')};
+  const titleYears = titles ? rcPublishedTitles[key].map(([y])=>y) : [];
+  if (qualified && key==='sr') titleYears.push(...hrPublicEvents().map(e=>e.date.slice(0,4)), ...rcAbroadAwardEvents().map(e=>e.date.slice(0,4)));
+  const filter = titles ? recordYearFilter(titleYears,recordView.year,qualified) :
+    annual ? recordYearFilter(Object.keys(rcPublishedRecords[key]),recordView.boardYear) : null;
   const through = t('Zaključno s '+rcPublishedRecords.through+'. godinom', 'Through '+rcPublishedRecords.through);
-  $('other').innerHTML = '<section class="panel rc-records'+(key==='starts'?' rc-best-seasons':'')+'"><h2>'+t('Titule i rekordi','Titles and records')+'</h2>'+
-    '<div class="hr-views" role="group" aria-label="'+t('Prikaz','View')+'">'+Object.entries(views).map(([id,label])=>
-      '<button type="button" data-record-view="'+id+'" aria-pressed="'+(recordView.section===id)+'">'+label+'</button>').join('')+'</div>'+
+  const modes = series ? '<div class="hr-views" role="group" aria-label="'+t('Pregled titule','Title view')+'">'+
+    [[false,t('Službeni dobitnici','Official recipients')],[true,t('Tko je ispunio uvjete?','Who has qualified?')]].map(([value,label])=>
+      '<button type="button" data-qualified="'+value+'" aria-pressed="'+(value===qualified)+'">'+label+'</button>').join('')+'</div>' : '';
+  $('other').innerHTML = '<section class="panel rc-records'+(key==='starts'?' rc-best-seasons':'')+'">'+
     '<div class="hr-rank-filters">'+recordSelect(titles?'records-title':'records-board',titles?t('Titula','Title'):t('Poredak','Standings'),names,key)+
-    (filter?.html||'')+'</div><h3>'+esc(names[key])+'</h3>'+
+    (filter?.html||'')+'</div><h3>'+esc(names[key])+'</h3>'+modes+
     (!filter?'<p class="muted">'+esc(through)+'</p>':'')+
-    (titles?publishedTitleTable(key,filter.year):recordTable(key,filter?.year))+'</section>';
+    (qualified?seriesPanel(key,filter.year):titles?publishedTitleTable(key,filter.year):recordTable(key,filter?.year))+'</section>';
+  if (qualified) renderQualifications();
 }
 
 document.addEventListener('click',event=>{
-  const button = event.target.closest('[data-record-view]');
+  const button = event.target.closest('[data-qualified]');
   if (!button) return;
-  recordView.section=button.dataset.recordView;
-  renderStatistics();
-  document.querySelector('[data-record-view="'+recordView.section+'"]')?.focus({preventScroll:true});
+  recordView.qualified=button.dataset.qualified==='true';
+  if (recordView.qualified) recordView.year=$('records-year').value || String(new Date().getFullYear());
+  renderAwardsSection();
+  document.querySelector('[data-qualified="'+recordView.qualified+'"]')?.focus({preventScroll:true});
 });
 document.addEventListener('change',event=>{
-  const field = {'records-title':'title','records-board':'board','records-year':'year'}[event.target.id];
+  const field = {'records-title':'title','records-board':'board','records-year':awardsView==='records'?'boardYear':'year'}[event.target.id];
   if (!field) return;
   recordView[field]=event.target.value;
-  renderStatistics();
+  if (field==='title') recordView.qualified=false;
+  if (field==='title' || field==='year') seriesState.ending='';
+  renderAwardsSection();
   $(event.target.id)?.focus({preventScroll:true});
 });
