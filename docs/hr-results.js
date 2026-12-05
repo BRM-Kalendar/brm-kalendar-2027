@@ -414,16 +414,17 @@ document.addEventListener('toggle',ev=>{
 
 
 document.addEventListener('DOMContentLoaded',()=>{
+  if (sharedEventId()) return;
   const params=new URLSearchParams(location.search);
   const year=params.get('godina');
-  if (!sharedEventId && params.get('statistika')==='osobna') {
+  if (params.get('statistika')==='osobna') {
     hrStats.scope='personal';
     if (year==='sve' || /^\d{4}$/.test(year)) personalView.year=year==='sve'?'':year;
     tab='statistics';
     render();
     return;
   }
-  if (!sharedEventId && params.get('statistika')==='inozemstvo') {
+  if (params.get('statistika')==='inozemstvo') {
     hrStats.scope='abroad';
     rcForeign.year=/^\d{4}$/.test(year)?year:'';
     const country=(params.get('drzava')||'').toUpperCase();
@@ -437,7 +438,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     return;
   }
   const allRiders = params.get('statistika') === 'vozac' && (year === 'sve' || year === null);
-  if (sharedEventId || (!allRiders && !/^\d{4}$/.test(year))) return;
+  if (!allRiders && !/^\d{4}$/.test(year)) return;
   if (params.get('statistika')==='vozac') {
     hrStats.scope='combined';
     riderView.year=allRiders?'':year;
