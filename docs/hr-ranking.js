@@ -41,7 +41,7 @@ const hrNameSpellings = new Map([
   ['sandro briski','Sandro Briški'],
   ['dragan jurcic','Dragan Jurčić'],
   ['dario abačić','Dario Abičić'],
-  ['kruno petričko','Krunoslav Petričko'],
+  ['krunoslav petričko','Kruno Petričko'],
   ['damir žibert','Damir Žibret'],
   ['zlatko kučinac','Zlatko Kućinac'],
   ['goran pihać','Goran Pihač'],

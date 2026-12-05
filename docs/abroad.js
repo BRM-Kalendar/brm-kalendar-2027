@@ -20,7 +20,7 @@ function rcMembership(ride) {
 function rcAbroadAwardEvents(){
   return RC_ABROAD.filter(r=>r.date && r.hom && ['brm','lrm'].includes(r.kind)).map(r=>({
     date:r.date,originalDate:r.originalDate,rc12Month:r.rc12Month,kind:r.kind,km:r.km,title:r.title,countryLabel:rcCountry(r.country),url:rcRideSource(r).url,
-    riders:[{name:r.name,km:r.km,time:r.time||'',hom:r.hom}]}));
+    riders:[{name:hrRiderName(r.name),km:r.km,time:r.time||'',hom:r.hom}]}));
 }
 function rcAbroadPage() {
   const all=RC_ABROAD, f=rcForeign;
@@ -70,8 +70,11 @@ function rcRideSourceCell(ride) {
   return (url && link(url,label)) || esc(reference || '—');
 }
 function rcAbroadRows(){
-  const f=rcForeign,q=hrSearchText(f.rider);
-  const a=RC_ABROAD.filter(r=>(f.membership==='all'||rcMembership(r)===f.membership)&&(!f.year||String(r.year)===f.year)&&(!f.country||r.country===f.country||r.organizerCountry===f.country||r.startCountry===f.country)&&
+  const f=rcForeign,q=hrSearchText(hrRiderName(f.rider));
+  const a=RC_ABROAD.map(ride=>{
+    const name=hrRiderName(ride.name);
+    return name===ride.name ? ride : {...ride,name};
+  }).filter(r=>(f.membership==='all'||rcMembership(r)===f.membership)&&(!f.year||String(r.year)===f.year)&&(!f.country||r.country===f.country||r.organizerCountry===f.country||r.startCountry===f.country)&&
     (f.kind==='sve'||(f.kind==='brevets'?r.kind!=='ultra':r.kind===f.kind))&&hrSearchText([r.name,r.title,r.pbpPlate].filter(Boolean).join(' ')).includes(q))
     .sort((a,b)=>b.year-a.year||a.name.localeCompare(b.name,'hr')||a.title.localeCompare(b.title,'hr'));
   const riders=new Map();for(const r of a){const s=riders.get(r.name)||{name:r.name,km:0,count:0};s.km+=r.km ?? 0;s.count++;riders.set(r.name,s);}
