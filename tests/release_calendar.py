@@ -217,7 +217,11 @@ def release_check(browser, url, directory):
     page.locator('#hr-query').fill('')
     page.locator('[data-hr-scope="certificates"]').click()
     check_sources(page)
-    for cert, name in [('977101', 'Kruno Petričko'), ('18742', 'Kruno Petričko'),
+    postponed = page.evaluate("""() => hrPublicEvents().filter(e => e.resultSheetDate === '2026-02-21')
+        .map(e => [e.date, e.riders.length, new Set(e.riders.map(r => r.hom)).size])""")
+    assert postponed == [['2026-02-28', 87, 87]]
+    for cert, name in [('1018826', 'Borislav Manojlović'), ('1037025', 'Matej Lemut'),
+                       ('1037065', 'Matko Topolovec'), ('977101', 'Kruno Petričko'), ('18742', 'Kruno Petričko'),
                        ('223619', 'Damir Žibret'), ('352814', 'Damir Žibret')]:
         page.locator('#hr-certificate').fill(cert)
         expect(page.locator('#hr-certificates tbody tr').filter(has_text=name)).to_have_count(1)

@@ -120,10 +120,21 @@ function hrHomLink(row) {
   const plate=row.pbpPlateSource ? link(row.pbpPlateSource,label) : esc(label);
   return hom ? hom+' · '+plate : plate;
 }
+function hrEventAsRidden(event) {
+  // The homologation sheet retained the scheduled date after the weather postponement.
+  if (event.date === '2026-02-21' && event.kind === 'brm' && event.km === 200 &&
+      /^sveta nedj?elja$/i.test(String(event.place).trim())) {
+    return {...event, date:'2026-02-28', originalDate:event.date, resultSheetDate:event.date,
+      dateSource:'https://randonneurscroatie.hr/brm/brm-200-km-sveta-nedelja-3/'};
+  }
+  return event;
+}
+
 function hrPublicEvents() {
   const seen=new Set(), finishesByDay=new Set(), events=[];
   const posts=[...(hrStats.feed?.posts||[])].sort((a,b)=>(b.verifiedAt||'').localeCompare(a.verifiedAt||'') || a.url.localeCompare(b.url));
-  for (const p of [...posts,...RC_ARCHIVE]) for (const e of p.events) {
+  for (const p of [...posts,...RC_ARCHIVE]) for (const raw of p.events) {
+    const e=hrEventAsRidden(raw);
     const sheet=e.kind==='fleche' && hrFlecheSheets.get(e.date);
     const entries=sheet?e.riders.map(row=>{
       const proof=sheet.riders.get(row.hom);
@@ -272,6 +283,7 @@ function hrRecords(events) {
     return '<details class="hr-event" data-hr-event="'+esc(e.key)+'" '+(open?'open':'')+'><summary><b>'+esc(e.title)+'</b> <span>'+
       esc(fullDate(e.date))+' · '+t('Završeci','Finishes')+' ('+count+')'+'</span></summary>'+
       '<p>'+link(e.url,t('Službeni rezultati','Official results'))+(e.pending?' · '+t('U tijeku je provjera izmjene.','Update awaiting verification.'):'')+'</p>'+
+      (e.resultSheetDate?'<p>'+t('Datum na završnoj listi','Date on the results sheet')+' · '+esc(fullDate(e.resultSheetDate))+' · '+link(e.dateSource,t('Datum održavanja','Event date'))+'</p>':'')+
       hrTable([t('Vozač','Rider'),...(includeTeam?[t('Ekipa','Team')]:[]),'km',t('Vrijeme','Time'),t('Homologacija','Homologation'),t('Ispravak','Correction')],row,{numbered:true})+'</details>';
   }).join('');
   return '<p class="muted" role="status">'+t('Prikazani breveti','Brevet entries shown')+' · '+fmt(entries.length)+' &nbsp; | &nbsp; '+
