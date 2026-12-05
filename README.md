@@ -10,6 +10,10 @@ Osobni plan i ručno upisane vožnje spremaju se u preglednik. Za prijenos na dr
 
 ## Aktualna verzija · v4.11
 
+- Dodani su brojevi homologacija, datumi, vremena i poveznice na rezultate za 19 završetaka u Mađarskoj i dva u Srbiji.
+
+- Dopunjeni su brojevi homologacija za 16 završetaka na hrvatskim brevetima od 2009. do 2014. Uz svaki broj dostupna je poveznica na slovenski izvor.
+
 - U stupcu **Izvor** odaberi **Rezultat ↗** za završnu listu. Uz vožnje koje potvrđuje samo godišnjak prikazuje se referenca RC-a. Broj homologacije i zasebna oznaka ACP-a otvaraju svoje izvore kada su poveznice dostupne.
 
 - U **Statistika → Broj homologacije** i u pregledu vozača svaki se rezultat na užem zaslonu prikazuje kao kartica s brojem homologacije, izvorom i gumbom **Prijavi ispravak**.
