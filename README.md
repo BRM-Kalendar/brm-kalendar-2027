@@ -8,7 +8,11 @@ Osobni plan i ručno upisane vožnje spremaju se u preglednik. Za prijenos na dr
 
 [Korisničke upute (PDF)](https://brm-kalendar.github.io/brm-kalendar-2027/BRM_2027_Korisnicke_upute.pdf)
 
-## Aktualna verzija · v4.12
+## Aktualna verzija · v4.12.1
+
+- U pregledu vozača, pretrazi homologacija i godišnjem izvješću objedinjeni su rezultati objavljeni pod različitim oblicima imena.
+
+## v4.12
 
 - Listu završetaka svakog breveta možeš provjeriti prema stupcu **R. br.** Numeriranje počinje od 1 u svakom prikazanom popisu.
 - Zasebni urednički alat za odabranu godinu priprema Excel s hrvatskim brevetima, poretkom vozača i nalazima za provjeru.
