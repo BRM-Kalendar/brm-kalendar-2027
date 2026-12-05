@@ -8,7 +8,11 @@ Osobni plan i ručno upisane vožnje spremaju se u preglednik. Za prijenos na dr
 
 [Korisničke upute (PDF)](https://brm-kalendar.github.io/brm-kalendar-2027/BRM_2027_Korisnicke_upute.pdf)
 
-## Aktualna verzija · v4.12.1
+## Aktualna verzija · v4.12.2
+
+- Ispravljeno je ime vozača u hrvatskim i inozemnim rezultatima, poretku i godišnjem izvješću. Pretraga prihvaća oba zabilježena oblika imena.
+
+## v4.12.1
 
 - U pregledu vozača, pretrazi homologacija i godišnjem izvješću objedinjeni su rezultati objavljeni pod različitim oblicima imena.
 
