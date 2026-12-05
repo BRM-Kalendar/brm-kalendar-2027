@@ -92,10 +92,10 @@ function seriesRenderList() {
   const target=$('series-list'); if(!target)return;
   const full=kind==='sr'?4:12, q=hrSearchText(e.search);
   const count=visibleSeries.filter(s=>s.count===full).length;
-  const official=(RC_AWARDED[kind]||[]).filter(([yr,name])=>yr===e.year && hrSearchText(name).includes(q));
+  const official=(rcPublishedTitles[kind]||[]).filter(([yr,name])=>yr===e.year && hrSearchText(name).includes(q));
   const awarded='<details class="panel" data-series-rider=""><summary>'+t('Priznanja koja je objavio RC','Awards published by RC')+' ('+fmt(official.length)+')</summary>'+
     (official.length?'<p>'+official.map(([,name])=>esc(name)).sort((a,b)=>a.localeCompare(b,'hr')).join(' · ')+'</p>':'<p>'+t('U preuzetom popisu RC-a nema podudaranja za ovaj odabir.','No match in the downloaded RC list for this selection.')+'</p>')+
-    link(seriesRules,t('Službeni popis','Official list'))+'</details>';
+    (kind==='sr' && e.year==='2025' ? recordYearbookLink('5') : link(seriesRules,t('Službeni popis','Official list')))+'</details>';
   target.innerHTML=awarded+'<p><b>'+fmt(count)+'</b> '+t('vozača s potpunom serijom u dostupnoj evidenciji.','riders with a complete series in the available records.')+'</p>'+
     visibleSeries.map((s,i)=>{
       if((!e.progress&&s.count<full)||!hrSearchText(s.name).includes(q))return '';
