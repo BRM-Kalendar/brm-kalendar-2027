@@ -212,6 +212,18 @@ def release_check(browser, url, directory):
     page.locator('#hr-query').fill('')
     page.locator('[data-hr-scope="certificates"]').click()
     check_sources(page)
+    for cert, name in [('977101', 'Krunoslav Petričko'), ('18742', 'Krunoslav Petričko'),
+                       ('223619', 'Damir Žibret'), ('352814', 'Damir Žibret')]:
+        page.locator('#hr-certificate').fill(cert)
+        expect(page.locator('#hr-certificates tbody tr').filter(has_text=name)).to_have_count(1)
+    profiles = page.evaluate("""() => {
+        const season = riderSeason(hrPublicEvents(), RC_ABROAD, '2025');
+        return ['krunoslav petričko', 'kruno petričko', 'damir žibret', 'damir žibert'].map(key => {
+            const rider = season.get(key);
+            return rider ? [rider.count, rider.km] : null;
+        });
+    }""")
+    assert profiles == [[5, 1100], None, [11, 2500], None], profiles
     page.locator('#hr-certificate').fill('1067502')
     expect(page.locator('#hr-certificates')).to_contain_text('Mensur Krdžalić')
     expect(page.locator('#hr-certificates')).not_to_contain_text('Tunjo Dominković')
