@@ -130,6 +130,17 @@
 .hr-ride-table :is(td, th) { white-space: normal; overflow-wrap: anywhere; }
 .hr-ride-table :is(button, a, summary) { max-width: 100%; white-space: normal; }
 .hr-ride-table td:last-child button { min-height: 44px; color: var(--ink); }
+.hr-rider-cards :is(th, td):nth-child(6),
+.hr-certificate-cards :is(th, td):nth-child(5) {
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+@container (width > 58rem) {
+  .hr-rider-cards th:nth-child(6), .hr-certificate-cards th:nth-child(5) {
+    min-width: calc(6ch + 1.4rem);
+  }
+  .hr-ride-table td:last-child button { overflow-wrap: normal; }
+}
 .hr-ride-table .abroad-sources ul { padding-inline-start: .25rem; }
 
 @container (max-width: 58rem) {
