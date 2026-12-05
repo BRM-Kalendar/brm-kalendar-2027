@@ -6,12 +6,13 @@ Pregledaj termine breveta, mjesta starta, udaljenosti i prijave organizatora. U 
 
 Osobni plan i ručno upisane vožnje spremaju se u preglednik. Za prijenos na drugi uređaj koristi **Postavke → Sigurnosna kopija**.
 
-[Korisničke upute (PDF)](https://brm-kalendar.github.io/brm-kalendar-2027/BRM_2027_Korisnicke_upute.pdf)
+[Korisničke upute v4.13.1 (PDF)](https://brm-kalendar.github.io/brm-kalendar-2027/BRM_2027_Korisnicke_upute.pdf)
 
 ## Aktualna verzija · v4.13.1
 
 - Kartica **Priznanja i rekordi** okuplja [Titule](https://brm-kalendar.github.io/brm-kalendar-2027/?priznanja=titule), [Rekorde](https://brm-kalendar.github.io/brm-kalendar-2027/?priznanja=rekordi) i [Moj napredak](https://brm-kalendar.github.io/brm-kalendar-2027/?priznanja=napredak).
 - Za Super Randonneur i RC12 titulu i godinu odabereš jednom. Pregled **Službeni dobitnici** prikazuje objavljene titule, a **Tko je ispunio uvjete?** prikazuje serije iz evidentiranih vožnji i omogućuje pripremu zahtjeva. Ranije poveznice iz Statistike vode u novu karticu.
+- Korisničke upute prate novi raspored priznanja i rekorda. Iz PDF-a se može izravno otvoriti i pregled po vozaču ili osobna statistika.
 
 ## v4.13
 
