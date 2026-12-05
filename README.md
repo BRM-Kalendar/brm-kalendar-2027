@@ -8,7 +8,11 @@ Osobni plan i ručno upisane vožnje spremaju se u preglednik. Za prijenos na dr
 
 [Korisničke upute (PDF)](https://brm-kalendar.github.io/brm-kalendar-2027/BRM_2027_Korisnicke_upute.pdf)
 
-## Aktualna verzija · v4.12.6
+## Aktualna verzija · v4.12.7
+
+- Svih 46 evidentiranih završetaka Paris–Brest–Parisa iz 2011., 2015., 2019. i 2023. ima upisan datum starta vozača. Datum je vidljiv u pregledu vozača i u odjeljku **RC u inozemstvu**.
+
+## v4.12.6
 
 - Rezultati BRM-a 200 km Sveta Nedelja prikazuju datum održavanja 28. veljače 2026. Uz završnu listu vidi se i prvotno upisani datum.
 - Usklađeno je ime vozača u rezultatima, poretku i pretrazi homologacija.
