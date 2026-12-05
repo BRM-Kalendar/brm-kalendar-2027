@@ -8,7 +8,12 @@ Osobni plan i ručno upisane vožnje spremaju se u preglednik. Za prijenos na dr
 
 [Korisničke upute (PDF)](https://brm-kalendar.github.io/brm-kalendar-2027/BRM_2027_Korisnicke_upute.pdf)
 
-## Aktualna verzija · v4.12.8
+## Aktualna verzija · v4.13
+
+- **Statistika → [Titule i rekordi](https://brm-kalendar.github.io/brm-kalendar-2027/?statistika=titule)** prikazuje službeno objavljene dobitnike četiriju titula po godinama te godišnje i ukupne rekorde. Poredak po broju nastupa prikazuje deset najboljih pojedinačnih sezona.
+- Popis Super Randonneura u odjeljku **Priznanja** dopunjen je službenim popisom za 2025.
+
+## v4.12.8
 
 - U tablici **Pojedinačno evidentirane vožnje** stupci **Vrsta** i **Država** prikazuju cijele riječi. Oznaka „Permanent” i naziv „Slovenija” stanu u jedan red.
 

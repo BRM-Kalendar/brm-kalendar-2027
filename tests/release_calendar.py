@@ -401,6 +401,18 @@ def check_offline_build(browser, url):
     expect(page.locator('#release-version')).to_have_text(expected['version'])
     expect(page.locator('#release-build')).to_have_text(expected['build'])
     expect(page.locator('#restore-prefs')).to_be_visible()
+    navigate(page,'statistics')
+    page.locator('[data-hr-scope="titles"]').click()
+    page.locator('#records-year').select_option('2025')
+    expect(page.locator('.rc-records tbody tr')).to_have_count(33)
+    page.locator('#records-title').select_option('r5000')
+    expect(page.locator('.rc-records tbody')).to_contain_text('Ivan Perak')
+    page.locator('[data-record-view="records"]').click()
+    page.locator('#records-board').select_option('kmWomen')
+    expect(page.locator('.rc-records tbody tr').first).to_contain_text('4.021')
+    page.locator('#records-board').select_option('finishMen')
+    expect(page.locator('.rc-records tbody tr')).to_have_count(10)
+    expect(page.locator('.rc-records tbody tr').first).to_contain_text('190')
     context.close()
 
 
