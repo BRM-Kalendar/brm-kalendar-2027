@@ -8,7 +8,11 @@ Osobni plan i ručno upisane vožnje spremaju se u preglednik. Za prijenos na dr
 
 [Korisničke upute (PDF)](https://brm-kalendar.github.io/brm-kalendar-2027/BRM_2027_Korisnicke_upute.pdf)
 
-## Aktualna verzija · v4.12.4
+## Aktualna verzija · v4.12.5
+
+- Dodana su dva rezultata s breveta u Ohridu 2026., s brojevima homologacija i poveznicom na završnu listu organizatora.
+
+## v4.12.4
 
 - Dopunjen je rezultat breveta u Skoplju za 2025. U pretrazi homologacija dostupni su broj i poveznica na završnu listu organizatora.
 
