@@ -108,7 +108,7 @@ CHAPTERS = [
     ('Galerija medalja', 'Priznanja i rekordi  /  Medalje', [
         ('intro', 'Otvori <b>Priznanja i rekordi → Medalje</b>. Cijela galerija dostupna je i prije odabira vozača.'),
         ('Medalje po udaljenosti', 'Prvi red prikazuje ACP seriju 2024.–2027. za BRM <b>200, 300, 400, 600 i 1.000 km</b>. Odaberi fotografiju da je povećaš i pročitaš za koju se vožnju medalja može zatražiti. Ispod fotografija je poveznica na brošuru ACP-a.'),
-        ('Medalje za PBP i LRM', 'Uz <b>Paris–Brest–Paris</b> prikazana je medalja s cilja izdanja 2023. Uz <b>Les Randonneurs Mondiaux</b> vidiš model iz 2014. za homologirane brevete od najmanje 1.200 km. Dodirni medalju za povećanje.'),
+        ('Medalje za PBP i LRM', 'Uz <b>Paris–Brest–Paris</b> prikazana je medalja za završetak vožnje. Uz <b>Les Randonneurs Mondiaux</b> vidiš medalju za homologirane brevete od najmanje 1.200 km. Dodirni sliku za povećanje.'),
         ('Medalje za titule', 'Ovdje su <b>Super Randonneur, RC12, Randonneur 5000 i Randonneur 10000</b>. Ispod naziva piše koje vožnje treba završiti. Uz Super Randonneur i Randonneur 5000 otvori <b>Druga izdanja</b> za još fotografija iz zbirke RC-a.'),
         ('Od medalje do svojih vožnji', 'Odaberi <b>Provjeri moj napredak</b> uz željenu titulu. Za provjeru iz objavljenih rezultata odaberi vozača. Na kartici napretka ponovno možeš otvoriti fotografiju medalje.'),
         ('link', 'Otvori galeriju medalja', '?priznanja=medalje'),
