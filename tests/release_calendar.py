@@ -8,6 +8,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import Thread
 from urllib.parse import urlparse
+from zipfile import ZipFile
 
 from playwright.sync_api import expect, sync_playwright
 
@@ -488,6 +489,33 @@ def check_offline_build(browser, url):
     expect(page.locator('#rc12StartMonth')).to_have_value('12')
     expect(page.locator('#rc12StartYear')).to_have_value('2024')
     page.locator('#rc12_close').click()
+    page.locator('#season-source').select_option('published')
+    page.locator('#personal-rider-search').fill('Igor Filla')
+    page.get_by_role('button',name='Igor Filla',exact=True).click()
+    page.locator('#srYear').select_option('2025')
+    request = page.get_by_role('button',name='Ispuni zahtjev za medalju')
+    request.click()
+    dialog = page.get_by_role('dialog',name='Zahtjev za medalju Super Randonneur · 2025')
+    expect(dialog.locator('[name=first]')).to_have_value('Igor')
+    expect(dialog.locator('[name=last]')).to_have_value('Filla')
+    numbers = ['994744','349126','224737','175170']
+    for i, number in enumerate(numbers):
+        rides = dialog.locator(f'[name=ride{i}]')
+        option = rides.locator('option').filter(has_text=number)
+        rides.select_option(label=option.text_content())
+    with page.expect_download() as downloaded:
+        dialog.get_by_role('link',name='Preuzmi obrazac').click()
+    assert downloaded.value.suggested_filename == 'Super-Randonneur-2025-Igor-Filla.docx'
+    with ZipFile(downloaded.value.path()) as document:
+        xml = document.read('word/document.xml').decode()
+        assert all(text in xml for text in ['IGOR','FILLA',*numbers])
+    dialog.get_by_role('button',name='Zatvori').click()
+    page.locator('#srYear').select_option('2000')
+    expect(request).to_have_count(0)
+    page.locator('#srYear').select_option('2025')
+    expect(request).to_be_visible()
+    page.locator('#personal-clear').click()
+    expect(request).to_have_count(0)
     page.goto(url+'?statistika=titule&poredak=kmWomen&godina=2014')
     expect(page.locator('[data-awards-view="records"]')).to_have_attribute('aria-pressed','true')
     expect(page.locator('#records-board')).to_have_value('kmWomen')
