@@ -8,6 +8,8 @@ Osobni plan i ručno upisane vožnje spremaju se u preglednik. Za prijenos na dr
 
 [Korisničke upute v4.13.2 (PDF)](https://brm-kalendar.github.io/brm-kalendar-2027/BRM_2027_Korisnicke_upute.pdf)
 
+Upute vode od prve prijave na brevet do evidencije završetka, provjere homologacije i zahtjeva za medalju. U sadržaju odaberi i poglavlja o permanentima, međunarodnim priznanjima, sigurnosnoj kopiji ili radu bez interneta.
+
 ## Aktualna verzija · v4.13.2
 
 Provjera regionalnih kalendara ACP-a i LRM-a zakazana je svakoga dana u 07:15 po zagrebačkom vremenu. Ako GitHub kasni, provjera se obavlja pri pokretanju. U 14:45 robot ponovno pokušava očitati samo izvore za koje još nema uspješne provjere toga dana. Na dnu kalendara za svaki izvor vidiš ishod usporedbe i vrijeme posljednje uspješne provjere.
