@@ -325,11 +325,21 @@ def generate():
         para.drawOn(pdf, MARGIN, y - height)
         return y - height
 
+    # Size the existing author's mark to the header type and keep its aspect ratio.
+    with Image.open(PDF.parent / 'autorski-znak.webp') as source:
+        bicycle = ImageReader(source.crop(source.getchannel('A').getbbox()).convert('RGBA'))
+    header_size = 13
+    bike_height = header_size * 1.15
+    pixel_width, pixel_height = bicycle.getSize()
+    bike_width = bike_height * pixel_width / pixel_height
+
     for number, (title, area, items) in enumerate(CHAPTERS, 1):
         anchor = 'page' + str(number)
         pdf.bookmarkPage(anchor)
         pdf.addOutlineEntry(title, anchor)
-        label(MARGIN, HEIGHT - 39, 'Randonneur Kalendar', 13, face='GuideBold')
+        header_y = HEIGHT - 39
+        label(MARGIN, header_y, 'Randonneur Kalendar', header_size, face='GuideBold')
+        pdf.drawImage(bicycle, (WIDTH - bike_width) / 2, header_y - 4, width=bike_width, height=bike_height, mask='auto')
         right(HEIGHT - 38, f'{EDITION}  ·  {REVISION.day}. {REVISION.month}. {REVISION.year}.')
         pdf.setStrokeColor(colors.HexColor('#BDD3D2'))
         pdf.line(MARGIN, HEIGHT - 51, WIDTH - MARGIN, HEIGHT - 51)
