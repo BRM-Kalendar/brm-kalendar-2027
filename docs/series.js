@@ -4,13 +4,15 @@ const seriesDistances = [200, 300, 400, 600];
 const seriesRules = 'https://randonneurscroatie.hr/titule/';
 let visibleSeries = [];
 let awardsView = 'titles';
+let pendingAwardAnchor = '';
 
 function renderAwardsSection() {
-  const views=[['titles',t('Titule','Titles')],['records',t('Rekordi','Records')],['progress',t('Moj napredak','My progress')]];
+  const views=[['titles',t('Titule','Titles')],['records',t('Rekordi','Records')],['progress',t('Moj napredak','My progress')],['medals',t('Medalje','Medals')]];
   const title=t('Priznanja i rekordi','Awards and records');
   const buttons=views.map(([key,label])=>'<button type="button" data-awards-view="'+key+'" aria-pressed="'+
     (awardsView===key)+'">'+label+'</button>').join('');
-  if (awardsView!=='progress') renderTitleRecords();
+  if (awardsView==='medals') medalGallery.render();
+  else if (awardsView!=='progress') renderTitleRecords();
   else {
     $('other').innerHTML=seasonSourceControl();
     if (state.prefs.seasonSource!=='published' || seasonUsingPublic()) {
@@ -20,6 +22,11 @@ function renderAwardsSection() {
   }
   $('other').insertAdjacentHTML('afterbegin','<h2>'+title+'</h2><div class="hr-switch" role="group" aria-label="'+
     title+'">'+buttons+'</div>');
+  if (awardsView==='progress' && pendingAwardAnchor && $(pendingAwardAnchor)) {
+    const id=pendingAwardAnchor;
+    pendingAwardAnchor='';
+    requestAnimationFrame(()=>$(id)?.scrollIntoView({block:'start'}));
+  }
   if (awardResultsNeeded()) void hrLoad();
 }
 
@@ -137,6 +144,7 @@ document.addEventListener('click',ev=>{
   const view=ev.target.closest('[data-awards-view]');
   if(view){
     awardsView=view.dataset.awardsView;
+    pendingAwardAnchor='';
     renderAwardsSection();
     document.querySelector('[data-awards-view="'+awardsView+'"]')?.focus({preventScroll:true});
     return;

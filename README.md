@@ -6,9 +6,13 @@ Pregledaj termine breveta, mjesta starta, udaljenosti i prijave organizatora. U 
 
 Osobni plan i ručno upisane vožnje spremaju se u preglednik. Za prijenos na drugi uređaj koristi **Postavke → Sigurnosna kopija**.
 
-[Korisničke upute v4.13.1 (PDF)](https://brm-kalendar.github.io/brm-kalendar-2027/BRM_2027_Korisnicke_upute.pdf)
+[Korisničke upute v4.13.2 (PDF)](https://brm-kalendar.github.io/brm-kalendar-2027/BRM_2027_Korisnicke_upute.pdf)
 
-## Aktualna verzija · v4.13.1
+## Aktualna verzija · v4.13.2
+
+U odjeljku **Priznanja i rekordi → Medalje** dostupne su pojedinačne fotografije pet BRM medalja za ciklus 2024.–2027. i medalja za Super Randonneur, RC12, Randonneur 5000 i Randonneur 10000. Odaberi fotografiju za uvećanje ili otvori svoj napredak uz titulu. [Galerija medalja](https://brm-kalendar.github.io/brm-kalendar-2027/?priznanja=medalje)
+
+## v4.13.1
 
 - U **Moj napredak → Paris–Brest–Paris 2027** prikazane su **Pretprijava** i **Kvalifikacija za start**, svaka sa svojim razdobljem i pripadajućim vožnjama.
 

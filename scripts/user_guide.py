@@ -10,7 +10,7 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen.canvas import Canvas
 from reportlab.platypus import Paragraph
 
-EDITION = 'v4.13.1'
+EDITION = 'v4.13.2'
 REVISION = date(2026, 12, 6)
 BASE = 'https://brm-kalendar.github.io/brm-kalendar-2027/'
 PDF = Path(__file__).resolve().parents[1] / 'docs' / 'BRM_2027_Korisnicke_upute.pdf'
@@ -104,6 +104,13 @@ CHAPTERS = [
         ('Pošalji hrvatskom ACP predstavniku', 'Kad su uvjeti ispunjeni i podaci potpuni, odaberi <b>Pošalji ACP predstavniku</b>. Otvori preuzetu poruku s priloženim Word obrascem, provjeri je i potvrdi slanje. Na telefonu možeš odabrati i <b>Otvori u mojoj pošti</b> te ručno priložiti Word.'),
         ('Službena prijava R5000', 'Od 2026. ACP službenu prijavu prima na svojem portalu. Poveznica <b>Otvori prijavu ACP-a</b> nalazi se u obrascu R5000.'),
         ('link', 'Otvori Moj napredak', '?priznanja=napredak'),
+    ]),
+    ('Galerija medalja', 'Priznanja i rekordi  /  Medalje', [
+        ('intro', 'Otvori <b>Priznanja i rekordi → Medalje</b>. Cijela galerija dostupna je i prije odabira vozača.'),
+        ('Medalje po udaljenosti', 'Prvi red prikazuje ACP seriju 2024.–2027. za BRM <b>200, 300, 400, 600 i 1.000 km</b>. Odaberi fotografiju da je povećaš i pročitaš za koju se vožnju medalja može zatražiti. Ispod fotografija je poveznica na brošuru ACP-a.'),
+        ('Medalje za titule', 'Drugi dio prikazuje <b>Super Randonneur, RC12, Randonneur 5000 i Randonneur 10000</b>. Ispod naziva piše koje vožnje treba završiti. Uz Super Randonneur i Randonneur 5000 otvori <b>Druga izdanja</b> za još fotografija iz zbirke RC-a.'),
+        ('Od medalje do svojih vožnji', 'Odaberi <b>Provjeri moj napredak</b> uz željenu titulu. Za provjeru iz objavljenih rezultata odaberi vozača. Na kartici napretka ponovno možeš otvoriti fotografiju medalje.'),
+        ('link', 'Otvori galeriju medalja', '?priznanja=medalje'),
     ]),
     ('Sigurnosna kopija i rad na telefonu', 'Postavke', [
         ('intro', 'Plan i osobni zapisi spremaju se u ovom pregledniku. Za prijenos na drugi uređaj koristi <b>Postavke → Sigurnosna kopija</b>.'),

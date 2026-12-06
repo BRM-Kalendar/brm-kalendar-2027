@@ -544,7 +544,7 @@ def check_offline_build(browser, url):
         return new TextDecoder('latin1').decode(await response.arrayBuffer());
     }""")
     assert pdf.startswith('%PDF-')
-    for section in ('titule', 'rekordi', 'napredak'):
+    for section in ('titule', 'rekordi', 'napredak', 'medalje'):
         assert '?priznanja=' + section in pdf, ('Missing guide link', section)
     for query, scope in [('vozac&godina=sve', 'combined'), ('osobna', 'personal'), ('inozemstvo', 'abroad')]:
         assert '?statistika=' + query in pdf, ('Missing guide link', query)
@@ -554,7 +554,25 @@ def check_offline_build(browser, url):
     expect(page.locator('[data-hr-scope="titles"]')).to_have_count(0)
     navigate(page,'awards')
     expect(page.locator('#nav [data-tab="awards"]')).to_have_text('Priznanja i rekordi')
-    expect(page.locator('[data-awards-view]')).to_have_text(['Titule','Rekordi','Moj napredak'])
+    expect(page.locator('[data-awards-view]')).to_have_text(['Titule','Rekordi','Moj napredak','Medalje'])
+    page.locator('[data-awards-view="medals"]').click()
+    expect(page.locator('.medal-distances figcaption')).to_have_text(
+        ['BRM 200 km','BRM 300 km','BRM 400 km','BRM 600 km','BRM 1.000 km'])
+    for distance in (200,300,400,600,1000):
+        page.locator(f'[data-medal-photo="brm-{distance}"]').click()
+        dialog = page.locator('.medal-dialog[open]')
+        image = dialog.locator('img')
+        assert image.evaluate('img=>img.decode().then(()=>img.naturalWidth>0)')
+        expect(dialog).to_contain_text('Za homologirani završetak')
+        page.keyboard.press('Escape')
+    page.goto(url+'?priznanja=medalje')
+    expect(page.locator('[data-awards-view="medals"]')).to_have_attribute('aria-pressed','true')
+    page.locator('.medal-description a[href$="#r10000"]').click()
+    expect(page.locator('#r10000')).to_be_in_viewport()
+    page.locator('#r10000 [data-medal-photo]').click()
+    expect(page.locator('.medal-dialog[open] h2')).to_have_text('Randonneur 10000')
+    page.locator('.medal-dialog button').click()
+    page.locator('[data-awards-view="titles"]').click()
     year = page.locator('#records-year')
     rows = page.locator('.rc-records tbody tr')
     for title in ['sr','rc12','r5000','r10000']:
