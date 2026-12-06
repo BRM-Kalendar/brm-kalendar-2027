@@ -10,6 +10,10 @@ Osobni plan i ručno upisane vožnje spremaju se u preglednik. Za prijenos na dr
 
 ## Aktualna verzija · v4.13.1
 
+- U **Rekordima** su dostupni breveti RC-a s rekordnim brojem nastupa te učestalost nastupa hrvatskih vozača prema duljini i vrsti breveta (statistika RC-a za 2025., str. 19).
+
+- U **Priznanjima i rekordima** svaka službena titula i svaki godišnji poredak po kilometrima prvo prikazuju **Sve godine**. Za pregled pojedine godine odaberi je u filtru.
+
 - Kartica **Priznanja i rekordi** okuplja [Titule](https://brm-kalendar.github.io/brm-kalendar-2027/?priznanja=titule), [Rekorde](https://brm-kalendar.github.io/brm-kalendar-2027/?priznanja=rekordi) i [Moj napredak](https://brm-kalendar.github.io/brm-kalendar-2027/?priznanja=napredak).
 - Za Super Randonneur i RC12 titulu i godinu odabereš jednom. Pregled **Službeni dobitnici** prikazuje objavljene titule, a **Tko je ispunio uvjete?** prikazuje serije iz evidentiranih vožnji i omogućuje pripremu zahtjeva. Ranije poveznice iz Statistike vode u novu karticu.
 - Korisničke upute prate novi raspored priznanja i rekorda. Iz PDF-a se može izravno otvoriti i pregled po vozaču ili osobna statistika.

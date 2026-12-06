@@ -84,10 +84,14 @@ function seriesRideTable(series) {
       [esc(label),'—',t('Nedostaje homologacija','Missing homologation'),'—','—'];
   }));
 }
+function seriesYear() {
+  return recordView.year || String(new Date().getFullYear());
+}
+
 function seriesRenderList() {
   const e=seriesState, kind=recordView.title, clock=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Zagreb'});
   const events=[...hrPublicEvents(),...rcAbroadAwardEvents()];
-  visibleSeries=seriesCandidates(events,kind,recordView.year,e.ending,clock);
+  visibleSeries=seriesCandidates(events,kind,seriesYear(),e.ending,clock);
   const target=$('series-list'); if(!target)return;
   const full=kind==='sr'?4:12, q=hrSearchText(e.search);
   const count=visibleSeries.filter(s=>s.count===full).length;

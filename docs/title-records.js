@@ -1,5 +1,5 @@
 // Club awards and annual records are published snapshots, independent of calculated qualifications.
-const recordView = { title: 'sr', board: 'kmMen', year: null, boardYear: null, qualified: false };
+const recordView = { title: 'sr', board: 'kmMen', year: '', boardYear: '', qualified: false };
 const rcStatisticsSource = 'https://randonneurscroatie.hr/statistike-za-2025/';
 
 function recordTitleNames() {
@@ -13,7 +13,9 @@ function recordBoardNames() {
     srCount: t('Hrvatski randoneri s najviše Super Randonneur titula', 'Croatian riders with the most Super Randonneur titles'),
     starts: t('Top 10 po broju nastupa u godini', 'Top 10 single-season finish counts'),
     finishMen: t('Top 10 hrvatskih randonera s najviše završenih breveta', 'Top 10 Croatian men by career finishes'),
-    finishWomen: t('Top 10 hrvatskih randonerki s najviše završenih breveta', 'Top 10 Croatian women by career finishes')
+    finishWomen: t('Top 10 hrvatskih randonerki s najviše završenih breveta', 'Top 10 Croatian women by career finishes'),
+    eventAttendance: t('Breveti Randonneurs Croatie s rekordnim brojem nastupa', 'Randonneurs Croatie brevets with record attendance'),
+    participationFrequency: t('Učestalost nastupa hrvatskih randonneura', 'Participation frequency of Croatian riders')
   };
 }
 
@@ -26,11 +28,11 @@ function readAwardsLink(params) {
   }
   if (!['titule','rekordi','serije','rc12'].includes(view) && params.get('statistika')!=='titule') return false;
   const year=params.get('godina'), title=params.get('titula'), board=params.get('poredak');
-  const selectedYear=year==='sve' ? '' : /^\d{4}$/.test(year) && Number(year)>=2007 && Number(year)<=new Date().getFullYear() ? year : null;
+  const selectedYear=/^\d{4}$/.test(year) && Number(year)>=2007 && Number(year)<=new Date().getFullYear() ? year : '';
   if (view==='serije' || view==='rc12') {
     recordView.title=view==='rc12'?'rc12':'sr';
     recordView.qualified=true;
-    recordView.year=selectedYear || String(new Date().getFullYear());
+    recordView.year=selectedYear;
   } else {
     if (Object.hasOwn(rcPublishedTitles,title)) recordView.title=title;
     if (Object.hasOwn(recordBoardNames(),board)) recordView.board=board;
@@ -47,9 +49,8 @@ function recordSelect(id, label, options, value) {
     '<option value="'+esc(key)+'"'+(key===value?' selected':'')+'>'+esc(text)+'</option>').join('')+'</select></label>';
 }
 
-function recordYearFilter(years, selectedYear, singleYear=false) {
+function recordYearFilter(years, year, singleYear=false) {
   const available = [...new Set(years)].sort().reverse();
-  const year = selectedYear ?? available[0];
   const last = Math.max(new Date().getFullYear(), Number(available[0]), Number(year));
   const first = Math.min(Number(available.at(-1)), Number(year || available.at(-1)));
   const options = Array.from({length:last-first+1}, (_,i)=>String(last-i));
@@ -87,6 +88,21 @@ function recordTable(board, year) {
       const ranked = hrRankedRiders(annual[y].map(([n,km])=>({name:hrRiderName(n),km})),'km');
       rows.push(...ranked.map(r=>[esc(y),fmt(r.rank)+'.',esc(r.name),fmt(r.km)]));
     }
+  } else if (board==='eventAttendance') {
+    headers = [t('Nazivna duljina','Nominal distance'),t('Nastupilo','Starters'),t('Datum','Date'),t('Brevet','Brevet')];
+    rows = rcPublishedRecords.eventAttendance.map(([km, starters, date, title]) =>
+      [fmt(km)+' km',fmt(starters),esc(fullDate(date)),esc(title)]);
+    source = recordYearbookLink('19');
+  } else if (board==='participationFrequency') {
+    const {atLeastOnce, atLeastTwice, byBrevet} = rcPublishedRecords.participationFrequency;
+    note = t(
+      'Na brevetima RC-a barem jednom nastupilo je '+fmt(atLeastOnce)+' osoba iz Hrvatske, a dva ili više puta '+fmt(atLeastTwice)+'.',
+      fmt(atLeastOnce)+' riders from Croatia started at least one RC brevet, and '+fmt(atLeastTwice)+' started two or more.'
+    );
+    headers = [t('Duljina ili vrsta breveta','Distance or brevet type'),t('Barem jedan nastup','At least one start'),t('Dva ili više nastupa','Two or more starts')];
+    rows = byBrevet.map(([brevet, once, twice]) =>
+      [typeof brevet==='number' ? fmt(brevet)+' km' : esc(brevet==='PSR' ? 'PSR (Permanent Super Randonneur)' : brevet),fmt(once),fmt(twice)]);
+    source = recordYearbookLink('19');
   } else if (board==='srCount') {
     headers = [rank,name,t('SR titule','SR titles')];
     const byName = new Map();
@@ -127,7 +143,7 @@ function renderTitleRecords() {
   const annual = key==='kmMen' || key==='kmWomen';
   const titleYears = titles ? rcPublishedTitles[key].map(([y])=>y) : [];
   if (qualified && key==='sr') titleYears.push(...hrPublicEvents().map(e=>e.date.slice(0,4)), ...rcAbroadAwardEvents().map(e=>e.date.slice(0,4)));
-  const filter = titles ? recordYearFilter(titleYears,recordView.year,qualified) :
+  const filter = titles ? recordYearFilter(titleYears,qualified ? seriesYear() : recordView.year,qualified) :
     annual ? recordYearFilter(Object.keys(rcPublishedRecords[key]),recordView.boardYear) : null;
   const through = t('Zaključno s '+rcPublishedRecords.through+'. godinom', 'Through '+rcPublishedRecords.through);
   const modes = series ? '<div class="hr-views" role="group" aria-label="'+t('Pregled titule','Title view')+'">'+
@@ -145,7 +161,6 @@ document.addEventListener('click',event=>{
   const button = event.target.closest('[data-qualified]');
   if (!button) return;
   recordView.qualified=button.dataset.qualified==='true';
-  if (recordView.qualified) recordView.year=$('records-year').value || String(new Date().getFullYear());
   renderAwardsSection();
   document.querySelector('[data-qualified="'+recordView.qualified+'"]')?.focus({preventScroll:true});
 });
@@ -153,7 +168,11 @@ document.addEventListener('change',event=>{
   const field = {'records-title':'title','records-board':'board','records-year':awardsView==='records'?'boardYear':'year'}[event.target.id];
   if (!field) return;
   recordView[field]=event.target.value;
-  if (field==='title') recordView.qualified=false;
+  if (field==='title') {
+    recordView.qualified=false;
+    recordView.year='';
+  }
+  if (field==='board') recordView.boardYear='';
   if (field==='title' || field==='year') seriesState.ending='';
   renderAwardsSection();
   $(event.target.id)?.focus({preventScroll:true});

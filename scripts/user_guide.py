@@ -75,7 +75,7 @@ CHAPTERS = [
         ('link', 'Otvori osobnu statistiku', '?statistika=osobna'),
     ]),
     ('Titule po godinama', 'Priznanja i rekordi  /  Titule', [
-        ('intro', 'Za pregled dodijeljenih titula otvori <b>Priznanja i rekordi → Titule</b>. Na istom mjestu biraš titulu i godinu.'),
+        ('intro', 'Za pregled dodijeljenih titula otvori <b>Priznanja i rekordi → Titule</b>. Svaka titula prvo prikazuje <b>Sve godine</b>. Za uži pregled odaberi godinu.'),
         ('Pronađi objavljenu titulu', 'Odaberi <b>Super Randonneur</b>, <b>RC12</b>, <b>Randonneur 5000</b> ili <b>Randonneur 10000</b>. Za Super Randonneur i RC12 odaberi <b>Službeni dobitnici</b>. Prikaz navodi godinu i ime dobitnika prema objavljenom popisu RC-a.'),
         ('Tko je dobio RC12 u 2025.?', 'Odaberi <b>RC12 → 2025. → Službeni dobitnici</b>. Iznad tablice piše koliko je titula objavljeno. Za provjeru serija iz evidentiranih vožnji iste godine odaberi <b>Tko je ispunio uvjete?</b>. Taj se popis može razlikovati od službenog popisa dobitnika.'),
         ('Pripremi zahtjev za Super Randonneur', 'U prikazu <b>Tko je ispunio uvjete?</b> pronađi vozača, odaberi <b>Pripremi zahtjev za medalju</b> i provjeri vožnje za 200, 300, 400 i 600 km. Provjeri brojeve homologacija i podatke koji će ući u zahtjev.'),
@@ -86,8 +86,9 @@ CHAPTERS = [
     ]),
     ('Rekordi i Moj napredak', 'Priznanja i rekordi  /  Permanenti', [
         ('intro', 'U <b>Rekordima</b> odabireš klupski poredak. U <b>Mojem napretku</b> pratiš koje vožnje već ispunjavaju uvjete za odabrano priznanje.'),
-        ('Rekordi po kilometrima i titulama', 'Odaberi rekordere ili rekorderke po <b>homologiranim kilometrima u godini</b> pa godinu koja te zanima. Za broj osvojenih SR titula odaberi <b>Hrvatski randoneri s najviše Super Randonneur titula</b>. Izvor je ispod svake tablice.'),
+        ('Rekordi po kilometrima i titulama', 'Rekorderi i rekorderke po <b>homologiranim kilometrima u godini</b> prvo prikazuju <b>Sve godine</b>. Zatim možeš odabrati jednu godinu. Za broj osvojenih SR titula odaberi <b>Hrvatski randoneri s najviše Super Randonneur titula</b>. Izvor je ispod svake tablice.'),
         ('Tri poretka Top 10', '<b>Top 10 po broju nastupa u godini</b> prikazuje deset najboljih pojedinačnih sezona. Isti se vozač može pojaviti s više godina. Za ukupni broj završenih breveta odaberi zaseban Top 10 hrvatskih randonera ili Top 10 hrvatskih randonerki.'),
+        ('Nastupi na brevetima RC-a', 'U <b>Rekordima</b> možeš otvoriti najposjećenije brevete po duljini ili učestalost nastupa hrvatskih vozača po duljini i vrsti breveta. Izvor je statistika RC-a za 2025., str. 19.'),
         ('Provjeri osobni napredak', 'Otvori <b>Moj napredak</b> pa odaberi vlastitu evidenciju ili <b>Objavljene rezultate</b> i vozača. Za SR postavi godinu i pogledaj koje su duljine popunjene. Za RC12 postavi početni mjesec i provjeri slijed od 12 mjeseci.'),
         ('Planiraj sljedeći završetak', 'Za neispunjenu udaljenost u pregledu SR-a odaberi <b>Pronađi</b>. U planeru možeš pratiti i kvalifikacije za PBP te dulja priznanja, primjerice Randonneur 5000 i 10000. Za pravila koristi poveznice uz priznanje.'),
         ('Permanenti', 'Za stalne rute otvori karticu <b>Permanenti</b>, odaberi vožnju i datum. Pri uključivanju permanenta u RC12 provjeri uvjete RC-a i potvrdu koju traži organizator.'),
