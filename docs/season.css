@@ -56,7 +56,8 @@ body.dark #season-bar{background:#182735;color:#f3f5f7}
 .medal-dialog {box-sizing:border-box;width:min(34rem,94vw);max-height:92vh;overflow:auto;background:var(--surface);color:var(--txt);padding:1.1rem}
 .medal-dialog-head button {flex:none}
 .medal-large {display:block;width:100%;max-height:48vh;object-fit:contain;background:white;margin:.6rem auto}
-.medal-large.brm {width:min(14rem,100%)}
+.medal-distances img,.medal-large.brm {filter:brightness(1.065)}
+.medal-large.brm {width:min(27rem,100%)}
 #sr,#rc12,.long-award {scroll-margin-top:5rem}
 @media(max-width:780px){.medal-awards{grid-template-columns:1fr}}
 @media(max-width:640px){.medal-distances{grid-template-columns:repeat(2,minmax(0,1fr))}.medal-photo img{height:7rem}.medal-thumb img{height:100%}}

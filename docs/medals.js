@@ -1,8 +1,19 @@
-// Pictures of the 2024–2027 BRM series are details from the ACP's PBP 2023 brochure, PDF p. 32.
-// Award photographs and alternate designs are from the Randonneurs Croatie titles gallery.
+// Each ride medal links to its pictured edition. Title medals come from Randonneurs Croatie.
 const medalGallery = (() => {
-  const brochure = 'https://www.audax-club-parisien.com/download/pbp/2023/PBP-BROCHURE-R%C3%89SULTATS-2023-FR.pdf#page=32';
+  const brochure = 'https://www.audax-club-parisien.com/download/pbp/2023/PBP-BROCHURE-R%C3%89SULTATS-2023-FR.pdf';
+  const brmPhotos = 'https://audax.lv/product/finisher-medal-brevet-200km-2024-2027/';
   const distances = [200,300,400,600,1000];
+  const longRides = [
+    {name:'Paris–Brest–Paris (PBP)',file:'pbp-2023',year:'2023',
+      hr:'Na cilju Paris–Brest–Parisa vozač prima medalju tog izdanja. Na slici je medalja 20. izdanja, održanog u kolovozu 2023.',
+      en:'Riders receive the medal for that edition at the Paris–Brest–Paris finish. Pictured is the medal for the 20th edition in August 2023.',
+      source:brochure+'#page=33',credit:'Audax Club Parisien · PDF'},
+    {name:'Les Randonneurs Mondiaux (LRM) · 1.200+ km',enName:'Les Randonneurs Mondiaux (LRM) · 1,200+ km',file:'lrm-2014',year:'2014',
+      hr:'Za homologirani završetak breveta LRM od 1.200 km ili više. Medalju naručuje organizator. Na slici je model iz 2014.',
+      en:'For a homologated finish on an LRM brevet of 1,200 km or more. The organiser orders the medal. The 2014 design is shown.',
+      source:'https://rusa.org/medals/medalimage_rm_2014.html',credit:'Randonneurs USA',
+      rules:'https://www.randonneursmondiaux.org/files/LRM_Event_Regulations_2025.pdf#page=2'}
+  ];
   const titles = {
     sr: {name:'Super Randonneur',file:'sr-2024',year:'2024',
       hr:'U istoj kalendarskoj godini završi po jedan homologirani BRM od 200, 300, 400 i 600 km.',
@@ -23,12 +34,12 @@ const medalGallery = (() => {
   function brm(km) {
     return {name:'BRM '+fmt(km)+' km',file:'brm-'+km,year:'2024–2027',
       hr:'Za homologirani završetak breveta na '+fmt(km)+' km.',
-      en:'For a homologated finish on a '+fmt(km)+' km brevet.'};
+      en:'For a homologated finish on a '+fmt(km)+' km brevet.',source:brmPhotos,credit:'Audax Latvia'};
   }
 
   function photo(item, variant=item, small=false) {
     const subtitle = variant.year || (variant!==item ? t('Drugi izgled','Alternate design') : '');
-    const label = item.name+(subtitle?' · '+subtitle:'');
+    const label = t(item.name,item.enName || item.name)+(subtitle?' · '+subtitle:'');
     return '<button type="button" class="medal-photo'+(small?' medal-thumb':'')+'" data-medal-photo="'+variant.file+
       '" aria-label="'+esc(t('Povećaj fotografiju','Enlarge photograph')+' · '+label)+'" aria-haspopup="dialog">'+
       '<img src="medalje/'+variant.file+'.webp" alt="'+esc(label)+'" loading="lazy"></button>';
@@ -54,7 +65,13 @@ const medalGallery = (() => {
         'ACP · 2024–2027 edition. You can request a medal after homologation of a brevet at the corresponding distance.')+'</p>'+
       '<div class="medal-distances">'+distances.map(km=>{const item=brm(km);
         return '<figure>'+photo(item)+'<figcaption>'+item.name+'</figcaption></figure>';}).join('')+'</div>'+
-      '<p class="medal-source">'+link(brochure,t('Fotografije · Distinctio u brošuri ACP-a, PDF str. 32','Photos · Distinctio in the ACP brochure, PDF p. 32'))+'</p></section>'+
+      '<p class="medal-source">'+link(brmPhotos,t('Fotografije · Audax Latvia','Photos · Audax Latvia'))+' '+
+      link(brochure+'#page=32',t('Serija u brošuri ACP-a, PDF str. 32','Series in the ACP brochure, PDF p. 32'))+'</p></section>'+
+      '<section aria-labelledby="medal-long-rides"><h3 id="medal-long-rides">'+t('Medalje za PBP i LRM','PBP and LRM medals')+
+      '</h3><div class="medal-awards medal-long-rides">'+longRides.map(item=>
+        '<article class="medal-award">'+photo(item)+'<div class="medal-description"><h4>'+t(item.name,item.enName || item.name)+'</h4>'+
+        '<p>'+t(item.hr,item.en)+'</p>'+link(item.source,item.credit)+(item.rules?' '+link(item.rules,t('Pravila LRM-a','LRM rules')):'')+
+        '</div></article>').join('')+'</div></section>'+
       '<section aria-labelledby="medal-titles"><h3 id="medal-titles">'+t('Medalje za titule i priznanja','Medals for awards and titles')+
       '</h3><div class="medal-awards">'+Object.entries(titles).map(titleCard).join('')+'</div><p class="medal-source">'+
       link(seriesRules,t('Fotografije i pravila · Randonneurs Croatie','Photographs and rules · Randonneurs Croatie'))+'</p></section></div>';
@@ -62,18 +79,17 @@ const medalGallery = (() => {
 
   function enlarge(file) {
     const distance = distances.map(brm).find(item=>item.file===file);
-    const item = distance || Object.values(titles).find(item=>item.file===file || item.variants?.some(v=>v.file===file));
+    const item = distance || longRides.find(item=>item.file===file) || Object.values(titles).find(item=>item.file===file || item.variants?.some(v=>v.file===file));
     if (!item) return;
     const variant = item.variants?.find(v=>v.file===file) || item;
-    const year = distance ? '2024–2027' : variant.year;
-    const heading = item.name+(year?' · '+year:'');
+    const heading = t(item.name,item.enName || item.name)+(variant.year?' · '+variant.year:'');
     const dlg = document.createElement('dialog');
     dlg.className = 'modal medal-dialog';
     dlg.setAttribute('aria-labelledby','medal-dialog-title');
     dlg.innerHTML = '<div class="medal-dialog-head"><h2 id="medal-dialog-title">'+esc(heading)+'</h2>'+
       '<button type="button" autofocus>'+t('Zatvori','Close')+'</button></div><img class="medal-large'+(distance?' brm':'')+
       '" src="medalje/'+file+'.webp" alt="'+esc(heading)+'"><p>'+t(item.hr,item.en)+'</p>'+
-      link(distance ? brochure : seriesRules,distance ? 'Audax Club Parisien · PDF' : 'Randonneurs Croatie');
+      link(item.source || seriesRules,item.credit || 'Randonneurs Croatie');
     document.body.append(dlg);
     dlg.querySelector('button').onclick = () => dlg.close();
     dlg.addEventListener('close',()=>dlg.remove(),{once:true});
