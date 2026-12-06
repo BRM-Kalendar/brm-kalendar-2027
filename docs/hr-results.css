@@ -190,3 +190,12 @@
   .rc-best-seasons td:nth-child(2) { grid-column: span 2; font-weight: 700; }
   .rc-best-seasons td:nth-child(n+3) .hr-cell-label { display: block; color: var(--muted); font-size: .85em; }
 }
+
+.long-award {min-width:0;container-type:inline-size}
+.long-award details {margin-block:.8rem}
+.long-award details summary {cursor:pointer;font-weight:650}
+.long-award .hr-table td {white-space:normal;overflow-wrap:anywhere}
+.long-award .hr-table .hr-cell-label {overflow-wrap:normal}
+@container (max-width:58rem) {
+  .long-award .hr-long-award td:last-child .hr-cell-label {display:block}
+}

@@ -48,6 +48,8 @@ function prepareBackupImport(backup, restorePrefs) {
     statisticsRider: value => typeof value === 'string', seasonSource: value => ['log','published'].includes(value),
     srYear: value => /^\d{4}$/.test(String(value)) && ['string','number'].includes(typeof value),
     rcStart: value => typeof value === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(value),
+    longAwardPeriods: value => object(value) && Object.entries(value).every(([key,start]) =>
+      /^.+\|(5000|10000)$/.test(key) && date(start)),
     r5Start: date, r10Start: date
   };
   const prefs = {...state.prefs};

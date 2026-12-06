@@ -84,10 +84,18 @@ function seriesRideTable(series) {
       [esc(label),'—',t('Nedostaje homologacija','Missing homologation'),'—','—'];
   }));
 }
+function seriesYear() {
+  return recordView.year || String(new Date().getFullYear());
+}
+
+function srRequestLabel() {
+  return t('Ispuni zahtjev za medalju', 'Fill medal application');
+}
+
 function seriesRenderList() {
   const e=seriesState, kind=recordView.title, clock=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Zagreb'});
   const events=[...hrPublicEvents(),...rcAbroadAwardEvents()];
-  visibleSeries=seriesCandidates(events,kind,recordView.year,e.ending,clock);
+  visibleSeries=seriesCandidates(events,kind,seriesYear(),e.ending,clock);
   const target=$('series-list'); if(!target)return;
   const full=kind==='sr'?4:12, q=hrSearchText(e.search);
   const count=visibleSeries.filter(s=>s.count===full).length;
@@ -96,7 +104,7 @@ function seriesRenderList() {
       if((!e.progress&&s.count<full)||!hrSearchText(s.name).includes(q))return '';
       const interval=kind==='sr'?s.period:seriesLabel(s.slots[0])+' – '+seriesLabel(s.period);
       const button=kind==='rc12'||s.count===full?'<button type="button" data-series-form="'+i+'">'+
-        (kind==='rc12'?t('Popuni obrazac RC12','Fill RC12 form'):t('Pripremi zahtjev za medalju','Prepare medal request'))+'</button>':'';
+        (kind==='rc12'?t('Popuni obrazac RC12','Fill RC12 form'):srRequestLabel())+'</button>':'';
       return '<details class="panel" data-series-rider="'+esc(s.name)+'"><summary><strong>'+esc(s.name)+'</strong> · '+s.count+'/'+full+' · '+esc(interval)+'</summary>'+seriesRideTable(s)+button+'</details>';
     }).join('')+(!visibleSeries.some(s=>(e.progress||s.count===full)&&hrSearchText(s.name).includes(q))?'<p>'+t('Nema serija za ovaj odabir.','No series match this selection.')+'</p>':'');
 }
@@ -131,6 +139,18 @@ document.addEventListener('click',ev=>{
     awardsView=view.dataset.awardsView;
     renderAwardsSection();
     document.querySelector('[data-awards-view="'+awardsView+'"]')?.focus({preventScroll:true});
+    return;
+  }
+  if (ev.target.closest('#sr-progress-request') && seasonUsingPublic()) {
+    const name = hrRiderName(state.prefs.statisticsRider);
+    const year = String(state.prefs.srYear);
+    const events = seasonAwardResults().filter(r => r.type==='brm' && r.date.startsWith(year))
+      .map(r => ({
+        date:r.date, kind:r.type, title:r.title,
+        riders:[{name, km:r.k, hom:r.hom}]
+      }));
+    const [series] = seriesCandidates(events, 'sr', year, '', today);
+    if (series) openSRRequest(series);
     return;
   }
   const button=ev.target.closest('[data-series-form]');if(!button)return;

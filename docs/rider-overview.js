@@ -20,7 +20,7 @@ function riderSeason(events, foreign, year, unlocated = RC_LOCATION_PENDING) {
     homeKm:r.km, homeCount:r.count, awayKm:0, awayCount:0, unlocatedCount:0, unlocatedKm:0, ultraRides:[],
     rides:r.rides.map(({event,result}) => ({
       year:event.date.slice(0,4), date:event.date, originalDate:event.originalDate, rc12Month:event.rc12Month, title:event.title, country:'HR', kind:event.kind, km:result.km,
-      hom:result.hom, homSource:result.homSource, time:result.time, url:event.url, team:result.team, acpHom:result.acpHom, acpSource:event.acpSource
+      hom:result.hom, homSource:result.homSource, nonAcpSource:result.nonAcpSource, elev:result.elev ?? event.elev, time:result.time, url:event.url, team:result.team, acpHom:result.acpHom, acpSource:event.acpSource
     }))
   }]));
   // Reuse the domestic results already reconciled by hrPublicEvents().

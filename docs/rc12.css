@@ -21,8 +21,14 @@
 .rc12-dialog .rc12-submit a.sr-download{color:#153b5e;background:#f4f7fa;border-color:#a8b8c8}
 .rc12-dialog [data-profile]{margin:12px 0}.rc12-dialog [data-options]{margin:12px 0}
 
-.rc12-dialog .rc12-period{display:grid;grid-template-columns:minmax(0,13rem) auto;align-items:end;justify-content:start;column-gap:12px}
+.rc12-dialog .rc12-period{display:grid;grid-template-columns:minmax(0,17rem) auto;align-items:end;justify-content:start;column-gap:12px}
 .rc12-dialog .rc12-period>label,.rc12-dialog .rc12-period>button{margin:0}
-.rc12-dialog .rc12-period input,.rc12-dialog .rc12-period button{box-sizing:border-box;height:44px;min-height:44px;margin:0}
+.rc12-dialog .rc12-period select,.rc12-dialog .rc12-period button{box-sizing:border-box;height:44px;min-height:44px;margin:0}
 .rc12-dialog .rc12-period button{white-space:nowrap;line-height:1.2}
 .rc12-applicant-picker{max-width:22rem;margin-top:8px}
+
+.rc12-start-picker {display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:.5rem;max-width:17rem;min-width:0;margin:0;padding:0;border:0}
+.rc12-start-picker legend {padding:0;margin-bottom:.3rem;font-weight:650}
+.rc12-start-picker .field {min-width:0;margin:0}
+.rc12-start-picker select {width:100%;min-width:0;min-height:44px}
+@media (max-width:480px) {.rc12-dialog .rc12-period {grid-template-columns:minmax(0,1fr)}.rc12-period>button {justify-self:start}}

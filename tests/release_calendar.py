@@ -8,6 +8,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import Thread
 from urllib.parse import urlparse
+from zipfile import ZipFile
 
 from playwright.sync_api import expect, sync_playwright
 
@@ -388,6 +389,31 @@ def release_check(browser, url, directory):
     desktop.close()
 
 
+def check_long_award_evidence(page):
+    rides = [
+        {'kind':'brm','km':600,'elev':8100,'hom':'A'},
+        {'kind':'brm','km':600,'hom':'B'},
+        {'kind':'fleche','km':None,'hom':'C'},
+        {'kind':'pbp','km':1230,'pbpPlate':'R001','time':'87:53','resultSource':'https://example.org/results'},
+        {'kind':'pbp','km':1200,'pbpPlate':'R002'},
+        {'kind':'pbp','km':1200,'pbpPlate':'R003','time':'DNF'},
+        {'kind':'brm','km':200,'hom':'D','date':'2016-01-02'},
+        {'kind':'brm','km':400,'hom':'E','date':'2014-01-01'},
+        {'kind':'brm','km':200,'hom':'F','nonAcpSource':'https://example.org/correction'},
+    ]
+    for ride in rides:
+        ride.setdefault('date','2012-01-01')
+    result = page.evaluate("""rides => {
+        const small = longAwardAssessment(rides,5000,'2012-01-01',4);
+        const large = longAwardAssessment(rides,10000,'2012-01-01',6);
+        return [small.km,large.km,large.included.length,large.pending.length,
+                large.included.find(row=>row.kind==='fleche').km,
+                large.requirements.find(req=>req.label==='BRM 600 km').count,
+                large.requirements.at(-1).count];
+    }""", rides)
+    assert result == [2800,3000,6,1,None,1,1], result
+
+
 def check_offline_build(browser, url):
     context = browser.new_context()
     install_feeds(context)
@@ -420,18 +446,131 @@ def check_offline_build(browser, url):
     navigate(page,'awards')
     expect(page.locator('#nav [data-tab="awards"]')).to_have_text('Priznanja i rekordi')
     expect(page.locator('[data-awards-view]')).to_have_text(['Titule','Rekordi','Moj napredak'])
-    page.locator('#records-year').select_option('2025')
-    expect(page.locator('.rc-records tbody tr')).to_have_count(33)
-    page.locator('#records-title').select_option('r5000')
-    expect(page.locator('.rc-records tbody')).to_contain_text('Ivan Perak')
+    year = page.locator('#records-year')
+    rows = page.locator('.rc-records tbody tr')
+    for title in ['sr','rc12','r5000','r10000']:
+        page.locator('#records-title').select_option(title)
+        expect(year).to_have_value('')
+        all_years = set(rows.locator('td:nth-child(2)').all_text_contents())
+        assert len(all_years) > 1, title
+        selected = max(all_years)
+        year.select_option(selected)
+        assert set(rows.locator('td:nth-child(2)').all_text_contents()) == {selected}
     page.locator('[data-awards-view="records"]').click()
-    page.locator('#records-board').select_option('kmWomen')
-    expect(page.locator('.rc-records tbody tr').first).to_contain_text('4.021')
+    for board in ['kmMen','kmWomen']:
+        page.locator('#records-board').select_option(board)
+        expect(year).to_have_value('')
+        assert len(set(rows.locator('td:first-child').all_text_contents())) > 1
+        year.select_option('2025')
+        assert set(rows.locator('td:first-child').all_text_contents()) == {'2025'}
+    expect(rows.first).to_contain_text('4.021')
+    page.locator('#records-board').select_option('eventAttendance')
+    expect(year).to_have_count(0)
+    expect(rows).to_have_count(19)
+    expect(rows.first).to_contain_text('Velika Gorica')
+    expect(rows.first.locator('td').nth(1)).to_have_text('262')
+    expect(rows.filter(has_text='Sv. Nedjelja').locator('td:nth-child(2)')).to_have_text(['18','18'])
+    page.locator('#records-board').select_option('participationFrequency')
+    expect(rows).to_have_count(14)
+    expect(page.locator('.rc-records')).to_contain_text('1.736')
+    expect(page.locator('.rc-records')).to_contain_text('1.014')
+    expect(rows.nth(1).locator('td')).to_have_text(['300 km','371','186'])
+    expect(rows.last.locator('td')).to_have_text(['PSR (Permanent Super Randonneur)','29','6'])
     page.locator('#records-board').select_option('finishMen')
     expect(page.locator('.rc-records tbody tr')).to_have_count(10)
     expect(page.locator('.rc-records tbody tr').first).to_contain_text('190')
     page.locator('[data-awards-view="progress"]').click()
     expect(page.locator('[data-awards-view="progress"]')).to_have_attribute('aria-pressed','true')
+    # An existing RC12 draft keeps its start until the rider chooses a new period.
+    draft_key = 'brm2027.rc12.form.v1'
+    page.evaluate('(key) => localStorage.setItem(key, JSON.stringify({start:"2024-06",rows:{}}))', draft_key)
+    page.goto(url+'?priznanja=napredak')
+    page.locator('[data-rc12-open]').click()
+    expect(page.locator('#rc12StartMonth')).to_have_value('06')
+    expect(page.locator('#rc12StartYear')).to_have_value('2024')
+    page.locator('#rc12_close').click()
+    page.locator('#rcStartYear').select_option('2025')
+    page.locator('#rcStartMonth').select_option('11')
+    page.reload()
+    expect(page.locator('#rcStartMonth')).to_have_value('11')
+    expect(page.locator('#rcStartYear')).to_have_value('2025')
+    tiles = page.locator('.monthgrid .monthtile')
+    expect(tiles).to_have_count(12)
+    expect(tiles.first).to_contain_text('stu 25')
+    expect(tiles.last).to_contain_text('lis 26')
+    page.locator('[data-rc12-open]').click()
+    legends = page.locator('.rc12-month:has(details[id^="rc12_edit_"]) > legend')
+    expect(legends).to_have_count(12)
+    expect(legends.first).to_contain_text('studeni 2025')
+    expect(legends.last).to_contain_text('listopad 2026')
+    page.locator('#rc12StartMonth').select_option('12')
+    page.locator('#rc12StartYear').select_option('2024')
+    expect(legends.first).to_contain_text('prosinac 2024')
+    expect(legends.last).to_contain_text('studeni 2025')
+    page.locator('#rc12_save').click()
+    page.locator('#rc12_close').click()
+    page.reload()
+    page.locator('[data-rc12-open]').click()
+    expect(page.locator('#rc12StartMonth')).to_have_value('12')
+    expect(page.locator('#rc12StartYear')).to_have_value('2024')
+    page.locator('#rc12_close').click()
+    page.locator('#season-source').select_option('published')
+    page.locator('#personal-rider-search').fill('Igor Filla')
+    page.get_by_role('button',name='Igor Filla',exact=True).click()
+    page.locator('#srYear').select_option('2025')
+    request = page.get_by_role('button',name='Ispuni zahtjev za medalju')
+    request.click()
+    dialog = page.get_by_role('dialog',name='Zahtjev za medalju Super Randonneur · 2025')
+    expect(dialog.locator('[name=first]')).to_have_value('Igor')
+    expect(dialog.locator('[name=last]')).to_have_value('Filla')
+    numbers = ['994744','349126','224737','175170']
+    for i, number in enumerate(numbers):
+        rides = dialog.locator(f'[name=ride{i}]')
+        option = rides.locator('option').filter(has_text=number)
+        rides.select_option(label=option.text_content())
+    with page.expect_download() as downloaded:
+        dialog.get_by_role('link',name='Preuzmi obrazac').click()
+    assert downloaded.value.suggested_filename == 'Super-Randonneur-2025-Igor-Filla.docx'
+    with ZipFile(downloaded.value.path()) as document:
+        xml = document.read('word/document.xml').decode()
+        assert all(text in xml for text in ['IGOR','FILLA',*numbers])
+    dialog.get_by_role('button',name='Zatvori').click()
+    page.locator('#srYear').select_option('2000')
+    expect(request).to_have_count(0)
+    page.locator('#srYear').select_option('2025')
+    expect(request).to_be_visible()
+    for target, start_id in [(5000,'r5Start'),(10000,'r10Start')]:
+        card = page.locator(f'[data-long-award="{target}"]')
+        page.locator('#'+start_id).fill('2025-01-01')
+        expect(card).to_contain_text('Igor Filla')
+        card.get_by_text('Uračunate vožnje',exact=False).first.click()
+        expect(card.locator('tbody').first).to_contain_text('349126')
+        assert not card.locator('[data-award-km]').inner_text().startswith('0 /')
+    card_5000 = page.locator('[data-long-award="5000"]')
+    page.locator('#r5Start').fill('1990-01-01')
+    expect(card_5000.locator('[data-award-km]')).to_have_text('0 / 5.000 km')
+    expect(page.locator('#r10Start')).to_have_value('2025-01-01')
+    page.locator('#suggestR5').click()
+    assert not card_5000.locator('[data-award-km]').inner_text().startswith('0 /')
+    page.locator('#personal-change').click()
+    page.locator('#personal-rider-search').fill('Darko Geld')
+    page.get_by_role('button',name='Darko Geld',exact=True).click()
+    page.locator('#r5Start').fill('2023-08-20')
+    expect(card_5000).to_contain_text('Darko Geld')
+    expect(card_5000).not_to_contain_text('349126')
+    pbp = card_5000.locator('tr').filter(has_text='Paris–Brest–Paris')
+    expect(pbp).to_contain_text('1.200')
+    expect(pbp).to_contain_text('Završna lista')
+    page.reload()
+    expect(page.locator('#r5Start')).to_have_value('2023-08-20')
+    page.locator('#season-source').select_option('log')
+    expect(card_5000.locator('[data-award-km]')).to_have_text('0 / 5.000 km')
+    page.locator('#season-source').select_option('published')
+    expect(page.locator('#r5Start')).to_have_value('2023-08-20')
+    page.locator('#personal-clear').click()
+    expect(request).to_have_count(0)
+    expect(card_5000).to_have_count(0)
+    check_long_award_evidence(page)
     page.goto(url+'?statistika=titule&poredak=kmWomen&godina=2014')
     expect(page.locator('[data-awards-view="records"]')).to_have_attribute('aria-pressed','true')
     expect(page.locator('#records-board')).to_have_value('kmWomen')

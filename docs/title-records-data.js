@@ -78,6 +78,38 @@ const rcPublishedTitles = {
 // RCStatistike2025, pp. 1–4 (annual kilometres), 17 (best seasons), 18 (career finishes).
 const rcPublishedRecords = {
   through: 2025,
+  // RCStatistike2025, page 19. Starts refer to attendance at the event.
+  eventAttendance: [
+    [200, 262, '2019-08-31', 'BRM 200 km Velika Gorica'],
+    [200, 147, '2021-09-11', 'BRM 200 km Sv. Nedelja'],
+    [200, 146, '2022-03-26', 'BRM 200 km Sesvetsko proljeće'],
+    [300, 45, '2022-06-11', 'BRM 300 km Sv. Nedelja - Centenaire'],
+    [300, 36, '2019-05-11', 'BRM 300 km Sv. Nedelja - Na Pohorje'],
+    [300, 35, '2021-05-01', 'BRM 300 km Zagreb - Zagorski dvorci'],
+    [400, 46, '2023-07-21', 'BRM 400 km Ogulin - Međugorje'],
+    [400, 34, '2022-07-22', 'BRM 400 km Ogulin - Međugorje'],
+    [400, 24, '2025-09-12', 'BRM 400 km Ivanić Grad'],
+    [600, 34, '2024-05-04', 'BRM 600 km Zagreb - Vukovar'],
+    [600, 33, '2025-11-08', 'BRM 600 km Zagreb - Vukovar'],
+    [600, 32, '2024-11-09', 'BRM 600 km Zagreb - Vukovar'],
+    [1000, 35, '2025-05-01', 'BRM 1.000 km Vodice'],
+    [1000, 20, '2024-05-15', 'BRM 1.000 km - Mađarske znamenitosti'],
+    [1000, 18, '2017-08-24', 'BRM 1.000 km Sv. Nedjelja'],
+    [1000, 18, '2021-05-20', 'BRM 1.000 km Sv. Nedjelja'],
+    [1400, 15, '2020-06-25', 'LRM 1.400 km Four Corners of Croatia (4CC)'],
+    [1400, 12, '2019-06-20', 'LRM 1.400 km Four Corners of Croatia (4CC)'],
+    [1400, 11, '2025-05-29', 'LRM 1.400 km Four Corners of Croatia (4CC)']
+  ],
+  participationFrequency: {
+    atLeastOnce: 1736,
+    atLeastTwice: 1014,
+    byBrevet: [
+      [200, 1706, 974], [300, 371, 186], [400, 178, 94], [600, 156, 90],
+      [1000, 64, 30], [1200, 46, 25], [1400, 37, 12], [1500, 11, 2],
+      [1600, 15, 8], [2000, 4, 1], [2200, 1, 0], [4000, 1, 0],
+      ['Flèche', 112, 56], ['PSR', 29, 6]
+    ]
+  },
   kmMen: {
     "2025": [["Siniša Babić", 8321], ["Vedran Pešut", 6800], ["Petar Gerstman", 6600]],
     "2024": [["Igor Filla", 8100], ["Siniša Babić", 6610], ["Silvijo Pale-Halić", 6520]],
