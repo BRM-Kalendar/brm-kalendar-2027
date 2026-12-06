@@ -12,6 +12,8 @@ Osobni plan i ručno upisane vožnje spremaju se u preglednik. Za prijenos na dr
 
 U odjeljku **Priznanja i rekordi → Medalje** prvo možeš pregledati pet BRM medalja po udaljenosti iz ciklusa 2024.–2027. Slijede medalje za Super Randonneur, RC12, Randonneur 5000 i Randonneur 10000. Uz svaku titulu možeš otvoriti svoj napredak. Na kraju galerije su medalja za završetak Paris–Brest–Parisa i medalja Les Randonneurs Mondiaux za brevete od 1.200 km ili više. [Galerija medalja](https://brm-kalendar.github.io/brm-kalendar-2027/?priznanja=medalje)
 
+U prikazu **Moj napredak** dodirni medalju uz naslov **Paris–Brest–Paris 2027** za povećanje. [Otvori karticu PBP-a](https://brm-kalendar.github.io/brm-kalendar-2027/?priznanja=napredak#pbp)
+
 ## v4.13.1
 
 - U **Moj napredak → Paris–Brest–Paris 2027** prikazane su **Pretprijava** i **Kvalifikacija za start**, svaka sa svojim razdobljem i pripadajućim vožnjama.
