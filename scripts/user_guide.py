@@ -32,6 +32,7 @@ CHAPTERS = [
     ]),
     ('Odaberi brevet', 'Kalendar  /  Međunarodne  /  Karta', [
         ('intro', 'Ako znaš mjesto starta, upiši ga u tražilicu. Ako tek biraš vožnju, kreni od države, udaljenosti i mjeseca koji ti odgovara.'),
+        ('Kada je kalendar provjeren?', 'Na dnu kalendara otvori <b>Posljednja uspješna provjera</b> za vrijeme provjere ACP-a i LRM-a. Prvo očitanje služi za usporedbu. Svaka sljedeća uspješna provjera pokazuje jesu li se regionalni podaci promijenili.'),
         ('Kako su raspoređeni termini?', 'U polju <b>BRM sezona</b> biraš razdoblje od studenoga do kraja listopada. Primjerice, sezona 2026/2027 uključuje i prosinac 2026. Dodirni stupac mjeseca na grafikonu za uži izbor. Za ranije održane vožnje uključi <b>Prikaži protekle</b>.'),
         ('Primjer pretrage po mjestu', 'Upiši <b>Rajsavac</b> u polje <b>Traži datum, mjesto, organizatora ili klub</b>. U popisu provjeri datum, kilometre i državu starta. Ako nema rezultata, odaberi <b>Poništi filtre</b>, provjeri sezonu pa ponovi pretragu.'),
         ('Kako otvoriti pojedinosti?', 'U mjesečnom popisu na telefonu proširi <b>Pojedinosti i moj zapis</b>. Ondje su organizator i poveznice na objavljene pojedinosti ili trasu. U prikazu <b>Godišnji kalendar</b> dodirni naziv vožnje za njezinu karticu. <b>Otvori mjesec</b> vraća mjesečni popis.'),

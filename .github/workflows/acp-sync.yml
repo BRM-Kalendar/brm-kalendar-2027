@@ -2,8 +2,10 @@ name: ACP daily calendar
 on:
   workflow_dispatch:
   schedule:
-    - cron: '0 5 * * *'
-    - cron: '0 6 * * *'
+    - cron: '15 7 * * *'
+      timezone: Europe/Zagreb
+    - cron: '45 14 * * *'
+      timezone: Europe/Zagreb
 permissions:
   contents: write
 concurrency:
@@ -15,49 +17,67 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - name: Check local time
-        id: clock
-        run: |
-          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] || [ "$(TZ=Europe/Zagreb date +%H)" = 07 ]; then echo 'run=yes' >> "$GITHUB_OUTPUT"; fi
       - uses: actions/setup-python@v5
-        if: steps.clock.outputs.run == 'yes'
         with:
           python-version: '3.12'
+      - name: Load previous shared calendar
+        shell: bash
+        run: |
+          branch=$(git ls-remote --heads origin refs/heads/calendar-data)
+          if [[ -n "$branch" ]]; then
+            git fetch --no-tags origin calendar-data
+            git worktree add --detach /tmp/brm-feed FETCH_HEAD
+            cp /tmp/brm-feed/calendar.json /tmp/previous.json
+          else
+            git worktree add --detach /tmp/brm-feed HEAD
+            git -C /tmp/brm-feed switch --orphan calendar-data
+            cp data/calendar.json /tmp/previous.json
+          fi
+      - name: Determine outstanding sources for today
+        id: pending
+        run: |
+          python - <<'PYTHON' >> "$GITHUB_OUTPUT"
+          import datetime as dt, json, sys
+          from pathlib import Path
+          sys.path.insert(0, 'scripts')
+          from sync import sources_due
+          previous = json.loads(Path('/tmp/previous.json').read_text())
+          due = sources_due(previous, dt.datetime.now(dt.timezone.utc))
+          print('sources=' + ','.join(sorted(due)))
+          PYTHON
+      - name: Today's checks already complete or not yet due
+        if: steps.pending.outputs.sources == ''
+        run: echo 'No daily check due in Zagreb.'
       - name: Install browser
-        if: steps.clock.outputs.run == 'yes'
+        if: contains(steps.pending.outputs.sources, 'ACP')
         run: |
           pip install playwright==1.55.0
           python -m playwright install --with-deps chromium
-      - name: Load previous shared calendar
-        if: steps.clock.outputs.run == 'yes'
-        run: |
-          if git fetch origin calendar-data; then
-            git show FETCH_HEAD:calendar.json > /tmp/previous.json
-          else
-            cp data/calendar.json /tmp/previous.json
-          fi
-      - name: Read ACP public calendar
-        if: steps.clock.outputs.run == 'yes'
-        run: python scripts/sync.py --input /tmp/previous.json --output /tmp/calendar.json
+      - name: Check ACP and LRM regional calendars
+        if: steps.pending.outputs.sources != ''
+        run: python scripts/sync.py --daily --input /tmp/previous.json --output /tmp/calendar.json
       - name: Compare verified calendar snapshots
-        if: steps.clock.outputs.run == 'yes'
+        if: steps.pending.outputs.sources != ''
         run: python scripts/changes.py /tmp/previous.json /tmp/calendar.json
-      - name: Publish verified result to data branch only
-        if: steps.clock.outputs.run == 'yes'
+      - name: Publish regional calendar
+        if: steps.pending.outputs.sources != ''
+        working-directory: /tmp/brm-feed
         run: |
+          cp /tmp/calendar.json calendar.json
+          git add calendar.json
+          git diff --cached --quiet && exit 0
           git config user.name 'BRM calendar updater'
           git config user.email 'github-actions[bot]@users.noreply.github.com'
-          if git ls-remote --exit-code --heads origin calendar-data; then
-            git fetch origin calendar-data
-            git worktree add --detach /tmp/brm-feed FETCH_HEAD
-          else
-            git worktree add --detach /tmp/brm-feed HEAD
-            cd /tmp/brm-feed
-            git switch --orphan calendar-data
-            cd -
-          fi
-          cp /tmp/calendar.json /tmp/brm-feed/calendar.json
-          cd /tmp/brm-feed
-          git add calendar.json
-          git commit -m 'ACP calendar check' || exit 0
-          git push origin HEAD:calendar-data
+          git commit -m 'Daily ACP and LRM regional calendar check'
+          git push origin HEAD:refs/heads/calendar-data
+      - name: Report unsuccessful source checks
+        if: steps.pending.outputs.sources != ''
+        run: |
+          python - <<'PY'
+          import json, sys
+          from pathlib import Path
+          calendar = json.loads(Path('/tmp/calendar.json').read_text())
+          failed = [s for s in ('ACP','LRM') if calendar.get(s.lower()+'Status') == 'failed']
+          if failed:
+              sys.exit('Source check failed: ' + ', '.join(failed))
+          PY

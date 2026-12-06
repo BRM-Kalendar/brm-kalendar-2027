@@ -10,11 +10,28 @@ window.renderBRMSync=function(en=false){
  const x=window.BRM_SYNC, d=x.data;
  const format=s=>{let v=new Date(s);return s&&Number.isFinite(v.getTime())?v.toLocaleString(en?'en-GB':'hr-HR',{timeZone:'Europe/Zagreb',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}):'—'};
  const set=(id,value)=>{let el=document.getElementById(id);if(el)el.textContent=value};
- set('syncHeading',en?'Last change in the regional calendar sources':'Posljednja promjena u izvorima regionalnog kalendara');
- const pending=en?'No change recorded yet':'Još nema zabilježene promjene';
+ set('syncHeading',en?'Regional calendar check':'Provjera regionalnog kalendara');
  for(const [name,checked] of [['ACP', d?.checkedAt], ['LRM', d?.lrmCheckedAt]]){
-  const change=d?.sourceHistory?.[name]?.changedAt;
-  set('sync'+name,name+': '+(change?format(change):pending));
+  const history=d?.sourceHistory?.[name];
+  const changed=history?.changedAt;
+  const failed=d?.[name.toLowerCase()+'Status']==='failed';
+  let message=en?'Changes cannot yet be determined':'Promjene se još ne mogu utvrditi';
+  if(failed){
+   message=en?'Latest check failed':'Posljednja provjera nije uspjela';
+  }else if(history?.comparison==='unchanged'){
+   message=en?'No changes since the previous check':'Bez promjena od prethodne provjere';
+  }else if(history?.comparison==='changed'){
+   message=en?'Change detected':'Otkrivena promjena';
+  }else if(history?.fingerprint&&!changed){
+   message=en?'First reading saved for the next comparison':'Prvo očitanje spremljeno za sljedeću usporedbu';
+  }
+  if(changed){
+   const dated=(en?'Last detected change: ':'Posljednja zabilježena promjena: ')+format(changed);
+   if(history?.comparison==='changed' && !failed) message+=' · '+format(changed);
+   else if(!history?.comparison && !failed) message=dated;
+   else message+=' · '+dated;
+  }
+  set('sync'+name,name+': '+message);
   set('checked'+name,name+': '+format(checked));
  }
  set('syncDetail',x.status==='snapshot'?(en?'Publication snapshot · live source unavailable':'Arhivski podaci iz objave · mrežni izvor nedostupan'):x.status==='cached'?(en?'Saved data · online source unavailable':'Spremljeni podaci · mrežni izvor nedostupan'):x.status==='failed'?(en?'Initial data · online source unavailable':'Početni podaci · mrežni izvor nedostupan'):!d?.checkedAt?(en?'Awaiting first successful check':'Čeka se prva uspješna provjera'):'');

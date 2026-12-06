@@ -7,8 +7,13 @@ def stamp(s):
  try:return dt.datetime.fromisoformat(s.replace('Z','+00:00'))
  except (ValueError,AttributeError,TypeError):return dt.datetime.min.replace(tzinfo=dt.timezone.utc)
 def compare(old,new):
- now=stamp(new.get('checkedAt'))
- if now.year<2000: raise ValueError('Missing successful ACP timestamp')
+ checks=('checkedAt','lrmCheckedAt')
+ if all(new.get(k)==old.get(k) for k in checks) and new['events']==old['events']:
+  new['changes']=old.get('changes',{})
+  return new
+ checked=max((new.get(k) for k in checks),key=stamp)
+ now=stamp(checked)
+ if now.year<2000: raise ValueError('Missing successful calendar check')
  aliases=new.get('idAliases',{})
  def resolve(i):
   seen=set()
@@ -27,7 +32,7 @@ def compare(old,new):
    fields=[k for k in FIELDS if p.get(k)!=e.get(k)]
    if fields:kind='changed'
   if kind:
-   out[i]={'kind':kind,'at':new['checkedAt'],'fields':fields}
+   out[i]={'kind':kind,'at':checked,'fields':fields}
    if kind=='changed':
     out[i]['before']={k:p.get(k) for k in fields}
     out[i]['after']={k:e.get(k) for k in fields}
