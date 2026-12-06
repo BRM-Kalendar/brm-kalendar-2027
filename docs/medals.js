@@ -68,14 +68,14 @@ const medalGallery = (() => {
         return '<figure>'+photo(item)+'<figcaption>'+item.name+'</figcaption></figure>';}).join('')+'</div>'+
       '<p class="medal-source">'+link(brmPhotos,t('Fotografije · Audax Latvia','Photos · Audax Latvia'))+' '+
       link(brochure+'#page=32',t('Serija u brošuri ACP-a, PDF str. 32','Series in the ACP brochure, PDF p. 32'))+'</p></section>'+
+      '<section aria-labelledby="medal-titles"><h3 id="medal-titles">'+t('Medalje za titule i priznanja','Medals for awards and titles')+
+      '</h3><div class="medal-awards">'+Object.entries(titles).map(titleCard).join('')+'</div><p class="medal-source">'+
+      link(seriesRules,t('Fotografije i pravila · Randonneurs Croatie','Photographs and rules · Randonneurs Croatie'))+'</p></section>'+
       '<section aria-labelledby="medal-long-rides"><h3 id="medal-long-rides">'+t('Medalje za PBP i LRM','PBP and LRM medals')+
       '</h3><div class="medal-awards medal-long-rides">'+longRides.map(item=>
         '<article class="medal-award">'+photo(item)+'<div class="medal-description"><h4>'+t(item.name,item.enName || item.name)+'</h4>'+
         '<p>'+t(item.hr,item.en)+'</p>'+link(item.source,item.credit)+(item.rules?' '+link(item.rules,t('Pravila LRM-a','LRM rules')):'')+
-        '</div></article>').join('')+'</div></section>'+
-      '<section aria-labelledby="medal-titles"><h3 id="medal-titles">'+t('Medalje za titule i priznanja','Medals for awards and titles')+
-      '</h3><div class="medal-awards">'+Object.entries(titles).map(titleCard).join('')+'</div><p class="medal-source">'+
-      link(seriesRules,t('Fotografije i pravila · Randonneurs Croatie','Photographs and rules · Randonneurs Croatie'))+'</p></section></div>';
+        '</div></article>').join('')+'</div></section></div>';
   }
 
   function enlarge(file) {
