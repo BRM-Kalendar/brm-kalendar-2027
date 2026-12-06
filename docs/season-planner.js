@@ -53,7 +53,7 @@ function seasonUsingPublic() {
 function seasonSourceControl() {
   const published=state.prefs.seasonSource==='published';
   const choices=[['log',t('Moja evidencija','My log')],['published',t('Objavljeni rezultati','Published results')]];
-  const source='<div class="panel">'+field(t('Rezultati za planiranje SR, RC12 i PBP','Results for SR, RC12 and PBP planning'),
+  const source='<div class="panel">'+field(t('Izvor rezultata za praćenje napretka','Results source for tracking progress'),
     sel('season-source',choices,published?'published':'log'))+'</div>';
   if (!published) return source;
   const key=hrRiderName(state.prefs.statisticsRider||'').toLocaleLowerCase('hr');

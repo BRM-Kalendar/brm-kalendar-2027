@@ -90,7 +90,7 @@ CHAPTERS = [
         ('Tri poretka Top 10', '<b>Top 10 po broju nastupa u godini</b> prikazuje deset najboljih pojedinačnih sezona. Isti se vozač može pojaviti s više godina. Za ukupni broj završenih breveta odaberi zaseban Top 10 hrvatskih randonera ili Top 10 hrvatskih randonerki.'),
         ('Nastupi na brevetima RC-a', 'U <b>Rekordima</b> možeš otvoriti najposjećenije brevete po duljini ili učestalost nastupa hrvatskih vozača po duljini i vrsti breveta. Izvor je statistika RC-a za 2025., str. 19.'),
         ('Provjeri osobni napredak', 'Otvori <b>Moj napredak</b> pa odaberi vlastitu evidenciju ili <b>Objavljene rezultate</b> i vozača. Za SR odaberi godinu. Kad odabrani vozač ima 4/4, pritisni <b>Ispuni zahtjev za medalju</b>. U RC12 odaberi <b>Mjesec</b> i <b>Godinu</b>. Primjerice, niz od studenoga 2025. traje do listopada 2026.'),
-        ('Planiraj sljedeći završetak', 'Za neispunjenu udaljenost u pregledu SR-a odaberi <b>Pronađi</b>. U planeru možeš pratiti i kvalifikacije za PBP te dulja priznanja, primjerice Randonneur 5000 i 10000. Za pravila koristi poveznice uz priznanje.'),
+        ('Randonneur 5000 i 10000', 'Odaberi <b>Objavljeni rezultati</b> i vozača. Svaka kartica prikazuje kilometre i što još nedostaje. Otvori <b>Uračunate vožnje</b> za datume i homologacije. U <b>Za provjeru</b> vidiš nepotpune zapise. Početak razdoblja možeš promijeniti na svakoj kartici.'),
         ('Permanenti', 'Za stalne rute otvori karticu <b>Permanenti</b>, odaberi vožnju i datum. Pri uključivanju permanenta u RC12 provjeri uvjete RC-a i potvrdu koju traži organizator.'),
         ('link', 'Otvori rekorde', '?priznanja=rekordi'),
         ('link', 'Otvori Moj napredak', '?priznanja=napredak'),

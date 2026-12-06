@@ -10,6 +10,8 @@ Osobni plan i ručno upisane vožnje spremaju se u preglednik. Za prijenos na dr
 
 ## Aktualna verzija · v4.13.1
 
+- U **Moj napredak** kartice **Randonneur 5000** i **Randonneur 10000** prikazuju kilometre, uračunate vožnje i uvjete koji nedostaju odabranom vozaču u odabranom razdoblju.
+
 - U **Moj napredak → Super Randonneur (RC)** vozač s četiri potrebne homologacije u odabranoj godini može otvoriti **Ispuni zahtjev za medalju**.
 
 - U **Moj napredak → RC12** i u zahtjevu za priznanje početak serije biraš u zasebnim izbornicima **Mjesec** i **Godina**.

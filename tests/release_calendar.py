@@ -389,6 +389,31 @@ def release_check(browser, url, directory):
     desktop.close()
 
 
+def check_long_award_evidence(page):
+    rides = [
+        {'kind':'brm','km':600,'elev':8100,'hom':'A'},
+        {'kind':'brm','km':600,'hom':'B'},
+        {'kind':'fleche','km':None,'hom':'C'},
+        {'kind':'pbp','km':1230,'pbpPlate':'R001','time':'87:53','resultSource':'https://example.org/results'},
+        {'kind':'pbp','km':1200,'pbpPlate':'R002'},
+        {'kind':'pbp','km':1200,'pbpPlate':'R003','time':'DNF'},
+        {'kind':'brm','km':200,'hom':'D','date':'2016-01-02'},
+        {'kind':'brm','km':400,'hom':'E','date':'2014-01-01'},
+        {'kind':'brm','km':200,'hom':'F','nonAcpSource':'https://example.org/correction'},
+    ]
+    for ride in rides:
+        ride.setdefault('date','2012-01-01')
+    result = page.evaluate("""rides => {
+        const small = longAwardAssessment(rides,5000,'2012-01-01',4);
+        const large = longAwardAssessment(rides,10000,'2012-01-01',6);
+        return [small.km,large.km,large.included.length,large.pending.length,
+                large.included.find(row=>row.kind==='fleche').km,
+                large.requirements.find(req=>req.label==='BRM 600 km').count,
+                large.requirements.at(-1).count];
+    }""", rides)
+    assert result == [2800,3000,6,1,None,1,1], result
+
+
 def check_offline_build(browser, url):
     context = browser.new_context()
     install_feeds(context)
@@ -514,8 +539,38 @@ def check_offline_build(browser, url):
     expect(request).to_have_count(0)
     page.locator('#srYear').select_option('2025')
     expect(request).to_be_visible()
+    for target, start_id in [(5000,'r5Start'),(10000,'r10Start')]:
+        card = page.locator(f'[data-long-award="{target}"]')
+        page.locator('#'+start_id).fill('2025-01-01')
+        expect(card).to_contain_text('Igor Filla')
+        card.get_by_text('Uračunate vožnje',exact=False).first.click()
+        expect(card.locator('tbody').first).to_contain_text('349126')
+        assert not card.locator('[data-award-km]').inner_text().startswith('0 /')
+    card_5000 = page.locator('[data-long-award="5000"]')
+    page.locator('#r5Start').fill('1990-01-01')
+    expect(card_5000.locator('[data-award-km]')).to_have_text('0 / 5.000 km')
+    expect(page.locator('#r10Start')).to_have_value('2025-01-01')
+    page.locator('#suggestR5').click()
+    assert not card_5000.locator('[data-award-km]').inner_text().startswith('0 /')
+    page.locator('#personal-change').click()
+    page.locator('#personal-rider-search').fill('Darko Geld')
+    page.get_by_role('button',name='Darko Geld',exact=True).click()
+    page.locator('#r5Start').fill('2023-08-20')
+    expect(card_5000).to_contain_text('Darko Geld')
+    expect(card_5000).not_to_contain_text('349126')
+    pbp = card_5000.locator('tr').filter(has_text='Paris–Brest–Paris')
+    expect(pbp).to_contain_text('1.200')
+    expect(pbp).to_contain_text('Završna lista')
+    page.reload()
+    expect(page.locator('#r5Start')).to_have_value('2023-08-20')
+    page.locator('#season-source').select_option('log')
+    expect(card_5000.locator('[data-award-km]')).to_have_text('0 / 5.000 km')
+    page.locator('#season-source').select_option('published')
+    expect(page.locator('#r5Start')).to_have_value('2023-08-20')
     page.locator('#personal-clear').click()
     expect(request).to_have_count(0)
+    expect(card_5000).to_have_count(0)
+    check_long_award_evidence(page)
     page.goto(url+'?statistika=titule&poredak=kmWomen&godina=2014')
     expect(page.locator('[data-awards-view="records"]')).to_have_attribute('aria-pressed','true')
     expect(page.locator('#records-board')).to_have_value('kmWomen')
