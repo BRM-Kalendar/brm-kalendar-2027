@@ -10,7 +10,7 @@ Osobni plan i ručno upisane vožnje spremaju se u preglednik. Za prijenos na dr
 
 ## Aktualna verzija · v4.13.2
 
-U odjeljku **Priznanja i rekordi → Medalje** dostupne su pojedinačne fotografije pet BRM medalja za ciklus 2024.–2027. i medalja za Super Randonneur, RC12, Randonneur 5000 i Randonneur 10000. Odaberi fotografiju za uvećanje ili otvori svoj napredak uz titulu. [Galerija medalja](https://brm-kalendar.github.io/brm-kalendar-2027/?priznanja=medalje)
+U odjeljku **Priznanja i rekordi → Medalje** možeš povećati svih pet BRM medalja iz ciklusa 2024.–2027. Ispod njih su medalja Paris–Brest–Paris iz 2023. i model medalje Les Randonneurs Mondiaux iz 2014. za brevete od 1.200 km ili više. Uz medalje za Super Randonneur, RC12, Randonneur 5000 i Randonneur 10000 možeš otvoriti svoj napredak. [Galerija medalja](https://brm-kalendar.github.io/brm-kalendar-2027/?priznanja=medalje)
 
 ## v4.13.1
 
