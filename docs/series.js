@@ -7,11 +7,13 @@ let awardsView = 'titles';
 let pendingAwardAnchor = '';
 
 function renderAwardsSection() {
-  const views=[['titles',t('Titule','Titles')],['records',t('Rekordi','Records')],['progress',t('Moj napredak','My progress')],['medals',t('Medalje','Medals')]];
+  const views=[['titles',t('Titule','Titles')],['records',t('Rekordi','Records')],['progress',t('Moj napredak','My progress')],['medals',t('Medalje','Medals')],
+    ['permanent',t('Permanent medalje!!','Permanent medals!!')]];
   const title=t('Priznanja i rekordi','Awards and records');
   const buttons=views.map(([key,label])=>'<button type="button" data-awards-view="'+key+'" aria-pressed="'+
     (awardsView===key)+'">'+label+'</button>').join('');
   if (awardsView==='medals') medalGallery.render();
+  else if (awardsView==='permanent') medalGallery.renderPermanent();
   else if (awardsView!=='progress') renderTitleRecords();
   else {
     $('other').innerHTML=seasonSourceControl();

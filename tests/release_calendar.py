@@ -551,7 +551,7 @@ def check_offline_build(browser, url):
         return new TextDecoder('latin1').decode(await response.arrayBuffer());
     }""")
     assert pdf.startswith('%PDF-')
-    for section in ('titule', 'rekordi', 'napredak', 'medalje'):
+    for section in ('titule', 'rekordi', 'napredak', 'medalje', 'permanent-medalje'):
         assert '?priznanja=' + section in pdf, ('Missing guide link', section)
     for query, scope in [('vozac&godina=sve', 'combined'), ('osobna', 'personal'), ('inozemstvo', 'abroad')]:
         assert '?statistika=' + query in pdf, ('Missing guide link', query)
@@ -561,7 +561,7 @@ def check_offline_build(browser, url):
     expect(page.locator('[data-hr-scope="titles"]')).to_have_count(0)
     navigate(page,'awards')
     expect(page.locator('#nav [data-tab="awards"]')).to_have_text('Priznanja i rekordi')
-    expect(page.locator('[data-awards-view]')).to_have_text(['Titule','Rekordi','Moj napredak','Medalje'])
+    expect(page.locator('[data-awards-view]')).to_have_text(['Titule','Rekordi','Moj napredak','Medalje','Permanent medalje!!'])
     page.locator('[data-awards-view="medals"]').click()
     expect(page.locator('.medals > section > h3')).to_have_text([
         'Medalje po udaljenosti','Medalje za titule i priznanja','Medalje za PBP i LRM'])
@@ -583,6 +583,31 @@ def check_offline_build(browser, url):
         page.keyboard.press('Escape')
     page.goto(url+'?priznanja=medalje')
     expect(page.locator('[data-awards-view="medals"]')).to_have_attribute('aria-pressed','true')
+    badge = page.get_by_role('button', name='Permanent medalje!!', exact=True)
+    expect(badge).to_have_css('color','rgb(173, 20, 43)')
+    badge.click()
+    expect(badge).to_have_attribute('aria-pressed','true')
+    page.goto(url+'?priznanja=permanent-medalje')
+    expect(badge).to_have_attribute('aria-pressed','true')
+    expect(page.locator('.permanent-medals')).to_contain_text('Zasad je to samo moje glasno razmišljanje.')
+    expect(page.locator('.permanent-medals h3')).to_have_css('color','rgb(173, 20, 43)')
+    notice = 'Nijedan prijedlog još nije poslan na odobrenje niti je odobren.'
+    expect(page.locator('.medals .medal-draft-notice')).to_contain_text(notice)
+    expect(page.locator('.medal-drafts figcaption strong')).to_have_text([
+        '200 km · Slavonija','300 km · Međimurje','400 km · Lika','600 km · Dalmacija'])
+    for km, motif in [(200,'Zlatno klasje'),(300,'Drveni mlin'),(400,'Stjenoviti vrhovi'),(600,'Jedrilica')]:
+        file = f'permanent-prijedlog-{km}'
+        expect(page.locator('.medal-drafts figure').filter(has_text=f'{km} km')).to_contain_text(motif)
+        page.locator(f'[data-medal-photo="{file}"]').click()
+        dialog = page.locator('.medal-draft-dialog[open]')
+        expect(dialog.locator('h2')).to_contain_text(f'Radni prijedlozi · {km} km')
+        expect(dialog).to_contain_text(notice)
+        expect(dialog).to_contain_text(motif)
+        expect(dialog).to_contain_text('U donjem su redu tri izvedbe')
+        assert dialog.locator('img').evaluate('img=>img.decode().then(()=>img.naturalWidth>=1500)')
+        expect(dialog.get_by_role('link')).to_have_attribute('href',f'medalje/{file}.webp')
+        page.keyboard.press('Escape')
+    page.locator('[data-awards-view="medals"]').click()
     page.locator('.medal-description a[href$="#r10000"]').click()
     expect(page.locator('#r10000')).to_be_in_viewport()
     page.locator('#r10000 [data-medal-photo]').click()

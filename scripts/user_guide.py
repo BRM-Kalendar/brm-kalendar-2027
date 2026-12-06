@@ -113,6 +113,8 @@ CHAPTERS = [
         ('Od medalje do svojih vožnji', 'Odaberi <b>Provjeri moj napredak</b> uz željenu titulu. Za provjeru iz objavljenih rezultata odaberi vozača. Na kartici napretka ponovno možeš otvoriti fotografiju medalje.'),
         ('Medalje za PBP i LRM', 'Uz <b>Paris–Brest–Paris</b> prikazana je medalja za završetak vožnje. Uz <b>Les Randonneurs Mondiaux</b> vidiš medalju za homologirane brevete od najmanje 1.200 km. Dodirni sliku za povećanje.'),
         ('link', 'Otvori galeriju medalja', '?priznanja=medalje'),
+        ('Permanent medalje!!', 'U odjeljku <b>Priznanja i rekordi</b> odaberi zasebnu karticu <b>Permanent medalje!!</b>. Dodirni sliku za 200, 300, 400 ili 600 km za pregled svih 11 rješenja te udaljenosti. Nijedan prijedlog još nije poslan na odobrenje niti je odobren.'),
+        ('link', 'Otvori radne prijedloge za permanente', '?priznanja=permanent-medalje'),
     ]),
     ('Sigurnosna kopija i rad na telefonu', 'Postavke', [
         ('intro', 'Plan i osobni zapisi spremaju se u ovom pregledniku. Za prijenos na drugi uređaj koristi <b>Postavke → Sigurnosna kopija</b>.'),
