@@ -1,10 +1,9 @@
 """Conservative public-calendar adapter. No account, private data or bypass.
 A successful full scan of all seven countries is required before publishing.
 """
-import argparse, collections, datetime as dt, hashlib, json, re, unicodedata
+import argparse, collections, copy, datetime as dt, hashlib, json, re, unicodedata
 from pathlib import Path
 from urllib.parse import urlparse, urljoin
-from playwright.sync_api import sync_playwright
 from organizer_overrides import apply as apply_override
 ACP='https://www.audax-club-parisien.com/en/our-organizations/brm-world/'
 COUNTRIES={'HR':['croatia','croatie','hrvatska'],'SI':['slovenia','slovenie','slovenija'],'RS':['serbia','serbie','srbija'],'BA':['bosnia and herzegovina','bosnia & herzegovina','bosnie herzegovine','bosnia-herzegovina','bosnia herzegovina','bosnia','bosna i hercegovina'],'MK':['north macedonia','macedonia','macedoine du nord','macedoine','macedonia north'],'HU':['hungary','hongrie','magyarorszag'],'AT':['austria','autriche','osterreich']}
@@ -416,9 +415,12 @@ def record_source_check(out, source, rows, checked_at):
                        ensure_ascii=False, sort_keys=True) for row in rows]
  digest = hashlib.sha256(json.dumps(sorted(content), ensure_ascii=False).encode()).hexdigest()
  last_change = previous.get('changedAt')
- if previous.get('fingerprint') and previous['fingerprint'] != digest:
-  last_change = checked_at
- out['sourceHistory'][source] = {'fingerprint': digest, 'changedAt': last_change}
+ comparison = 'baseline'
+ if previous.get('fingerprint'):
+  comparison = 'unchanged' if previous['fingerprint'] == digest else 'changed'
+  if comparison == 'changed':
+   last_change = checked_at
+ out['sourceHistory'][source] = {'fingerprint': digest, 'changedAt': last_change, 'comparison': comparison}
 
 def run_lrm(out, old, fixture=None):
  from urllib.request import urlopen,Request
@@ -431,54 +433,96 @@ def run_lrm(out, old, fixture=None):
   if len(text)>3_000_000:raise ValueError('Unexpectedly large LRM file')
   rows,n=parse_lrm_csv(text); print('LRM worldwide:',n,'regional:',len(rows),flush=True)
   if not rows:raise ValueError('No regional LRM rows; verify sheet format and country names')
+ except Exception as exc:
+  out['lrmStatus']='failed';print('LRM retained previous data:',repr(exc),flush=True)
+ else:
   merge_lrm(out,rows);print('LRM regional results:',json.dumps({'rows':len(rows),'confirmed':sum(bool(x.get('lrmConfirmed')) for x in out['events']),'added':out['lrmAdded'],'review':len(out['lrmReview'])},ensure_ascii=False),flush=True)
   for item in out['lrmReview']:print('LRM REVIEW DETAIL:',json.dumps(item,ensure_ascii=False),flush=True)
   out['lrmCheckedAt']=dt.datetime.now(dt.timezone.utc).isoformat();out['lrmStatus']='success';out['lrmSource']=LRM_PAGE
   record_source_check(out, 'LRM', rows, out['lrmCheckedAt'])
- except Exception as exc:
-  out['lrmStatus']='failed';print('LRM retained previous data:',repr(exc),flush=True)
  return out
 
 
+def read_acp(old):
+ from playwright.sync_api import sync_playwright
+ with sync_playwright() as pw:
+  browser=pw.chromium.launch()
+  page=browser.new_page(locale='en-GB',viewport={'width':1280,'height':900})
+  # Keep the ordinary Chromium user agent and record public resource failures.
+  def safe_location(raw):
+   u=urlparse(raw);return f'{u.scheme}://{u.netloc}{u.path}'
+  def log_response(r):
+   if r.request.resource_type in ('xhr','fetch') or (r.status>=400 and r.request.resource_type in ('script','document')):
+    print('ACP network:',r.status,r.request.resource_type,safe_location(r.url),flush=True)
+  page.on('response',log_response)
+  page.on('requestfailed',lambda r: print('ACP request failed:',r.resource_type,safe_location(r.url),r.failure,flush=True) if r.resource_type in ('xhr','fetch','script','document') else None)
+  page.on('pageerror',lambda error: print('ACP JavaScript error:',str(error)[:500],flush=True))
+  page.on('console',lambda message: print('ACP browser console:',message.type,message.text[:500],flush=True) if message.type in ('error','warning') else None)
+  incoming=[]
+  for c in COUNTRIES:
+   r=collect(page,c);base=sum(x['c']==c and x['k'] in DISTS and START<=x['date']<=END for x in old['events']);print(c,len(r),flush=True)
+   if len(r)<max(1,int(base*.65)):raise RuntimeError(f'Incomplete scan for {c}: {len(r)} vs {base}')
+   incoming+=r
+  browser.close()
+ return incoming
+
+def sources_due(old, now):
+ local = now.astimezone(ZoneInfo('Europe/Zagreb'))
+ if local.hour < 7:
+  return set()
+ due = set()
+ for name, field in [('ACP','checkedAt'), ('LRM','lrmCheckedAt')]:
+  try:
+   stamp = dt.datetime.fromisoformat(old[field])
+   if stamp.tzinfo is not None:
+    last = stamp.astimezone(local.tzinfo)
+    if last.date() == local.date() and last.hour >= 7:
+     continue
+  except (KeyError, TypeError, ValueError):
+   pass
+  due.add(name)
+ return due
+
 def main():
- p=argparse.ArgumentParser();p.add_argument('--input',required=True);p.add_argument('--output',required=True);p.add_argument('--fixture');p.add_argument('--lrm-fixture');p.add_argument('--skip-lrm',action='store_true');a=p.parse_args();old=json.loads(Path(a.input).read_text())
- if a.fixture:incoming=json.loads(Path(a.fixture).read_text())
- else:
-  with sync_playwright() as pw:
-   browser=pw.chromium.launch()
-   page=browser.new_page(locale='en-GB',viewport={'width':1280,'height':900})
-   # Keep the ordinary Chromium user agent and record public resource failures.
-   def safe_location(raw):
-    u=urlparse(raw);return f'{u.scheme}://{u.netloc}{u.path}'
-   def log_response(r):
-    if r.request.resource_type in ('xhr','fetch') or (r.status>=400 and r.request.resource_type in ('script','document')):
-     print('ACP network:',r.status,r.request.resource_type,safe_location(r.url),flush=True)
-   page.on('response',log_response)
-   page.on('requestfailed',lambda r: print('ACP request failed:',r.resource_type,safe_location(r.url),r.failure,flush=True) if r.resource_type in ('xhr','fetch','script','document') else None)
-   page.on('pageerror',lambda error: print('ACP JavaScript error:',str(error)[:500],flush=True))
-   page.on('console',lambda message: print('ACP browser console:',message.type,message.text[:500],flush=True) if message.type in ('error','warning') else None)
-   incoming=[]
-   for c in COUNTRIES:
-    r=collect(page,c);base=sum(x['c']==c and x['k'] in DISTS and START<=x['date']<=END for x in old['events']);print(c,len(r),flush=True)
-    if len(r)<max(1,int(base*.65)):raise RuntimeError(f'Incomplete scan for {c}: {len(r)} vs {base}')
-    incoming+=r
-   browser.close()
- if set(x['c'] for x in incoming)!=set(COUNTRIES):raise RuntimeError('Seven-country scan required')
- out=merge(old,incoming)
- out['sourceHistory']=dict(old.get('sourceHistory') or {})
- if not a.fixture:
-  record_source_check(out, 'ACP', incoming, out['checkedAt'])
- if not a.skip_lrm and (not a.fixture or a.lrm_fixture):run_lrm(out,old,a.lrm_fixture)
- else:
-  for f in ('lrmCheckedAt','lrmReview','lrmStatus','lrmSource'):
-   if f in old:out[f]=old[f]
- supplement(out)
+ p=argparse.ArgumentParser()
+ p.add_argument('--input',required=True)
+ p.add_argument('--output',required=True)
+ p.add_argument('--fixture')
+ p.add_argument('--lrm-fixture')
+ p.add_argument('--skip-lrm',action='store_true')
+ p.add_argument('--daily',action='store_true',help='Only check sources still due today in Zagreb')
+ a=p.parse_args()
+ old=json.loads(Path(a.input).read_text())
+ due=sources_due(old,dt.datetime.now(dt.timezone.utc)) if a.daily else {'ACP','LRM'}
+ if not due:
+  print('No daily check due in Zagreb.',flush=True)
+  Path(a.output).write_bytes(Path(a.input).read_bytes())
+  return
+ out=copy.deepcopy(old)
+ out.setdefault('sourceHistory',{})
+ if 'ACP' in due:
+  try:
+   incoming=json.loads(Path(a.fixture).read_text()) if a.fixture else read_acp(old)
+   if set(x['c'] for x in incoming)!=set(COUNTRIES):raise RuntimeError('Seven-country scan required')
+  except Exception as exc:
+   if a.fixture:raise
+   out['acpStatus']='failed'
+   print('ACP retained previous data:',repr(exc),flush=True)
+  else:
+   out.update(merge(old,incoming))
+   if not a.fixture:
+    out['acpStatus']='success'
+    record_source_check(out,'ACP',incoming,out['checkedAt'])
+ if 'LRM' in due and not a.skip_lrm and (not a.fixture or a.lrm_fixture):
+  run_lrm(out,old,a.lrm_fixture)
+ if a.fixture or out.get('checkedAt')!=old.get('checkedAt') or out.get('lrmCheckedAt')!=old.get('lrmCheckedAt'):
+  supplement(out)
  out['events'].sort(key=lambda x:(x['date'],x['c'],x['k'],x['t'],x['id']))
- for item in out['review']:print('ACP REVIEW DETAIL:',json.dumps(item,ensure_ascii=False),flush=True)
+ for item in out.get('review',[]):print('ACP REVIEW DETAIL:',json.dumps(item,ensure_ascii=False),flush=True)
  print('Coverage:',json.dumps({f:sum(bool(x.get(f)) for x in out['events']) for f in ('elev','route','reg')},ensure_ascii=False),flush=True)
  ids=[x['id'] for x in out['events']]
  aliases=out.get('idAliases',{})
  if len(ids)!=len(set(ids)) or not {aliases.get(x['id'],x['id']) for x in old['events']}.issubset(ids) or not set(aliases.values()).issubset(ids):raise RuntimeError('Identity validation failed; refusing to publish')
  if a.fixture:out['checkedAt']=old.get('checkedAt')
- Path(a.output).write_text(json.dumps(out,ensure_ascii=False,indent=2)+'\n');print('Events:',len(out['events']),'added:',out['added'],'review:',len(out['review']))
+ Path(a.output).write_text(json.dumps(out,ensure_ascii=False,indent=2)+'\n');print('Events:',len(out['events']),'added:',out.get('added',0),'review:',len(out.get('review',[])))
 if __name__=='__main__':main()
