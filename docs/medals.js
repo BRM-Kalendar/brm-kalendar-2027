@@ -47,7 +47,8 @@ const medalGallery = (() => {
   }
 
   function thumbnail(key) {
-    return photo(titles[key],titles[key],true);
+    const item = titles[key] || longRides.find(ride=>ride.file===key);
+    return photo(item,item,true);
   }
 
   function titleCard([key,item]) {

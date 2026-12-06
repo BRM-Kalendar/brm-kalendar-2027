@@ -394,7 +394,8 @@ function renderPbp() {
   const year = seasonPbpYear(), editions = seasonPbpYears(), rules = PBP_RULES[year];
   const picker = editions.length>1 ? field(t('Izdanje PBP-a','PBP edition'),
     sel('season-pbp-year',editions.map(y => [y,y]),year)) : '';
-  const heading = '<h3>Paris–Brest–Paris '+esc(year)+'</h3>'+picker;
+  const heading = '<div class="medal-progress-head"><h3>Paris–Brest–Paris '+esc(year)+'</h3>'+
+    medalGallery.thumbnail('pbp')+'</div>'+picker;
   const links = link('https://www.paris-brest-paris.org/en/get-ready/',t('Službeni kvalifikacijski uvjeti','Official qualification rules'))+
     ' '+link('https://www.paris-brest-paris.org/en/registration/',t('Prijave','Registration'));
   const panel = $('other');

@@ -29,7 +29,7 @@ function readAwardsLink(params) {
   if (params.get('planiranje')==='priznanja' || view==='napredak') {
     awardsView='progress';
     const anchor=location.hash.slice(1);
-    if (['sr','rc12','r5000','r10000'].includes(anchor)) pendingAwardAnchor=anchor;
+    if (['sr','rc12','r5000','r10000','pbp'].includes(anchor)) pendingAwardAnchor=anchor;
     return true;
   }
   if (!['titule','rekordi','serije','rc12'].includes(view) && params.get('statistika')!=='titule') return false;
