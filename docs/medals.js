@@ -1,17 +1,18 @@
-// Each ride medal links to its pictured edition. Title medals come from Randonneurs Croatie.
+// Ride medal images link to their source. Title medals come from Randonneurs Croatie.
 const medalGallery = (() => {
   const brochure = 'https://www.audax-club-parisien.com/download/pbp/2023/PBP-BROCHURE-R%C3%89SULTATS-2023-FR.pdf';
   const brmPhotos = 'https://audax.lv/product/finisher-medal-brevet-200km-2024-2027/';
+  const longRideImages = 'https://audax.ie/learn/audax/medals';
   const distances = [200,300,400,600,1000];
   const longRides = [
-    {name:'Paris–Brest–Paris (PBP)',file:'pbp-2023',year:'2023',
-      hr:'Na cilju Paris–Brest–Parisa vozač prima medalju tog izdanja. Na slici je medalja 20. izdanja, održanog u kolovozu 2023.',
-      en:'Riders receive the medal for that edition at the Paris–Brest–Paris finish. Pictured is the medal for the 20th edition in August 2023.',
-      source:brochure+'#page=33',credit:'Audax Club Parisien · PDF'},
-    {name:'Les Randonneurs Mondiaux (LRM) · 1.200+ km',enName:'Les Randonneurs Mondiaux (LRM) · 1,200+ km',file:'lrm-2014',year:'2014',
-      hr:'Za homologirani završetak breveta LRM od 1.200 km ili više. Medalju naručuje organizator. Na slici je model iz 2014.',
-      en:'For a homologated finish on an LRM brevet of 1,200 km or more. The organiser orders the medal. The 2014 design is shown.',
-      source:'https://rusa.org/medals/medalimage_rm_2014.html',credit:'Randonneurs USA',
+    {name:'Paris–Brest–Paris (PBP)',file:'pbp',
+      hr:'Medalju za završetak Paris–Brest–Parisa vozač prima na cilju.',
+      en:'Riders receive a medal at the finish of Paris–Brest–Paris.',
+      source:longRideImages,credit:'Audax.ie'},
+    {name:'Les Randonneurs Mondiaux (LRM) · 1.200+ km',enName:'Les Randonneurs Mondiaux (LRM) · 1,200+ km',file:'lrm',
+      hr:'Za homologirani završetak breveta LRM od 1.200 km ili više. Medalju naručuje organizator.',
+      en:'For a homologated finish on an LRM brevet of 1,200 km or more. The organiser orders the medal.',
+      source:longRideImages,credit:'Audax.ie',
       rules:'https://www.randonneursmondiaux.org/files/LRM_Event_Regulations_2025.pdf#page=2'}
   ];
   const titles = {

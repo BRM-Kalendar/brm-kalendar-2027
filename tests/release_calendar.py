@@ -565,13 +565,12 @@ def check_offline_build(browser, url):
         assert image.evaluate('img=>img.decode().then(()=>img.naturalWidth>=400)')
         expect(dialog).to_contain_text('Za homologirani završetak')
         page.keyboard.press('Escape')
-    for file, name, source in [('pbp-2023','Paris–Brest–Paris','audax-club-parisien.com'),
-                               ('lrm-2014','Les Randonneurs Mondiaux','rusa.org')]:
+    for file, name in [('pbp','Paris–Brest–Paris'),('lrm','Les Randonneurs Mondiaux')]:
         page.locator(f'[data-medal-photo="{file}"]').click()
         dialog = page.locator('.medal-dialog[open]')
         expect(dialog.locator('h2')).to_contain_text(name)
         assert dialog.locator('img').evaluate('img=>img.decode().then(()=>img.naturalWidth>0)')
-        assert source in dialog.get_by_role('link').get_attribute('href')
+        expect(dialog.get_by_role('link')).to_have_attribute('href','https://audax.ie/learn/audax/medals')
         page.keyboard.press('Escape')
     page.goto(url+'?priznanja=medalje')
     expect(page.locator('[data-awards-view="medals"]')).to_have_attribute('aria-pressed','true')
