@@ -12,7 +12,7 @@ Osobni plan i ručno upisane vožnje spremaju se u preglednik. Za prijenos na dr
 
 - U **Moj napredak → Paris–Brest–Paris 2027** prikazane su **Pretprijava** i **Kvalifikacija za start**, svaka sa svojim razdobljem i pripadajućim vožnjama.
 
-- U **Moj napredak** kartice **Randonneur 5000** i **Randonneur 10000** prikazuju kilometre, uračunate vožnje i uvjete koji nedostaju odabranom vozaču u odabranom razdoblju.
+- U **Moj napredak** kartice **Randonneur 5000** i **Randonneur 10000** prikazuju kilometre, uračunate vožnje i uvjete koji nedostaju odabranom vozaču u odabranom razdoblju. Gumb **Ispuni zahtjev za medalju** priprema Word obrazac i e-poruku hrvatskom ACP predstavniku.
 
 - U **Moj napredak → Super Randonneur (RC)** vozač s četiri potrebne homologacije u odabranoj godini može otvoriti **Ispuni zahtjev za medalju**.
 

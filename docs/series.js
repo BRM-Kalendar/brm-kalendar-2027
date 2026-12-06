@@ -163,7 +163,7 @@ function openSRRequest(s) {
   dlg.className = 'rc12-dialog';
   dlg.setAttribute('aria-labelledby', 'sr-request-title');
   const [first, ...last] = s.name.trim().split(/\s+/);
-  const recipient='acp-predstavnik@randonneurscroatie.hr';
+  const recipient=awardForms.acpRecipient;
   const saved=awardForms.get(s.name), remembered=!!awardForms.load(s.name);
   const keys=['first','last','birth','address','postal','city','country','club','department','code'];
   const labels={first:t('ime','given name'),last:t('prezime','surname'),birth:t('datum rođenja','date of birth'),

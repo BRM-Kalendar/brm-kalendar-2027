@@ -325,8 +325,6 @@ window.openPublicRC12=function(series){
 };
 let templatePromise;function template(){if(window.RC12_TEMPLATE)return Promise.resolve(window.RC12_TEMPLATE);return templatePromise||=(new Promise((ok,no)=>{let s=document.createElement('script');s.src='rc12-template.js';s.onload=()=>ok(window.RC12_TEMPLATE);s.onerror=()=>{templatePromise=null;no(Error('Predložak nije učitan.'))};document.head.append(s)}))}
 const encoder=new TextEncoder(),decoder=new TextDecoder(), bytes=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));
-function crc32(b){let c=~0;for(let x of b){c^=x;for(let i=0;i<8;i++)c=(c>>>1)^((c&1)?0xedb88320:0)}return (~c)>>>0}
-function zip(entries){let local=[],central=[],off=0,cdSize=0;for(let [name,data] of entries){let n=encoder.encode(name),crc=crc32(data),h=new Uint8Array(30),v=new DataView(h.buffer);v.setUint32(0,0x04034b50,true);v.setUint16(4,20,true);v.setUint16(6,0x800,true);v.setUint16(12,33,true);v.setUint32(14,crc,true);v.setUint32(18,data.length,true);v.setUint32(22,data.length,true);v.setUint16(26,n.length,true);let c=new Uint8Array(46),w=new DataView(c.buffer);w.setUint32(0,0x02014b50,true);w.setUint16(4,20,true);w.setUint16(6,20,true);w.setUint16(8,0x800,true);w.setUint16(14,33,true);w.setUint32(16,crc,true);w.setUint32(20,data.length,true);w.setUint32(24,data.length,true);w.setUint16(28,n.length,true);w.setUint32(42,off,true);local.push(h,n,data);central.push(c,n);off+=h.length+n.length+data.length;cdSize+=c.length+n.length}let end=new Uint8Array(22),e=new DataView(end.buffer);e.setUint32(0,0x06054b50,true);e.setUint16(8,entries.length,true);e.setUint16(10,entries.length,true);e.setUint32(12,cdSize,true);e.setUint32(16,off,true);return new Blob([...local,...central,end],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'})}
 function makeDocument(z,ready){let vals={...profile,birth:fmt(profile.birth),submitted:fmt(profile.submitted),
   title:ready?'Zahtjev':'Zahtjev – nacrt',clubcode:profile.code};
 const issues=monthIssues();
@@ -336,7 +334,7 @@ months(start).forEach((m,i)=>{
   vals[i+'_date']=fmt(r.date);vals[i+'_km']=r.km+' km';
   vals[i+'_name']=r.name+(r.original&&r.original!==r.date?' (prvotno '+fmt(r.original)+')':sourceMonth(r)!==r.date.slice(0,7)?' (RC12: '+monthLabel(m)+')':'');
   vals[i+'_hom']=r.hom;
-});let xml=decoder.decode(bytes(z['word/document.xml']));xml=xml.replace(/RC12TOKEN_(\w+)_END/g,(_,k)=>esc(String(vals[k]??'').replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'')));return zip(Object.entries(z).map(([n,b])=>[n,n==='word/document.xml'?encoder.encode(xml):bytes(b)]));}
+});let xml=decoder.decode(bytes(z['word/document.xml']));xml=xml.replace(/RC12TOKEN_(\w+)_END/g,(_,k)=>esc(String(vals[k]??'').replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'')));return awardForms.zip(Object.entries(z).map(([n,b])=>[n,n==='word/document.xml'?encoder.encode(xml):bytes(b)]));}
 function mailContent() {
   const name=[profile.first,profile.last].filter(Boolean).join(' ');
   return {
@@ -381,7 +379,7 @@ window.makeSRDocument = function (applicant, rides) {
     const value = String(fields[key] || empty[key] || '').replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]/g, '');
     return esc(value.toLocaleUpperCase('hr'));
   });
-  return zip(Object.entries(SR_TEMPLATE).map(([name, value]) => [
+  return awardForms.zip(Object.entries(SR_TEMPLATE).map(([name, value]) => [
     name, name === 'word/document.xml' ? encoder.encode(xml) : bytes(value)
   ]));
 };
