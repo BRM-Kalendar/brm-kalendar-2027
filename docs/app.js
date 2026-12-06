@@ -383,7 +383,61 @@ $('csvFile').addEventListener('change',async ev=>{let f=ev.target.files[0];if(!f
 function qualifySeries(a,thresholds=[600,400,300,200]){let rides=[...a].sort((x,y)=>x.k-y.k),used=[];for(const k of [...thresholds].sort((x,y)=>y-x)){let i=rides.findIndex(e=>e.k>=k);used.push(i>=0?rides.splice(i,1)[0]:null)}return used}
 function pbpEdition(){let candidates=official.filter(e=>majorKind(e)==='pbp'&&e.c==='FR'&&(e.endDate||e.date)>=today).sort((a,b)=>a.date.localeCompare(b.date));return candidates[0]||null}
 const PBP_RULES={2027:{qualFrom:'2026-11-01',qualTo:'2027-06-30',preFrom:'2025-11-01',preTo:'2026-10-31',pre:[[1000,'2027-01-16'],[600,'2027-01-30'],[400,'2027-02-13'],[300,'2027-02-27'],[200,'2027-03-13'],[0,'2027-03-27']],entry:'2027-05-29',release:'2027-06-12',deadline:'2027-07-04'}};
-function renderPbp(){let y=seasonPbpYear(),q=PBP_RULES[y],picker=field(t('Izdanje PBP-a','PBP edition'),sel('season-pbp-year',seasonPbpYears().map(v=>[v,v]),y)),links=link('https://www.paris-brest-paris.org/en/get-ready/',t('Službeni kvalifikacijski uvjeti','Official qualification rules'))+' '+link('https://www.paris-brest-paris.org/en/registration/',t('Prijave','Registration'));if(!q){$('other').insertAdjacentHTML('beforeend',`<section class="panel"><h3>Paris–Brest–Paris${y?' '+y:''}</h3>${picker}<p>${t('Čekaju se službeni uvjeti sljedećeg izdanja. Rokovi se ne prenose automatski iz prethodnog ciklusa.','Awaiting official rules for the next edition. Deadlines are not extrapolated from previous editions.')}</p>${links}</section>`);return}let r=seasonAwardResults(),eligible=r.filter(e=>e.type==='brm'&&e.date>=q.qualFrom&&e.date<=q.qualTo),slots=qualifySeries(eligible),n=slots.filter(Boolean).length,pre=r.filter(e=>e.date>=q.preFrom&&e.date<=q.preTo&&(e.type==='brm'||e.type==='lrm'&&e.k>=1200)),max=Math.max(0,...pre.map(e=>e.k)),date=q.pre.find(([k])=>max>=k)[1];$('other').insertAdjacentHTML('beforeend',`<section class="panel"><h3>Paris–Brest–Paris ${y}</h3>${picker}<p><b>${n} / 4</b> · ${t('Kvalifikacijska serija BRM','Qualifying BRM series')} (${fullDate(q.qualFrom)} – ${fullDate(q.qualTo)})</p>${progress(n,4)}${[600,400,300,200].map((k,i)=>check('BRM ≥ '+k+' km'+(slots[i]?' · '+slots[i].k+' km':''),slots[i]?1:0,1)+(slots[i]?'':seasonMissingButton('pbp',k,'≥ '+k+' km'))).join('')}<p>${t('Najraniji datum pretprijave prema evidentiranim vožnjama','Earliest pre-registration based on logged rides')}: <b>${fullDate(date)}</b></p><p class="subtle">${t('Dulji BRM može zamijeniti kraći; svaki se rezultat računa jednom. Konačna prijava od ','Longer BRMs can replace shorter ones; count each ride once. Final entry from ')}${fullDate(q.entry)}${t(' uz najmanje tri kvalifikacijska BRM-a. Kvalifikacijska vožnja do ',' with at least three qualifying BRMs. Qualifying ride by ')}${fullDate(q.qualTo)}. ${t('Rezervacije bez konačne prijave oslobađaju se ','Unconfirmed reservations are released on ')}${fullDate(q.release)}. ${t('Krajnji rok prijave i potvrde četvrte kvalifikacije: ','Final registration and fourth qualification validation deadline: ')}${fullDate(q.deadline)}. ${t('Provjeri službena pravila i slobodna mjesta.','Check official rules and availability.')}</p>${links}</section>`)}
+function pbpRideDetails(ride) {
+  const name = ride.title || ride.eventName || ride.lrmName || ride.t;
+  const hom = ride.hom || (ride.id && rec(ride).hom);
+  const fields = [fullDate(ride.date), name, hom && t('Homologacija ', 'Homologation ')+hom];
+  return '<span class="pbp-ride">'+fields.filter(Boolean).map(esc).join(' · ')+'</span>';
+}
+
+function renderPbp() {
+  const year = seasonPbpYear(), editions = seasonPbpYears(), rules = PBP_RULES[year];
+  const picker = editions.length>1 ? field(t('Izdanje PBP-a','PBP edition'),
+    sel('season-pbp-year',editions.map(y => [y,y]),year)) : '';
+  const heading = '<h3>Paris–Brest–Paris '+esc(year)+'</h3>'+picker;
+  const links = link('https://www.paris-brest-paris.org/en/get-ready/',t('Službeni kvalifikacijski uvjeti','Official qualification rules'))+
+    ' '+link('https://www.paris-brest-paris.org/en/registration/',t('Prijave','Registration'));
+  const panel = $('other');
+  if (!rules) {
+    panel.insertAdjacentHTML('beforeend','<section class="panel pbp-panel" id="pbp">'+heading+'<p>'+
+      t('Čekaju se službeni uvjeti ovog izdanja.','Awaiting the official rules for this edition.')+'</p>'+links+'</section>');
+    return;
+  }
+  const rides = seasonAwardResults();
+  const prior = rides.filter(r => r.date>=rules.preFrom && r.date<=rules.preTo &&
+    ((r.type==='brm' && r.k>=200) || (r.type==='lrm' && r.k>=1200)));
+  const longest = prior.reduce((best,r) => !best || r.k>best.k ? r : best, null);
+  const priorityKm = longest?.type==='lrm' ? 1000 : longest?.k || 0;
+  const opening = rules.pre.find(([km]) => priorityKm>=km)[1];
+  const distances = [600,400,300,200];
+  const slots = qualifySeries(rides.filter(r => r.type==='brm' && r.date>=rules.qualFrom && r.date<=rules.qualTo),distances);
+  const count = slots.filter(Boolean).length;
+  const slotList = distances.map((km,i) => {
+    const ride = slots[i];
+    return '<li><b>BRM ≥ '+km+' km</b> '+(ride ?
+      '<span class="oktext">✓ '+fmt(ride.k)+' km</span>'+pbpRideDetails(ride) :
+      seasonMissingButton('pbp',km,'≥ '+km+' km'))+'</li>';
+  }).reverse().join('');
+  const ridePeriod = (from,to) => '<p class="pbp-period">'+t('Razdoblje vožnji','Ride period')+
+    ' · <strong><time datetime="'+from+'">'+fullDate(from)+'</time> – <time datetime="'+to+'">'+fullDate(to)+'</time></strong></p>';
+  panel.insertAdjacentHTML('beforeend',`<section class="panel pbp-panel" id="pbp">${heading}
+    <div class="pbp-stages"><section aria-labelledby="pbp-pre"><h4 id="pbp-pre">${t('Pretprijava','Pre-registration')}</h4>
+    ${ridePeriod(rules.preFrom,rules.preTo)}
+    <p>${t('Najdulji homologirani BRM određuje kada možeš izabrati startni val. LRM od 1.200 km ili više vrijedi kao BRM 1.000 km.',
+      'Your longest homologated BRM determines when you can choose a start wave. An LRM of 1,200 km or more counts as a 1,000 km BRM.')}</p>
+    <p>${longest ? t('Najdulja evidentirana vožnja','Longest recorded ride')+' · <b>'+typeName(longest.type)+' '+fmt(longest.k)+' km</b>'+pbpRideDetails(longest) :
+      t('U ovom razdoblju nema evidentirane vožnje za raniju pretprijavu.','No ride for earlier pre-registration is recorded in this period.')}</p>
+    <p>${t('Najraniji datum pretprijave','Earliest pre-registration date')} · <strong><time datetime="${opening}">${fullDate(opening)}</time></strong></p></section>
+    <section aria-labelledby="pbp-qual"><h4 id="pbp-qual">${t('Kvalifikacija za start','Qualification to start')}</h4>
+    ${ridePeriod(rules.qualFrom,rules.qualTo)}
+    <p><b>${count} / 4</b> · ${t('Kvalifikacijska serija BRM','Qualifying BRM series')}</p>${progress(count,4)}
+    <p>${t('Dulji BRM može zamijeniti kraći. Svaka se vožnja računa jednom.',
+      'A longer BRM can replace a shorter one. Each ride counts once.')}</p>
+    <ul class="pbp-slots">${slotList}</ul></section></div>
+    <p class="subtle">${t('Konačna prijava od ','Final registration opens on ')}${fullDate(rules.entry)}${t(' uz najmanje tri kvalifikacijska BRM-a. Rezervacije bez konačne prijave oslobađaju se ',' with at least three qualifying BRMs. Unconfirmed reservations are released on ')}${fullDate(rules.release)}${t(' Krajnji rok prijave i potvrde četvrte kvalifikacije je ',' The deadline for registration and validation of the fourth qualifier is ')}${fullDate(rules.deadline)}</p>
+    ${links}</section>`);
+}
+
 function coveragePanel(){let reg=official.filter(e=>REGION.has(e.c)),world=official.filter(e=>isInternationalRide(e)),section=(title,a)=>`<h4>${title}</h4>${metrics([[a.length,t('Zapisa','Entries')],[a.filter(e=>e.elev!=null).length,t('Poznatih uspona','Known elevations')],[a.filter(directRegistration).length,t('Svježih izravnih prijava','Recently checked direct links')],[a.filter(sharedRegistration).length,t('Breveta sa zajedničkim obrascem','Events with shared form')],[a.filter(e=>e.route&&e.routeKind!=='page').length,t('Izravnih trasa','Direct routes')],[a.filter(eventDetails).length,t('Opisa događaja','Event descriptions')]])}`;let m=extraStatus.monitor;return section(t('Regionalni kalendar','Regional calendar'),reg)+section(t('Međunarodni kalendar (uključuje regionalne LRM)','International calendar (includes regional LRM)'),world)+`<p>${t('Robot prijava – posljednja uspješna provjera','Registration robot – last successful check')}: ${formatSync(extraStatus.reg)}</p>${m?metrics([[m.scanned,t('Pregledanih stranica','Pages checked')],[m.found,t('Pronađenih izravnih prijava','Direct links found')],[m.shared,t('Breveta sa zajedničkim obrascem','Events with shared form')],[m.changed,t('Promijenjenih zapisa','Changed entries')],[m.review,t('Za dodatnu provjeru','For review')]]):''}<p class="subtle">${t('Osvježi preuzima posljednju objavljenu bazu. Ne pokreće robote.','Refresh fetches the latest published feeds. It does not run the robots.')}</p>${staleExtras()}${btn('refreshData',t('Osvježi kalendar','Refresh calendar'))}<p id="refreshStatus" role="status"></p>`}
 let refreshing=false;
 async function refreshData(){if(refreshing)return;refreshing=true;if($('refreshStatus'))$('refreshStatus').textContent=t('Osvježavanje…','Refreshing…');try{rememberEvents();let x=await loadBRMFeed();if(x.data){let aliases=x.data.idAliases||{};for(const [oldId,newId] of Object.entries(aliases)){if(oldId===newId||!state.records[oldId])continue;let a=state.records[oldId],b=state.records[newId],snap=state.eventSnapshots[oldId];if(!b||a.status==='done'&&b.status!=='done'){if(b)(state.aliasArchive??={})[newId]=b;state.records[newId]={...a};if(snap)state.eventSnapshots[newId]={...snap,id:newId};}else{(state.aliasArchive??={})[oldId]={...a,snapshot:snap};}delete state.records[oldId];delete state.eventSnapshots[oldId];}official.splice(0,official.length,...x.data.events,...MAJOR_SEED);official.forEach(applyOrganizerCorrection);normalizeTowns();save();}await loadExtras();save();render();if($('refreshStatus'))$('refreshStatus').textContent=window.BRM_SYNC.status==='online'?t('Učitana posljednja objavljena baza.','Latest published feed loaded.'):t('Mrežni izvor nedostupan; zadržani spremljeni podaci.','Online source unavailable; saved data retained.')}catch(e){console.warn('Refresh',e);render();if($('refreshStatus'))$('refreshStatus').textContent=t('Osvježavanje nije uspjelo; postojeći zapisi su sačuvani.','Refresh failed; existing records retained.')}finally{refreshing=false}}
