@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "season": "2027",
-  "checkedAt": "2026-11-30T06:09:56.853520+00:00",
+  "checkedAt": "2026-12-06T13:21:50.613450+00:00",
   "source": "ACP + existing organizer/LRM entries",
   "events": [
     {
@@ -62,11 +62,11 @@
       "registrationInfo": "https://www.randonneurs-srpska-bih.com/prijava-5-decembar-2026-ora%C5%A1je",
       "reg": "https://docs.google.com/forms/d/e/1FAIpQLSe7cUVl35PmGi5kMMrQTW6FvvuBv8-TMNpfrYoJAisULC8OBQ/viewform",
       "regKind": "direct",
-      "regState": "link",
+      "regState": "open",
       "regVerified": true,
-      "regVerifiedAt": "2026-11-29",
+      "regVerifiedAt": "2026-12-03T16:07:43Z",
       "regSource": "https://www.randonneurs-srpska-bih.com/prijava-5-decembar-2026-ora%C5%A1je",
-      "regVerificationSource": "manual: administrator confirmed embedded Google Forms link",
+      "regVerificationSource": "Organizer registration page and matching Google form with an active Submit button verified on 2026-12-03",
       "actual": 210.1,
       "elev": 1215,
       "elevSource": "Randonneurs Srpska / BiH (Ride with GPS)",
@@ -146,7 +146,15 @@
       "end": "2026-12-20T05:30",
       "actual": 214,
       "clubName": "Randonneurs Croatia",
-      "source": "ACP"
+      "source": "ACP",
+      "regKind": "direct",
+      "regState": "open",
+      "regVerified": true,
+      "regVerifiedAt": "2026-12-03T16:26:19Z",
+      "regSource": "https://randonneurscroatie.hr/brm/brm-200-km-pozega-najduza-noc-2026/",
+      "regClose": "2026-12-17",
+      "regCloseTime": "23:59",
+      "regCloseTimezone": "Europe/Zagreb"
     },
     {
       "c": "SI",
@@ -3834,9 +3842,21 @@
     "acp:bf69c0147b7df4a1c9c78d6e": "MK|2027-07-17|300|Skoplje|Igor Talevski",
     "acp:d6931848b4d45c0506faabd8": "MK|2027-10-17|200|Skoplje|Igor Talevski"
   },
-  "missingFromACP": [],
+  "missingFromACP": [
+    "MK|2026-11-01|200|Skoplje|Igor Talevski"
+  ],
   "added": 0,
-  "lrmCheckedAt": "2026-11-30T06:09:57.669586+00:00",
+  "sourceHistory": {
+    "ACP": {
+      "fingerprint": "e5e2041a9faf9ec32e80e03b88f10ae36d1a0fe49b957c2d87e6b1bd1f43131d",
+      "changedAt": null
+    },
+    "LRM": {
+      "fingerprint": "90bd83798ccb8f031a82e97f5746a1b7fda2cb4ecaa9b0f4cb521f0dfa43ac58",
+      "changedAt": null
+    }
+  },
+  "lrmCheckedAt": "2026-12-06T13:21:51.624054+00:00",
   "lrmReview": [],
   "lrmAdded": 0,
   "lrmStatus": "success",
@@ -3864,7 +3884,7 @@
       ]
     }
   ],
-  "organizerEnriched": 16,
+  "organizerEnriched": 17,
   "changes": {
     "BA|2026-12-05|200|Šamac|Zivkovic Jovan": {
       "kind": "changed",
