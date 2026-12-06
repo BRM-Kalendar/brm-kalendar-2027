@@ -229,7 +229,8 @@ def release_check(browser, url, directory):
     assert postponed == [['2026-02-28', 87, 87]]
     for cert, name in [('1018826', 'Borislav Manojlović'), ('1037025', 'Matej Lemut'),
                        ('1037065', 'Matko Topolovec'), ('977101', 'Kruno Petričko'), ('18742', 'Kruno Petričko'),
-                       ('223619', 'Damir Žibret'), ('352814', 'Damir Žibret')]:
+                       ('223619', 'Damir Žibret'), ('352814', 'Damir Žibret'),
+                       ('1018299', 'Damir Žibret'), ('224585', 'Josip Lešić')]:
         page.locator('#hr-certificate').fill(cert)
         expect(page.locator('#hr-certificates tbody tr').filter(has_text=name)).to_have_count(1)
     profiles = page.evaluate("""() => {
