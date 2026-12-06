@@ -1,6 +1,7 @@
 """Release smoke test. Run with Python Playwright and its Chromium browser installed."""
 import json
 import os
+import re
 from email import policy
 from email.parser import BytesParser
 from xml.etree import ElementTree as ET
@@ -103,8 +104,10 @@ def check_sources(page):
         expect(paris).to_contain_text('Kruno Petričko')
     page.locator('#abroad-rider').fill('BRM 200 km Trn')
     trn = page.locator('#abroad-list > .hr-table tbody tr').filter(has_text='Petar Gerstman')
-    expect(trn.locator('td').nth(-2)).to_contain_text('RC 2025, str. 29')
-    expect(trn.locator('td').nth(-2).locator('a')).to_have_count(0)
+    expect(trn).to_contain_text('1012669')
+    check_link(trn, re.compile(r'/rezultati/BRM_2025-08-02_Trn_200\.webp$'))
+    book = page.evaluate("rcRideSource({year:2025, bookYear:2025, bookPage:29})")
+    assert book['kind'] == 'yearbook' and book['reference'] == 'RC 2025, str. 29'
     page.locator('[data-hr-scope="certificates"]').click()
 
 
