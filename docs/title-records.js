@@ -73,7 +73,9 @@ function publishedTitleTable(kind, year) {
     hrTable([t('Godina','Year'),t('Ime i prezime','Rider')],rows.map(([y,n])=>[esc(y),esc(n)]),{numbered:true}) :
     '<p role="status">'+t('U preuzetim popisima RC-a nema objavljenih dobitnika za ovu godinu.',
       'The published RC lists in this edition contain no recipients for this year.')+'</p>')+
-    '<p class="muted">'+sources+'</p>';
+    '<p class="muted">'+sources+'</p>'+
+    (['r5000','r10000'].includes(kind) ? '<a href="?priznanja=napredak#'+kind+'">'+
+      t('Moj napredak i zahtjev za medalju','My progress and medal application')+'</a>' : '');
 }
 
 function recordTable(board, year) {

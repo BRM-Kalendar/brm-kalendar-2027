@@ -1,6 +1,9 @@
 """Release smoke test. Run with Python Playwright and its Chromium browser installed."""
 import json
 import os
+from email import policy
+from email.parser import BytesParser
+from xml.etree import ElementTree as ET
 from datetime import datetime
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -414,6 +417,59 @@ def check_long_award_evidence(page):
     assert result == [2800,3000,6,1,None,1,1], result
 
 
+def check_long_medal_documents(browser, url, work):
+    context = browser.new_context(viewport={'width':390,'height':844},locale='hr-HR',service_workers='block')
+    install_feeds(context)
+    page = context.new_page()
+    page.goto(url+'?priznanja=napredak')
+    page.evaluate("""() => {
+        const types = [...[200,300,400,600,1000,200,300,400,600,1000].map(k=>['brm',k]),
+          ['pbp',1200],['lrm',1400],['fleche',430],['brm',600],...Array.from({length:12},()=>['brm',200])];
+        types.forEach(([type,k],index)=>{
+          const id='own:award-'+index, date='2024-06-'+String(index+1).padStart(2,'0');
+          state.extra.push({id,date,type,k,c:'HR',t:'Vožnja Č & Ž '+index,p:'Test',elev:index===13?8100:null});
+          state.records[id]={status:'done',hom:'TEST-'+index};
+        });
+        state.prefs.r5Start=state.prefs.r10Start='2024-01-01';
+        renderOther();
+    }""")
+    for target in (5000,10000):
+        page.locator(f'[data-medal-request="{target}"]').click()
+        dialog = page.get_by_role('dialog',name=f'Zahtjev za medalju · Randonneur {target}')
+        expect(dialog.locator('[data-send]')).to_be_disabled()
+        expect(dialog.get_by_text('Izvorni prazan obrazac ACP-a (.doc)')).to_have_attribute('href',f'obrasci/R{target}_formulaire_EN.doc')
+        for key,value in dict(first='Ivo',last='Žić',birth='1980-03-04',address='Test 1',zip='10000',city='Zagreb',country='HR').items():
+            dialog.locator(f'[name={key}]').fill(value)
+        dialog.locator('[data-club]').click()
+        expect(dialog.locator('[data-send]')).to_be_enabled()
+        with page.expect_download() as downloaded:
+            dialog.locator('[data-download]').click()
+        path = Path(work)/downloaded.value.suggested_filename
+        downloaded.value.save_as(path)
+        with ZipFile(path) as archive:
+            xml = ET.fromstring(archive.read('word/document.xml'))
+        ns = {'w':'http://schemas.openxmlformats.org/wordprocessingml/2006/main'}
+        values = [node.text for node in xml.findall('.//w:t',ns) if node.text]
+        assert all(any(value in text for text in values) for value in ['ŽIĆ','04/03/1980','RANDONNEURS CROATIE','230000','Vožnja Č & Ž'])
+        numbers = [item for item in values if item.startswith('TEST-')]
+        assert len(numbers)==len(set(numbers)) and len(numbers)>=7
+        assert 'TEST-10' in numbers and 'TEST-12' in numbers
+        if target==10000:
+            assert 'TEST-13' in numbers and 'BRM 600 km / 8,000 m+' in values
+            assert len(numbers)>18  # Balancing BRMs overflow the five printed rows.
+        assert not any('{{' in item for item in values)
+        assert dialog.locator('[data-mailto]').get_attribute('href').startswith('mailto:acp-predstavnik@randonneurscroatie.hr?')
+        with page.expect_download() as downloaded:
+            dialog.locator('[data-send]').click()
+        message = BytesParser(policy=policy.default).parsebytes(Path(downloaded.value.path()).read_bytes())
+        assert message['To']=='acp-predstavnik@randonneurscroatie.hr'
+        attached, = message.iter_attachments()
+        assert attached.get_payload(decode=True)==path.read_bytes()
+        assert attached.get_filename()==path.name
+        dialog.locator('[data-close]').click()
+    context.close()
+
+
 def check_pbp_card(browser, url):
     context = browser.new_context(viewport={'width':360,'height':800},locale='hr-HR',service_workers='block')
     install_feeds(context)
@@ -571,7 +627,7 @@ def check_offline_build(browser, url):
     page.locator('#personal-rider-search').fill('Igor Filla')
     page.get_by_role('button',name='Igor Filla',exact=True).click()
     page.locator('#srYear').select_option('2025')
-    request = page.get_by_role('button',name='Ispuni zahtjev za medalju')
+    request = page.locator('#sr-progress-request')
     request.click()
     dialog = page.get_by_role('dialog',name='Zahtjev za medalju Super Randonneur · 2025')
     expect(dialog.locator('[name=first]')).to_have_value('Igor')
@@ -599,6 +655,12 @@ def check_offline_build(browser, url):
         card.get_by_text('Uračunate vožnje',exact=False).first.click()
         expect(card.locator('tbody').first).to_contain_text('349126')
         assert not card.locator('[data-award-km]').inner_text().startswith('0 /')
+        card.get_by_role('button',name='Ispuni zahtjev za medalju').click()
+        medal = page.get_by_role('dialog',name=f'Zahtjev za medalju · Randonneur {target}')
+        expect(medal.locator('[name=first]')).to_have_value('Igor')
+        expect(medal.locator('[name=last]')).to_have_value('Filla')
+        expect(medal.locator('[data-send]')).to_be_disabled()
+        medal.locator('[data-close]').click()
     card_5000 = page.locator('[data-long-award="5000"]')
     page.locator('#r5Start').fill('1990-01-01')
     expect(card_5000.locator('[data-award-km]')).to_have_text('0 / 5.000 km')
@@ -648,6 +710,7 @@ if __name__ == '__main__':
                 release_check(browser,'http://127.0.0.1:'+str(site.server_port)+'/',work)
                 check_offline_build(browser, 'http://127.0.0.1:'+str(site.server_port)+'/')
                 check_pbp_card(browser,'http://127.0.0.1:'+str(site.server_port)+'/')
+                check_long_medal_documents(browser,'http://127.0.0.1:'+str(site.server_port)+'/',work)
                 browser.close()
         finally:
             site.shutdown()

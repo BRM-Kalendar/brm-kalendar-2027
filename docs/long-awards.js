@@ -138,7 +138,7 @@ function longAward(target, personalStart, years, rides) {
   if (remaining) missing.unshift(fmt(remaining)+' km');
   const distanceNote = included.some(row => row.km===null)
     ? '<p class="subtle">'+t('Za potvrđeni Flèche još nedostaje ostvarena kilometraža ekipe.','The confirmed Flèche is awaiting its team distance.')+'</p>' : '';
-  return '<section class="panel long-award" data-long-award="'+target+'"><h3>Randonneur '+target+'</h3>'+
+  return '<section class="panel long-award" id="r'+target+'" data-long-award="'+target+'"><h3>Randonneur '+target+'</h3>'+
     (seasonUsingPublic() ? '<p>'+esc(state.prefs.statisticsRider)+'</p>' : '')+
     field(t('Početak razdoblja','Period start'),input(target===5000?'r5Start':'r10Start',start,'date'))+
     btn(target===5000?'suggestR5':'suggestR10',t('Predloži razdoblje','Suggest period'))+
@@ -152,5 +152,6 @@ function longAward(target, personalStart, years, rides) {
     distanceNote+'<details><summary>'+t('Uračunate vožnje','Counted rides')+' ('+fmt(included.length)+')</summary>'+
     (included.length ? longAwardList(included) : '<p>'+t('U ovom razdoblju nema potvrđenih vožnji.','No confirmed rides in this period.')+'</p>')+'</details>'+
     (pending.length ? '<details><summary>'+t('Za provjeru','To verify')+' ('+fmt(pending.length)+')</summary>'+longAwardList(pending,true)+'</details>' : '')+
+    '<div class="actions"><button type="button" class="primary" '+(seasonUsingPublic() && hrStats.loading && !hrStats.feed ? 'disabled ' : '')+'data-medal-request="'+target+'">'+srRequestLabel()+'</button></div>'+
     link('https://www.audax-club-parisien.com/en/our-organizations/randonneur-'+target+'-en/',t('Službena pravila ACP','Official ACP rules'))+'</section>';
 }

@@ -96,6 +96,15 @@ CHAPTERS = [
         ('link', 'Otvori rekorde', '?priznanja=rekordi'),
         ('link', 'Otvori Moj napredak', '?priznanja=napredak'),
     ]),
+    ('Zahtjev za medalju R5000 ili R10000', 'Priznanja i rekordi  /  Moj napredak', [
+        ('intro', 'Otvori <b>Moj napredak</b>, odaberi <b>Objavljeni rezultati</b> i potom svoje ime. Možeš koristiti i vožnje iz <b>Moje evidencije</b>.'),
+        ('Odaberi titulu i razdoblje', 'Na kartici <b>Randonneur 5000</b> ili <b>Randonneur 10000</b> provjeri datum početka razdoblja. Odaberi <b>Ispuni zahtjev za medalju</b>.'),
+        ('Provjeri popis za zahtjev', 'Otvori <b>Vožnje za zahtjev</b>. Obrazac prvo popunjava obvezne vožnje, a zatim dodaje duže vožnje do potrebne kilometraže. Provjeri datume i brojeve. Broj koji nedostaje možeš dopisati prema potvrdi organizatora.'),
+        ('Dopuni osobne i klupske podatke', 'Upiši datum rođenja, adresu i podatke kluba. Ako nastupaš za RC, gumb <b>Upiši Randonneurs Croatie</b> upisat će naziv i ACP broj kluba. <b>Preuzmi Word</b> dostupan je i za nacrt.'),
+        ('Pošalji hrvatskom ACP predstavniku', 'Kad su uvjeti ispunjeni i podaci potpuni, odaberi <b>Pošalji ACP predstavniku</b>. Otvori preuzetu poruku s priloženim Word obrascem, provjeri je i potvrdi slanje. Na telefonu možeš odabrati i <b>Otvori u mojoj pošti</b> te ručno priložiti Word.'),
+        ('Službena prijava R5000', 'Od 2026. ACP službenu prijavu prima na svojem portalu. Poveznica <b>Otvori prijavu ACP-a</b> nalazi se u obrascu R5000.'),
+        ('link', 'Otvori Moj napredak', '?priznanja=napredak'),
+    ]),
     ('Sigurnosna kopija i rad na telefonu', 'Postavke', [
         ('intro', 'Plan i osobni zapisi spremaju se u ovom pregledniku. Za prijenos na drugi uređaj koristi <b>Postavke → Sigurnosna kopija</b>.'),
         ('1. Spremi kopiju na starom uređaju', 'Odaberi <b>Izvezi sigurnosnu kopiju</b>. Datoteka <b>Randonneur_backup.json</b> sadrži tvoje statuse vožnji, osobne rezultate, ručno dodane događaje, povezane podatke, postavke i spremljene sukobe pri uvozu. Prenesi datoteku na drugi uređaj.'),
