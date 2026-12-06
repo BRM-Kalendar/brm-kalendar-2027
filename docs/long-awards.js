@@ -138,7 +138,7 @@ function longAward(target, personalStart, years, rides) {
   if (remaining) missing.unshift(fmt(remaining)+' km');
   const distanceNote = included.some(row => row.km===null)
     ? '<p class="subtle">'+t('Za potvrđeni Flèche još nedostaje ostvarena kilometraža ekipe.','The confirmed Flèche is awaiting its team distance.')+'</p>' : '';
-  return '<section class="panel long-award" id="r'+target+'" data-long-award="'+target+'"><h3>Randonneur '+target+'</h3>'+
+  return '<section class="panel long-award" id="r'+target+'" data-long-award="'+target+'"><div class="medal-progress-head"><h3>Randonneur '+target+'</h3>'+medalGallery.thumbnail('r'+target)+'</div>'+
     (seasonUsingPublic() ? '<p>'+esc(state.prefs.statisticsRider)+'</p>' : '')+
     field(t('Početak razdoblja','Period start'),input(target===5000?'r5Start':'r10Start',start,'date'))+
     btn(target===5000?'suggestR5':'suggestR10',t('Predloži razdoblje','Suggest period'))+

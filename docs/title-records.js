@@ -22,8 +22,14 @@ function recordBoardNames() {
 // Accept current links and bookmarks shared before this view moved out of Statistics.
 function readAwardsLink(params) {
   const view=params.get('priznanja') || params.get('prikaz');
+  if (view==='medalje') {
+    awardsView='medals';
+    return true;
+  }
   if (params.get('planiranje')==='priznanja' || view==='napredak') {
     awardsView='progress';
+    const anchor=location.hash.slice(1);
+    if (['sr','rc12','r5000','r10000'].includes(anchor)) pendingAwardAnchor=anchor;
     return true;
   }
   if (!['titule','rekordi','serije','rc12'].includes(view) && params.get('statistika')!=='titule') return false;
