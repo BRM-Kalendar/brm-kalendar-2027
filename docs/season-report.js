@@ -13,7 +13,8 @@ function seasonReportNumbers(ride) {
   if (!ride.hom && !ride.acpHom && ride.archiveRef) {
     values.push(t('Arh. oznaka ', 'Archive ID ') + ride.archiveRef);
   }
-  if (ride.pbpPlate) values.push(t('Startni br. ', 'Bib ') + ride.pbpPlate);
+  const bib=rideBib(ride);
+  if (bib) values.push(t('Startni br. ', 'Bib ') + bib);
   return values.join(' · ') || '—';
 }
 
@@ -24,7 +25,7 @@ function seasonReportData(source) {
     if (!report) return null;
     const r=report.rider;
     const rides=[...r.rides,...r.ultraRides];
-    const hasPlates=rides.some(e=>e.pbpPlate);
+    const hasPlates=rides.some(rideBib);
     const items=rides.map(e=>[e.date||String(e.year),e.title,
       rcRideCountry(e),e.kind==='fleche'?'Flèche':typeName(e.kind),rcRideKm(e),seasonReportNumbers(e)]);
     const summary=[t('Pojedinačno evidentirani breveti','Individually recorded brevets')+'  '+fmt(r.count)+'  ·  '+fmt(r.km)+' km'];

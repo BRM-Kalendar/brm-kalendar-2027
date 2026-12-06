@@ -75,7 +75,7 @@ function rcAbroadRows(){
     const name=hrRiderName(ride.name);
     return name===ride.name ? ride : {...ride,name};
   }).filter(r=>(f.membership==='all'||rcMembership(r)===f.membership)&&(!f.year||String(r.year)===f.year)&&(!f.country||r.country===f.country||r.organizerCountry===f.country||r.startCountry===f.country)&&
-    (f.kind==='sve'||(f.kind==='brevets'?r.kind!=='ultra':r.kind===f.kind))&&hrSearchText([r.name,r.title,r.pbpPlate].filter(Boolean).join(' ')).includes(q))
+    (f.kind==='sve'||(f.kind==='brevets'?r.kind!=='ultra':r.kind===f.kind))&&hrSearchText([r.name,r.title,rideBib(r)].filter(Boolean).join(' ')).includes(q))
     .sort((a,b)=>b.year-a.year||a.name.localeCompare(b.name,'hr')||a.title.localeCompare(b.title,'hr'));
   const riders=new Map();for(const r of a){const s=riders.get(r.name)||{name:r.name,km:0,count:0};s.km+=r.km ?? 0;s.count++;riders.set(r.name,s);}
   const board=(key,title)=>'<details class="panel"><summary>'+title+'</summary>'+hrTable([t('Mjesto','Rank'),t('Vozač','Rider'),title],
@@ -96,8 +96,8 @@ function rcAbroadRows(){
   $('abroad-list').innerHTML='<p>'+totals.join(' · ')+'</p>'+lrmRegister+bihReport+
     (f.membership==='prior'?'<p class="muted">'+t('Potvrđeni breveti ulaze u poredak vozača. Klupska pripadnost za ove je zapise dokumentirana u ranijoj sezoni.','Confirmed brevets count towards rider standings. For these records, RC affiliation is documented in an earlier season.')+'</p>':'')+
     (a.length?board('km',t('Po kilometrima','By kilometres'))+board('count',countTitle)+
-    hrTable([t('Vozač','Rider'),t('Država','Country'),(a.some(r=>r.endDate)?t('Datum vožnje','Ride date'):t('Start / godina','Start / year')),t('Vožnja','Ride'),'km',t('Vrijeme vožnje','Ride time'),(a.some(r=>r.pbpPlate)?t('Broj / oznaka','Number / ID'):t('Homologacija','Homologation')),t('Izvor','Source'),t('Ispravak','Correction')],
-      a.map(r=>[esc(r.name)+(r.riderCountryBasis==='residence'?' <small>'+esc(r.riderSportingNationality==='PL'?'POL':r.riderSportingNationality)+' · '+t('prebivalište RH','resident of Croatia')+'</small>':''),esc(rcRideCountry(r)),r.date?esc(fullDate(r.date)+(r.endDate?' – '+fullDate(r.endDate):'')):String(r.year),esc(rcRideTitle(r))+(r.kind==='perm'?' · Permanent':''),rcRideKm(r),esc(r.time||'—'),r.pbpPlate || r.archiveRef || r.nonAcpSource ? hrHomLink(r) : esc(r.hom||'—'),
+    hrTable([t('Vozač','Rider'),t('Država','Country'),(a.some(r=>r.endDate)?t('Datum vožnje','Ride date'):t('Start / godina','Start / year')),t('Vožnja','Ride'),'km',t('Vrijeme vožnje','Ride time'),(a.some(rideBib)?t('Broj / oznaka','Number / ID'):t('Homologacija','Homologation')),t('Izvor','Source'),t('Ispravak','Correction')],
+      a.map(r=>[esc(r.name)+(r.riderCountryBasis==='residence'?' <small>'+esc(r.riderSportingNationality==='PL'?'POL':r.riderSportingNationality)+' · '+t('prebivalište RH','resident of Croatia')+'</small>':''),esc(rcRideCountry(r)),r.date?esc(fullDate(r.date)+(r.endDate?' – '+fullDate(r.endDate):'')):String(r.year),esc(rcRideTitle(r))+(r.kind==='perm'?' · Permanent':''),rcRideKm(r),esc(r.time||'—'),rideBib(r) || r.archiveRef || r.nonAcpSource ? hrHomLink(r) : esc(r.hom||'—'),
         rcRideSourceCell(r), resultFixButton(r)]), {mobileLabels:true,numbered:true}):'<p>'+t('U bazi još nema potvrđenih završetaka za ovaj odabir.','No verified finishes for this selection have been recorded yet.')+'</p>')+
     (a.some(r=>r.km==null)?'<p class="muted">'+rcMissingKmNote()+'</p>':'')+
     (a.some(r=>r.pbpPlate)?'<p class="muted">'+t('PBP prikazuje startni broj uz potvrđeni završetak. Klik na broj otvara službeni rezultat.','For PBP finishers, the bib number links to the official result.')+'</p>':'')+

@@ -9,7 +9,7 @@ function resultFixButton(ride) {
   const record = {
     name: ride.name, title: ride.title, date: ride.date || ride.year, country: ride.startCountry || ride.country,
     km: ride.km, time: ride.time, team: ride.team, hom: ride.hom, acpHom: ride.acpHom,
-    bib: ride.pbpPlate, archive: ride.archiveRef, nonAcp: Boolean(ride.nonAcpSource),
+    bib: ride.bib || ride.pbpPlate, archive: ride.archiveRef, nonAcp: Boolean(ride.nonAcpSource),
     source: evidence.url || evidence.reference || ride.resultSource || ride.url || ride.homSource || ride.nonAcpSource || ride.source,
     numberSource: ride.homSource, acpSource: ride.acpHom && ride.acpSource
   };

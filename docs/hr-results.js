@@ -111,14 +111,18 @@ function hrZagreb2023Results(event) {
     return {...row, km:1200, hom, homSource};
   });
 }
+function rideBib(ride) {
+  return ride.bib || ride.pbpPlate;
+}
 function hrHomLink(row) {
   if (row.nonAcpSource) return link(row.nonAcpSource,t('Bez homologacije ACP-a','No ACP homologation'));
   if (!row.hom && row.archiveRef) return link(row.resultSource,t('Arh. oznaka ','Archive ID ')+row.archiveRef);
   const hom=row.homSource && row.hom ? link(row.homSource,row.hom) : esc(row.hom || '');
-  if (row.kind!=='pbp' || !row.pbpPlate) return hom || '—';
-  const label=t('Startni br. ','Bib ')+row.pbpPlate;
-  const plate=row.pbpPlateSource ? link(row.pbpPlateSource,label) : esc(label);
-  return hom ? hom+' · '+plate : plate;
+  const bib=rideBib(row);
+  if (!bib) return hom || '—';
+  const label=t('Startni br. ','Bib ')+bib;
+  const bibLink=link(row.pbpPlateSource || row.resultSource,label) || esc(label);
+  return hom ? hom+' · '+bibLink : bibLink;
 }
 function hrEventAsRidden(event) {
   // The homologation sheet retained the scheduled date after the weather postponement.

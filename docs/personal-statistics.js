@@ -91,14 +91,15 @@ function exportPersonalReport() {
   const selected=personalView.report;
   if (!selected) return;
   const {rider,year}=selected;
-  const rows=[t(['Vozač','Godina','Start','Završetak','Država','Vožnja','Vrsta','km','Homologacija','Vrijeme','Izvor','Startni broj PBP-a'],
-    ['Rider','Year','Start','Finish','Country','Ride','Type','km','Homologation','Elapsed time','Source','PBP bib number'])];
   const rides=[...rider.rides,...rider.ultraRides].sort((a,b)=>String(a.date||a.year).localeCompare(String(b.date||b.year)));
+  const bibHeading=rides.some(r=>r.bib) ? t('Startni broj','Bib number') : t('Startni broj PBP-a','PBP bib number');
+  const rows=[t(['Vozač','Godina','Start','Završetak','Država','Vožnja','Vrsta','km','Homologacija','Vrijeme','Izvor',bibHeading],
+    ['Rider','Year','Start','Finish','Country','Ride','Type','km','Homologation','Elapsed time','Source',bibHeading])];
   const hasArchiveRefs=rides.some(r=>r.archiveRef);
   if (hasArchiveRefs) rows[0].push(t('Arhivska oznaka','Archive ID'));
   for (const r of rides) {
     const {url,reference}=rcRideSource(r,t('str.','p.'));
-    rows.push([rider.name,r.year,r.date,r.endDate,r.country,r.title,r.kind,r.km,r.hom,r.time,url || reference,r.pbpPlate || '']);
+    rows.push([rider.name,r.year,r.date,r.endDate,r.country,r.title,r.kind,r.km,r.hom,r.time,url || reference,rideBib(r) || '']);
     if (hasArchiveRefs) rows[rows.length-1].push(r.archiveRef || '');
   }
   download('Randonneur_'+rider.name+'_'+(year||'sve')+'.csv','\ufeff'+rows.map(row=>row.map(csvCell).join(';')).join('\r\n'),'text/csv;charset=utf-8');
