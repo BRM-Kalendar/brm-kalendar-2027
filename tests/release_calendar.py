@@ -556,6 +556,8 @@ def check_offline_build(browser, url):
     expect(page.locator('#nav [data-tab="awards"]')).to_have_text('Priznanja i rekordi')
     expect(page.locator('[data-awards-view]')).to_have_text(['Titule','Rekordi','Moj napredak','Medalje'])
     page.locator('[data-awards-view="medals"]').click()
+    expect(page.locator('.medals > section > h3')).to_have_text([
+        'Medalje po udaljenosti','Medalje za titule i priznanja','Medalje za PBP i LRM'])
     expect(page.locator('.medal-distances figcaption')).to_have_text(
         ['BRM 200 km','BRM 300 km','BRM 400 km','BRM 600 km','BRM 1.000 km'])
     for distance in (200,300,400,600,1000):
