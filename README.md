@@ -10,6 +10,8 @@ Osobni plan i ručno upisane vožnje spremaju se u preglednik. Za prijenos na dr
 
 ## Aktualna verzija · v4.13.1
 
+- U **Moj napredak → RC12** i u zahtjevu za priznanje početak serije biraš u zasebnim izbornicima **Mjesec** i **Godina**.
+
 - U **Rekordima** su dostupni breveti RC-a s rekordnim brojem nastupa te učestalost nastupa hrvatskih vozača prema duljini i vrsti breveta (statistika RC-a za 2025., str. 19).
 
 - U **Priznanjima i rekordima** svaka službena titula i svaki godišnji poredak po kilometrima prvo prikazuju **Sve godine**. Za pregled pojedine godine odaberi je u filtru.

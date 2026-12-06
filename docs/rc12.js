@@ -53,7 +53,7 @@ function loadDraft() {
   try {
     const z=JSON.parse(localStorage.getItem(formKey())||'null');
     if(!z?.rows || (publicName && z.start!==start)) return;
-    if(!publicName && /^\d{4}-(0[1-9]|1[0-2])$/.test(z.start||'') && z.start>='2024-01') start=z.start;
+    if(!publicName && (!z.progressStart || z.progressStart===adapter.start()) && /^\d{4}-(0[1-9]|1[0-2])$/.test(z.start||'') && z.start>='2024-01') start=z.start;
     rows={...rows,...z.rows}; if(!publicName)persist=!!z.persist;
     if(!publicName && persist && z.profile){
       profile={...profile,...z.profile};
@@ -65,7 +65,7 @@ function loadDraft() {
 }
 function store() {
   try {
-    localStorage.setItem(formKey(),JSON.stringify({rows,start,persist,applicantName:!publicName && persist?selectedApplicant:'',profile:persist?(publicName || selectedApplicant?{submitted:profile.submitted}:profile):{}}));return true;
+    localStorage.setItem(formKey(),JSON.stringify({rows,start,persist,progressStart:publicName?undefined:adapter.start(),applicantName:!publicName && persist?selectedApplicant:'',profile:persist?(publicName || selectedApplicant?{submitted:profile.submitted}:profile):{}}));return true;
   } catch {return false;}
 }
 function readForm() {
@@ -175,7 +175,7 @@ function render() {
   const mm=months(start), sharing=awardForms.canShare();
   dlg.innerHTML=`<div class="rc12-head"><h2>RC12 – zahtjev za priznanje${publicName?' · '+esc(publicName):''}</h2></div>
     <p class="rc12-muted">Za svaki mjesec odabire se jedan brevet. Ako ih ima više, predložen je prvi po datumu.</p>
-    <div class="rc12-actions rc12-period">${field('Početni mjesec serije','rc12_start',start,'month','min="2024-01" max="2099-12"')}<button type="button" id="rc12_save">Spremi nacrt</button></div>
+    <div class="rc12-actions rc12-period">${rc12StartPicker('rc12Start',start)}<button type="button" id="rc12_save">Spremi nacrt</button></div>
     <details id="rc12_profile"><summary>Osobni podaci za zahtjev</summary>${applicantPicker()}<div class="rc12-grid">${field('Ime','rc12_first',profile.first,'text','maxlength="60"')}${field('Prezime','rc12_last',profile.last,'text','maxlength="60"')}${field('Datum rođenja','rc12_birth',profile.birth,'date')}${field('Adresa','rc12_address',profile.address,'text','maxlength="100"')}${field('Grad','rc12_city',profile.city,'text','maxlength="60"')}${field('Poštanski broj','rc12_zip',profile.zip,'text','maxlength="12"')}${field('Datum podnošenja','rc12_submitted',profile.submitted||today(),'date')}</div>
     <fieldset class="rc12-month"><legend>Podaci o klubu</legend>
       <button type="button" id="rc12_use_club">Upiši Randonneurs Croatie</button>
@@ -224,11 +224,17 @@ function render() {
       }else if($('rc12_selection_'+m))$('rc12_selection_'+m).textContent=r.date||r.name||r.hom?summary(r):'';
     };
   }
-  $('rc12_start').onchange=ev=>{
-    const next=ev.target.value;
-    if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(next)||next<'2024-01'||next>'2099-12'){ev.target.value=start;return;}
-    readForm(); start=next; confirmAll=false;if(publicName)loadDraft();render();
-  };
+  for (const id of ['rc12StartMonth', 'rc12StartYear']) {
+    $(id).onchange = () => {
+      const next = rc12SelectedStart('rc12Start');
+      readForm();
+      start = next;
+      confirmAll = false;
+      if (publicName) loadDraft();
+      render();
+      $(id).focus({preventScroll:true});
+    };
+  }
   function updateProfile(uncheck=false){
     readForm();
     const name=publicName || selectedApplicant || awardForms.fullName(profile);
@@ -379,7 +385,17 @@ window.makeSRDocument = function (applicant, rides) {
     name, name === 'word/document.xml' ? encoder.encode(xml) : bytes(value)
   ]));
 };
-window.initRC12=function(a){adapter=a;dlg=document.createElement('dialog');dlg.id='rc12_dialog';dlg.className='rc12-dialog';document.body.append(dlg);document.addEventListener('click',e=>{const b=e.target.closest('[data-rc12-open],[data-rc12-published]');if(!b)return;e.preventDefault();
+// Bind older personal drafts to the period shown before the user changes either selector.
+function migrateDraftPeriod() {
+  try {
+    const draft = JSON.parse(localStorage.getItem(key));
+    if (draft?.rows && !draft.progressStart) {
+      draft.progressStart = adapter.start();
+      localStorage.setItem(key, JSON.stringify(draft));
+    }
+  } catch {}
+}
+window.initRC12=function(a){adapter=a;migrateDraftPeriod();dlg=document.createElement('dialog');dlg.id='rc12_dialog';dlg.className='rc12-dialog';document.body.append(dlg);document.addEventListener('click',e=>{const b=e.target.closest('[data-rc12-open],[data-rc12-published]');if(!b)return;e.preventDefault();
 if(b.hasAttribute('data-rc12-published'))publishedRequest(b.dataset.rc12Published,adapter.start());
 else open();
 });};
