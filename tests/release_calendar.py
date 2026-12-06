@@ -414,6 +414,59 @@ def check_long_award_evidence(page):
     assert result == [2800,3000,6,1,None,1,1], result
 
 
+def check_pbp_card(browser, url):
+    context = browser.new_context(viewport={'width':360,'height':800},locale='hr-HR',service_workers='block')
+    install_feeds(context)
+    page = context.new_page()
+    page.clock.set_fixed_time(datetime(2027,7,5,12))
+    page.goto(url+'?priznanja=napredak#pbp')
+    card = page.locator('#pbp')
+    pre = card.get_by_role('region',name='Pretprijava',exact=True)
+    qual = card.get_by_role('region',name='Kvalifikacija za start',exact=True)
+    expect(card.locator('h3')).to_have_text('Paris–Brest–Paris 2027')
+    expect(card.locator('select')).to_have_count(0)
+    expect(pre.locator('time[datetime="2027-03-27"]')).to_be_visible()
+    expect(qual).to_contain_text('0 / 4')
+    assert pre.bounding_box()['y'] < qual.bounding_box()['y']
+    events = [
+        ('before','2025-10-31',1600,'lrm'), ('first','2025-11-01',600,'brm'),
+        ('priority','2026-10-31',1400,'lrm'), ('one','2026-11-01',300,'brm'),
+        ('two','2027-06-30',400,'brm'), ('other','2027-04-04',400,'brm'), ('after','2027-07-01',600,'brm')
+    ]
+    page.evaluate("""events => {
+        for(const [name,date,k,type] of events) {
+            const id='own:'+name;
+            state.extra.push({id,t:name,c:'HR',p:'Test',date,k,type});
+            state.records[id]={status:'done',hom:'TEST-'+name};
+        }
+        save();
+    }""",events)
+    page.reload()
+    expect(pre).to_contain_text('TEST-priority')
+    expect(pre.locator('time[datetime="2027-01-16"]')).to_be_visible()
+    expect(qual).to_contain_text('3 / 4')
+    expect(qual).to_contain_text('TEST-one')
+    expect(qual).to_contain_text('TEST-two')
+    expect(card).not_to_contain_text('TEST-after')
+    expect(card).not_to_contain_text('TEST-before')
+    expect(qual).not_to_contain_text('TEST-priority')
+    expect(qual.locator('li').first).to_contain_text('400 km')
+    expect(qual.locator('[data-season-kind="pbp"]')).to_have_count(1)
+    page.evaluate("delete state.records['own:priority'];save();renderOther()")
+    expect(pre).to_contain_text('TEST-first')
+    expect(pre.locator('time[datetime="2027-01-30"]')).to_be_visible()
+    assert card.evaluate('e=>e.scrollWidth<=e.clientWidth+1')
+    page.evaluate("official.push({id:'future-pbp',t:'PBP',c:'FR',date:'2031-08-20',major:'pbp'});renderOther()")
+    picker = card.locator('#season-pbp-year')
+    expect(picker.locator('option')).to_have_text(['2027','2031'])
+    picker.select_option('2031')
+    expect(card).to_contain_text('Čekaju se službeni uvjeti')
+    expect(card.locator('#pbp-qual')).to_have_count(0)
+    picker.select_option('2027')
+    expect(qual).to_contain_text('3 / 4')
+    context.close()
+
+
 def check_offline_build(browser, url):
     context = browser.new_context()
     install_feeds(context)
@@ -594,6 +647,7 @@ if __name__ == '__main__':
                 browser=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'))
                 release_check(browser,'http://127.0.0.1:'+str(site.server_port)+'/',work)
                 check_offline_build(browser, 'http://127.0.0.1:'+str(site.server_port)+'/')
+                check_pbp_card(browser,'http://127.0.0.1:'+str(site.server_port)+'/')
                 browser.close()
         finally:
             site.shutdown()

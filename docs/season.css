@@ -15,3 +15,14 @@
 .season-options button{flex-shrink:0}.season-options button:disabled{opacity:.7}
 body.dark #season-bar{background:#182735;color:#f3f5f7}
 @media(max-width:600px){#season-dialog{padding:.7rem}.season-dialog-head h2{font-size:1.2rem}.season-table td,.season-table th{padding:.35rem;min-width:5rem}.season-options li{align-items:flex-start}}
+
+.pbp-panel {scroll-margin-top:5rem}
+.pbp-stages {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.3rem}
+.pbp-stages > section {min-width:0;border-top:1px solid var(--border);padding-top:.75rem}
+.pbp-stages h4 {margin:0;font-size:1.05rem}
+.pbp-period {margin:.3rem 0 .75rem}
+.pbp-ride {display:block;overflow-wrap:anywhere}
+.pbp-slots {list-style:none;padding:0;margin:0}
+.pbp-slots li {border-top:1px solid var(--border);padding:.45rem 0}
+.pbp-slots .season-find {margin:0 .25rem}
+@media (max-width:700px) {.pbp-stages {grid-template-columns:1fr}}

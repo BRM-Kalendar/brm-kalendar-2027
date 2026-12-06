@@ -95,9 +95,6 @@ function seasonPbpYear() {
 function seasonPbpYears() {
   return [...new Set([...Object.keys(PBP_RULES),...official.filter(e=>e.c==='FR' && majorKind(e)==='pbp').map(e=>e.date.slice(0,4))])].sort();
 }
-function seasonPbpYear() {
-  return seasonView.pbpYear || pbpEdition()?.date.slice(0,4) || seasonPbpYears().at(-1);
-}
 
 function seasonSuggestionBody() {
   const req=seasonView.requirement;
