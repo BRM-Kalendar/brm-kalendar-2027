@@ -5,13 +5,10 @@ function correctionText(hr, en) {
 }
 
 function resultFixButton(ride) {
-  const evidence = typeof rcRideSource === 'function' ? rcRideSource(ride,correctionText('str.','p.')) : {};
   const record = {
     name: ride.name, title: ride.title, date: ride.date || ride.year, country: ride.startCountry || ride.country,
-    km: ride.km, time: ride.time, team: ride.team, hom: ride.hom, acpHom: ride.acpHom,
-    bib: ride.bib || ride.pbpPlate, archive: ride.archiveRef, nonAcp: Boolean(ride.nonAcpSource),
-    source: evidence.url || evidence.reference || ride.resultSource || ride.url || ride.homSource || ride.nonAcpSource || ride.source,
-    numberSource: ride.homSource, acpSource: ride.acpHom && ride.acpSource
+    km: ride.km, time: ride.time, team: ride.team, status: publicResultStatus(ride),
+    bib: rideBib(ride), archive: ride.archiveRef, source:ride.resultSource || ride.url
   };
   return '<button type="button" class="result-fix-link" data-result-fix="' +
     encodeURIComponent(JSON.stringify(record)) + '">' + correctionText('Prijavi ispravak', 'Report a correction') + '</button>';
@@ -30,12 +27,9 @@ function openResultCorrection(button) {
     [tr('Datum ili godina', 'Date or year'), r.date], [tr('Država', 'Country'), r.country],
     [tr('Udaljenost', 'Distance'), r.km == null ? null : r.km + ' km'],
     [tr('Vrijeme', 'Time'), r.time], [tr('Ekipa', 'Team'), r.team],
-    [tr('Homologacija', 'Homologation'), r.hom || (r.nonAcp ? tr('Bez homologacije ACP-a', 'No ACP homologation') : tr('Broj nije objavljen', 'Number unpublished'))],
-    [tr('Oznaka ACP-a', 'ACP ID'), r.acpHom && r.acpHom !== r.hom && r.acpHom],
+    [tr('Homologacija','Homologation'),r.status],
     [tr('Startni broj', 'Bib number'), r.bib], [tr('Arhivska oznaka', 'Archive ID'), r.archive],
-    [tr('Izvor rezultata', 'Result source'), r.source],
-    [tr('Izvor homologacije', 'Homologation source'), r.numberSource !== r.source && r.numberSource],
-    [tr('Izvor oznake ACP-a', 'ACP ID source'), r.acpSource !== r.source && r.acpSource !== r.numberSource && r.acpSource]
+    [tr('Izvor rezultata', 'Result source'), r.source]
   ].filter(([, value]) => value !== undefined && value !== null && value !== false && value !== '');
   const dialog = document.createElement('dialog');
   dialog.className = 'result-fix-dialog';

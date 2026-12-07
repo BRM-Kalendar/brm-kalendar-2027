@@ -319,15 +319,6 @@ function show(name,firstMonth,results) {
   dlg.showModal();render();void template().catch(()=>{});
 }
 function open() { show('',adapter.start?.()||today().slice(0,7),[]); }
-function publishedRequest(name,month,seed=[]) {
-  const rider=personalDirectory().riders.get(hrRiderName(name).toLocaleLowerCase('hr'));
-  show(name,month,[...(rider?.rides||[]).map(fromPublished),...seed]);
-}
-window.openPublicRC12=function(series){
-  const seed=series.rides.filter(Boolean).map(({event:e,result:r})=>
-    ({date:e.date,original:e.originalDate||'',rc12Month:e.rc12Month||'',km:r.km,name:(e.countryLabel||'Hrvatska')+' – '+e.title,hom:String(r.hom),kind:e.kind,permanent:false}));
-  publishedRequest(series.name,series.slots[0],seed);
-};
 let templatePromise;function template(){if(window.RC12_TEMPLATE)return Promise.resolve(window.RC12_TEMPLATE);return templatePromise||=(new Promise((ok,no)=>{let s=document.createElement('script');s.src='rc12-template.js';s.onload=()=>ok(window.RC12_TEMPLATE);s.onerror=()=>{templatePromise=null;no(Error('Predložak nije učitan.'))};document.head.append(s)}))}
 const encoder=new TextEncoder(),decoder=new TextDecoder(), bytes=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));
 function makeDocument(z,ready){let vals={...profile,birth:fmt(profile.birth),submitted:fmt(profile.submitted),
@@ -398,8 +389,6 @@ function migrateDraftPeriod() {
     }
   } catch {}
 }
-window.initRC12=function(a){adapter=a;migrateDraftPeriod();dlg=document.createElement('dialog');dlg.id='rc12_dialog';dlg.className='rc12-dialog';document.body.append(dlg);document.addEventListener('click',e=>{const b=e.target.closest('[data-rc12-open],[data-rc12-published]');if(!b)return;e.preventDefault();
-if(b.hasAttribute('data-rc12-published'))publishedRequest(b.dataset.rc12Published,adapter.start());
-else open();
+window.initRC12=function(a){adapter=a;migrateDraftPeriod();dlg=document.createElement('dialog');dlg.id='rc12_dialog';dlg.className='rc12-dialog';document.body.append(dlg);document.addEventListener('click',e=>{const b=e.target.closest('[data-rc12-open]');if(!b || state.prefs.seasonSource==='published')return;e.preventDefault();open();
 });};
 })();
