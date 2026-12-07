@@ -114,7 +114,7 @@ function seriesRideTable(series) {
   return hrTable([t('Dionica / mjesec','Distance / month'),t('Start','Start'),t('Brevet','Brevet'),'km',t('Homologacija','Homologation')],series.slots.map((slot,i)=>{
     const row=series.rides[i], label=series.kind==='sr'?slot+' km':seriesLabel(slot);
     const monthCell=esc(label)+(series.history?.used.has(slot)?'<br><strong>'+esc(rc12UsedLabel())+'</strong>':'');
-    return row ? [monthCell,esc(fullDate(row.event.date)),link(row.event.url,row.event.title),fmt(row.result.km),esc(row.result.hom)] :
+    return row ? [monthCell,esc(fullDate(row.event.date)),link(row.event.url,row.event.title),fmt(row.result.km),hrHomLink(row.result)] :
       [monthCell,'—',t('Nedostaje homologacija','Missing homologation'),'—','—'];
   }));
 }

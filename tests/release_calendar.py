@@ -73,10 +73,18 @@ def navigate(page, tab):
         page.locator('#nav [data-tab="'+tab+'"]').click()
 
 
+def certificate(page, rider, day, field='hom'):
+    return page.evaluate("""([name,date,field]) => {
+        const ride=hrNumberedRides().find(r=>r.name===name && r.date===date && r[field]);
+        if (!ride) throw new Error('Missing fixture for '+name+' on '+date);
+        return ride[field];
+    }""",[rider,day,field])
+
+
 def check_sources(page):
     finishes = {
-        '21669': 'https://www.bhardultrarace.com/2025-b-hard-results/',
-        '1067521': 'https://www.randonneurs-srpska-bih.com/rezultati#h.i1fziomfji9i_l'
+        certificate(page, 'Dario Abičić', '2025-06-13'): 'https://www.bhardultrarace.com/2025-b-hard-results/',
+        certificate(page, 'Dario Abičić', '2026-07-25'): 'https://www.randonneurs-srpska-bih.com/rezultati#h.i1fziomfji9i_l'
     }
     def check_link(row, target):
         source = row.locator('td').nth(-2)
@@ -86,17 +94,18 @@ def check_sources(page):
     for cert, target in finishes.items():
         page.locator('#hr-certificate').fill(cert)
         row = page.locator('#hr-certificates tbody tr').filter(has_text='Dario Abičić')
-        check_link(row,target)
+        expect(row).to_contain_text('Homologirano')
+        expect(row).not_to_contain_text(cert)
     page.locator('[data-hr-scope="combined"]').click()
-    for year, cert in [('2025','21669'),('2026','1067521')]:
+    for year, cert in [('2025',certificate(page, 'Dario Abičić', '2025-06-13')),('2026',certificate(page, 'Dario Abičić', '2026-07-25'))]:
         page.locator('#rider-year').select_option(year)
         page.locator('#rider-choice').select_option(label='Dario Abičić')
-        row = page.locator('.hr-rider-cards tbody tr').filter(has_text=cert)
+        row = page.locator('.hr-rider-cards tbody tr').filter(has=page.locator('a[href="'+finishes[cert]+'"]')).first
         check_link(row,finishes[cert])
     page.locator('[data-hr-scope="abroad"]').click()
     page.locator('#abroad-rider').fill('Dario Abičić')
     for cert, target in finishes.items():
-        check_link(page.locator('#abroad-list > .hr-table tbody tr').filter(has_text=cert),target)
+        check_link(page.locator('#abroad-list > .hr-table tbody tr').filter(has=page.locator('a[href="'+target+'"]')).first,target)
     for query in ('Kruno Petričko', 'Krunoslav Petričko'):
         page.locator('#abroad-rider').fill(query)
         paris = page.locator('#abroad-list > .hr-table tbody tr').filter(has_text='G333')
@@ -104,7 +113,7 @@ def check_sources(page):
         expect(paris).to_contain_text('Kruno Petričko')
     page.locator('#abroad-rider').fill('BRM 200 km Trn')
     trn = page.locator('#abroad-list > .hr-table tbody tr').filter(has_text='Petar Gerstman')
-    expect(trn).to_contain_text('1012669')
+    expect(trn).to_contain_text('Homologirano')
     check_link(trn, re.compile(r'/rezultati/BRM_2025-08-02_Trn_200\.webp$'))
     book = page.evaluate("rcRideSource({year:2025, bookYear:2025, bookPage:29})")
     assert book['kind'] == 'yearbook' and book['reference'] == 'RC 2025, str. 29'
@@ -112,13 +121,13 @@ def check_sources(page):
 
 
 def check_result_widths(page, selector):
-    row = page.locator(selector).filter(has_text='1072285')
+    row = page.locator(selector).filter(has_text='Ob Krki, Savi in Sotli')
     expect(row).to_have_count(1)
     for width in (320, 390, 1037, 1058, 1440):
         page.set_viewport_size({'width':width, 'height':850})
         sizes = row.evaluate("""row => {
             const box = row.closest('.hr-ride-table');
-            const actions = [row.querySelector('a[href*="ob-krki-savi-in-sotli"]'), row.querySelector('button')];
+            const actions = [row.querySelector('button'), ...row.querySelectorAll('a')];
             const within = el => {
                 const r = el.getBoundingClientRect();
                 return r.width > 0 && r.left >= 0 && r.right <= innerWidth + 1;
@@ -134,7 +143,7 @@ def check_result_widths(page, selector):
     row.get_by_role('button',name='Prijavi ispravak').click()
     dialog = page.get_by_role('dialog',name='Prijavi ispravak')
     expect(dialog).to_contain_text('Dario Abičić')
-    expect(dialog).to_contain_text('1072285')
+    expect(dialog).to_contain_text('Homologirano')
     page.keyboard.press('Escape')
 
 
@@ -227,10 +236,10 @@ def release_check(browser, url, directory):
     postponed = page.evaluate("""() => hrPublicEvents().filter(e => e.resultSheetDate === '2026-02-21')
         .map(e => [e.date, e.riders.length, new Set(e.riders.map(r => r.hom)).size])""")
     assert postponed == [['2026-02-28', 87, 87]]
-    for cert, name in [('1018826', 'Borislav Manojlović'), ('1037025', 'Matej Lemut'),
-                       ('1037065', 'Matko Topolovec'), ('977101', 'Kruno Petričko'), ('18742', 'Kruno Petričko'),
-                       ('223619', 'Damir Žibret'), ('352814', 'Damir Žibret'),
-                       ('1018299', 'Damir Žibret'), ('224585', 'Josip Lešić')]:
+    for cert, name in [(certificate(page, 'Borislav Manojlović', '2025-09-27'), 'Borislav Manojlović'), (certificate(page, 'Matej Lemut', '2026-02-28'), 'Matej Lemut'),
+                       (certificate(page, 'Matko Topolovec', '2026-02-28'), 'Matko Topolovec'), (certificate(page, 'Kruno Petričko', '2025-01-25'), 'Kruno Petričko'), (certificate(page, 'Kruno Petričko', '2023-05-24'), 'Kruno Petričko'),
+                       (certificate(page, 'Damir Žibret', '2025-06-28'), 'Damir Žibret'), (certificate(page, 'Damir Žibret', '2025-11-08'), 'Damir Žibret'),
+                       (certificate(page, 'Damir Žibret', '2025-09-20'), 'Damir Žibret'), (certificate(page, 'Josip Lešić', '2025-09-20'), 'Josip Lešić')]:
         page.locator('#hr-certificate').fill(cert)
         expect(page.locator('#hr-certificates tbody tr').filter(has_text=name)).to_have_count(1)
     profiles = page.evaluate("""() => {
@@ -241,14 +250,14 @@ def release_check(browser, url, directory):
         });
     }""")
     assert profiles == [[5, 1100], None, [11, 2500], None], profiles
-    page.locator('#hr-certificate').fill('1067502')
+    page.locator('#hr-certificate').fill(certificate(page, 'Mensur Krdžalić', '2026-07-25'))
     expect(page.locator('#hr-certificates')).to_contain_text('Mensur Krdžalić')
     expect(page.locator('#hr-certificates')).not_to_contain_text('Tunjo Dominković')
     action = page.locator('#hr-certificates button[data-result-fix]')
     action.click()
     dialog = page.get_by_role('dialog', name='Prijavi ispravak')
     expect(dialog).to_contain_text('Mensur Krdžalić')
-    expect(dialog).to_contain_text('1067502')
+    expect(dialog).not_to_contain_text(certificate(page, 'Mensur Krdžalić', '2026-07-25'))
     expect(dialog).to_contain_text('BRM 200 km Orašje')
     dialog.locator('[data-copy]').click()
     assert not dialog.locator('[name=proposal]').evaluate('x => x.validity.valid')
@@ -257,32 +266,33 @@ def release_check(browser, url, directory):
     from urllib.parse import parse_qs, urlsplit
     mail = urlsplit(dialog.locator('[data-mail]').get_attribute('href'))
     body = parse_qs(mail.query)['body'][0]
-    assert mail.scheme == 'mailto' and '1067502' in body and 'a=1&b=2' in body and '& usporedi' in body
+    assert mail.scheme == 'mailto' and certificate(page, 'Mensur Krdžalić', '2026-07-25') not in body and 'a=1&b=2' in body and '& usporedi' in body
     page.evaluate("Object.defineProperty(navigator, 'clipboard', {configurable:true,value:{writeText: async t => {window.copiedReport=t}}})")
     dialog.locator('[data-copy]').click()
     expect(dialog.get_by_role('status')).to_have_text('Prijava je kopirana.')
     assert body in page.evaluate('copiedReport')
     page.keyboard.press('Escape')
     expect(action).to_be_focused()
-    page.locator('#hr-certificate').fill('1067503')
+    page.locator('#hr-certificate').fill(certificate(page, 'Tunjo Dominković', '2026-07-25'))
     expect(page.locator('#hr-certificates tbody tr')).to_have_count(1)
     expect(page.locator('#hr-certificates tbody')).to_contain_text('Tunjo Dominković')
-    page.locator('#hr-certificate').fill('SLO 16 0683')
+    page.locator('#hr-certificate').fill(certificate(page, 'Roberto Setnik', '2016-04-08'))
     expect(page.locator('#hr-certificates tbody tr')).to_have_count(1)
     expect(page.locator('#hr-certificates tbody')).to_contain_text('Roberto Setnik')
     expect(page.locator('#hr-certificates tbody')).to_contain_text('593')
-    page.locator('#hr-certificate').fill('202138')
+    page.locator('#hr-certificate').fill(certificate(page, 'Ares Buršić', '2017-07-08'))
     duplicate_rows = page.locator('#hr-certificates tbody tr')
     assert duplicate_rows.count() >= 2
     for row in duplicate_rows.all():
         row.locator('[data-result-fix]').click()
         expect(dialog).to_contain_text(row.locator('td').first.evaluate('td=>td.lastChild.textContent'))
         page.keyboard.press('Escape')
-    page.locator('#hr-certificate').fill('HR-2024-1150')
-    acp_row = page.locator('#hr-certificates tbody tr').filter(has_text='HR-2024-1146')
-    expect(acp_row.locator('td').nth(6)).to_contain_text('HR-2024-1150')
+    page.locator('#hr-certificate').fill(certificate(page, 'Mario Greč', '2024-04-27', 'acpHom'))
+    acp_row = page.locator('#hr-certificates tbody tr').filter(has_text='Mario Greč')
+    expect(acp_row).to_contain_text('Homologirano')
+    expect(acp_row).not_to_contain_text(certificate(page, 'Mario Greč', '2024-04-27'))
     expect(acp_row.locator('td').nth(6)).to_be_visible()
-    page.locator('#hr-certificate').fill('1072285')
+    page.locator('#hr-certificate').fill(certificate(page, 'Dario Abičić', '2026-09-05'))
     expect(page.locator('#hr-certificates tbody')).to_contain_text('Dario Abičić')
     check_result_widths(page,'#hr-certificates tbody tr')
     page.locator('[data-hr-scope="combined"]').click()
@@ -311,12 +321,12 @@ def release_check(browser, url, directory):
     page.set_viewport_size({'width':390, 'height':850})
     page.locator('#rider-year').select_option('2016')
     page.locator('#rider-choice').select_option(label='Roberto Setnik')
-    rank_row = page.locator('#rider-summary tr').filter(has_text='SLO 16 0683')
+    rank_row = page.locator('#rider-summary tr').filter(has_text='Flèche Slovenija')
     expect(rank_row).to_have_count(1)
     expect(rank_row).to_contain_text('593')
     rank_row.locator('[data-result-fix]').click()
     expect(dialog).to_contain_text('Roberto Setnik')
-    expect(dialog).to_contain_text('SLO 16 0683')
+    expect(dialog).not_to_contain_text(certificate(page, 'Roberto Setnik', '2016-04-08'))
     dialog.get_by_role('button',name='Zatvori').click()
     navigate(page,'settings')
     expect(page.locator('#release-version')).to_have_text(page.evaluate('BRM_RELEASE.version'))
@@ -716,7 +726,7 @@ def check_offline_build(browser, url):
         page.locator('#'+start_id).fill('2025-01-01')
         expect(card).to_contain_text('Igor Filla')
         card.get_by_text('Uračunate vožnje',exact=False).first.click()
-        expect(card.locator('tbody').first).to_contain_text('349126')
+        expect(card.locator('tbody').first).to_contain_text('Homologirano')
         assert not card.locator('[data-award-km]').inner_text().startswith('0 /')
         card.get_by_role('button',name='Ispuni zahtjev za medalju').click()
         medal = page.get_by_role('dialog',name=f'Zahtjev za medalju · Randonneur {target}')
@@ -738,7 +748,7 @@ def check_offline_build(browser, url):
     expect(card_5000).not_to_contain_text('349126')
     pbp = card_5000.locator('tr').filter(has_text='Paris–Brest–Paris')
     expect(pbp).to_contain_text('1.200')
-    expect(pbp).to_contain_text('Završna lista')
+    expect(pbp).to_contain_text('Potvrđen završetak')
     page.reload()
     expect(page.locator('#r5Start')).to_have_value('2023-08-20')
     page.locator('#season-source').select_option('log')
@@ -789,7 +799,10 @@ def check_offline_build(browser, url):
     expect(rider.locator('summary')).to_contain_text('Preklapanje')
     rider.locator('summary').click()
     expect(rider.locator('tr').filter(has_text='Mjesec iskorišten')).to_have_count(11)
+    expect(rider).to_contain_text('Homologirano')
+    expect(rider).not_to_contain_text('TEST1')
     rider.locator('[data-series-form]').click()
+    expect(page.locator('#rc12_2025-12_hom')).to_have_value('TEST12')
     expect(page.locator('#rc12StartMonth')).to_have_value('01')
     expect(page.locator('#rc12StartYear')).to_have_value('2025')
     expect(page.locator('#rc12_msg_2025-01')).to_contain_text('Mjesec iskorišten')

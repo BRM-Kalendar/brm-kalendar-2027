@@ -117,7 +117,8 @@ function longAwardList(entries, pending=false) {
   if (pending) headers.push(t('Za provjeru','To verify'));
   const rows = entries.map(({ride,kind,km,reason}) => {
     const source = rcRideSource(ride);
-    const label = ride.hom || ride.acpHom || (source.kind==='result' ? t('Završna lista','Finish list') : '');
+    const number = seasonUsingPublic() ? publicResultStatus(ride) : ride.hom || ride.acpHom;
+    const label = number || (source.kind==='result' ? t('Završna lista','Finish list') : '');
     const name = (kind==='sr' ? 'Super Randonnée' : typeName(ride.kind))+' · '+ride.title;
     const distance = pending ? ride.km : km;
     const row = [ride.date ? esc(fullDate(ride.date)) : esc(ride.year),esc(name),
