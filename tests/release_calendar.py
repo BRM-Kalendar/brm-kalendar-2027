@@ -757,10 +757,55 @@ def check_offline_build(browser, url):
     expect(page.locator('#records-title')).to_have_value('rc12')
     expect(page.locator('#records-year')).to_have_value('2025')
     expect(page.locator('#series-search')).to_be_visible()
+    expect(page.locator('#series-start')).to_have_value('')
+    expect(page.locator('#series-list')).to_contain_text('Odaberi početni mjesec')
+    expect(page.locator('[data-series-rider]')).to_have_count(0)
     expect(page.locator('.rc-records table:visible')).to_have_count(0)
     page.get_by_role('button',name='Službeni dobitnici').click()
     expect(page.locator('.rc-records tbody tr')).to_have_count(2)
     expect(page.locator('#series-search')).to_have_count(0)
+    # Use a fictitious award and monthly finishes in this browser context only.
+    page.evaluate("""() => {
+        rcPublishedTitles.rc12.push(['2025','Test RC12']);
+        const rides = Array.from({length:24}, (_,i) => ({
+            kind:'brm', date:seriesMonth('2024-12',i)+'-01', title:'Test',
+            riders:[{name:'Test RC12',km:200,hom:'TEST'+i}]
+        }));
+        hrPublicEvents=()=>rides;
+        rcAbroadAwardEvents=()=>[];
+        renderAwardsSection();
+    }""")
+    check_period=page.get_by_role('button',name='Provjeri razdoblje')
+    check_period.click()
+    page.locator('#series-start').select_option('01')
+    rider=page.locator('[data-series-rider="Test RC12"]')
+    expect(rider.locator('summary')).to_contain_text('12/12')
+    expect(rider.locator('summary')).to_contain_text('Potrebna provjera')
+    page.get_by_role('button',name='Službeni dobitnici').click()
+    page.get_by_role('combobox',name='Razdoblje priznanja · Test RC12 · 2025').select_option('2024-12')
+    check_period.click()
+    page.locator('#series-start').select_option('01')
+    expect(rider.locator('summary')).to_contain_text('1/12')
+    expect(rider.locator('summary')).to_contain_text('Preklapanje')
+    rider.locator('summary').click()
+    expect(rider.locator('tr').filter(has_text='Mjesec iskorišten')).to_have_count(11)
+    rider.locator('[data-series-form]').click()
+    expect(page.locator('#rc12StartMonth')).to_have_value('01')
+    expect(page.locator('#rc12StartYear')).to_have_value('2025')
+    expect(page.locator('#rc12_msg_2025-01')).to_contain_text('Mjesec iskorišten')
+    expect(page.locator('#rc12_send')).to_be_disabled()
+    page.locator('#rc12_close').click()
+    page.locator('#series-start').select_option('12')
+    expect(rider.locator('summary')).to_contain_text('12/12')
+    expect(rider.locator('summary')).not_to_contain_text('Preklapanje')
+    expect(rider.locator('summary')).not_to_contain_text('Potrebna provjera')
+    page.locator('#records-year').select_option('2024')
+    expect(page.locator('[data-series-rider]')).to_have_count(0)
+    navigate(page,'calendar')
+    page.locator('#seasonYear').select_option('2027')
+    expect(page.locator('#season-dates')).to_contain_text('1. studenoga 2026. do 31. listopada 2027.')
+    page.locator('#seasonYear').select_option('2026')
+    expect(page.locator('#season-dates')).to_contain_text('1. studenoga 2025. do 31. listopada 2026.')
     context.close()
 
 
