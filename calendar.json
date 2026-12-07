@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "season": "2027",
-  "checkedAt": "2026-12-06T13:21:50.613450+00:00",
+  "checkedAt": "2026-12-07T07:43:34.037903+00:00",
   "source": "ACP + existing organizer/LRM entries",
   "events": [
     {
@@ -3849,14 +3849,16 @@
   "sourceHistory": {
     "ACP": {
       "fingerprint": "e5e2041a9faf9ec32e80e03b88f10ae36d1a0fe49b957c2d87e6b1bd1f43131d",
-      "changedAt": null
+      "changedAt": null,
+      "comparison": "unchanged"
     },
     "LRM": {
       "fingerprint": "90bd83798ccb8f031a82e97f5746a1b7fda2cb4ecaa9b0f4cb521f0dfa43ac58",
-      "changedAt": null
+      "changedAt": null,
+      "comparison": "unchanged"
     }
   },
-  "lrmCheckedAt": "2026-12-06T13:21:51.624054+00:00",
+  "lrmCheckedAt": "2026-12-07T07:43:35.015312+00:00",
   "lrmReview": [],
   "lrmAdded": 0,
   "lrmStatus": "success",
@@ -3884,7 +3886,7 @@
       ]
     }
   ],
-  "organizerEnriched": 17,
+  "organizerEnriched": 15,
   "changes": {
     "BA|2026-12-05|200|Šamac|Zivkovic Jovan": {
       "kind": "changed",
@@ -3900,5 +3902,6 @@
         "reg"
       ]
     }
-  }
+  },
+  "acpStatus": "success"
 }
