@@ -94,9 +94,10 @@ function readForm() {
 }
 function monthIssues() {
   const issues=new Map(),seen=new Set();
+  const history=rc12AwardHistory(publicName || awardForms.fullName(profile));
   for(const m of months(start)) {
     const r=rows[m],id=rideKey(r);
-    let msg=reason(r,m);
+    let msg=history.used.has(m) ? rc12UsedLabel()+'.' : reason(r,m);
     if(!msg && seen.has(id)) msg='Isti homologirani rezultat već je odabran.';
     if(!msg) seen.add(id);
     issues.set(m,msg);
@@ -118,6 +119,9 @@ function missingForSend(count) {
 }
 function check() {
   readForm();
+  const history=rc12AwardHistory(publicName || awardForms.fullName(profile));
+  $('rc12_history').textContent=rc12HistoryNotice(history);
+  $('rc12_history').hidden=!history.unknown.length;
   const issues=monthIssues();
   let count=0;
   for(const [m,msg] of issues){
@@ -183,7 +187,8 @@ function render() {
     </fieldset>
     <label class="rc12-check"><input id="rc12_persist" type="checkbox" ${persist?'checked':''}> Spremi osobne podatke na ovom uređaju.</label></details>
     <p class="rc12-progress" id="rc12_progress" role="status"></p>${mm.map((m,i)=>monthCard(m,i,choices.get(m))).join('')}
-    <label class="rc12-check"><input type="checkbox" id="rc12_confirm" ${confirmAll?'checked':''}> Potvrđujem odabrane vožnje i homologacije.</label>
+    <p id="rc12_history" class="rc12-muted" role="status"></p>
+    <label class="rc12-check"><input type="checkbox" id="rc12_confirm" ${confirmAll?'checked':''}> Potvrđujem da su vožnje i homologacije provjerene te da nijedan od odabranih mjeseci nije iskorišten za ranije priznanje RC12.</label>
 
     <p class="rc12-muted">Word obrazac možeš preuzeti i djelomično popunjen. Primatelj zahtjeva je <strong id="rc12_address_to">${rc12Email}</strong>. ${sharing?'<button type="button" class="rc12-copy" id="rc12_copy">Kopiraj adresu</button>':''}</p>
     <p id="rc12_send_status" class="rc12-muted" role="status"></p><p id="rc12_feedback" role="status"></p>

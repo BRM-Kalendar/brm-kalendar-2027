@@ -6,11 +6,15 @@ Pregledaj termine breveta, mjesta starta, udaljenosti i prijave organizatora. U 
 
 Osobni plan i ručno upisane vožnje spremaju se u preglednik. Za prijenos na drugi uređaj koristi **Postavke → Sigurnosna kopija**.
 
-[Korisničke upute v4.13.2 (PDF)](https://brm-kalendar.github.io/brm-kalendar-2027/BRM_2027_Korisnicke_upute.pdf)
+[Korisničke upute v4.13.3 (PDF)](https://brm-kalendar.github.io/brm-kalendar-2027/BRM_2027_Korisnicke_upute.pdf)
 
 Upute vode od prve prijave na brevet do evidencije završetka, provjere homologacije i zahtjeva za medalju. U sadržaju odaberi i poglavlja o permanentima, međunarodnim priznanjima, sigurnosnoj kopiji ili radu bez interneta.
 
-## Aktualna verzija · v4.13.2
+## Aktualna verzija · v4.13.3
+
+U Kalendaru se uz odabranu sezonu ACP-a prikazuju njezini datumi i razdoblje za Super Randonneur. Pod **Titule → RC12 → Provjeri razdoblje** odaberi godinu početka i mjesec. U **Službenim dobitnicima** možeš prema odobrenom zahtjevu na svom uređaju zabilježiti razdoblje ranijeg priznanja. Aplikacija označava iskorištene mjesece i dobitnike čije razdoblje još treba provjeriti.
+
+## v4.13.2
 
 Provjera regionalnih kalendara ACP-a i LRM-a zakazana je svakoga dana u 07:15 po zagrebačkom vremenu. Ako GitHub kasni, provjera se obavlja pri pokretanju. U 14:45 robot ponovno pokušava očitati samo izvore za koje još nema uspješne provjere toga dana. Na dnu kalendara za svaki izvor vidiš ishod usporedbe i vrijeme posljednje uspješne provjere.
 

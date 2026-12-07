@@ -12,8 +12,8 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen.canvas import Canvas
 from reportlab.platypus import Paragraph
 
-EDITION = 'v4.13.2'
-REVISION = date(2026, 12, 6)
+EDITION = 'v4.13.3'
+REVISION = date(2026, 12, 7)
 BASE = 'https://brm-kalendar.github.io/brm-kalendar-2027/'
 PDF = Path(__file__).resolve().parents[1] / 'docs' / 'BRM_2027_Korisnicke_upute.pdf'
 WIDTH, HEIGHT = A4
@@ -41,7 +41,7 @@ CHAPTERS = [
     ('Odaberi brevet', 'Kalendar  /  Međunarodne  /  Karta', [
         ('intro', 'Ako znaš mjesto starta, upiši ga u tražilicu. Ako tek biraš vožnju, kreni od države, udaljenosti i mjeseca koji ti odgovara.'),
         ('Kada je kalendar provjeren?', 'Na dnu kalendara otvori <b>Posljednja uspješna provjera</b> za vrijeme provjere ACP-a i LRM-a. Prvo očitanje služi za usporedbu. Svaka sljedeća uspješna provjera pokazuje jesu li se regionalni podaci promijenili.'),
-        ('Kako su raspoređeni termini?', 'U polju <b>BRM sezona</b> biraš razdoblje od studenoga do kraja listopada. Primjerice, sezona 2026/2027 uključuje i prosinac 2026. Dodirni stupac mjeseca na grafikonu za uži izbor. Za ranije održane vožnje uključi <b>Prikaži protekle</b>.'),
+        ('Kako su raspoređeni termini?', 'Uz polje <b>BRM sezona</b> vidiš točne datume. Sezona ACP-a 2027. traje od 1. studenoga 2026. do 31. listopada 2027. Najduža noć u Rajsavcu 19. prosinca 2026. pripada ovoj sezoni, a za <b>Super Randonneur</b> računa se u 2026. godinu. Za ranije vožnje uključi <b>Prikaži protekle</b>.'),
         ('Primjer pretrage po mjestu', 'Upiši <b>Rajsavac</b> u polje <b>Traži datum, mjesto, organizatora ili klub</b>. U popisu provjeri datum, kilometre i državu starta. Ako nema rezultata, odaberi <b>Poništi filtre</b>, provjeri sezonu pa ponovi pretragu.'),
         ('Kako otvoriti pojedinosti?', 'U mjesečnom popisu na telefonu proširi <b>Pojedinosti i moj zapis</b>. Ondje su organizator i poveznice na objavljene pojedinosti ili trasu. U prikazu <b>Godišnji kalendar</b> dodirni naziv vožnje za njezinu karticu. <b>Otvori mjesec</b> vraća mjesečni popis.'),
         ('Kako usporediti dvije vožnje?', 'Označi <b>Za usporedbu</b> uz dva ili tri breveta pa odaberi <b>Usporedi brevete</b>. Usporedi datum, udaljenost, objavljeni uspon i prijave. Kratica uz mjesto označava državu starta, primjerice Orašje (BiH) ili Rajsavac (HR).'),
@@ -116,7 +116,7 @@ CHAPTERS = [
         ('2. Pročitaj polje koje nedostaje', '<b>BRM/LRM u HR</b> označava organizirani hrvatski termin u tom mjesecu. <b>Moguć RCP*</b> upućuje da aplikacija u raspoloživom kalendaru nije našla takav termin. <b>Provjeri kalendar</b> traži dodatnu provjeru podataka. Za budući mjesec pritisni <b>Pronađi</b> za pregled vožnji.'),
         ('3. Ako želiš iskoristiti permanent', 'Provjeri kod RC-a može li se u mjesecu bez organiziranog breveta priznati permanent od najmanje 200 km. U <b>Mojoj evidenciji</b> spremi vožnju kao odvoženu, dodaj broj i tek nakon potvrde označi <b>RC je potvrdio prihvatljivost permanenta za RC12</b>. Vrati se na RC12 i provjeri taj mjesec.'),
         ('4. Ako je organizator odgodio brevet', 'Zadrži stvarni datum starta. Za organizirani brevet koji je pomaknut u idući mjesec otvori <b>Uredi moj zapis → Odgoda za RC12</b>, provjeri ponuđeni mjesec i označi <b>Računaj za…</b>. Provjeri niz nakon spremanja. Kad je izvorni datum poznat iz rezultata, provjeri već dodijeljeni mjesec.'),
-        ('5. Pregledaj zahtjev', 'Na kartici pritisni <b>Popuni RC12 zahtjev (Word)</b>. U svakom mjesecu provjeri datum, vrstu, kilometre i broj. Za više završetaka koristi <b>Odaberi vožnju</b>. Za nepotpuno polje odaberi <b>Dopuni vožnju</b> ili <b>Uredi podatke</b>. Na kraju potvrdi odabrane vožnje i homologacije pa preuzmi ili pošalji obrazac.'),
+        ('5. Pregledaj zahtjev', 'Na kartici pritisni <b>Popuni RC12 zahtjev (Word)</b>. U svakom mjesecu provjeri datum, vrstu, kilometre i broj. Za više završetaka koristi <b>Odaberi vožnju</b>. Za nepotpuno polje odaberi <b>Dopuni vožnju</b> ili <b>Uredi podatke</b>. Prije slanja provjeri homologacije i potvrdi da mjesece već nisi iskoristio za ranije priznanje.'),
         ('link', 'Otvori Moj napredak i RC12', '?priznanja=napredak#rc12'),
     ]),
     ('Provjeri objavljeni rezultat', 'Statistika', [
@@ -168,9 +168,9 @@ CHAPTERS = [
     ('Titule po godinama', 'Priznanja i rekordi  /  Titule', [
         ('intro', 'Za pregled dodijeljenih titula otvori <b>Priznanja i rekordi → Titule</b>. Svaka titula prvo prikazuje <b>Sve godine</b>. Za uži pregled odaberi godinu.'),
         ('Pronađi objavljenu titulu', 'Odaberi <b>Super Randonneur</b>, <b>RC12</b>, <b>Randonneur 5000</b> ili <b>Randonneur 10000</b>. Za Super Randonneur i RC12 odaberi <b>Službeni dobitnici</b>. Prikaz navodi godinu i ime dobitnika prema objavljenom popisu RC-a.'),
-        ('Tko je dobio RC12 u 2025.?', 'Odaberi <b>RC12 → 2025. → Službeni dobitnici</b>. Iznad tablice piše koliko je titula objavljeno. Za provjeru serija iz evidentiranih vožnji iste godine odaberi <b>Tko je ispunio uvjete?</b>. Taj se popis može razlikovati od službenog popisa dobitnika.'),
+        ('Tko je dobio RC12 u 2025.?', 'U <b>Službenim dobitnicima</b> odaberi RC12 i 2025. godinu. Ako imaš odobreni zahtjev, uz vozača odaberi njegovih 12 mjeseci. Podatak se sprema na uređaj, a na drugi uređaj možeš ga prenijeti sigurnosnom kopijom s postavkama.'),
         ('Pripremi zahtjev za Super Randonneur', 'U prikazu <b>Tko je ispunio uvjete?</b> pronađi vozača, odaberi <b>Ispuni zahtjev za medalju</b> i provjeri vožnje za 200, 300, 400 i 600 km. Provjeri brojeve homologacija i podatke koji će ući u zahtjev.'),
-        ('Popuni obrazac RC12', 'Odaberi vozača i <b>Popuni obrazac RC12</b>. U poljima <b>Mjesec</b> i <b>Godina</b> odaberi početak serije. Provjeri svih 12 vožnji i njihove brojeve homologacije. Podaci o klubu za RC12 su neobvezni.'),
+        ('Popuni obrazac RC12', 'U prikazu <b>Provjeri razdoblje</b> odaberi godinu početka i početni mjesec. Otvori vozača za pregled 12 mjeseci. Ranije iskorišteni mjeseci izuzeti su iz zbroja. Oznaka <b>Potrebna provjera</b> znači da nedostaje razdoblje ranijeg priznanja. Nakon provjere odaberi <b>Popuni obrazac RC12</b>.'),
         ('Pošalji zahtjev', 'Preuzmi popunjeni Word obrazac i otvori pripremljenu poruku. Provjeri primatelja i privitak pa pošalji iz svog programa za e-poštu. Ako privitak nedostaje, priloži preuzeti obrazac.'),
         ('link', 'Otvori titule', '?priznanja=titule'),
         ('link', 'Otvori službene dobitnike RC12 za 2025.', '?priznanja=titule&titula=rc12&godina=2025'),
@@ -278,7 +278,7 @@ CHAPTERS = [
         ('LRM, PBP i Flèche', '<b>LRM</b> (Les Randonneurs Mondiaux) vodi evidenciju dugih breveta od 1.200 km i više. <b>PBP</b> je Paris–Brest–Paris. <b>Flèche</b> je ekipna vožnja. U tablicama uz svaki završetak provjeri vrstu, kilometre i izvor.'),
         ('Homologacija, startna oznaka, DNS i DNF', '<b>Broj homologacije</b> označava potvrđeni završetak. Na PBP-u startna oznaka identificira vozača pri startu. Na završnim listama <b>DNS</b> znači da prijavljeni vozač nije startao, a <b>DNF</b> da je startao i nije završio.'),
         ('Permanent, SR i RC12', '<b>Permanent</b> je vožnja utvrđenom trasom na dogovoreni datum. <b>RCP</b> je oznaka koju susrećeš uz hrvatske permanente. Za hrvatski <b>Super Randonneur (SR)</b> prate se četiri duljine u kalendarskoj godini, a za <b>RC12</b> najmanje jedna prihvatljiva vožnja mjesečno kroz 12 uzastopnih mjeseci.'),
-        ('Koju godinu ili duljinu gledam?', '<b>BRM sezona</b> obuhvaća razdoblje od studenoga do listopada. <b>Kalendarska godina</b> traje od siječnja do prosinca. <b>Nazivna duljina</b> označava razred breveta, primjerice 200 km. <b>Stvarna duljina</b> udaljenost je koju upisuješ za odvoženu trasu.'),
+        ('Koju godinu ili duljinu gledam?', '<b>Sezona ACP-a</b> traje od 1. studenoga do 31. listopada sljedeće godine. <b>Kalendarska godina</b> za Super Randonneur traje od 1. siječnja do 31. prosinca. <b>Nazivna duljina</b> označava razred breveta, primjerice 200 km. <b>Stvarna duljina</b> udaljenost je koju upisuješ za odvoženu trasu.'),
         ('CSV, ICS, JSON i PDF', '<b>CSV</b> prenosi retke u tablični program. <b>ICS</b> prenosi termine u osobni kalendar. <b>JSON</b> služi za sigurnosnu kopiju i prijenos osobnih podataka između uređaja. <b>PDF</b> je oblik ovih uputa i izvješća pogodnih za čitanje ili ispis.'),
     ]),
     ('English quick guide', 'Calendar  /  Statistics  /  Awards and records', [
@@ -288,7 +288,7 @@ CHAPTERS = [
         ('Keep a plan', 'Set your status to <b>Planned</b> or <b>Registered</b>. In <b>My plan</b>, choose a year before exporting a CSV or ICS. <b>News</b> lists recent changes. Changes to saved rides also appear in your plan.'),
         ('Check a result', 'In <b>Statistics</b>, search by complete homologation number or ACP ID. For PBP bibs use <b>RC abroad</b>. Each event’s finisher list is numbered. Choose <b>Report a correction</b> beside a result to prepare an email or copy a report.'),
         ('Export your results', 'Under <b>Personal statistics → Published results</b>, select a rider and year for a PDF or CSV. <b>My log</b> uses locally recorded rides. Use <b>Settings</b> to export a JSON backup for transfer to another browser or device.'),
-        ('Find an award or a record', 'In <b>Titles</b>, choose the award and year. For SR and RC12, <b>Official recipients</b> lists published titles. <b>Who has qualified?</b> shows eligible riders and application forms. For club rankings, choose <b>Records</b>. To see what you still need, choose <b>My progress</b>.'),
+        ('Find an award or a record', 'In <b>Titles</b>, choose the award and year. For SR and RC12, <b>Official recipients</b> lists published titles. For SR, select <b>Who has qualified?</b>. For RC12, choose <b>Check a period</b>, the starting year and month. Review previous award periods before applying. For club rankings, choose <b>Records</b>. To see what you still need, choose <b>My progress</b>.'),
         ('link', 'Titles', '?priznanja=titule'),
         ('link', 'Records', '?priznanja=rekordi'),
         ('link', 'My progress', '?priznanja=napredak'),
