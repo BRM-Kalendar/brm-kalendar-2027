@@ -114,15 +114,28 @@ function hrZagreb2023Results(event) {
 function rideBib(ride) {
   return ride.bib || ride.pbpPlate;
 }
-function hrHomLink(row) {
-  if (row.nonAcpSource) return link(row.nonAcpSource,t('Bez homologacije ACP-a','No ACP homologation'));
-  if (!row.hom && row.archiveRef) return link(row.resultSource,t('Arh. oznaka ','Archive ID ')+row.archiveRef);
-  const hom=row.homSource && row.hom ? link(row.homSource,row.hom) : esc(row.hom || '');
-  const bib=rideBib(row);
-  if (!bib) return hom || '—';
+function publicResultStatus(ride) {
+  if (ride.nonAcpSource) return t('Bez homologacije ACP-a','No ACP homologation');
+  if (ride.homologated || ride.hom || ride.acpHom) return t('Homologirano','Homologated');
+  if (rideBib(ride) && ride.resultSource && /^\d{1,3}:[0-5]\d(?::[0-5]\d)?$/.test(ride.time || '') &&
+      !/^(?:DNF|DNS|DQ|DSQ|OTL)$/i.test(ride.status || '')) {
+    return t('Potvrđen završetak','Confirmed finish');
+  }
+  return '';
+}
+function publicResultLabel(ride) {
+  const values = [publicResultStatus(ride)];
+  const bib = rideBib(ride);
+  if (bib) values.push(t('Startni br. ','Bib ')+bib);
+  if (!values.some(Boolean) && ride.archiveRef) values.push(t('Arh. oznaka ','Archive ID ')+ride.archiveRef);
+  return values.filter(Boolean).join(' · ') || '—';
+}
+function hrHomLink(ride) {
+  const bib=rideBib(ride);
+  if (!bib) return esc(publicResultLabel(ride));
+  const status=publicResultStatus(ride);
   const label=t('Startni br. ','Bib ')+bib;
-  const bibLink=link(row.pbpPlateSource || row.resultSource,label) || esc(label);
-  return hom ? hom+' · '+bibLink : bibLink;
+  return (status?esc(status)+' · ':'')+(link(ride.pbpPlateSource || ride.resultSource,label) || esc(label));
 }
 function hrEventAsRidden(event) {
   // The homologation sheet retained the scheduled date after the weather postponement.
@@ -253,10 +266,9 @@ function hrCertificateList() {
     return '<p role="status">'+message+'</p>';
   }
   const headers = [t('Vozač','Rider'),t('Datum ili godina','Date or year'),t('Država','Country'),
-    t('Brevet','Brevet'),'km',t('Broj u evidenciji','Recorded number'),t('Zasebna oznaka ACP-a','Separate ACP ID'),t('Izvor','Source'),t('Ispravak','Correction')];
+    t('Brevet','Brevet'),'km',t('Status','Status'),t('Izvor','Source'),t('Ispravak','Correction')];
   const rows = matches.map(r => [esc(r.name),esc(r.date ? fullDate(r.date) : String(r.year)),esc(rcRideCountry(r)),
-    esc(r.title),r.km == null ? '—' : fmt(r.km),(r.hom && link(r.homSource,r.hom)) || esc(r.hom || '—'),
-    (r.acpHom && link(r.acpSource,r.acpHom)) || esc(r.acpHom || '—'),rcRideSourceCell(r), resultFixButton(r)]);
+    esc(r.title),r.km == null ? '—' : fmt(r.km),hrHomLink(r),rcRideSourceCell(r),resultFixButton(r)]);
   return '<p role="status">'+t('Pronađeni zapisi','Matching records')+' · '+fmt(matches.length)+'</p>'+hrTable(headers,rows,{mobileLabels:true,layout:'certificate-cards'});
 }
 
@@ -273,7 +285,7 @@ function hrRecords(events) {
   const q=hrSearchText(hrRiderName(hrStats.query));
   const entries=events.filter(e=>!hrStats.year || e.date.startsWith(hrStats.year)).map(e=>{
     const info=hrSearchText([e.title,e.place,e.date,fullDate(e.date),e.kind,e.km].join(' '));
-    const riders=(!q || info.includes(q))?e.riders:e.riders.filter(r=>hrSearchText(r.name+' '+r.hom).includes(q));
+    const riders=(!q || info.includes(q))?e.riders:e.riders.filter(r=>hrSearchText(r.name).includes(q) || (r.hom && hrCertificateKey(r.hom)===hrCertificateKey(hrStats.query)) || (r.acpHom && hrCertificateKey(r.acpHom)===hrCertificateKey(hrStats.query)));
     return {...e,visible:riders};
   }).filter(e=>e.visible.length);
   const sum=entries.reduce((a,e)=>a+e.visible.length,0);
@@ -283,7 +295,7 @@ function hrRecords(events) {
     const open=e.key===hrStats.event || !!q;
     const includeTeam=e.kind==='fleche' && e.visible.some(r=>r.team);
     const count=e.visible.length===e.riders.length ? fmt(e.visible.length) : fmt(e.visible.length)+t(' od ',' of ')+fmt(e.riders.length);
-    const row=e.visible.map(r=>[esc(r.name),...(includeTeam?[esc(r.team||'—')]:[]),fmt(r.km),esc(r.time||'—'),hrHomLink(r)+(r.acpHom && e.acpSource?' · '+link(e.acpSource,'ACP '+r.acpHom):''),homeResultFixButton(e,r)]);
+    const row=e.visible.map(r=>[esc(r.name),...(includeTeam?[esc(r.team||'—')]:[]),fmt(r.km),esc(r.time||'—'),hrHomLink(r),homeResultFixButton(e,r)]);
     return '<details class="hr-event" data-hr-event="'+esc(e.key)+'" '+(open?'open':'')+'><summary><b>'+esc(e.title)+'</b> <span>'+
       esc(fullDate(e.date))+' · '+t('Završeci','Finishes')+' ('+count+')'+'</span></summary>'+
       '<p>'+link(e.url,t('Službeni rezultati','Official results'))+(e.pending?' · '+t('U tijeku je provjera izmjene.','Update awaiting verification.'):'')+'</p>'+
