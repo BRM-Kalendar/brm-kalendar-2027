@@ -9,7 +9,6 @@
 .result-fix-dialog dt,.result-fix-dialog label { font-weight:600; }
 .result-fix-dialog label { display:block; margin:.6rem 0; }
 .result-fix-dialog textarea,.result-fix-dialog input { box-sizing:border-box; display:block; width:100%; padding:.45rem; font:inherit; }
-.result-fix-dialog input[type="checkbox"] { display:inline-block; width:auto; margin:0 .25rem 0 0; }
 .result-fix-dialog button { min-height:2.65rem; padding:.4rem .8rem; cursor:pointer; }
 .result-fix-actions { flex-wrap:wrap; }
 .result-fix-actions a { display:inline-flex; align-items:center; min-height:2.65rem; background:#184561; color:white; padding:0 .8rem; border-radius:.3rem; text-decoration:none; }

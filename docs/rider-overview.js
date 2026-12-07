@@ -158,7 +158,7 @@ function riderReport(rider,year) {
   const entries=[...rider.rides,...rider.ultraRides].sort((a,b)=>String(b.date||b.year).localeCompare(String(a.date||a.year))||a.title.localeCompare(b.title,'hr'));
   const details=entries.map(r=>[
     esc(r.date?fullDate(r.date)+(r.endDate?' – '+fullDate(r.endDate):''):String(r.year)),esc(rcRideCountry(r)),
-    esc(rcRideTitle(r))+(r.team?' · '+esc(r.team):''),esc(r.kind==='perm'?'Permanent':r.kind==='fleche'?'Flèche':r.kind.toUpperCase()),rcRideKm(r),hrHomLink(r),
+    esc(rcRideTitle(r))+(r.team?' · '+esc(r.team):''),esc(r.kind==='perm'?'Permanent':r.kind==='fleche'?'Flèche':r.kind.toUpperCase()),rcRideKm(r),hrHomLink(r)+(r.acpHom && r.acpHom!==r.hom?' · '+(link(r.acpSource,'ACP '+r.acpHom)||esc('ACP '+r.acpHom)):''),
     rcRideSourceCell(r), resultFixButton({...r,name:rider.name})
   ]);
   let archiveNote = '';

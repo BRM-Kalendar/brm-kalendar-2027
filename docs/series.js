@@ -16,10 +16,11 @@ function renderAwardsSection() {
   else if (awardsView==='permanent') medalGallery.renderPermanent();
   else if (awardsView!=='progress') renderTitleRecords();
   else {
-    state.prefs.seasonSource='log';
-    $('other').innerHTML='<p>'+t('Napredak i zahtjevi za priznanja koriste vožnje i homologacije iz tvoje evidencije na ovom uređaju.','Award progress and applications use rides and homologations from your log on this device.')+'</p>';
-    renderAwardProgress();
-    renderExtraAwards();
+    $('other').innerHTML=seasonSourceControl();
+    if (state.prefs.seasonSource!=='published' || seasonUsingPublic()) {
+      renderAwardProgress();
+      renderExtraAwards();
+    }
   }
   $('other').insertAdjacentHTML('afterbegin','<h2>'+title+'</h2><div class="hr-switch" role="group" aria-label="'+
     title+'">'+buttons+'</div>');
@@ -113,7 +114,7 @@ function seriesRideTable(series) {
   return hrTable([t('Dionica / mjesec','Distance / month'),t('Start','Start'),t('Brevet','Brevet'),'km',t('Homologacija','Homologation')],series.slots.map((slot,i)=>{
     const row=series.rides[i], label=series.kind==='sr'?slot+' km':seriesLabel(slot);
     const monthCell=esc(label)+(series.history?.used.has(slot)?'<br><strong>'+esc(rc12UsedLabel())+'</strong>':'');
-    return row ? [monthCell,esc(fullDate(row.event.date)),link(row.event.url,row.event.title),fmt(row.result.km),hrHomLink(row.result)] :
+    return row ? [monthCell,esc(fullDate(row.event.date)),link(row.event.url,row.event.title),fmt(row.result.km),esc(row.result.hom)] :
       [monthCell,'—',t('Nedostaje homologacija','Missing homologation'),'—','—'];
   }));
 }
@@ -142,13 +143,15 @@ function seriesRenderList() {
   const heading=kind==='sr' ? '<b>'+fmt(count)+'</b> '+t('vozača s potpunom serijom u dostupnoj evidenciji.','riders with a complete series in the available records.') :
     '<strong>'+esc(seriesLabel(start)+' – '+seriesLabel(seriesMonth(start,11)))+'</strong>';
   target.innerHTML='<p>'+heading+'</p>'+
-    visibleSeries.map(s=>{
+    visibleSeries.map((s,i)=>{
       if(!matches(s))return '';
       const interval=kind==='sr'?s.period:seriesLabel(s.slots[0])+' – '+seriesLabel(s.period);
+      const button=kind==='rc12'||s.count===full?'<button type="button" data-series-form="'+i+'">'+
+        (kind==='rc12'?t('Popuni obrazac RC12','Fill RC12 form'):srRequestLabel())+'</button>':'';
       const overlap=s.history && s.slots.some(m=>s.history.used.has(m));
       const note=s.history && rc12HistoryNotice(s.history);
       const status=[overlap?t('Preklapanje s ranijim priznanjem','Overlaps a previous award'):'',note?t('Potrebna provjera','Review needed'):''].filter(Boolean).join(' · ');
-      return '<details class="panel" data-series-rider="'+esc(s.name)+'"><summary><strong>'+esc(s.name)+'</strong> · '+s.count+'/'+full+' · '+esc(kind==='sr'?interval:t('evidentiranih mjeseci za novu seriju','recorded months for the new series'))+(status?' · '+esc(status):'')+'</summary>'+(note?'<p>'+esc(note)+'</p>':'')+seriesRideTable(s)+'</details>';
+      return '<details class="panel" data-series-rider="'+esc(s.name)+'"><summary><strong>'+esc(s.name)+'</strong> · '+s.count+'/'+full+' · '+esc(kind==='sr'?interval:t('evidentiranih mjeseci za novu seriju','recorded months for the new series'))+(status?' · '+esc(status):'')+'</summary>'+(note?'<p>'+esc(note)+'</p>':'')+seriesRideTable(s)+button+'</details>';
     }).join('')+(!visibleSeries.some(matches)?'<p>'+t('Nema serija za ovaj odabir.','No series match this selection.')+'</p>':'');
 }
 function seriesPanel(kind, year) {
@@ -163,7 +166,10 @@ function seriesPanel(kind, year) {
 }
 function renderQualifications() {
   seriesRenderList();
-
+  if(pendingSRRequest && !hrStats.loading && hrStats.tried){
+    const match=visibleSeries.find(s=>s.kind==='sr' && s.period===pendingSRRequest.year && s.name===pendingSRRequest.name && s.count===4);
+    if(match){pendingSRRequest=null;openSRRequest(match);}
+  }
 }
 document.addEventListener('change',ev=>{
   const id=ev.target.id,e=seriesState;
@@ -182,23 +188,30 @@ document.addEventListener('click',ev=>{
     document.querySelector('[data-awards-view="'+awardsView+'"]')?.focus({preventScroll:true});
     return;
   }
-  if(ev.target.closest('#sr-progress-request')) openSRRequest();
+  if (ev.target.closest('#sr-progress-request') && seasonUsingPublic()) {
+    const name = hrRiderName(state.prefs.statisticsRider);
+    const year = String(state.prefs.srYear);
+    const events = seasonAwardResults().filter(r => r.type==='brm' && r.date.startsWith(year))
+      .map(r => ({
+        date:r.date, kind:r.type, title:r.title,
+        riders:[{name, km:r.k, hom:r.hom}]
+      }));
+    const [series] = seriesCandidates(events, 'sr', year, '', today);
+    if (series) openSRRequest(series);
+    return;
+  }
+  const button=ev.target.closest('[data-series-form]');if(!button)return;
+  const s=visibleSeries[Number(button.dataset.seriesForm)];if(!s)return;
+  if(s.kind==='rc12')window.openPublicRC12(s);else openSRRequest(s);
 });
-function openSRRequest() {
-  if(state.prefs.seasonSource==='published') return;
-  const year=String(state.prefs.srYear);
-  const events=completed().filter(e=>valid(e) && e.type==='brm' && e.date.startsWith(year)).map(e=>({
-    date:e.date,kind:e.type,title:e.eventName || e.name || e.t,
-    riders:[{name:'',km:e.k,hom:rec(e).hom}]
-  }));
-  const [s]=seriesCandidates(events,'sr',year,'',today);
-  if(s?.count!==seriesDistances.length)return;
+function openSRRequest(s) {
+  if (s.kind !== 'sr' || s.count !== seriesDistances.length) return;
   const dlg = document.createElement('dialog');
   dlg.className = 'rc12-dialog';
   dlg.setAttribute('aria-labelledby', 'sr-request-title');
   const [first, ...last] = s.name.trim().split(/\s+/);
   const recipient=awardForms.acpRecipient;
-  const saved=null, remembered=false;
+  const saved=awardForms.get(s.name), remembered=!!awardForms.load(s.name);
   const keys=['first','last','birth','address','postal','city','country','club','department','code'];
   const labels={first:t('ime','given name'),last:t('prezime','surname'),birth:t('datum rođenja','date of birth'),
     address:t('adresa','street address'),postal:t('poštanski broj','postal code'),city:t('mjesto','city'),country:t('država','country')};
@@ -220,7 +233,7 @@ function openSRRequest() {
     t('Zahtjev za medalju Super Randonneur','Super Randonneur medal request')+' · '+esc(s.period)+'</h2></div>'+
     '<p>'+t('Odaberi po jednu vožnju za svaku duljinu. Osobne i klupske podatke možeš dopuniti i u Wordu.',
     'Select one ride per distance. You can also complete your personal and club details in Word.')+'</p>'+
-    '<details data-profile open><summary>'+t('Osobni podaci za zahtjev','Personal details for the request')+'</summary>'+
+    '<details data-profile><summary>'+t('Osobni podaci za zahtjev','Personal details for the request')+'</summary>'+
     (saved?'<p class="rc12-muted">'+t('Preuzeti podaci za ','Details restored for ')+esc(s.name)+'. '+t('Sva polja možeš urediti.','You can edit every field.')+'</p>':'')+'<div class="rc12-grid">'+
       field('first',t('Ime','Given name'),first,'text',true)+field('last',t('Prezime','Surname'),last.join(' '),'text',true)+
       field('birth',t('Datum rođenja','Date of birth'),'','date')+field('address',t('Ulica i kućni broj','Street address'))+
@@ -254,10 +267,8 @@ function openSRRequest() {
   function applicantData(){return Object.fromEntries(keys.map(key=>[key,inputs.namedItem(key).value.trim()]));}
   function updateProfile(removeSaved=false){
     const a=applicantData(),values={...a,zip:a.postal};
-    const name=awardForms.fullName(values);
-    if(!name)return;
-    if(!inputs.remember.checked && !removeSaved){awardForms.stage(name,values);return;}
-    if(!awardForms.remember(name,inputs.remember.checked?values:null))
+    if(!inputs.remember.checked && !removeSaved){awardForms.stage(s.name,values);return;}
+    if(!awardForms.remember(s.name,inputs.remember.checked?values:null))
       status.textContent=t('Spremanje na ovom uređaju nije dostupno.','Storage is unavailable on this device.');
   }
   function message(a){
@@ -343,17 +354,18 @@ function openSRRequest() {
     }finally{saveButton.disabled=!file;}
   });
   if(window.self!==window.top){
-    const outside=document.createElement('a');outside.href=location.href.split('#')[0]+'#'+new URLSearchParams({sr:s.period});
+    const outside=document.createElement('a');outside.href=location.href.split('#')[0]+'#'+new URLSearchParams({sr:s.period,rider:s.name});
     outside.target='_blank';outside.rel='noopener';outside.textContent=t('Otvori zahtjev u zasebnoj kartici','Open request in a separate tab');
     form.querySelector('[data-outside]').append(outside);
   }
   dlg.addEventListener('close',()=>{if(objectUrl)URL.revokeObjectURL(objectUrl);dlg.remove();},{once:true});
   prepare();dlg.showModal();
 }
+let pendingSRRequest=null;
 function openSRFromLink(){
-  const year=new URLSearchParams(location.hash.slice(1)).get('sr');
-  if(!/^\d{4}$/.test(year||''))return;
-  tab='awards';awardsView='progress';state.prefs.seasonSource='log';state.prefs.srYear=Number(year);
-  render();openSRRequest();
+  const params=new URLSearchParams(location.hash.slice(1)), year=params.get('sr'), name=params.get('rider');
+  if(!/^\d{4}$/.test(year||'')||!name)return;
+  tab='awards';awardsView='titles';recordView.title='sr';recordView.year=year;recordView.qualified=true;
+  pendingSRRequest={year,name};render();
 }
 window.addEventListener('load',openSRFromLink,{once:true});

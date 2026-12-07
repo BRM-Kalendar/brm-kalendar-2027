@@ -107,8 +107,8 @@ const longMedal = (() => {
   }
 
   function open(target, start) {
-    if (state.prefs.seasonSource==='published') return;
-    const rider = '';
+    const published = seasonUsingPublic();
+    const rider = published ? hrRiderName(state.prefs.statisticsRider) : '';
     const assessment = longAwardAssessment(longAwardSource(),target,start,target===5000?4:6);
     const selection = selectRides(assessment,target);
     const selected = [...selection.required,...selection.balance].filter(Boolean);

@@ -117,11 +117,11 @@ function longAwardList(entries, pending=false) {
   if (pending) headers.push(t('Za provjeru','To verify'));
   const rows = entries.map(({ride,kind,km,reason}) => {
     const source = rcRideSource(ride);
-    const label = seasonUsingPublic() ? publicResultLabel(ride) : ride.hom || ride.acpHom || (source.kind==='result' ? t('Završna lista','Finish list') : '');
+    const label = ride.hom || ride.acpHom || (source.kind==='result' ? t('Završna lista','Finish list') : '');
     const name = (kind==='sr' ? 'Super Randonnée' : typeName(ride.kind))+' · '+ride.title;
     const distance = pending ? ride.km : km;
     const row = [ride.date ? esc(fullDate(ride.date)) : esc(ride.year),esc(name),
-      distance>0 ? fmt(distance) : '—',seasonUsingPublic() ? esc(label) : label ? (link(source.url,label) || esc(label)) : rcRideSourceCell(ride)];
+      distance>0 ? fmt(distance) : '—',label ? (link(source.url,label) || esc(label)) : rcRideSourceCell(ride)];
     if (pending) row.push(esc(reason));
     return row;
   });
@@ -152,6 +152,6 @@ function longAward(target, personalStart, years, rides) {
     distanceNote+'<details><summary>'+t('Uračunate vožnje','Counted rides')+' ('+fmt(included.length)+')</summary>'+
     (included.length ? longAwardList(included) : '<p>'+t('U ovom razdoblju nema potvrđenih vožnji.','No confirmed rides in this period.')+'</p>')+'</details>'+
     (pending.length ? '<details><summary>'+t('Za provjeru','To verify')+' ('+fmt(pending.length)+')</summary>'+longAwardList(pending,true)+'</details>' : '')+
-    (seasonUsingPublic()?'':'<div class="actions"><button type="button" class="primary" data-medal-request="'+target+'">'+srRequestLabel()+'</button></div>')+
+    '<div class="actions"><button type="button" class="primary" '+(seasonUsingPublic() && hrStats.loading && !hrStats.feed ? 'disabled ' : '')+'data-medal-request="'+target+'">'+srRequestLabel()+'</button></div>'+
     link('https://www.audax-club-parisien.com/en/our-organizations/randonneur-'+target+'-en/',t('Službena pravila ACP','Official ACP rules'))+'</section>';
 }

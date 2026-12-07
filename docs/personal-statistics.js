@@ -99,7 +99,7 @@ function exportPersonalReport() {
   if (hasArchiveRefs) rows[0].push(t('Arhivska oznaka','Archive ID'));
   for (const r of rides) {
     const {url,reference}=rcRideSource(r,t('str.','p.'));
-    rows.push([rider.name,r.year,r.date,r.endDate,r.country,r.title,r.kind,r.km,publicResultStatus(r),r.time,url || reference,rideBib(r) || '']);
+    rows.push([rider.name,r.year,r.date,r.endDate,r.country,r.title,r.kind,r.km,r.hom,r.time,url || reference,rideBib(r) || '']);
     if (hasArchiveRefs) rows[rows.length-1].push(r.archiveRef || '');
   }
   download('Randonneur_'+rider.name+'_'+(year||'sve')+'.csv','\ufeff'+rows.map(row=>row.map(csvCell).join(';')).join('\r\n'),'text/csv;charset=utf-8');

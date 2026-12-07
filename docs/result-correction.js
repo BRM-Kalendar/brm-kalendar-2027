@@ -5,10 +5,13 @@ function correctionText(hr, en) {
 }
 
 function resultFixButton(ride) {
+  const evidence = typeof rcRideSource === 'function' ? rcRideSource(ride,correctionText('str.','p.')) : {};
   const record = {
     name: ride.name, title: ride.title, date: ride.date || ride.year, country: ride.startCountry || ride.country,
-    km: ride.km, time: ride.time, team: ride.team, status: publicResultStatus(ride),
-    bib: rideBib(ride), archive: ride.archiveRef, source:ride.resultSource || ride.url
+    km: ride.km, time: ride.time, team: ride.team, hom: ride.hom, acpHom: ride.acpHom,
+    bib: ride.bib || ride.pbpPlate, archive: ride.archiveRef, nonAcp: Boolean(ride.nonAcpSource),
+    source: evidence.url || evidence.reference || ride.resultSource || ride.url || ride.homSource || ride.nonAcpSource || ride.source,
+    numberSource: ride.homSource, acpSource: ride.acpHom && ride.acpSource
   };
   return '<button type="button" class="result-fix-link" data-result-fix="' +
     encodeURIComponent(JSON.stringify(record)) + '">' + correctionText('Prijavi ispravak', 'Report a correction') + '</button>';
@@ -27,22 +30,19 @@ function openResultCorrection(button) {
     [tr('Datum ili godina', 'Date or year'), r.date], [tr('Država', 'Country'), r.country],
     [tr('Udaljenost', 'Distance'), r.km == null ? null : r.km + ' km'],
     [tr('Vrijeme', 'Time'), r.time], [tr('Ekipa', 'Team'), r.team],
-    [tr('Homologacija','Homologation'),r.status],
+    [tr('Homologacija', 'Homologation'), r.hom || (r.nonAcp ? tr('Bez homologacije ACP-a', 'No ACP homologation') : tr('Broj nije objavljen', 'Number unpublished'))],
+    [tr('Oznaka ACP-a', 'ACP ID'), r.acpHom && r.acpHom !== r.hom && r.acpHom],
     [tr('Startni broj', 'Bib number'), r.bib], [tr('Arhivska oznaka', 'Archive ID'), r.archive],
-    [tr('Izvor rezultata', 'Result source'), r.source]
+    [tr('Izvor rezultata', 'Result source'), r.source],
+    [tr('Izvor homologacije', 'Homologation source'), r.numberSource !== r.source && r.numberSource],
+    [tr('Izvor oznake ACP-a', 'ACP ID source'), r.acpSource !== r.source && r.acpSource !== r.numberSource && r.acpSource]
   ].filter(([, value]) => value !== undefined && value !== null && value !== false && value !== '');
   const dialog = document.createElement('dialog');
   dialog.className = 'result-fix-dialog';
   dialog.setAttribute('aria-labelledby', 'result-fix-title');
   dialog.innerHTML = '<header><h2 id="result-fix-title">'+title+'</h2><button type="button" data-dismiss aria-label="'+
-    tr('Zatvori','Close')+'">×</button></header><dl></dl><form autocomplete="off">'+
-    '<label><input type="checkbox" name="verify"> '+tr('Zatraži provjeru homologacije','Request a homologation check')+'</label>'+
-    '<div data-verification hidden><p>'+tr('Urednik će provjeriti ovu vožnju u evidenciji. Ako imaš broj na svojoj potvrdi, možeš ga dodati u poruku uredniku.',
-      'The editor will check this ride in the records. If your certificate shows a number, you can include it in your message to the editor.')+'</p>'+
-    '<label>'+tr('Broj s moje potvrde (neobvezno)','Number on my certificate (optional)')+
-    '<input type="text" name="claimedNumber" maxlength="100" spellcheck="false" disabled></label></div>'+
-    '<label>'+tr('Što treba ispraviti?', 'What needs correcting?')+
-    '<textarea name="proposal" rows="3" required maxlength="2000"></textarea></label><label>'+
+    tr('Zatvori','Close')+'">×</button></header><dl></dl><form><label>'+tr('Što treba ispraviti?', 'What needs correcting?')+
+    '<textarea name="proposal" rows="3" required maxlength="2000" autofocus></textarea></label><label>'+
     tr('Poveznica na izvor (neobvezno)', 'Source link (optional)')+'<input type="url" name="evidence"></label><div class="result-fix-actions">'+
     '<a data-mail href="mailto:'+calendarContactEmail+'">'+tr('Pripremi e-poštu','Prepare email')+'</a><button type="button" data-copy>'+
     tr('Kopiraj prijavu','Copy report')+'</button></div><p role="status"></p></form>';
@@ -56,35 +56,20 @@ function openResultCorrection(button) {
   const form = dialog.querySelector('form');
   const subject = tr('Ispravak rezultata','Result correction')+' – '+r.name+' · '+r.title;
   function message() {
-    const lines=fields.map(([label,value]) => label+': '+value);
-    lines.push('');
-    if (form.elements.verify.checked) {
-      lines.push(tr('Molim provjeru homologacije za ovu vožnju.','Please verify the homologation for this ride.'));
-      const number=form.elements.claimedNumber.value.trim();
-      if (number) lines.push(tr('Broj s moje potvrde','Number on my certificate')+': '+number);
-    }
-    const proposal=form.elements.proposal.value.trim();
-    if (proposal) lines.push(tr('Predloženi ispravak','Proposed correction')+': '+proposal);
-    if (form.elements.evidence.value.trim()) lines.push(form.elements.evidence.value.trim());
-    return lines.join('\r\n');
+    return [...fields.map(([label, value]) => label+': '+value), '',
+      tr('Predloženi ispravak','Proposed correction')+': '+form.elements.proposal.value.trim(),
+      form.elements.evidence.value.trim()].filter((line, i) => line || i === fields.length).join('\r\n');
   }
   function valid() {
-    const proposal=form.elements.proposal;
-    proposal.setCustomValidity(form.elements.verify.checked || proposal.value.trim() ? '' :
-      tr('Označi provjeru homologacije ili opiši ispravak.','Request a homologation check or describe a correction.'));
+    const proposal = form.elements.proposal;
+    proposal.setCustomValidity(proposal.value.trim() ? '' : tr('Upiši predloženi ispravak.','Describe the proposed correction.'));
     return form.reportValidity();
   }
   const mail = dialog.querySelector('[data-mail]');
-  function updateForm() {
-    const verify=form.elements.verify.checked;
-    form.querySelector('[data-verification]').hidden=!verify;
-    form.elements.claimedNumber.disabled=!verify;
-    form.elements.proposal.required=!verify;
+  form.addEventListener('input', () => {
     form.elements.proposal.setCustomValidity('');
-    mail.href='mailto:'+calendarContactEmail+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(message());
-  }
-  form.addEventListener('input',updateForm);
-  updateForm();
+    mail.href = 'mailto:'+calendarContactEmail+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(message());
+  });
   mail.addEventListener('click', event => {
     if (!valid()) event.preventDefault();
   });

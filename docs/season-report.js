@@ -7,7 +7,15 @@ function seasonReportButton(source) {
 }
 
 function seasonReportNumbers(ride) {
-  return publicResultLabel(ride);
+  const values = [];
+  if (ride.hom) values.push(ride.hom);
+  if (ride.acpHom && ride.acpHom !== ride.hom) values.push('ACP ' + ride.acpHom);
+  if (!ride.hom && !ride.acpHom && ride.archiveRef) {
+    values.push(t('Arh. oznaka ', 'Archive ID ') + ride.archiveRef);
+  }
+  const bib=rideBib(ride);
+  if (bib) values.push(t('Startni br. ', 'Bib ') + bib);
+  return values.join(' · ') || '—';
 }
 
 function seasonReportData(source) {
