@@ -38,7 +38,7 @@ function readAwardsLink(params) {
   if (view==='serije' || view==='rc12') {
     recordView.title=view==='rc12'?'rc12':'sr';
     recordView.qualified=true;
-    recordView.year=selectedYear;
+    recordView.year=view==='rc12' && selectedYear<'2024' ? '' : selectedYear;
   } else {
     if (Object.hasOwn(rcPublishedTitles,title)) recordView.title=title;
     if (Object.hasOwn(recordBoardNames(),board)) recordView.board=board;
@@ -55,12 +55,13 @@ function recordSelect(id, label, options, value) {
     '<option value="'+esc(key)+'"'+(key===value?' selected':'')+'>'+esc(text)+'</option>').join('')+'</select></label>';
 }
 
-function recordYearFilter(years, year, singleYear=false) {
+function recordYearFilter(years, year, singleYear=false, startYear=false) {
   const available = [...new Set(years)].sort().reverse();
   const last = Math.max(new Date().getFullYear(), Number(available[0]), Number(year));
   const first = Math.min(Number(available.at(-1)), Number(year || available.at(-1)));
   const options = Array.from({length:last-first+1}, (_,i)=>String(last-i));
-  return {year, html:'<label>'+t('Godina','Year')+'<select id="records-year">'+
+  const label=startYear ? t('Godina početka','Starting year') : t('Godina','Year');
+  return {year, html:'<label>'+label+'<select id="records-year">'+
     (singleYear?'':'<option value=""'+(year===''?' selected':'')+'>'+t('Sve godine','All years')+'</option>')+
     options.map(y=>'<option'+(year===y?' selected':'')+'>'+esc(y)+'</option>').join('')+'</select></label>'};
 }
@@ -75,6 +76,16 @@ function publishedTitleTable(kind, year) {
     .sort(([a,n],[b,m])=>b.localeCompare(a)||n.localeCompare(m,'hr'));
   const official = link(seriesRules,t('Službeni popis RC-a','Official RC list'));
   const sources = kind==='sr' ? official+' · '+recordYearbookLink('5–10') : official;
+  if (kind==='rc12' && rows.length) {
+    const awards=rc12AwardEntries().filter(a=>!year || a.year===year)
+      .sort((a,b)=>b.year.localeCompare(a.year)||a.name.localeCompare(b.name,'hr'));
+    return '<p>'+t('Objavljene titule','Published awards')+' · <strong>'+fmt(rows.length)+'</strong></p>'+
+      '<p>'+t('Prema odobrenom zahtjevu odaberi početni mjesec ranije serije. Taj se unos sprema na ovom uređaju.',
+        'Use the approved application to enter the first month of a previous series. This entry is saved on this device.')+'</p>'+
+      hrTable([t('Godina dodjele','Award year'),t('Ime i prezime','Rider'),t('Razdoblje priznanja','Award period')],
+        awards.map(a=>[esc(a.year),esc(a.name),rc12AwardPeriodField(a)]),{numbered:true})+
+      '<p class="muted">'+official+'</p>';
+  }
   return (rows.length ? '<p>'+t('Objavljene titule','Published awards')+' · <strong>'+fmt(rows.length)+'</strong></p>'+
     hrTable([t('Godina','Year'),t('Ime i prezime','Rider')],rows.map(([y,n])=>[esc(y),esc(n)]),{numbered:true}) :
     '<p role="status">'+t('U preuzetim popisima RC-a nema objavljenih dobitnika za ovu godinu.',
@@ -82,6 +93,19 @@ function publishedTitleTable(kind, year) {
     '<p class="muted">'+sources+'</p>'+
     (['r5000','r10000'].includes(kind) ? '<a href="?priznanja=napredak#'+kind+'">'+
       t('Moj napredak i zahtjev za medalju','My progress and medal application')+'</a>' : '');
+}
+
+function rc12AwardPeriodField(award) {
+  if (award.publishedStart) return esc(seriesLabel(award.start)+' – '+seriesLabel(award.end));
+  const latest=seriesMonth([award.year+'-12',today.slice(0,7)].sort()[0],-11);
+  const others=rc12AwardEntries().filter(a=>a.id!==award.id && a.name===award.name && a.start);
+  const options=[['',t('Potrebna provjera','Review needed')]];
+  for(let m='2024-01';m<=latest;m=seriesMonth(m,1)){
+    const end=seriesMonth(m,11);
+    if (!others.some(a=>a.start<=end && a.end>=m)) options.push([m,seriesLabel(m)+' – '+seriesLabel(end)]);
+  }
+  return '<select aria-label="'+esc(t('Razdoblje priznanja','Award period')+' · '+award.name+' · '+award.year)+'" data-rc12-award="'+esc(award.id)+'">'+
+    options.map(([m,label])=>opt(m,label,award.start)).join('')+'</select>';
 }
 
 function recordTable(board, year) {
@@ -151,11 +175,11 @@ function renderTitleRecords() {
   const annual = key==='kmMen' || key==='kmWomen';
   const titleYears = titles ? rcPublishedTitles[key].map(([y])=>y) : [];
   if (qualified && key==='sr') titleYears.push(...hrPublicEvents().map(e=>e.date.slice(0,4)), ...rcAbroadAwardEvents().map(e=>e.date.slice(0,4)));
-  const filter = titles ? recordYearFilter(titleYears,qualified ? seriesYear() : recordView.year,qualified) :
+  const filter = titles ? recordYearFilter(titleYears,qualified ? seriesYear() : recordView.year,qualified,qualified && key==='rc12') :
     annual ? recordYearFilter(Object.keys(rcPublishedRecords[key]),recordView.boardYear) : null;
   const through = t('Zaključno s '+rcPublishedRecords.through+'. godinom', 'Through '+rcPublishedRecords.through);
   const modes = series ? '<div class="hr-views" role="group" aria-label="'+t('Pregled titule','Title view')+'">'+
-    [[false,t('Službeni dobitnici','Official recipients')],[true,t('Tko je ispunio uvjete?','Who has qualified?')]].map(([value,label])=>
+    [[false,t('Službeni dobitnici','Official recipients')],[true,key==='rc12'?t('Provjeri razdoblje','Check a period'):t('Tko je ispunio uvjete?','Who has qualified?')]].map(([value,label])=>
       '<button type="button" data-qualified="'+value+'" aria-pressed="'+(value===qualified)+'">'+label+'</button>').join('')+'</div>' : '';
   $('other').innerHTML = '<section class="panel rc-records'+(key==='starts'?' rc-best-seasons':'')+'">'+
     '<div class="hr-rank-filters">'+recordSelect(titles?'records-title':'records-board',titles?t('Titula','Title'):t('Poredak','Standings'),names,key)+
@@ -169,10 +193,25 @@ document.addEventListener('click',event=>{
   const button = event.target.closest('[data-qualified]');
   if (!button) return;
   recordView.qualified=button.dataset.qualified==='true';
+  if (recordView.title==='rc12') seriesState.startMonth='';
   renderAwardsSection();
   document.querySelector('[data-qualified="'+recordView.qualified+'"]')?.focus({preventScroll:true});
 });
 document.addEventListener('change',event=>{
+  const awardId=event.target.dataset.rc12Award;
+  if (awardId) {
+    const previous=state.prefs.rc12AwardStarts, starts={...previous};
+    if (event.target.value) starts[awardId]=event.target.value;
+    else delete starts[awardId];
+    state.prefs.rc12AwardStarts=starts;
+    const saved=save();
+    if (!saved) state.prefs.rc12AwardStarts=previous;
+    renderAwardsSection();
+    const picker=document.querySelector('[data-rc12-award="'+CSS.escape(awardId)+'"]');
+    if (!saved) picker?.insertAdjacentHTML('afterend','<p role="alert">'+t('Razdoblje nije spremljeno. Preglednik ne dopušta lokalno spremanje.','Period could not be saved. Local storage is unavailable.')+'</p>');
+    picker?.focus({preventScroll:true});
+    return;
+  }
   const field = {'records-title':'title','records-board':'board','records-year':awardsView==='records'?'boardYear':'year'}[event.target.id];
   if (!field) return;
   recordView[field]=event.target.value;
@@ -181,7 +220,7 @@ document.addEventListener('change',event=>{
     recordView.year='';
   }
   if (field==='board') recordView.boardYear='';
-  if (field==='title' || field==='year') seriesState.ending='';
+  if (field==='title' || field==='year') seriesState.startMonth='';
   renderAwardsSection();
   $(event.target.id)?.focus({preventScroll:true});
 });

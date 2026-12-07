@@ -1,3 +1,3 @@
 'use strict';
 
-const BRM_RELEASE = Object.freeze({version: 'v4.13.2', build: '2026.12.07.02'});
+const BRM_RELEASE = Object.freeze({version: 'v4.13.3', build: '2026.12.07.03'});

@@ -5,7 +5,7 @@ let importSummary = null;
 
 function usesFreshSettings() {
   const local = {...defaults.prefs, seasonSource:'log'};
-  return !Object.keys(state.records).length && !state.extra.length &&
+  return !Object.keys(state.records).length && !state.extra.length && !Object.keys(state.prefs.rc12AwardStarts || {}).length &&
     Object.keys(local).every(key => (state.prefs[key] ?? local[key]) === local[key]);
 }
 
@@ -48,6 +48,9 @@ function prepareBackupImport(backup, restorePrefs) {
     statisticsRider: value => typeof value === 'string', seasonSource: value => ['log','published'].includes(value),
     srYear: value => /^\d{4}$/.test(String(value)) && ['string','number'].includes(typeof value),
     rcStart: value => typeof value === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(value),
+    rc12AwardStarts: value => object(value) && Object.entries(value).every(([key,month]) =>
+      /^\d{4}\|[^|]+\|[1-9]\d*$/.test(key) && typeof month==='string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(month) &&
+      month>='2024-01' && seriesMonth(month,11)<=key.slice(0,4)+'-12'),
     longAwardPeriods: value => object(value) && Object.entries(value).every(([key,start]) =>
       /^.+\|(5000|10000)$/.test(key) && date(start)),
     r5Start: date, r10Start: date
