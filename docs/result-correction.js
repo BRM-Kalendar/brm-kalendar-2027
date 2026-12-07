@@ -35,8 +35,14 @@ function openResultCorrection(button) {
   dialog.className = 'result-fix-dialog';
   dialog.setAttribute('aria-labelledby', 'result-fix-title');
   dialog.innerHTML = '<header><h2 id="result-fix-title">'+title+'</h2><button type="button" data-dismiss aria-label="'+
-    tr('Zatvori','Close')+'">×</button></header><dl></dl><form><label>'+tr('Što treba ispraviti?', 'What needs correcting?')+
-    '<textarea name="proposal" rows="3" required maxlength="2000" autofocus></textarea></label><label>'+
+    tr('Zatvori','Close')+'">×</button></header><dl></dl><form autocomplete="off">'+
+    '<label><input type="checkbox" name="verify"> '+tr('Zatraži provjeru homologacije','Request a homologation check')+'</label>'+
+    '<div data-verification hidden><p>'+tr('Urednik će provjeriti ovu vožnju u evidenciji. Ako imaš broj na svojoj potvrdi, možeš ga dodati u poruku uredniku.',
+      'The editor will check this ride in the records. If your certificate shows a number, you can include it in your message to the editor.')+'</p>'+
+    '<label>'+tr('Broj s moje potvrde (neobvezno)','Number on my certificate (optional)')+
+    '<input type="text" name="claimedNumber" maxlength="100" spellcheck="false" disabled></label></div>'+
+    '<label>'+tr('Što treba ispraviti?', 'What needs correcting?')+
+    '<textarea name="proposal" rows="3" required maxlength="2000"></textarea></label><label>'+
     tr('Poveznica na izvor (neobvezno)', 'Source link (optional)')+'<input type="url" name="evidence"></label><div class="result-fix-actions">'+
     '<a data-mail href="mailto:'+calendarContactEmail+'">'+tr('Pripremi e-poštu','Prepare email')+'</a><button type="button" data-copy>'+
     tr('Kopiraj prijavu','Copy report')+'</button></div><p role="status"></p></form>';
@@ -50,20 +56,35 @@ function openResultCorrection(button) {
   const form = dialog.querySelector('form');
   const subject = tr('Ispravak rezultata','Result correction')+' – '+r.name+' · '+r.title;
   function message() {
-    return [...fields.map(([label, value]) => label+': '+value), '',
-      tr('Predloženi ispravak','Proposed correction')+': '+form.elements.proposal.value.trim(),
-      form.elements.evidence.value.trim()].filter((line, i) => line || i === fields.length).join('\r\n');
+    const lines=fields.map(([label,value]) => label+': '+value);
+    lines.push('');
+    if (form.elements.verify.checked) {
+      lines.push(tr('Molim provjeru homologacije za ovu vožnju.','Please verify the homologation for this ride.'));
+      const number=form.elements.claimedNumber.value.trim();
+      if (number) lines.push(tr('Broj s moje potvrde','Number on my certificate')+': '+number);
+    }
+    const proposal=form.elements.proposal.value.trim();
+    if (proposal) lines.push(tr('Predloženi ispravak','Proposed correction')+': '+proposal);
+    if (form.elements.evidence.value.trim()) lines.push(form.elements.evidence.value.trim());
+    return lines.join('\r\n');
   }
   function valid() {
-    const proposal = form.elements.proposal;
-    proposal.setCustomValidity(proposal.value.trim() ? '' : tr('Upiši predloženi ispravak.','Describe the proposed correction.'));
+    const proposal=form.elements.proposal;
+    proposal.setCustomValidity(form.elements.verify.checked || proposal.value.trim() ? '' :
+      tr('Označi provjeru homologacije ili opiši ispravak.','Request a homologation check or describe a correction.'));
     return form.reportValidity();
   }
   const mail = dialog.querySelector('[data-mail]');
-  form.addEventListener('input', () => {
+  function updateForm() {
+    const verify=form.elements.verify.checked;
+    form.querySelector('[data-verification]').hidden=!verify;
+    form.elements.claimedNumber.disabled=!verify;
+    form.elements.proposal.required=!verify;
     form.elements.proposal.setCustomValidity('');
-    mail.href = 'mailto:'+calendarContactEmail+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(message());
-  });
+    mail.href='mailto:'+calendarContactEmail+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(message());
+  }
+  form.addEventListener('input',updateForm);
+  updateForm();
   mail.addEventListener('click', event => {
     if (!valid()) event.preventDefault();
   });
