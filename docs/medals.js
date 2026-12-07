@@ -40,6 +40,7 @@ const medalGallery = (() => {
       source:longRideImages,credit:'Audax.ie',
       rules:'https://www.randonneursmondiaux.org/files/LRM_Event_Regulations_2025.pdf#page=2'}
   ];
+  const certificate = {file:'rc12-priznanje', name:'Primjer priznanja RC12', enName:'RC12 certificate sample'};
   const titles = {
     sr: {name:'Super Randonneur',file:'sr-2024',year:'2024',
       hr:'U istoj kalendarskoj godini završi po jedan homologirani BRM od 200, 300, 400 i 600 km.',
@@ -82,7 +83,8 @@ const medalGallery = (() => {
         '</figcaption></figure>').join('')+'</div></details>' : '';
     return '<article class="medal-award">'+photo(item)+'<div class="medal-description"><h4>'+item.name+'</h4>'+
       '<p>'+t(item.hr,item.en)+'</p><a href="?priznanja=napredak#'+key+'">'+t('Provjeri moj napredak','Check my progress')+
-      '</a>'+variants+'</div></article>';
+      '</a>'+(key==='rc12' ? '<a class="medal-certificate" href="medalje/'+certificate.file+'.webp" data-medal-photo="'+certificate.file+
+        '" aria-haspopup="dialog">'+t('Pogledaj priznanje','View certificate')+'</a>' : '')+variants+'</div></article>';
   }
 
   function render() {
@@ -119,18 +121,20 @@ const medalGallery = (() => {
   function enlarge(file) {
     const distance = distances.map(brm).find(item=>item.file===file);
     const draft = permanentDrafts.find(item=>item.file===file);
-    const item = draft || distance || longRides.find(item=>item.file===file) || Object.values(titles).find(item=>item.file===file || item.variants?.some(v=>v.file===file));
+    const isCertificate = file===certificate.file;
+    const item = (isCertificate && certificate) || draft || distance || longRides.find(item=>item.file===file) || Object.values(titles).find(item=>item.file===file || item.variants?.some(v=>v.file===file));
     if (!item) return;
     const variant = item.variants?.find(v=>v.file===file) || item;
     const heading = (draft?t('Radni prijedlozi','Draft designs')+' · ':'')+t(item.name,item.enName || item.name)+(variant.year?' · '+variant.year:'');
     const dlg = document.createElement('dialog');
     dlg.className = draft?'modal medal-dialog medal-draft-dialog':'modal medal-dialog';
+    if (isCertificate) dlg.classList.add('medal-certificate-dialog');
     dlg.setAttribute('aria-labelledby','medal-dialog-title');
     dlg.innerHTML = '<div class="medal-dialog-head"><h2 id="medal-dialog-title">'+esc(heading)+'</h2>'+
       '<button type="button" autofocus>'+t('Zatvori','Close')+'</button></div>'+
       (draft?'<p class="medal-draft-notice"><strong>'+draftNotice()+'</strong></p>':'')+
       '<img class="medal-large'+(distance?' brm':'')+'" src="medalje/'+file+'.webp" alt="'+esc(heading)+'">'+
-      (draft?'<a href="medalje/'+file+'.webp" target="_blank" rel="noopener">'+t('Otvori sliku u punoj veličini','Open the full-size image')+' ↗</a>'+
+      (isCertificate ? '' : draft?'<a href="medalje/'+file+'.webp" target="_blank" rel="noopener">'+t('Otvori sliku u punoj veličini','Open the full-size image')+' ↗</a>'+
         '<p>'+t(draft.hr,draft.en)+' '+t(draft.scene,draft.enScene)+'</p><p>'+
         t('Gornji red prikazuje motiv u reljefu, a srednji ga smješta u krajolik. U oba se reda ponavljaju okrugla medalja, uspravna pločica s lukom, kartica s urezima i osmerokutna medalja. U donjem su redu tri izvedbe sa znakom Randonneurs Croatie. Na njima stilizirani bicikl s crveno-bijelim poljima povezuje vožnju s Hrvatskom.',
           'The top row shows the motif in relief. The middle row sets it in a landscape. Both rows show a round medal, an arched plaque, a notched card and an octagonal medal. The bottom row shows three versions with the Randonneurs Croatie emblem. Its stylised bicycle and red and white checks link the ride to Croatia.')+'</p>':
@@ -143,7 +147,12 @@ const medalGallery = (() => {
 
   document.addEventListener('click',event=>{
     const button = event.target.closest('[data-medal-photo]');
-    if (button) enlarge(button.dataset.medalPhoto);
+    if (!button) return;
+    if (button.tagName==='A') {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+    }
+    enlarge(button.dataset.medalPhoto);
   });
   return {render,renderPermanent,thumbnail};
 })();

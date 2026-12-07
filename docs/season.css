@@ -45,6 +45,9 @@ body.dark #season-bar{background:#182735;color:#f3f5f7}
 .medal-description h4 {margin:0;font-size:1.06rem}
 .medal-description p,.medal-dialog p {line-height:1.5;margin:.5rem 0 .8rem}
 .medal-description a {font-weight:650}
+.medal-certificate {display:table;margin-top:.4rem}
+.medal-certificate-dialog {width:min(70rem,96vw)}
+.medal-certificate-dialog .medal-large {max-height:76vh}
 .medal-variants {margin-top:.7rem;font-size:.88rem}
 .medal-variants summary {cursor:pointer}
 .medal-variants>div {display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.5rem}
