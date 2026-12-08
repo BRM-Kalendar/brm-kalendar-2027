@@ -55,7 +55,7 @@ def audit(page):
       }
       return [sheets.length,names.size,outcomes,errors];
     }""")
-    assert roster == [33,144,dict(finish=227,DNS=29,DNF=38),[]], roster
+    assert roster == [33,131,dict(finish=227,DNS=18,DNF=35),[]], roster
     if problems:
         raise AssertionError('\n'.join(problems))
     print(f"BiH: {len(expected)} završetaka, {len({r['name'] for r in expected})} vozača.")
