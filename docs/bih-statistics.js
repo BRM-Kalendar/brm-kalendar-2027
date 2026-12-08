@@ -27,7 +27,7 @@ function bihPage(){
   const descriptions={
     srb:t('Srbija · završne liste Randonneurs Serbia.','Serbia · Randonneurs Serbia finish sheets.'),
     slo:t('Slovenija · završne liste Randonneurs Slovenija.','Slovenia · Randonneurs Slovenija finish sheets.'),
-    mkd:t('Sjeverna Makedonija · djelomična evidencija. Za Skoplje i Ohrid prikazani su pojedinačno potvrđeni završeci.','Partial coverage. Individually verified finishes are shown for Skopje and Ohrid.')
+    mkd:t('Sjeverna Makedonija · rezultati prema službenim homologacijskim listama organizatora Randonneurs Macedonia.','North Macedonia · results from the official homologation lists supplied by Randonneurs Macedonia.')
   };
   const years=[...new Set(archive.map(e=>e.date.slice(0,4)))].sort().reverse();
   const lengths=[...new Set(archive.map(e=>e.km))].sort((a,b)=>a-b).map(String);
@@ -67,7 +67,8 @@ function bihResults(){
     const date=event.date.split('-').reverse().join('. ')+'.';
     const title=esc(date+' · '+event.town+(event.country==='ME'?' ('+rcCountry('ME')+')':'')+' · '+event.km+' km');
     const status=event.partial?t('Pojedinačno potvrđeno','Individually verified')+' · '+number:event.condition?bihCondition(event.condition):t('Završili','Finishers')+' '+number;
-    const source=event.source?'<p><a href="'+esc(event.source)+'" target="_blank" rel="noopener noreferrer">'+t('Izvor','Source')+' ↗</a></p>':'<p class="muted">'+t('Izvor: zbirna statistika Randonneurs Srpska/BiH.','Source: Randonneurs Srpska/BiH register.')+'</p>';
+    const source=event.source?'<p><a href="'+esc(event.source)+'" target="_blank" rel="noopener noreferrer">'+t('Izvor','Source')+' ↗</a></p>':
+      '<p class="muted">'+t('Izvor','Source')+' · '+esc(event.sourceReference||t('Zbirna statistika Randonneurs Srpska/BiH','Randonneurs Srpska/BiH register'))+'</p>';
     const table=riders.length?'<div class="hr-table"><table><thead><tr><th>'+t('Vozač','Rider')+'</th><th>'+t('Vrijeme vožnje / ishod','Ride time / outcome')+'</th></tr></thead><tbody>'+riders.map(([n,v,observed])=>'<tr><td>'+esc(n)+'</td><td>'+esc(bihCondition(v)+(observed?' · '+observed:''))+'</td></tr>').join('')+'</tbody></table></div>':'';
     html.push('<details class="hr-event"><summary><strong>'+title+'</strong> <span>'+esc(status)+'</span></summary>'+table+source+'</details>');
   }
@@ -211,10 +212,15 @@ for (const ride of RC_ABROAD) {
   const code=ride.riderSportingNationality || (ride.riderCountryBasis!=='residence' && ride.riderCountry);
   if (code) recordRiderCountry(ride.name,code);
 }
-// Confirmed by the calendar editor.
-for (const name of ['Goran Zec','Ivan Galović']) recordRiderCountry(name,'HR');
+// Editor decisions take precedence over source records and ride counts.
+const editorRiderCountries=new Map([
+  ['Goran Zec','HR'], ['Ivan Galović','HR'], ['Zvonko Ucman','SI'],
+  ['Damir Ćurić','HR'], ['Mario Maršić','HR'], ['Zlatko Adžijević','HR'], ['Vjekoslav Ditrih','HR']
+].map(([name,code])=>[hrRiderName(name).toLocaleLowerCase('hr'),code]));
 
 function riderCountryDecision(rider){
+  const editor=editorRiderCountries.get(rider.key);
+  if (editor) return {code:editor,status:'confirmed'};
   const confirmed=[...(confirmedRiderCountries.get(rider.key)||[])];
   if (confirmed.length===1) return {code:confirmed[0],status:'confirmed'};
   if (confirmed.length>1) return {status:'conflict',candidates:confirmed};
@@ -231,30 +237,31 @@ function riderCountryDecision(rider){
   if (leaders.length>1) return {status:'tie',candidates:leaders};
   if (unknown && ranked[0][1]<=(ranked[1]?.[1]||0)+unknown)
     return {status:'incomplete',candidates:leaders};
-  return {code:leaders[0],status:'estimated'};
-}
-
-function riderCountryLegend(){
-  return t('* Procjena prema broju završenih breveta po državama, za sve godine.',
-    '* Estimated from completed brevets by country across all years.');
+  const lead=ranked[0][1];
+  const clear=lead>=5 && lead*5>=rider.rides.length*4;
+  return {code:leaders[0],status:clear?'clear':'estimated'};
 }
 
 function riderNameWithCountry(name){
   const rider=personalPublishedDirectory().riders.get(hrRiderName(name).toLocaleLowerCase('hr'));
   if (!rider) return esc(name);
   const {code,status}=riderCountryDecision(rider);
-  if (!code) return esc(name);
+  if (!code) return esc(name)+' <small class="rider-country" title="'+t('Država nije potvrđena','Country not confirmed')+'">NEP*</small>';
   const label=({BA:'BiH',SI:'SLO',RS:'SRB',MK:'MKD'})[code]||code;
   const estimate=status==='estimated';
-  const hint=rcCountry(code)+(estimate?' · '+riderCountryLegend().slice(2):'');
+  const basedOnRides=status!=='confirmed';
+  const hint=rcCountry(code)+(basedOnRides?' · '+t('Procjena prema završenim brevetima','Estimate based on completed brevets'):'');
   return esc(name)+' <small class="rider-country" title="'+esc(hint)+'">'+esc(label)+(estimate?'*':'')+'</small>';
 }
 
 function acpDataRequest(code){
   const place={HR:'za Hrvatsku',BA:'za Bosnu i Hercegovinu',SI:'za Sloveniju',RS:'za Srbiju',MK:'za Sjevernu Makedoniju'}[code];
-  const subject=t('Dopuna rezultata','Results update')+' – '+rcCountry(code);
-  const message=t('Molimo predstavnika ACP-a '+place+' da nam pošalje službene završne liste i ispravke podataka o vozačima kako bi evidencija bila što točnija.',
-    'We invite the ACP representative for '+rcCountry(code)+' to send official finish lists and corrections to rider records to help keep the results accurate.');
+  const subject=code?t('Dopuna rezultata','Results update')+' – '+rcCountry(code):'Dopuna rezultata – Hrvatska';
+  const message=code?t(
+    'Molimo predstavnika ACP-a '+place+' da nam pošalje službene završne liste i ispravke podataka o vozačima kako bi evidencija bila što točnija.',
+    'We invite the ACP representative for '+rcCountry(code)+' to send official finish lists and corrections to rider records to help keep the results accurate.'):t(
+    'Molimo predstavnike ACP-a za Hrvatsku, BiH, SLO, SRB i MKD da nam pošalju službene završne liste i ispravke podataka o vozačima kako bi evidencija bila što točnija.',
+    'We invite the ACP representatives for Croatia, Bosnia and Herzegovina, Slovenia, Serbia and North Macedonia to send official finish lists and corrections to rider records to help keep the results accurate.');
   return '<p class="acp-request">'+esc(message)+' <a href="mailto:'+calendarContactEmail+'?subject='+encodeURIComponent(subject)+'">'+
     t('Pošalji podatke','Send results')+'</a></p>';
 }
@@ -302,10 +309,10 @@ function regionPage(){
   }
   board.sort((a,b)=>b.total-a.total || a.name.localeCompare(b.name,'hr'));
   board.forEach((row,i)=>{row.rank=i && row.total===board[i-1].total?board[i-1].rank:i+1;});
-  $('other').innerHTML='<h2>'+t('Regija','Region')+'</h2><p>'+t(
+  $('other').innerHTML='<h2>'+t('Regija','Region')+'</h2>'+acpDataRequest()+'<p>'+t(
     'Poredak po broju pojedinačno evidentiranih breveta u Hrvatskoj, BiH, Srbiji, Sloveniji i Sjevernoj Makedoniji. Breveti organizatora iz BiH održani u Crnoj Gori pribrajaju se BiH. Za raspodjelu po državama otvori ime vozača.',
     'Ranked by individually recorded brevets in Croatia, Bosnia and Herzegovina, Serbia, Slovenia and North Macedonia. BiH totals include brevets held in Montenegro by BiH organisers. Select a rider to see their starts by country.')+'</p>'+
-    '<div class="muted">'+riderCountryLegend()+'</div><div class="hr-rank-filters"><label>'+t('Kalendarska godina','Calendar year')+'<select id="region-year">'+
+    '<div class="hr-rank-filters"><label>'+t('Kalendarska godina','Calendar year')+'<select id="region-year">'+
     bihOptions([...years].sort().reverse(),regionView.year,t('Sve godine','All years'))+'</select></label><label>'+
     t('Vozač','Rider')+'<input id="region-search" type="search" value="'+esc(regionView.query)+'"></label></div><div id="region-ranking"></div>';
   function show(){
