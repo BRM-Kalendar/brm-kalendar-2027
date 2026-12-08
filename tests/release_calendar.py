@@ -704,7 +704,9 @@ def check_offline_build(browser, url):
     expect(page.locator('#restore-prefs')).to_be_hidden()
     page.get_by_text('Prijenos osobnog plana i postavki',exact=True).click()
     expect(page.locator('#restore-prefs')).to_be_visible()
-    guide = page.locator('#nav a.nav-guide')
+    guide = page.get_by_role('link', name='Upute', exact=True)
+    expect(guide).to_be_visible()
+    expect(page.locator('.header-tools > a + #langHR')).to_have_count(1)
     expect(guide).to_have_attribute('href', 'BRM_2027_Korisnicke_upute.pdf')
     pdf = guide.evaluate("""async link => {
         const response = await fetch(link.href);
