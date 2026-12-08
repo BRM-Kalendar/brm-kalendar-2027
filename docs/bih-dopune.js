@@ -63,8 +63,5 @@ for (const main of document.querySelectorAll?.('main[data-bih-coverage]') || [])
     table.tHead.rows[0].prepend(header);
     for (const row of table.tBodies[0].rows) row.insertCell(0).textContent = (row.sectionRowIndex + 1) + '.';
   }
-  const link = document.createElement('a');
-  link.href = resultContactHref(tr);
-  link.textContent = tr('Prijavi dopune i ispravke rezultata', 'Report missing rides and corrections');
-  main.append(link);
+  main.append(resultContactForm(tr));
 }
