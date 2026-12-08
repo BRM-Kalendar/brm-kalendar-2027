@@ -30,6 +30,33 @@ class AuditTest(unittest.TestCase):
             )
         )
 
+    def test_event_card_status_follows_checked_sheet(self):
+        from bs4 import BeautifulSoup
+        from event_results import foreign_status
+        from result_sources import BA_RESULTS, Sources
+
+        source = Sources(None, {})
+        event = dict(date="2026-12-05", k=200, c="BA", type="brm", uniqueSlot=True)
+        snapshot = dict(abroad=[], aliases={})
+        def status(html, confirmation=None):
+            index = BeautifulSoup(html, "html.parser")
+            with patch.object(source, "bosnia_index", return_value=index):
+                return foreign_status(event, source, snapshot, "2026-12-08", confirmation or {})
+        self.assertIsNone(status("<h1>Privremeno nedostupno</h1>"))
+        self.assertEqual(status("<h2>6 00K , 23. oktobar 2026</h2>")["status"], "waiting")
+        heading = '<h2 id="ride">200K , 5. decembar 2026</h2>'
+        image = '<section>' + heading + '<img src="sheet.jpg"></section>'
+        url = BA_RESULTS + "#ride"
+        self.assertEqual(status(image), dict(status="published", checked="2026-12-08", url=url))
+        self.assertEqual(status(image, {"url": url, "checked": "2026-12-08"})["status"], "entered")
+        self.assertIsNone(status(image + image))
+        table = ('<section>' + heading + '<table><tr><th>Ime i prezime</th><th>Homologacija</th>'
+                 '<th>Država</th></tr><tr><td>Test</td><td>123</td><td>HR</td></tr></table></section>')
+        self.assertEqual(status(table)["status"], "published")
+        snapshot["abroad"].append(dict(name="Test", hom="123", country="BA", kind="brm",
+                                       date=event["date"], km=200))
+        self.assertEqual(status(table)["status"], "entered")
+
     def test_pihac(self):
         rides = [
             (g, r)

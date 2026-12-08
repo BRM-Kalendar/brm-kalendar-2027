@@ -488,6 +488,37 @@ def check_long_medal_documents(browser, url, work):
     context.close()
 
 
+def check_event_results(browser, url):
+    from urllib.parse import urlencode
+
+    context = browser.new_context(viewport={"width": 390, "height": 844}, is_mobile=True,
+                                  has_touch=True, service_workers="block")
+    install_feeds(context)
+    page = context.new_page()
+    page.clock.set_fixed_time(datetime(2026, 12, 8, 12))
+    eid = 'BA|2026-12-05|200|Šamac|Zivkovic Jovan'
+    page.goto(url + '?' + urlencode({'event': eid}))
+    status = page.locator('#other [data-result-for]')
+    expect(status).to_contain_text('Čeka se završna lista')
+    expect(status).to_contain_text('8. 12. 2026.')
+    expect(status.get_by_role('link')).to_have_count(0)
+    navigate(page, 'calendar')
+    page.locator('#past').check()
+    card = page.locator('#events [data-result-for]').filter(has_text='Čeka se završna lista')
+    expect(card).to_be_visible()
+    assert card.get_attribute('data-result-for') == eid
+    expect(page.locator('#events [data-result-for="' + RIDE + '"]')).to_have_count(0)
+    page.goto(url + '?' + urlencode({'event': eid}))
+    result_url = 'https://www.randonneurs-srpska-bih.com/rezultati#test'
+    for value, label in [('published', 'Rezultati objavljeni'), ('entered', 'Rezultati uneseni')]:
+        page.wait_for_function('hrStats.feed !== null && !hrStats.loading')
+        page.evaluate('''([id,status,url]) => {hrStats.feed.eventResults[id]={status,url,checked:'2026-12-08'}; hrRedraw();}''',
+                      [eid, value, result_url])
+        expect(status).to_contain_text(label)
+        expect(status.get_by_role('link', name='Završna lista')).to_have_attribute('href', result_url)
+    context.close()
+
+
 def check_pbp_card(browser, url):
     context = browser.new_context(viewport={'width':360,'height':800},locale='hr-HR',service_workers='block')
     install_feeds(context)
@@ -836,6 +867,7 @@ if __name__ == '__main__':
                 browser=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'))
                 release_check(browser,'http://127.0.0.1:'+str(site.server_port)+'/',work)
                 check_offline_build(browser, 'http://127.0.0.1:'+str(site.server_port)+'/')
+                check_event_results(browser,'http://127.0.0.1:'+str(site.server_port)+'/')
                 check_pbp_card(browser,'http://127.0.0.1:'+str(site.server_port)+'/')
                 check_long_medal_documents(browser,'http://127.0.0.1:'+str(site.server_port)+'/',work)
                 browser.close()
