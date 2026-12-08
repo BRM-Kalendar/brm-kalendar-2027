@@ -35,11 +35,13 @@ function hrMerge(base, incoming) {
   const checkedAt=[base.checkedAt,incoming.checkedAt].filter(Boolean)
     .sort((a,b)=>Date.parse(b)-Date.parse(a))[0]||null;
   const audit = [incoming.audit,base.audit].filter(a=>a && Array.isArray(a.events)).sort((a,b)=>String(b.checked).localeCompare(String(a.checked)))[0];
-  const eventResults={...base.eventResults};
-  for (const [id,result] of Object.entries(incoming.eventResults||{})) {
-    const old=eventResults[id];
-    if (old?.registryCheckedAt && (!result?.registryCheckedAt || old.registryCheckedAt>result.registryCheckedAt)) continue;
-    if (result?.checked && result.checked >= (old?.checked||'')) eventResults[id]=result;
+  const eventResults={...regionalArchive.serbianEventResults};
+  for (const source of [base,incoming]) {
+    for (const [id,result] of Object.entries(source.eventResults||{})) {
+      const old=eventResults[id];
+      if (old?.registryCheckedAt && (!result?.registryCheckedAt || old.registryCheckedAt>result.registryCheckedAt)) continue;
+      if (result?.checked && result.checked >= (old?.checked||'')) eventResults[id]=result;
+    }
   }
   const serbia=[incoming.serbia,base.serbia].filter(data=>Array.isArray(data?.events) && data.events.length && data.checkedAt)
     .sort((a,b)=>Date.parse(b.checkedAt)-Date.parse(a.checkedAt))[0];
