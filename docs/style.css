@@ -9,7 +9,6 @@
 
 .edition-links{display:flex;flex-wrap:wrap;gap:8px;align-items:center;max-width:100%}
 
-.nav .nav-guide{display:inline-block;background:transparent;color:var(--ink);font-weight:700;font-size:inherit;padding:10px 13px;border-radius:7px;text-decoration:none}.nav .nav-guide:hover,.nav .nav-guide:focus-visible{background:var(--soft);text-decoration:underline}@media(max-width:690px){.nav .nav-guide{font-size:12px;padding:8px 7px}}
 
 /* A fixed-size slot keeps the footer steady while its bicycle follows the scroll. */
 .author-signature {

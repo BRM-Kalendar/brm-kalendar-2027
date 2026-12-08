@@ -19,9 +19,13 @@ function resultContactForm(tr, riderName = '') {
     '1. ', '2. ', '',
     tr('Izvori ili napomena: ', 'Sources or notes: ')
   ].join('\r\n');
+  return contactEmailLink(tr('Predloži promjene', 'Suggest changes'), subject, body);
+}
+
+function contactEmailLink(caption, subject, body) {
   const link = document.createElement('a');
   link.className = 'primary';
-  link.textContent = tr('Predloži promjene', 'Suggest changes');
+  link.textContent = caption;
   link.href = 'mailto:' + calendarContactEmail + '?subject=' + encodeURIComponent(subject) +
     '&body=' + encodeURIComponent(body);
   return link;
