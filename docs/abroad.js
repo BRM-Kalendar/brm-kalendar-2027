@@ -1,4 +1,4 @@
-const rcCountryNames={HR:['Hrvatska','Croatia'],SI:['Slovenija','Slovenia'],RS:['Srbija','Serbia'],BA:['Bosna i Hercegovina','Bosnia and Herzegovina'],ME:['Crna Gora','Montenegro'],MK:['Sjeverna Makedonija','North Macedonia'],FR:['Francuska','France'],IT:['Italija','Italy'],AU:['Australija','Australia'],AT:['Austrija','Austria'],BE:['Belgija','Belgium'],HU:['Mađarska','Hungary'],GB:['Ujedinjena Kraljevina','United Kingdom'],PL:['Poljska','Poland'],RO:['Rumunjska','Romania'],CZ:['Češka','Czechia'],SK:['Slovačka','Slovakia']};
+const rcCountryNames={DE:['Njemačka','Germany'],CA:['Kanada','Canada'],HR:['Hrvatska','Croatia'],SI:['Slovenija','Slovenia'],RS:['Srbija','Serbia'],BA:['Bosna i Hercegovina','Bosnia and Herzegovina'],ME:['Crna Gora','Montenegro'],MK:['Sjeverna Makedonija','North Macedonia'],FR:['Francuska','France'],IT:['Italija','Italy'],AU:['Australija','Australia'],AT:['Austrija','Austria'],BE:['Belgija','Belgium'],HU:['Mađarska','Hungary'],GB:['Ujedinjena Kraljevina','United Kingdom'],PL:['Poljska','Poland'],RO:['Rumunjska','Romania'],CZ:['Češka','Czechia'],SK:['Slovačka','Slovakia']};
 // Confirmed BiH finishes with public status and elapsed time.
 RC_ABROAD.push(
   {"date":"2014-07-26","year":2014,"country":"BA","kind":"brm","title":"BRM 600 km Banja Luka","km":600,"name":"Ivan Rogić","time":"39:59","clubUnverified":true,"bib":"3","sourceReference":"Randonneurs Srpska / BiH"},
@@ -53,6 +53,8 @@ const rcForeign={year:'',country:'',kind:'sve',rider:'',membership:'all'};
 function rcCountry(c){return rcCountryNames[c]?t(...rcCountryNames[c]):c;}
 function rcRideCountry(ride) {
   if (!ride.country) return t('Država nepotvrđena','Country unconfirmed');
+  if ((ride.startCountry||ride.country)==='ME' && brevetStatisticsCountry(ride)==='BA')
+    return rcCountry('BA')+' ('+t('start u Crnoj Gori','start in Montenegro')+')';
   if (ride.kind !== 'fleche' || !ride.organizerCountry) return rcCountry(ride.country);
   const organiser = rcCountry(ride.organizerCountry)+' ('+t('organizator','organiser')+')';
   return ride.startCountry && ride.startCountry !== ride.organizerCountry
@@ -125,7 +127,7 @@ function rcAbroadRows(){
   const a=RC_ABROAD.map(ride=>{
     const name=hrRiderName(ride.name);
     return name===ride.name ? ride : {...ride,name};
-  }).filter(r=>(f.membership==='all'||rcMembership(r)===f.membership)&&(!f.year||String(r.year)===f.year)&&(!f.country||r.country===f.country||r.organizerCountry===f.country||r.startCountry===f.country)&&
+  }).filter(r=>(f.membership==='all'||rcMembership(r)===f.membership)&&(!f.year||String(r.year)===f.year)&&(!f.country||r.country===f.country||brevetStatisticsCountry(r)===f.country||r.organizerCountry===f.country||r.startCountry===f.country)&&
     (f.kind==='sve'||(f.kind==='brevets'?r.kind!=='ultra':r.kind===f.kind))&&hrSearchText([r.name,r.title,rideBib(r)].filter(Boolean).join(' ')).includes(q))
     .sort((a,b)=>b.year-a.year||a.name.localeCompare(b.name,'hr')||a.title.localeCompare(b.title,'hr'));
   const riders=new Map();for(const r of a){const s=riders.get(r.name)||{name:r.name,km:0,count:0};s.km+=r.km ?? 0;s.count++;riders.set(r.name,s);}

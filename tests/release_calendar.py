@@ -487,7 +487,7 @@ def check_bih_personal_results(browser, url):
         page.locator('#personal-rider-search').fill(name)
         page.get_by_role('button', name=name, exact=True).click()
         countries = page.locator('.rider-countries')
-        countries.locator('summary').click()
+        expect(countries).to_have_attribute('open','')
         expect(page.locator('[data-result-fix]')).to_have_count(0)
         panel = page.locator('#dopune-rezultata')
         expect(panel.locator('a, button, summary, textarea')).to_have_count(1)
@@ -514,7 +514,7 @@ def check_bih_personal_results(browser, url):
         assert len({(r['Start'], r['km']) for r in rides}) == count
         for year, expected in zip(range(2023, 2027), seasons):
             page.locator('#personal-stat-year').select_option(str(year))
-            countries.locator('summary').click()
+            expect(countries).to_have_attribute('open','')
             expect(cells.nth(1)).to_have_text(str(expected))
         page.locator('#personal-change').click()
 
@@ -533,6 +533,28 @@ def check_bih_personal_results(browser, url):
     expect(page.locator('.rider-summary')).to_contain_text('Potvrđen završetak')
     assert not page.evaluate("""rcAbroadAwardEvents().some(e=>e.date==='2014-07-26'
         && e.riders.some(r=>r.name==='Ivan Rogić') && e.countryLabel===rcCountry('BA'))""")
+    page.goto(url+'?statistika=regija')
+    page.wait_for_function('hrStats.feed && !hrStats.loading')
+    assert page.locator('[data-hr-scope]').all_text_contents()[-2:] == ['MKD breveti','Regija']
+    page.locator('#region-search').fill('Tunjo Dominković')
+    row = page.locator('#region-ranking tbody tr')
+    expect(row.locator('td').last).to_have_text('69')
+    row.locator('summary').click()
+    expect(row).to_contain_text('Bosna i Hercegovina · 54')
+    expect(row).not_to_contain_text('Crna Gora')
+    rank = row.locator('td').first.inner_text()
+    page.locator('#region-search').fill('Tunjo')
+    expect(page.locator('#region-ranking tr').filter(has_text='Tunjo Dominković').locator('td').first).to_have_text(rank)
+    page.locator('#region-year').select_option('2026')
+    assert int(page.locator('#region-ranking tr').filter(has_text='Tunjo Dominković').locator('td').last.inner_text()) < 69
+    page.locator('#region-year').select_option('')
+    page.locator('#region-search').fill('Zivkovic Jovan')
+    expect(row).to_have_count(1)
+    expect(row.locator('summary')).to_have_text('Jovan Živković BiH')
+    expect(row.locator('td').last).to_have_text('141')
+    row.locator('summary').click()
+    expect(row).to_contain_text('Bosna i Hercegovina · 123')
+    expect(row).to_contain_text('Srbija · 7')
     context.close()
 
 

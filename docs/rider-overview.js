@@ -130,10 +130,10 @@ function riderSummary() {
   return riderReport(rider,riderView.year);
 }
 
-function riderCountryTable(rides) {
+function riderCountryTable(rides,open) {
   const totals=new Map();
   for (const ride of rides) {
-    const country=ride.startCountry||ride.country||'';
+    const country=brevetStatisticsCountry(ride)||'';
     const row=totals.get(country)||{count:0,km:0};
     row.count++;
     row.km=(row.km==null || ride.km==null)?null:row.km+ride.km;
@@ -143,15 +143,15 @@ function riderCountryTable(rides) {
   const rows=[...totals].map(([country,row])=>[
     country?rcCountry(country):t('Država nepotvrđena','Country unconfirmed'),row.count,row.km
   ]).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],state.prefs.lang));
-  return '<details class="rider-countries"><summary>'+t('Breveti po državi starta','Brevets by start country')+'</summary>'+
+  return '<details class="rider-countries"'+(open?' open':'')+'><summary>'+t('Breveti po državi','Brevets by country')+'</summary>'+
     hrTable([t('Država','Country'),t('Broj breveta','Brevets'),'km'],
       rows.map(([country,count,km])=>[esc(country),fmt(count),km==null?'—':fmt(km)]))+'</details>';
 }
 
-function riderReport(rider,year) {
+function riderReport(rider,year,personal=false) {
   const metrics=[
-    [t('Breveti u Hrvatskoj','Brevets in Croatia'),fmt(rider.homeKm),fmt(rider.homeCount)],
-    [t('Breveti u inozemstvu','Brevets abroad'),fmt(rider.awayKm),fmt(rider.awayCount)],
+    [personal?t('Start u Hrvatskoj','Starts in Croatia'):t('Breveti u Hrvatskoj','Brevets in Croatia'),fmt(rider.homeKm),fmt(rider.homeCount)],
+    [personal?t('Start izvan Hrvatske','Starts outside Croatia'):t('Breveti u inozemstvu','Brevets abroad'),fmt(rider.awayKm),fmt(rider.awayCount)],
     [t('Pojedinačno evidentirani breveti','Individually recorded brevets'),fmt(rider.km),fmt(rider.count)]
   ];
   if (rider.unlocatedCount) metrics.splice(2,0,[t('Država nepotvrđena','Country unconfirmed'),fmt(rider.unlocatedKm),fmt(rider.unlocatedCount)]);
@@ -203,8 +203,8 @@ function riderReport(rider,year) {
       link('https://randonneurscroatie.hr/kraj-godine/',t('Godišnji pregled RC-a','RC annual record'))+' · '+
       link('https://randonneurscroatie.hr/results-of-brevet-200-km-sveta-nedelja-on-3-10-2009/',t('Rezultati Svete Nedelje','Sveta Nedelja results'))+'</p>';
   }
-  return '<section class="panel rider-summary"><h3 tabindex="-1" id="rider-summary-title">'+esc(rider.name)+' · '+esc(year || t('Sve godine','All years'))+'</h3>'+
-    hrCategoryEvidence(rider)+(rider.rcBase?'<p>'+t('Statistike RC-a za 2025., str. 18','RC statistics for 2025, p. 18')+' · '+t('Ukupno do kraja 2025.','Total through 2025')+' · '+fmt(rider.rcBase)+'</p>':'')+hrTable([t('Vrsta vožnje','Ride type'),'km',t('Broj vožnji','Rides')],metrics)+riderCountryTable(rider.rides)+(year?'':riderYearTable(entries))+'<h4>'+t('Pojedinačno evidentirane vožnje','Individually recorded rides')+'</h4>'+
+  return '<section class="panel rider-summary"><h3 tabindex="-1" id="rider-summary-title">'+(personal?riderNameWithCountry(rider.name):esc(rider.name))+' · '+esc(year || t('Sve godine','All years'))+'</h3>'+
+    hrCategoryEvidence(rider)+(rider.rcBase?'<p>'+t('Statistike RC-a za 2025., str. 18','RC statistics for 2025, p. 18')+' · '+t('Ukupno do kraja 2025.','Total through 2025')+' · '+fmt(rider.rcBase)+'</p>':'')+hrTable([t('Vrsta vožnje','Ride type'),'km',t('Broj vožnji','Rides')],metrics)+riderCountryTable(rider.rides,personal)+(year?'':riderYearTable(entries))+'<h4>'+t('Pojedinačno evidentirane vožnje','Individually recorded rides')+'</h4>'+
     hrTable([t('Start / godina','Start / year'),t('Država','Country'),t('Vožnja','Ride'),t('Vrsta','Type'),'km',t('Homologacija','Homologation'),t('Vrijeme vožnje','Elapsed time'),t('Izvor','Source')],details,{mobileLabels:true,layout:'rider-cards',numbered:true})+
     archiveNote+
     (entries.some(r=>r.km==null)?'<p class="muted">'+rcMissingKmNote()+'</p>':'')+
