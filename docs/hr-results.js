@@ -91,6 +91,7 @@ function hrRedraw() {
       $(inputId).focus({preventScroll:true}); $(inputId).setSelectionRange(...caret);
     }
   }
+  if (tab==='statistics' && hrStats.scope==='bih' && $('bih-events')) bihResults();
   if (tab==='statistics' && (['hr','combined','certificates'].includes(hrStats.scope) || (hrStats.scope==='personal' && personalSource()==='published'))) renderStatistics();
 }
 async function hrLoad(force=false) {
@@ -119,7 +120,7 @@ async function hrLoad(force=false) {
 }
 function hrSwitcher() {
   return '<div class="hr-switch" role="group" aria-label="'+esc(t('Pregled statistike','Statistics view'))+'">'+
-    [['personal',t('Osobna statistika','Personal statistics')],['hr',t('Hrvatski breveti','Croatian brevets')],['abroad',t('RC u inozemstvu','RC abroad')],['bih',t('BiH breveti','BiH brevets')],['combined',t('Pregled po vozaču · M/Ž','Rider overview · M/W')],['certificates',t('Broj homologacije','Homologation number')]].map(([key,label])=>
+    [['personal',t('Osobna statistika','Personal statistics')],['hr',t('Hrvatski breveti','Croatian brevets')],['abroad',t('RC u inozemstvu','RC abroad')],['combined',t('Pregled po vozaču · M/Ž','Rider overview · M/W')],['certificates',t('Broj homologacije','Homologation number')],['bih',t('BiH breveti','BiH brevets')]].map(([key,label])=>
       '<button type="button" data-hr-scope="'+key+'" aria-pressed="'+(hrStats.scope===key)+'">'+esc(label)+'</button>').join('')+'</div>';
 }
 // Verified historical team sheets also supply team and ACP references absent from the live feed.
@@ -414,7 +415,7 @@ function renderPublicStatistics() {
   if (hrStats.scope !== 'personal' || publishedPersonal) {
     target.insertAdjacentHTML('beforeend', resultContactPanel(publishedPersonal ? state.prefs.statisticsRider : hrStats.scope === 'combined' ? riderChoices().find(r=>r.key===riderView.key)?.name : ''));
   }
-  if (['combined','certificates'].includes(hrStats.scope) || publishedPersonal) void hrLoad();
+  if (['combined','certificates','bih'].includes(hrStats.scope) || publishedPersonal) void hrLoad();
   if(hrStats.scope==='hr') {
     const history=target.querySelector('.hr-history');if(history)history.open=historyOpen;
     void hrLoad();

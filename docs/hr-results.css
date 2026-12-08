@@ -201,3 +201,10 @@
 }
 
 .ride-result:empty{display:none}
+
+#bih-ranking td details[open] { min-width: 13rem; max-width: 24rem; white-space: normal; }
+#bih-ranking td details ul { padding-inline-start: 1.2rem; }
+@media (max-width: 600px) {
+  #bih-ranking :is(th,td) { padding: .45rem .35rem; }
+  #bih-ranking th, #bih-ranking td:nth-child(2) { white-space: normal; }
+}
