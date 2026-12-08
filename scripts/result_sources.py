@@ -202,11 +202,11 @@ class Sources:
         return p["url"], group["riders"], (p, group)
 
     @lru_cache(maxsize=4)
-    def rs_groups(self, season):
+    def rs_groups(self, season=None):
         response = self.page.request.get(
-            RS_API, params={"season": season}, timeout=15000
+            RS_API, params={"season": season} if season else {}, timeout=30000
         )
-        if response.status == 404:
+        if response.status == 404 and season is not None:
             return []
         if not response.ok:
             raise Waiting("Srpski registar trenutačno je nedostupan")

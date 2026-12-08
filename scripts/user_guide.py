@@ -12,7 +12,7 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen.canvas import Canvas
 from reportlab.platypus import Paragraph
 
-EDITION = 'v4.13.25'
+EDITION = 'v4.13.26'
 REVISION = date(2026, 12, 8)
 BASE = 'https://brm-kalendar.github.io/brm-kalendar-2027/'
 PDF = Path(__file__).resolve().parents[1] / 'docs' / 'BRM_2027_Korisnicke_upute.pdf'
@@ -161,7 +161,7 @@ CHAPTERS = [
         ('Kako provjeriti poredak?', 'Otvori <b>Statistika → Regija</b> i odaberi <b>Sve godine</b> ili jednu kalendarsku godinu. Uz ime su mjesto i ukupan broj breveta. Za raspodjelu po državama dodirni ime. Ako dva vozača imaju jednak zbroj, dijele mjesto.'),
         ('region_image',),
         ('Što znače oznake uz ime?', 'Država uz ime odnosi se na vozača. <b>NEP*</b> znači da država još nije utvrđena. Prikaz raspodjele ispod imena govori gdje su vožnje evidentirane.'),
-        ('Gdje pronaći završnu listu pojedinog breveta?', 'U <b>Statistici</b> odaberi <b>BiH breveti</b>, <b>SRB breveti</b>, <b>SLO breveti</b> ili <b>MKD breveti</b>. Odaberi godinu i duljinu ili upiši vozača ili mjesto. Otvori redak breveta za vrijeme ili ishod i podatak o izvoru. Brevet organizatora iz BiH održan u Crnoj Gori ubraja se u BiH.'),
+        ('Gdje pronaći završnu listu pojedinog breveta?', 'U <b>Statistici</b> odaberi <b>BiH breveti</b>, <b>SRB breveti</b>, <b>SLO breveti</b> ili <b>MKD breveti</b>. Odaberi godinu i duljinu ili upiši vozača ili mjesto. Otvori redak breveta za vrijeme ili ishod i podatak o izvoru. Srpske liste provjeravaju se svakih šest sati. Objavljeni završeci ažuriraju karticu breveta, popis vožnji i poredak. DNS i DNF vidiš na listi. Brevet organizatora iz BiH održan u Crnoj Gori ubraja se u BiH.'),
         ('Kako dostaviti podatke?', 'Pri vrhu <b>Regije</b> odaberi <b>Pošalji podatke</b>. Otvara se poruka za urednika. Navedi državu, datum, naziv i kilometre, dodaj poveznicu ili priloži službenu završnu listu. U istoj poruci možeš navesti ispravke imena i drugih podataka.'),
         ('link', 'Otvori poredak vozača Regije', '?statistika=regija'),
         ('link', 'Otvori završne liste za Sjevernu Makedoniju', '?statistika=mkd'),

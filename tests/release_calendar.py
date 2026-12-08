@@ -32,7 +32,7 @@ def read(name):
     return json.loads((DOCS / name).read_text())
 
 
-def install_feeds(ctx, include_zagreb=False):
+def install_feeds(ctx, include_zagreb=False, extra_events=()):
     # Keep the season stable even when the bundled calendar moves to a later year.
     def ride(country, town, day, organiser):
         return {'c':country,'t':town,'date':day,'k':200,'p':organiser,'type':'brm',
@@ -42,7 +42,7 @@ def install_feeds(ctx, include_zagreb=False):
     other=[ride(c,t,'2027-01-20','Org') for c,t in
            [('SI','Koper'),('RS','Niš'),('MK','Skoplje'),('AT','Graz'),('HU','Pécs')]]
     plain=other[0]
-    calendar={'schema':1,'events':[rajsavac,orasje,*other],'checkedAt':STAMP,
+    calendar={'schema':1,'events':[rajsavac,orasje,*other,*extra_events],'checkedAt':STAMP,
               'changes':{plain['id']:{'kind':'new','at':STAMP,'fields':[]}}}
     if include_zagreb:
         calendar['events'].extend(e for e in read('calendar-fallback.json')['events']
@@ -565,6 +565,44 @@ def check_bih_personal_results(browser, url):
     context.close()
 
 
+def check_serbia_sync(browser, url):
+    from urllib.parse import urlencode
+
+    context = browser.new_context(viewport={"width":390, "height":844}, is_mobile=True,
+                                  has_touch=True, service_workers="block")
+    ride = dict(id="RS-sync", k=200, c="RS", t="Beograd", date="2026-12-05", type="brm", p="Test")
+    install_feeds(context, extra_events=[ride])
+    sheet = dict(id="test-event", date=ride["date"], km=200, country="RS", town="Icebreaker Beograd",
+                 source="https://www.randonneurs-serbia.rs/?goto=rezultati", riders=[["Test Vozač","DNS"]])
+    feed = read("hr-results-fallback.json")
+    feed["serbia"] = dict(checkedAt="2026-12-08T06:41:00Z", events=[sheet])
+    result = dict(status="entered", finishers=0, checked="2026-12-08", url=sheet["source"])
+    feed["eventResults"][ride["id"]] = result
+    headers = {"Access-Control-Allow-Origin":"*"}
+    context.route("**/hr-results/hr-results.json*", lambda r:r.fulfill(json=feed, headers=headers))
+    page = context.new_page()
+    page.clock.set_fixed_time(datetime(2026,12,8,12))
+    page.goto(url + "?" + urlencode({"event":ride["id"]}))
+    status = page.locator('#other [data-result-for]')
+    expect(status).to_contain_text("Broj vozača 0")
+    page.goto(url + "?statistika=srb&godina=2026")
+    page.wait_for_function("hrStats.source==='live' && !hrStats.loading")
+    expect(page.locator("#bih-events")).to_contain_text("Icebreaker Beograd")
+    expect(page.locator("#bih-totals")).to_contain_text("Završene vožnje 0")
+    expect(page.locator("#bih-ranking")).to_have_count(0)
+    sheet["riders"] = [["Test Vozač","9:11"],["Drugi Vozač","DNF"]]
+    result["finishers"] = 1
+    feed["serbia"]["checkedAt"] = "2026-12-08T12:41:00Z"
+    page.evaluate("hrLoad(true)")
+    expect(page.locator("#bih-totals")).to_contain_text("Završene vožnje 1 · 200 km")
+    expect(page.locator("#bih-ranking")).to_contain_text("Test Vozač")
+    expect(page.locator("#bih-ranking")).not_to_contain_text("Drugi Vozač")
+    expect(page.locator("#bih-events")).to_contain_text("9:11")
+    page.goto(url + "?" + urlencode({"event":ride["id"]}))
+    expect(status).to_contain_text("Broj vozača 1")
+    context.close()
+
+
 def check_event_results(browser, url):
     from urllib.parse import urlencode
 
@@ -979,6 +1017,7 @@ if __name__ == '__main__':
                 browser=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'))
                 release_check(browser,'http://127.0.0.1:'+str(site.server_port)+'/',work)
                 check_offline_build(browser, 'http://127.0.0.1:'+str(site.server_port)+'/')
+                check_serbia_sync(browser,'http://127.0.0.1:'+str(site.server_port)+'/')
                 check_event_results(browser,'http://127.0.0.1:'+str(site.server_port)+'/')
                 check_bih_personal_results(browser,'http://127.0.0.1:'+str(site.server_port)+'/')
                 check_pbp_card(browser,'http://127.0.0.1:'+str(site.server_port)+'/')

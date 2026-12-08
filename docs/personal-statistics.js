@@ -94,7 +94,7 @@ function personalPublishedDirectory() {
     }
   }
   const events=[...base.events], foreign=[...base.foreign];
-  const sheets=[...bihArchiveEvents,...Object.values(regionalArchive.events).flat(),...regionalArchive.croatianStarts];
+  const sheets=[...bihArchiveEvents,...Object.keys(regionalArchive.events).flatMap(countrySheets),...regionalArchive.croatianStarts];
   for (const sheet of sheets) {
     const {date,country,km,town,source,sourceReference,homologated}=sheet;
     const kind=km>=1200?'lrm':'brm';
@@ -110,7 +110,7 @@ function personalPublishedDirectory() {
       if (seen.has(key)) continue;
       seen.add(key);
       if (country==='HR') domestic.push({name,km,time});
-      else foreign.push({name,year:Number(date.slice(0,4)),date,country,km,kind,title:town,time,homologated,
+      else foreign.push({name,year:Number(date.slice(0,4)),date,country,km,kind,title:town,time:time==='FIN'?'':time,homologated,
         resultSource:source,sourceReference:sourceReference||(source?'':'Zbirna statistika Randonneurs Srpska/BiH')});
     }
     if (domestic.length) events.push({date,title:town,url:source,kind,km,riders:domestic});
