@@ -74,6 +74,10 @@ def update(feed, calendar, source, snapshot, day, config):
         if new and new["checked"] >= previous.get("checked", ""):
             if new["status"] == "waiting" and previous.get("url"):
                 continue
+            if previous.get("status") == new["status"]:
+                new["changedOn"] = previous.get("changedOn") or e.get("endDate") or e["date"]
+            else:
+                new["changedOn"] = new["checked"]
             statuses[e["id"]] = new
 
 
