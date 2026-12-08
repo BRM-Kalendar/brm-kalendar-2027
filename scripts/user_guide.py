@@ -12,7 +12,7 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen.canvas import Canvas
 from reportlab.platypus import Paragraph
 
-EDITION = 'v4.13.23'
+EDITION = 'v4.13.24'
 REVISION = date(2026, 12, 8)
 BASE = 'https://brm-kalendar.github.io/brm-kalendar-2027/'
 PDF = Path(__file__).resolve().parents[1] / 'docs' / 'BRM_2027_Korisnicke_upute.pdf'
@@ -105,7 +105,7 @@ CHAPTERS = [
     ('Odaberi i odvezi permanent', 'Permanenti  /  Moj plan  /  Rezultati', [
         ('intro', 'Permanent ima utvrđenu trasu, a datum biraš u dogovoru s organizatorom. Evo kako spremiti Kondrić u plan i evidentirati završetak.'),
         ('1. Odaberi rutu', 'Otvori <b>Permanenti</b> i pronađi <b>Kondrić · 200 km</b>. Oznaka 200 km predstavlja nazivnu duljinu. Na kartici su navedeni i stvarna duljina trase, približno 204 km, uspon i vremenski limit. Za pregled svih ruta postoji <b>Službeni popis permanenata</b>.'),
-        ('2. Provjeri uvjete i prijavi se', 'Odaberi vlastiti datum. Za prijavu dodirni <a href="mailto:permanent@randonneurscroatie.hr" color="#006B68"><b>permanent@randonneurscroatie.hr</b></a>. Ista je adresa na vrhu odjeljka <b>Permanenti</b>. U poruci navedi rutu i željeni datum. Na kartici rute otvori <b>Detalji / trasa / prijava</b> za upute organizatora.'),
+        ('2. Provjeri uvjete i prijavi se', 'Odaberi vlastiti datum. Na vrhu odjeljka <b>Permanenti</b> dodirni <a href="mailto:permanent@randonneurscroatie.hr" color="#006B68"><b>Pošalji prijavu</b></a>. Otvorit će se nova poruka s upisanom adresom organizatora. U poruci navedi rutu i željeni datum. Na kartici rute otvori <b>Detalji / trasa / prijava</b> za upute organizatora.'),
         ('3. Dodaj u osobni plan', 'Vrati se na karticu i pritisni <b>Dodaj u moj plan</b>. U osobnom zapisu postavi dogovoreni datum, provjeri vrstu i duljinu, odaberi <b>Planiran</b> ili <b>Prijavljen</b> pa spremi. Otvori <b>Moj plan</b> i provjeri datum uz Kondrić.'),
         ('4. Spremi rezultat', 'Nakon cilja odaberi <b>Uredi moj zapis → Odvožen</b>. Upiši trajanje, a stvarnu duljinu i uspon prema svojoj vožnji. Kada organizator potvrdi završetak, upiši njegovu oznaku u polje homologacije. Za priznavanje u RC12 slijedi iduće poglavlje.'),
         ('Posebna vožnja od 600 km', '<b>Croatian Super Randonnée</b> posebno je označena u katalogu. Za nju provjeri objavljene uvjete organizatora. Ako tražiš radne prijedloge medalja, oni se otvaraju pod <b>Priznanja i rekordi → Permanent medalje!!</b>.'),
