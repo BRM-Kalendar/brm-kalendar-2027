@@ -136,7 +136,10 @@
   white-space: nowrap;
   overflow-wrap: normal;
 }
+.rider-bib summary { cursor: pointer; white-space: nowrap; }
+.rider-bib[open] span { display: block; white-space: normal; font-size: .9em; }
 @container (width > 58rem) {
+  .hr-rider-cards th:nth-child(5), .hr-rider-cards :is(td, th):nth-child(7) { white-space: nowrap; overflow-wrap: normal; }
   .hr-rider-cards th:nth-child(6), .hr-certificate-cards th:nth-child(5) {
     min-width: calc(6ch + 1.4rem);
   }

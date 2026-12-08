@@ -156,11 +156,17 @@ function hrZagreb2023Results(event) {
 function rideBib(ride) {
   return ride.bib || ride.pbpPlate;
 }
+function homologationConfirmed(ride) {
+  return !ride.nonAcpSource && Boolean(ride.homologated || ride.hom || ride.acpHom);
+}
+function confirmedBibFinish(ride) {
+  return rideBib(ride) && (ride.resultSource || ride.sourceReference) && /^\d{1,3}:[0-5]\d(?::[0-5]\d)?$/.test(ride.time || '') &&
+    !/^(?:DNF|DNS|DQ|DSQ|OTL)$/i.test(ride.status || '');
+}
 function publicResultStatus(ride) {
   if (ride.nonAcpSource) return t('Bez homologacije ACP-a','No ACP homologation');
-  if (ride.homologated || ride.hom || ride.acpHom) return t('Homologirano','Homologated');
-  if (rideBib(ride) && (ride.resultSource || ride.sourceReference) && /^\d{1,3}:[0-5]\d(?::[0-5]\d)?$/.test(ride.time || '') &&
-      !/^(?:DNF|DNS|DQ|DSQ|OTL)$/i.test(ride.status || '')) {
+  if (homologationConfirmed(ride)) return t('Homologirano','Homologated');
+  if (confirmedBibFinish(ride)) {
     return t('Potvrđen završetak','Confirmed finish');
   }
   return '';

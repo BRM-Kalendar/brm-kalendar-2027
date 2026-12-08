@@ -32,6 +32,26 @@ function personalDirectory() {
   const finishKey=r=>JSON.stringify([hrRiderName(r.name),r.country,r.date,r.kind,r.km]);
   const recorded=new Set(RC_ABROAD.filter(r=>r.date).map(finishKey));
   const regional=[];
+  const attempts=new Map();
+  for (const sheet of BIH_RESULT_SHEETS) {
+    const source=sheet.anchor?'https://www.randonneurs-srpska-bih.com/rezultati#'+sheet.anchor:sheet.url;
+    for (const [rawName,outcome] of sheet.results) {
+      const name=hrRiderName(rawName);
+      const ride={name,date:sheet.date,year:Number(sheet.date.slice(0,4)),kind:'brm',
+        km:sheet.km,title:'BRM '+sheet.km+' km '+sheet.place,country:sheet.country,
+        organizerCountry:'BA',resultSource:source,sourceReference:sheet.reference};
+      if (outcome==='DNS' || outcome==='DNF') {
+        const key=name.toLocaleLowerCase('hr');
+        if (!attempts.has(key)) attempts.set(key,[]);
+        attempts.get(key).push({...ride,status:outcome});
+        continue;
+      }
+      const key=finishKey(ride);
+      if (recorded.has(key)) continue;
+      recorded.add(key);
+      regional.push({...ride,time:outcome,homologated:true});
+    }
+  }
   for (const r of REGIONAL_FINISHES) {
     const key=finishKey(r);
     if (recorded.has(key)) continue;
@@ -42,9 +62,12 @@ function personalDirectory() {
   }
   const foreign=RC_ABROAD.concat(regional);
   const riders=riderSeason(events,foreign,'');
+  for (const [key,items] of attempts) {
+    if (!riders.has(key)) riders.set(key,{name:items[0].name,key,rides:[],ultraRides:[]});
+  }
   const choices=[...riders.values()].map(({key,name})=>({key,name,search:hrSearchText(name)}))
     .sort((a,b)=>a.name.localeCompare(b.name,'hr'));
-  personalView.index={feed:hrStats.feed,events,foreign,riders,choices};
+  personalView.index={feed:hrStats.feed,events,foreign,riders,choices,attempts};
   return personalView.index;
 }
 
@@ -89,16 +112,21 @@ function publishedPersonalStats(year=personalView.year) {
   if (!rider || personalView.editing) return html;
 
   const rides=[...rider.rides,...rider.ultraRides];
-  const years=[...new Set(rides.map(r=>String(r.year)))].sort().reverse();
+  const attempts=index.attempts.get(rider.key) || [];
+  const years=[...new Set([...rides,...attempts].map(r=>String(r.year)))].sort().reverse();
   if (year && !years.includes(year)) years.unshift(year);
-  const report=year?riderSeason(index.events,index.foreign,year).get(rider.key):rider;
+  const report=year?riderSeason(index.events,index.foreign,year).get(rider.key):(rides.length?rider:null);
   html+='<div class="hr-filters">'+field(t('Kalendarska godina','Calendar year'),
     sel('personal-stat-year',[['',t('Sve godine','All years')],...years.map(y=>[y,y])],year));
   if (report) html+=btn('personal-report-csv',t('Izvezi objavljene rezultate CSV','Export published results CSV'))+' '+seasonReportButton('published');
   html+='</div>';
-  if (!report) return html+'<p role="status">'+t('Za odabranu godinu nema objavljenih vožnji.','No published rides for the selected year.')+'</p>';
+  const listed=attempts.filter(r=>!year || String(r.year)===year);
+  const attemptList=listed.length?'<details class="panel"><summary>'+t('DNS i DNF','DNS and DNF')+' ('+listed.length+')</summary>'+
+    hrTable([t('Datum','Date'),t('Vožnja','Ride'),t('Ishod','Outcome')],
+      listed.map(r=>[esc(fullDate(r.date)),link(r.resultSource,r.title) || esc(r.title),r.status]))+'</details>':'';
+  if (!report) return html+attemptList+'<p role="status">'+t('Za odabranu godinu nema objavljenih vožnji.','No published rides for the selected year.')+'</p>';
   personalView.report={rider:report,year};
-  return html+riderReport(report,year);
+  return html+riderReport(report,year)+attemptList;
 }
 
 function renderPersonalStatistics() {

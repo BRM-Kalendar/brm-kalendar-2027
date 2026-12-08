@@ -20,7 +20,7 @@ function riderSeason(events, foreign, year, unlocated = RC_LOCATION_PENDING) {
     homeKm:r.km, homeCount:r.count, awayKm:0, awayCount:0, unlocatedCount:0, unlocatedKm:0, ultraRides:[],
     rides:r.rides.map(({event,result}) => ({
       year:event.date.slice(0,4), date:event.date, originalDate:event.originalDate, rc12Month:event.rc12Month, title:event.title, country:'HR', kind:event.kind, km:result.km,
-      hom:result.hom, homSource:result.homSource, nonAcpSource:result.nonAcpSource, elev:result.elev ?? event.elev, time:result.time, url:event.url, team:result.team, acpHom:result.acpHom, acpSource:event.acpSource
+      hom:result.hom, homSource:result.homSource, bib:result.bib, pbpPlate:result.pbpPlate, pbpPlateSource:result.pbpPlateSource, homologated:result.homologated, nonAcpSource:result.nonAcpSource, elev:result.elev ?? event.elev, time:result.time, url:event.url, team:result.team, acpHom:result.acpHom, acpSource:event.acpSource
     }))
   }]));
   // Reuse the domestic results already reconciled by hrPublicEvents().
@@ -174,11 +174,27 @@ function riderReport(rider,year) {
   if (rider.rcGap) metrics.push([t('Dopuna RC-a do 2025.','RC historical adjustment through 2025'),'—',fmt(rider.rcGap)],
     [t('Ukupno breveta','Total brevets'),'—',fmt(rider.overallCount)]);
   const entries=[...rider.rides,...rider.ultraRides].sort((a,b)=>String(b.date||b.year).localeCompare(String(a.date||a.year))||a.title.localeCompare(b.title,'hr'));
-  const details=entries.map(r=>[
-    esc(r.date?fullDate(r.date)+(r.endDate?' – '+fullDate(r.endDate):''):String(r.year)),esc(rcRideCountry(r)),
-    esc(rcRideTitle(r))+(r.team?' · '+esc(r.team):''),esc(r.kind==='perm'?'Permanent':r.kind==='fleche'?'Flèche':r.kind.toUpperCase()),rcRideKm(r),hrHomLink(r),
-    esc(resultElapsedTime(r)), rcRideSourceCell(r)
-  ]);
+  const details=entries.map(r=>{
+    const yes=homologationConfirmed(r);
+    const bib=rideBib(r);
+    let hom=yes?t('DA','YES'):t('NE','NO');
+    if (bib) {
+      const label=yes?hom:t('Str. br.','Bib');
+      const detail=t('Startni broj ','Bib number ')+bib;
+      const value=link(r.pbpPlateSource || r.resultSource,String(bib)) || esc(String(bib));
+      hom='<details class="rider-bib"><summary title="'+esc(detail)+'">'+label+'</summary>'+
+        '<span>'+t('Startni broj','Bib number')+' '+value+'</span></details>';
+    }
+    const notes=[];
+    if (!yes && !r.nonAcpSource && confirmedBibFinish(r)) notes.push(t('Potvrđen završetak','Confirmed finish'));
+    if (r.archiveRef && !bib && !yes && !r.nonAcpSource) notes.push(t('Arh. oznaka ','Archive ID ')+r.archiveRef);
+    return [
+      esc(r.date?fullDate(r.date)+(r.endDate?' – '+fullDate(r.endDate):''):String(r.year)),esc(rcRideCountry(r)),
+      esc(rcRideTitle(r))+(r.team?' · '+esc(r.team):'')+(notes.length?'<br><small>'+esc(notes.join(' · '))+'</small>':''),
+      esc(r.kind==='perm'?'Permanent':r.kind==='fleche'?'Flèche':r.kind.toUpperCase()),rcRideKm(r),hom,
+      esc(resultElapsedTime(r)),rcRideSourceCell(r)
+    ];
+  });
   let archiveNote = '';
   if (rider.key === 'ares buršić' && (!year || String(year) === '2009')) {
     archiveNote = '<p class="muted">'+t(
@@ -189,10 +205,10 @@ function riderReport(rider,year) {
   }
   return '<section class="panel rider-summary"><h3 tabindex="-1" id="rider-summary-title">'+esc(rider.name)+' · '+esc(year || t('Sve godine','All years'))+'</h3>'+
     hrCategoryEvidence(rider)+(rider.rcBase?'<p>'+t('Statistike RC-a za 2025., str. 18','RC statistics for 2025, p. 18')+' · '+t('Ukupno do kraja 2025.','Total through 2025')+' · '+fmt(rider.rcBase)+'</p>':'')+hrTable([t('Vrsta vožnje','Ride type'),'km',t('Broj vožnji','Rides')],metrics)+riderCountryTable(rider.rides)+(year?'':riderYearTable(entries))+'<h4>'+t('Pojedinačno evidentirane vožnje','Individually recorded rides')+'</h4>'+
-    hrTable([t('Start / godina','Start / year'),t('Država','Country'),t('Vožnja','Ride'),t('Vrsta','Type'),'km',entries.some(rideBib)?t('Broj / oznaka','Number / ID'):t('Homologacija','Homologation'),t('Vrijeme vožnje','Elapsed time'),t('Izvor','Source')],details,{mobileLabels:true,layout:'rider-cards',numbered:true})+
+    hrTable([t('Start / godina','Start / year'),t('Država','Country'),t('Vožnja','Ride'),t('Vrsta','Type'),'km',t('Homologacija','Homologation'),t('Vrijeme vožnje','Elapsed time'),t('Izvor','Source')],details,{mobileLabels:true,layout:'rider-cards',numbered:true})+
     archiveNote+
     (entries.some(r=>r.km==null)?'<p class="muted">'+rcMissingKmNote()+'</p>':'')+
-    '<p class="muted">'+t('Ako izvor navodi samo godinu, prikazujemo godinu. Crtica označava da broj homologacije nije objavljen.','A year alone means the source gives no exact date. A dash means no homologation number was published.')+'</p></section>';
+    '<p class="muted">'+t('Ako izvor navodi samo godinu, prikazujemo godinu. DA označava potvrđenu homologaciju. Str. br. označava vožnju za koju je evidentiran startni broj, a NE vožnju za koju nemamo potvrdu homologacije ni startni broj.','A year alone means the source gives no exact date. YES means a confirmed homologation. Bib means a bib number is recorded. NO means neither a homologation confirmation nor a bib number is on record.')+'</p></section>';
 }
 
 function riderBoard(metric) {
@@ -231,16 +247,16 @@ function riderBoard(metric) {
 }
 
 function riderPage() {
-  const events=hrPublicEvents();
+  const {events,foreign}=personalDirectory();
   const years=new Set(events.map(e=>e.date.slice(0,4)));
-  for (const r of RC_ABROAD.concat(RC_LOCATION_PENDING)) if (isForeignBrevet(r) || r.kind==='ultra') years.add(String(r.year));
+  for (const r of foreign.concat(RC_LOCATION_PENDING)) if (isForeignBrevet(r) || r.kind==='ultra') years.add(String(r.year));
   const options=[...years].sort().reverse();
   // Keep the requested year even when it has no published records.
   if (riderView.year && !years.has(riderView.year)) options.unshift(riderView.year);
   const overall = !riderView.year;
   const heading = overall ? t('Sveukupni poredak','Overall standings') :
     t('Godišnji poredak','Season standings')+' · '+esc(riderView.year);
-  riderView.season=riderSeason(events,RC_ABROAD,riderView.year);
+  riderView.season=riderSeason(events,foreign,riderView.year);
   const totals=[...riderView.season.values()];
   riderView.visible=totals.filter(hrInCategory);
   $('other').innerHTML='<h2>'+t('Pregled po vozaču','Rider overview')+'</h2><p class="hr-scope-note">'+
