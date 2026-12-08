@@ -496,6 +496,8 @@ def check_bih_personal_results(browser, url):
         cells = countries.get_by_role('row').filter(has_text='Bosna i Hercegovina').get_by_role('cell')
         expect(cells.nth(1)).to_have_text(str(count))
         expect(cells.nth(2)).to_have_text(page.evaluate('km=>fmt(km)', km))
+        confirmed = page.locator('.hr-rider-cards tr').filter(has_text='Bosna i Hercegovina').first
+        assert confirmed.locator('td').nth(6).evaluate('cell => cell.lastChild.textContent') == 'DA'
         with page.expect_download() as downloaded:
             page.locator('#personal-report-csv').click()
         with downloaded.value.path().open(encoding='utf-8-sig', newline='') as stream:
@@ -516,6 +518,11 @@ def check_bih_personal_results(browser, url):
     page.locator('#personal-rider-search').fill('Ivan Rogić')
     page.get_by_role('button', name='Ivan Rogić', exact=True).click()
     page.locator('#personal-stat-year').select_option('2014')
+    cards = page.locator('.hr-rider-cards')
+    expect(cards.get_by_role('columnheader', name='Startni broj')).to_have_count(0)
+    finish = cards.get_by_role('row').filter(has_text='Banja Luka')
+    expect(finish.locator('td').nth(6)).to_contain_text('Str. br.')
+    expect(finish.locator('td').nth(6).locator('[title]')).to_have_attribute('title','Startni broj 3')
     expect(page.locator('.rider-summary')).to_contain_text('Potvrđen završetak')
     assert not page.evaluate("""rcAbroadAwardEvents().some(e=>e.date==='2014-07-26'
         && e.riders.some(r=>r.name==='Ivan Rogić') && e.countryLabel===rcCountry('BA'))""")
