@@ -12,7 +12,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import Thread
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, urlparse, urlsplit
 from zipfile import ZipFile
 
 from playwright.sync_api import expect, sync_playwright
@@ -145,7 +145,7 @@ def check_result_widths(page, selector):
             assert sizes[0] == 'table-row', sizes
     page.set_viewport_size({'width':390, 'height':850})
     expect(row.locator('[data-result-fix]')).to_have_count(0)
-    expect(page.locator('#dopune-rezultata a')).to_have_count(1)
+    expect(page.locator('#dopune-rezultata a[href*="&body="]')).to_have_count(1)
 
 
 def import_file(page, path, *, accept=True):
@@ -256,14 +256,14 @@ def release_check(browser, url, directory):
     page.locator('#hr-certificate').fill(certificate(page, 'Mensur Krdžalić', '2026-07-25'))
     expect(page.locator('#hr-certificates')).to_contain_text('Mensur Krdžalić')
     expect(page.locator('#hr-certificates')).not_to_contain_text('Tunjo Dominković')
-    from urllib.parse import parse_qs, urlsplit
     expect(page.locator('[data-result-fix]')).to_have_count(0)
-    link = page.locator('#dopune-rezultata a')
+    link = page.locator('#dopune-rezultata a[href*="&body="]')
     expect(link).to_have_count(1)
     mail = urlsplit(link.get_attribute('href'))
     assert mail.scheme == 'mailto' and mail.path == 'randonneur.kalendar@gmail.com'
-    assert set(parse_qs(mail.query)) == {'subject'} and parse_qs(mail.query)['subject'][0].isascii()
-    assert 'Vrijeme vožnje' in page.locator('#dopune-rezultata textarea').input_value()
+    assert parse_qs(mail.query)['subject'][0].isascii()
+    assert 'Vrijeme vožnje' in parse_qs(mail.query)['body'][0]
+    expect(link).to_have_text('Predloži promjene')
     page.locator('#hr-certificate').fill(certificate(page, 'Tunjo Dominković', '2026-07-25'))
     expect(page.locator('#hr-certificates tbody tr')).to_have_count(1)
     expect(page.locator('#hr-certificates tbody')).to_contain_text('Tunjo Dominković')
@@ -482,7 +482,6 @@ def check_bih_personal_results(browser, url):
 
     from check_bih_profiles import audit
     audit(page)
-
     for name, count, km, seasons in [('Đuro Benković', 15, 4900, [5, 4, 3, 3]),
                                       ('Josip Lešić', 6, 2500, [1, 2, 1, 2])]:
         page.locator('#personal-rider-search').fill(name)
@@ -490,17 +489,17 @@ def check_bih_personal_results(browser, url):
         countries = page.locator('.rider-countries')
         countries.locator('summary').click()
         expect(page.locator('[data-result-fix]')).to_have_count(0)
-        report = page.locator('#dopune-rezultata a')
-        expect(report).to_have_count(1)
         panel = page.locator('#dopune-rezultata')
-        panel.locator('summary').click()
-        template = panel.locator('textarea').input_value()
-        assert 'Ime i prezime vozača: ' + name in template
-        assert 'Vožnje za dopunu' in template and 'Država' in template and 'Što treba' in template
-        context.grant_permissions(['clipboard-read', 'clipboard-write'])
-        panel.get_by_role('button', name='Kopiraj tekst prijave').click()
-        expect(panel.get_by_role('status')).to_have_text('Tekst je kopiran.')
-        assert page.evaluate('navigator.clipboard.readText()') == template
+        expect(panel.locator('a, button, summary, textarea')).to_have_count(1)
+        report = panel.get_by_role('link', name='Predloži promjene', exact=True)
+        expect(report).to_be_visible()
+        draft = urlsplit(report.get_attribute('href'))
+        assert draft.scheme == 'mailto' and draft.path == 'randonneur.kalendar@gmail.com'
+        fields = parse_qs(draft.query, strict_parsing=True)
+        assert fields['subject'] == ['Randonneur Kalendar - dopune i ispravci rezultata']
+        body, = fields['body']
+        assert body.splitlines()[0] == 'Ime i prezime vozača: ' + name
+        assert all(label in body for label in ('Vožnje za dopunu', 'Država', 'Vrijeme vožnje', 'Što treba'))
         cells = countries.get_by_role('row').filter(has_text='Bosna i Hercegovina').get_by_role('cell')
         expect(cells.nth(1)).to_have_text(str(count))
         expect(cells.nth(2)).to_have_text(page.evaluate('km=>fmt(km)', km))
