@@ -294,15 +294,18 @@ function regionPage(){
   const years=new Set();
   const board=[];
   for(const rider of index.riders.values()){
+    const {code,candidates=[]}=riderCountryDecision(rider);
+    const regional=code?regionCountries.includes(code):
+      candidates.length>0 && candidates.every(c=>regionCountries.includes(c));
+    if(!regional) continue;
     const counts=new Map();
     let total=0;
     for(const ride of rider.rides){
-      const code=brevetStatisticsCountry(ride);
-      if(!regionCountries.includes(code)) continue;
+      const country=brevetStatisticsCountry(ride)||'';
       const year=String(ride.year);
       years.add(year);
       if(regionView.year && regionView.year!==year) continue;
-      counts.set(code,(counts.get(code)||0)+1);
+      counts.set(country,(counts.get(country)||0)+1);
       total++;
     }
     if(total) board.push({name:rider.name,counts,total});
@@ -310,8 +313,8 @@ function regionPage(){
   board.sort((a,b)=>b.total-a.total || a.name.localeCompare(b.name,'hr'));
   board.forEach((row,i)=>{row.rank=i && row.total===board[i-1].total?board[i-1].rank:i+1;});
   $('other').innerHTML='<h2>'+t('Regija','Region')+'</h2>'+acpDataRequest()+'<p>'+t(
-    'Poredak po broju pojedinačno evidentiranih breveta u Hrvatskoj, BiH, Srbiji, Sloveniji i Sjevernoj Makedoniji. Breveti organizatora iz BiH održani u Crnoj Gori pribrajaju se BiH. Za raspodjelu po državama otvori ime vozača.',
-    'Ranked by individually recorded brevets in Croatia, Bosnia and Herzegovina, Serbia, Slovenia and North Macedonia. BiH totals include brevets held in Montenegro by BiH organisers. Select a rider to see their starts by country.')+'</p>'+
+    'Poredak vozača iz Hrvatske, BiH, Srbije, Slovenije i Sjeverne Makedonije po broju završenih breveta u svim zemljama. Za raspodjelu po državama otvori ime vozača.',
+    'Ranking of riders from Croatia, Bosnia and Herzegovina, Serbia, Slovenia and North Macedonia by recorded brevet finishes worldwide. Select a rider to see the breakdown by country.')+'</p>'+
     '<div class="hr-rank-filters"><label>'+t('Kalendarska godina','Calendar year')+'<select id="region-year">'+
     bihOptions([...years].sort().reverse(),regionView.year,t('Sve godine','All years'))+'</select></label><label>'+
     t('Vozač','Rider')+'<input id="region-search" type="search" value="'+esc(regionView.query)+'"></label></div><div id="region-ranking"></div>';
@@ -319,8 +322,8 @@ function regionPage(){
     const terms=hrSearchText(regionView.query).split(' ').filter(Boolean);
     const matches=board.filter(r=>terms.every(term=>hrSearchText(r.name).includes(term)));
     const rows=matches.slice(0,regionView.limit).map(r=>[r.rank+'.',
-      '<details><summary>'+riderNameWithCountry(r.name)+'</summary>'+regionCountries.filter(c=>r.counts.has(c)).map(c=>
-        esc(rcCountry(c))+' · '+fmt(r.counts.get(c))).join('<br>')+'</details>',fmt(r.total)]);
+      '<details><summary>'+riderNameWithCountry(r.name)+'</summary>'+[...r.counts].sort((a,b)=>b[1]-a[1]).map(([country,count])=>
+        esc(country?rcCountry(country):t('Država nepotvrđena','Country unconfirmed'))+' · '+fmt(count)).join('<br>')+'</details>',fmt(r.total)]);
     $('region-ranking').innerHTML=(rows.length?hrTable([t('Mjesto','Rank'),t('Ime i prezime','Rider'),t('Ukupno breveta','Total brevets')],rows):
       '<p>'+t('Nema evidentiranih breveta za ovaj odabir.','No recorded brevets for this selection.')+'</p>')+
       (matches.length>regionView.limit?btn('region-more',t('Prikaži još','Show more')):'');
