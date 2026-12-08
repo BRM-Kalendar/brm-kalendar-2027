@@ -4,6 +4,10 @@ function correctionText(hr, en) {
   return typeof t === 'function' ? t(hr, en) : document.documentElement.lang === 'en' ? en : hr;
 }
 
+function resultElapsedTime(ride) {
+  return ride.time || correctionText('Nije evidentirano', 'Not recorded');
+}
+
 function resultFixButton(ride) {
   const evidence = typeof rcRideSource === 'function' ? rcRideSource(ride,correctionText('str.','p.')) : {};
   const record = {
@@ -27,7 +31,7 @@ function openResultCorrection(button) {
     [tr('Vozač', 'Rider'), r.name], [tr('Brevet', 'Ride'), r.title],
     [tr('Datum ili godina', 'Date or year'), r.date], [tr('Država', 'Country'), r.country],
     [tr('Udaljenost', 'Distance'), r.km == null ? null : r.km + ' km'],
-    [tr('Vrijeme', 'Time'), r.time], [tr('Ekipa', 'Team'), r.team],
+    [tr('Vrijeme vožnje', 'Elapsed time'), resultElapsedTime(r)], [tr('Ekipa', 'Team'), r.team],
     [tr('Homologacija','Homologation'),r.status],
     [tr('Startni broj', 'Bib number'), r.bib], [tr('Arhivska oznaka', 'Archive ID'), r.archive],
     [tr('Izvor rezultata', 'Result source'), r.source]
