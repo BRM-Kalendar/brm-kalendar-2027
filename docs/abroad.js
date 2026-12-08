@@ -1,4 +1,54 @@
 const rcCountryNames={HR:['Hrvatska','Croatia'],SI:['Slovenija','Slovenia'],RS:['Srbija','Serbia'],BA:['Bosna i Hercegovina','Bosnia and Herzegovina'],ME:['Crna Gora','Montenegro'],MK:['Sjeverna Makedonija','North Macedonia'],FR:['Francuska','France'],IT:['Italija','Italy'],AU:['Australija','Australia'],AT:['Austrija','Austria'],BE:['Belgija','Belgium'],HU:['Mađarska','Hungary'],GB:['Ujedinjena Kraljevina','United Kingdom'],PL:['Poljska','Poland'],RO:['Rumunjska','Romania'],CZ:['Češka','Czechia'],SK:['Slovačka','Slovakia']};
+// Confirmed BiH finishes with public status and elapsed time.
+RC_ABROAD.push(
+  {"date":"2014-07-26","year":2014,"country":"BA","kind":"brm","title":"BRM 600 km Banja Luka","km":600,"name":"Ivan Rogić","time":"39:59","clubUnverified":true,"bib":"3","sourceReference":"Randonneurs Srpska / BiH"},
+  {"date":"2016-09-03","year":2016,"country":"BA","kind":"brm","title":"BRM 200 km Banja Luka","km":200,"name":"Robert Bogdanić","time":"10:46","clubUnverified":true,"homologated":true,"sourceReference":"Randonneurs Srpska / BiH"},
+  {"date":"2017-06-24","year":2017,"country":"BA","kind":"brm","title":"BRM 200 km Banja Luka","km":200,"name":"Nenad Ciglar","time":"10:35","bookYear":2015,"bookPage":8,"priorRoster":true,"homologated":true,"sourceReference":"Randonneurs Srpska / BiH"},
+  {"date":"2017-08-12","year":2017,"country":"BA","kind":"brm","title":"BRM 600 km Obudovac","km":600,"name":"Robert Bogdanić","time":"33:35","clubUnverified":true,"homologated":true,"sourceReference":"Randonneurs Srpska / BiH"},
+  {"date":"2017-09-23","year":2017,"country":"BA","kind":"brm","title":"BRM 200 km Banja Luka","km":200,"name":"Mladen Tomljanović","time":"12:45","clubUnverified":true,"homologated":true,"sourceReference":"Randonneurs Srpska / BiH"},
+  {"date":"2017-09-23","year":2017,"country":"BA","kind":"brm","title":"BRM 200 km Banja Luka","km":200,"name":"Vjekoslav Vondrouš","time":"11:44","bookYear":2015,"bookPage":11,"priorRoster":true,"homologated":true,"sourceReference":"Randonneurs Srpska / BiH"},
+  {"date":"2018-04-14","year":2018,"country":"BA","kind":"brm","title":"BRM 200 km Obudovac","km":200,"name":"Nenad Ciglar","time":"10:26","bookYear":2015,"bookPage":8,"priorRoster":true,"homologated":true,"sourceReference":"Randonneurs Srpska / BiH"},
+  {"date":"2018-04-28","year":2018,"country":"BA","kind":"brm","title":"BRM 200 km Gradiška","km":200,"name":"Nenad Ciglar","time":"9:10","bookYear":2015,"bookPage":8,"priorRoster":true,"homologated":true,"sourceReference":"Randonneurs Srpska / BiH"},
+  {"date":"2018-05-05","year":2018,"country":"BA","kind":"brm","title":"BRM 300 km Banja Luka","km":300,"name":"Vjekoslav Vondrouš","time":"19:41","bookYear":2015,"bookPage":11,"priorRoster":true,"homologated":true,"sourceReference":"Randonneurs Srpska / BiH"},
+  {"date":"2018-05-12","year":2018,"country":"BA","kind":"brm","title":"BRM 200 km Brčko","km":200,"name":"Anđelko Hrženjak","time":"12:30","clubUnverified":true,"homologated":true,"sourceReference":"Randonneurs Srpska / BiH"},
+  {"date":"2018-05-12","year":2018,"country":"BA","kind":"brm","title":"BRM 200 km Brčko","km":200,"name":"Nedeljko Pelarini","time":"12:30","clubUnverified":true,"homologated":true,"sourceReference":"Randonneurs Srpska / BiH"},
+  {"date":"2018-10-13","year":2018,"country":"BA","kind":"brm","title":"BRM 200 km Laktaši","km":200,"name":"Darko Kos","time":"9:15","clubUnverified":true,"homologated":true,"sourceReference":"Randonneurs Srpska / BiH"},
+  {"date":"2018-10-13","year":2018,"country":"BA","kind":"brm","title":"BRM 200 km Laktaši","km":200,"name":"Robert Bogdanić","time":"9:15","clubUnverified":true,"homologated":true,"sourceReference":"Randonneurs Srpska / BiH"},
+  {"date":"2019-05-04","year":2019,"country":"BA","kind":"brm","title":"BRM 300 km Obudovac","km":300,"name":"Nenad Ciglar","time":"18:06","bookYear":2015,"bookPage":8,"priorRoster":true,"homologated":true,"sourceReference":"Randonneurs Srpska / BiH"},
+  {"date":"2019-06-23","year":2019,"country":"BA","kind":"lrm","title":"RandoParadise – Laktaši 2000","km":2000,"name":"Damir Ćurić","time":"199:56","clubUnverified":true,"homologated":true,"sourceReference":"Randonneurs Srpska / BiH"},
+  {"date":"2019-08-24","year":2019,"country":"BA","kind":"brm","title":"BRM 200 km Brčko","km":200,"name":"Nedeljko Pelarini","time":"12:05","clubUnverified":true,"homologated":true,"sourceReference":"Randonneurs Srpska / BiH"},
+  {"date":"2019-09-14","year":2019,"country":"BA","kind":"brm","title":"BRM 200 km Banja Luka","km":200,"name":"Vjekoslav Vondrouš","time":"10:35","bookYear":2015,"bookPage":11,"priorRoster":true,"homologated":true,"sourceReference":"Randonneurs Srpska / BiH"},
+  {"date":"2019-10-26","year":2019,"country":"BA","kind":"brm","title":"BRM 200 km Banja Luka","km":200,"name":"Nenad Ciglar","time":"12:25","bookYear":2015,"bookPage":8,"priorRoster":true,"homologated":true,"sourceReference":"Randonneurs Srpska / BiH"},
+  {"date":"2021-09-11","year":2021,"country":"BA","kind":"brm","title":"BRM 200 km Banja Luka","km":200,"name":"Darko Kos","time":"10:48","clubUnverified":true,"homologated":true,"sourceReference":"Randonneurs Srpska / BiH"},
+  {"date":"2021-10-09","year":2021,"country":"BA","kind":"brm","title":"BRM 200 km Laktaši","km":200,"name":"Darko Kos","time":"13:17","clubUnverified":true,"homologated":true,"sourceReference":"Randonneurs Srpska / BiH"},
+  {"date":"2022-04-30","year":2022,"country":"BA","kind":"brm","title":"BRM 200 km Brčko","km":200,"name":"Nedeljko Pelarini","time":"9:53","clubUnverified":true,"homologated":true,"sourceReference":"Randonneurs Srpska / BiH"},
+  {"date":"2022-05-14","year":2022,"country":"BA","kind":"brm","title":"BRM 200 km Bihać","km":200,"name":"Aleksandar Hadeljan","time":"9:38","bookYear":2022,"bookPage":1,"homologated":true,"sourceReference":"Randonneurs Srpska / BiH"},
+  {"date":"2022-05-14","year":2022,"country":"BA","kind":"brm","title":"BRM 200 km Bihać","km":200,"name":"Saša Bračko","time":"9:38","clubUnverified":true,"homologated":true,"sourceReference":"Randonneurs Srpska / BiH"},
+  {"date":"2022-07-16","year":2022,"country":"BA","kind":"brm","title":"BRM 200 km Derventa","km":200,"name":"Darko Kos","time":"10:17","bookYear":2022,"bookPage":7,"homologated":true,"sourceReference":"Randonneurs Srpska / BiH"},
+  {"date":"2023-04-29","year":2023,"country":"BA","kind":"brm","title":"BRM 200 km Brčko","km":200,"name":"Đuro Benković","time":"9:30","clubUnverified":true,"homologated":true,"sourceReference":"Randonneurs Srpska / BiH"},
+  {"date":"2023-05-13","year":2023,"country":"BA","kind":"brm","title":"BRM 300 km Šamac","km":300,"name":"Đuro Benković","time":"15:48","clubUnverified":true,"homologated":true,"sourceReference":"Randonneurs Srpska / BiH"},
+  {"date":"2023-05-21","year":2023,"country":"BA","kind":"brm","title":"BRM 600 km Šamac","km":600,"name":"Đuro Benković","time":"38:10","clubUnverified":true,"homologated":true,"sourceReference":"Randonneurs Srpska / BiH"},
+  {"date":"2023-06-03","year":2023,"country":"BA","kind":"brm","title":"BRM 200 km Gradiška","km":200,"name":"Blaž Skender","time":"7:30","clubUnverified":true,"homologated":true,"sourceReference":"Randonneurs Srpska / BiH"},
+  {"date":"2023-07-01","year":2023,"country":"BA","kind":"brm","title":"BRM 200 km Derventa","km":200,"name":"Đuro Benković","time":"8:00","clubUnverified":true,"homologated":true,"sourceReference":"Randonneurs Srpska / BiH"},
+  {"date":"2023-07-29","year":2023,"country":"BA","kind":"brm","title":"BRM 200 km Orašje","km":200,"name":"Josip Lešić","time":"10:10","clubUnverified":true,"homologated":true,"sourceReference":"Randonneurs Srpska / BiH"},
+  {"date":"2023-07-29","year":2023,"country":"BA","kind":"brm","title":"BRM 200 km Orašje","km":200,"name":"Đuro Benković","time":"10:10","clubUnverified":true,"homologated":true,"sourceReference":"Randonneurs Srpska / BiH"},
+  {"date":"2024-04-20","year":2024,"country":"BA","kind":"brm","title":"BRM 200 km Obudovac","km":200,"name":"Đuro Benković","time":"11:04","clubUnverified":true,"homologated":true,"sourceReference":"Randonneurs Srpska / BiH"},
+  {"date":"2024-07-06","year":2024,"country":"BA","kind":"brm","title":"BRM 200 km Derventa","km":200,"name":"Josip Vinković","time":"8:08","clubUnverified":true,"homologated":true,"sourceReference":"Randonneurs Srpska / BiH"},
+  {"date":"2024-07-27","year":2024,"country":"BA","kind":"brm","title":"BRM 200 km Orašje","km":200,"name":"Josip Lešić","time":"11:45","clubUnverified":true,"homologated":true,"sourceReference":"Randonneurs Srpska / BiH"},
+  {"date":"2024-07-27","year":2024,"country":"BA","kind":"brm","title":"BRM 200 km Orašje","km":200,"name":"Nedeljko Pelarini","time":"11:45","clubUnverified":true,"homologated":true,"sourceReference":"Randonneurs Srpska / BiH"},
+  {"date":"2024-07-27","year":2024,"country":"BA","kind":"brm","title":"BRM 200 km Orašje","km":200,"name":"Đuro Benković","time":"11:45","clubUnverified":true,"homologated":true,"sourceReference":"Randonneurs Srpska / BiH"},
+  {"date":"2024-08-31","year":2024,"country":"BA","kind":"brm","title":"BRM 200 km Obudovac","km":200,"name":"Josip Vinković","time":"11:04","clubUnverified":true,"homologated":true,"sourceReference":"Randonneurs Srpska / BiH"},
+  {"date":"2024-08-31","year":2024,"country":"BA","kind":"brm","title":"BRM 200 km Obudovac","km":200,"name":"Đuro Benković","time":"10:20","clubUnverified":true,"homologated":true,"sourceReference":"Randonneurs Srpska / BiH"},
+  {"date":"2024-09-21","year":2024,"country":"BA","kind":"brm","title":"BRM 400 km Brčko","km":400,"name":"Josip Lešić","time":"18:05","clubUnverified":true,"homologated":true,"sourceReference":"Randonneurs Srpska / BiH"},
+  {"date":"2024-09-21","year":2024,"country":"BA","kind":"brm","title":"BRM 400 km Brčko","km":400,"name":"Đuro Benković","time":"18:05","clubUnverified":true,"homologated":true,"sourceReference":"Randonneurs Srpska / BiH"},
+  {"date":"2025-04-05","year":2025,"country":"BA","kind":"brm","title":"BRM 200 km Obudovac","km":200,"name":"Đuro Benković","time":"10:27","clubUnverified":true,"homologated":true,"sourceReference":"Randonneurs Srpska / BiH"},
+  {"date":"2025-04-27","year":2025,"country":"BA","kind":"brm","title":"BRM 300 km Brčko","km":300,"name":"Đuro Benković","time":"15:21","clubUnverified":true,"homologated":true,"sourceReference":"Randonneurs Srpska / BiH"},
+  {"date":"2025-06-07","year":2025,"country":"BA","kind":"brm","title":"BRM 200 km Gradiška","km":200,"name":"Blaž Skender","time":"11:45","bookYear":2024,"bookPage":3,"priorRoster":true,"homologated":true,"sourceReference":"Randonneurs Srpska / BiH"},
+  {"date":"2025-07-26","year":2025,"country":"BA","kind":"brm","title":"BRM 200 km Orašje","km":200,"name":"Josip Vinković","time":"10:48","clubUnverified":true,"homologated":true,"sourceReference":"Randonneurs Srpska / BiH"},
+  {"date":"2025-07-26","year":2025,"country":"BA","kind":"brm","title":"BRM 200 km Orašje","km":200,"name":"Luka Pejić","time":"12:40","clubUnverified":true,"homologated":true,"sourceReference":"Randonneurs Srpska / BiH"},
+  {"date":"2025-09-20","year":2025,"country":"BA","kind":"brm","title":"BRM 200 km Brčko","km":200,"name":"Alen Gratz","time":"09:14","clubUnverified":true,"homologated":true,"sourceReference":"Randonneurs Srpska / BiH"},
+  {"date":"2025-09-20","year":2025,"country":"BA","kind":"brm","title":"BRM 400 km Brčko","km":400,"name":"Đuro Benković","time":"17:58","clubUnverified":true,"homologated":true,"sourceReference":"Randonneurs Srpska / BiH"}
+);
 const rcForeign={year:'',country:'',kind:'sve',rider:'',membership:'all'};
 function rcCountry(c){return rcCountryNames[c]?t(...rcCountryNames[c]):c;}
 function rcRideCountry(ride) {
@@ -49,6 +99,7 @@ function rcBookReference(record, pageLabel = 'str.') {
 }
 // A yearbook can establish a finish only if it covers that ride's season.
 function rcRideSource(ride, pageLabel = 'str.') {
+  if (ride.sourceReference) return {reference:ride.sourceReference};
   if (ride.resultFile) {
     const url = new URL('rezultati/'+encodeURIComponent(ride.resultFile),document.baseURI).href;
     return {url, kind:'result'};

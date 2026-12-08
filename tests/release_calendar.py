@@ -1,4 +1,5 @@
 """Release smoke test. Run with Python Playwright and its Chromium browser installed."""
+import csv
 import json
 import os
 import re
@@ -491,6 +492,49 @@ def check_long_medal_documents(browser, url, work):
     context.close()
 
 
+def check_bih_personal_results(browser, url):
+    context = browser.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True,
+                                  has_touch=True, service_workers='block')
+    install_feeds(context)
+    page = context.new_page()
+    page.goto(url + '?odjeljak=rezultati')
+    page.wait_for_function('hrStats.feed && !hrStats.loading')
+
+    for name, count, km, seasons in [('Đuro Benković', 15, 4900, [5, 4, 3, 3]),
+                                      ('Josip Lešić', 6, 2500, [1, 2, 1, 2])]:
+        page.locator('#personal-rider-search').fill(name)
+        page.get_by_role('button', name=name, exact=True).click()
+        countries = page.locator('.rider-countries')
+        countries.locator('summary').click()
+        cells = countries.get_by_role('row').filter(has_text='Bosna i Hercegovina').get_by_role('cell')
+        expect(cells.nth(1)).to_have_text(str(count))
+        expect(cells.nth(2)).to_have_text(page.evaluate('km=>fmt(km)', km))
+        with page.expect_download() as downloaded:
+            page.locator('#personal-report-csv').click()
+        with downloaded.value.path().open(encoding='utf-8-sig', newline='') as stream:
+            rides = [r for r in csv.DictReader(stream, delimiter=';') if r['Država'] == 'BA']
+        assert len(rides) == count and sum(int(r['km']) for r in rides) == km
+        assert all(r['Vrijeme'] and r['Homologacija'] == 'Homologirano' for r in rides)
+        assert len({(r['Start'], r['km']) for r in rides}) == count
+        for year, expected in zip(range(2023, 2027), seasons):
+            page.locator('#personal-stat-year').select_option(str(year))
+            countries.locator('summary').click()
+            expect(cells.nth(1)).to_have_text(str(expected))
+        page.locator('#personal-change').click()
+
+    page.locator('#personal-rider-search').fill('Ahmet Alibabić')
+    page.get_by_role('button', name='Ahmet Alibabić', exact=True).click()
+    expect(page.locator('.rider-summary')).to_contain_text('BRM 200 km Bihać')
+    page.locator('#personal-change').click()
+    page.locator('#personal-rider-search').fill('Ivan Rogić')
+    page.get_by_role('button', name='Ivan Rogić', exact=True).click()
+    page.locator('#personal-stat-year').select_option('2014')
+    expect(page.locator('.rider-summary')).to_contain_text('Potvrđen završetak')
+    assert not page.evaluate("""rcAbroadAwardEvents().some(e=>e.date==='2014-07-26'
+        && e.riders.some(r=>r.name==='Ivan Rogić') && e.countryLabel===rcCountry('BA'))""")
+    context.close()
+
+
 def check_event_results(browser, url):
     from urllib.parse import urlencode
 
@@ -904,6 +948,7 @@ if __name__ == '__main__':
                 release_check(browser,'http://127.0.0.1:'+str(site.server_port)+'/',work)
                 check_offline_build(browser, 'http://127.0.0.1:'+str(site.server_port)+'/')
                 check_event_results(browser,'http://127.0.0.1:'+str(site.server_port)+'/')
+                check_bih_personal_results(browser,'http://127.0.0.1:'+str(site.server_port)+'/')
                 check_pbp_card(browser,'http://127.0.0.1:'+str(site.server_port)+'/')
                 check_long_medal_documents(browser,'http://127.0.0.1:'+str(site.server_port)+'/',work)
                 browser.close()
