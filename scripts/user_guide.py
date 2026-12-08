@@ -12,7 +12,7 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen.canvas import Canvas
 from reportlab.platypus import Paragraph
 
-EDITION = 'v4.13.24'
+EDITION = 'v4.13.25'
 REVISION = date(2026, 12, 8)
 BASE = 'https://brm-kalendar.github.io/brm-kalendar-2027/'
 PDF = Path(__file__).resolve().parents[1] / 'docs' / 'BRM_2027_Korisnicke_upute.pdf'
@@ -104,8 +104,8 @@ CHAPTERS = [
     ]),
     ('Odaberi i odvezi permanent', 'Permanenti  /  Moj plan  /  Rezultati', [
         ('intro', 'Permanent ima utvrđenu trasu, a datum biraš u dogovoru s organizatorom. Evo kako spremiti Kondrić u plan i evidentirati završetak.'),
-        ('1. Odaberi rutu', 'Otvori <b>Permanenti</b> i pronađi <b>Kondrić · 200 km</b>. Oznaka 200 km predstavlja nazivnu duljinu. Na kartici su navedeni i stvarna duljina trase, približno 204 km, uspon i vremenski limit. Za pregled svih ruta postoji <b>Službeni popis permanenata</b>.'),
-        ('2. Provjeri uvjete i prijavi se', 'Odaberi vlastiti datum. Na vrhu odjeljka <b>Permanenti</b> dodirni <a href="mailto:permanent@randonneurscroatie.hr" color="#006B68"><b>Pošalji prijavu</b></a>. Otvorit će se nova poruka s upisanom adresom organizatora. U poruci navedi rutu i željeni datum. Na kartici rute otvori <b>Detalji / trasa / prijava</b> za upute organizatora.'),
+        ('1. Odaberi rutu', 'Otvori <b>Permanenti</b> i pronađi <b>Kondrić · 200 km</b>. Oznaka 200 km predstavlja nazivnu duljinu. Na kartici su navedeni i stvarna duljina trase, približno 204 km, uspon i vremenski limit. Ispod kartica je <b>Službeni popis permanenata</b>.'),
+        ('2. Provjeri uvjete i prijavi se', 'Na kartici rute otvori <b>Detalji i trasa</b>. Odaberi datum vožnje pa na vrhu odjeljka dodirni <a href="https://randonneurscroatie.hr/o-nama/prijavi-permanent-brevet/" color="#006B68"><b>Prijavi se za vožnju</b></a> i ispuni službeni obrazac. Za pitanja odaberi <a href="mailto:permanent@randonneurscroatie.hr?subject=Upit%20o%20permanent%20brevetu" color="#006B68"><b>Pošalji upit</b></a>. Otvorit će se e-poruka organizatoru.'),
         ('3. Dodaj u osobni plan', 'Vrati se na karticu i pritisni <b>Dodaj u moj plan</b>. U osobnom zapisu postavi dogovoreni datum, provjeri vrstu i duljinu, odaberi <b>Planiran</b> ili <b>Prijavljen</b> pa spremi. Otvori <b>Moj plan</b> i provjeri datum uz Kondrić.'),
         ('4. Spremi rezultat', 'Nakon cilja odaberi <b>Uredi moj zapis → Odvožen</b>. Upiši trajanje, a stvarnu duljinu i uspon prema svojoj vožnji. Kada organizator potvrdi završetak, upiši njegovu oznaku u polje homologacije. Za priznavanje u RC12 slijedi iduće poglavlje.'),
         ('Posebna vožnja od 600 km', '<b>Croatian Super Randonnée</b> posebno je označena u katalogu. Za nju provjeri objavljene uvjete organizatora. Ako tražiš radne prijedloge medalja, oni se otvaraju pod <b>Priznanja i rekordi → Permanent medalje!!</b>.'),
@@ -157,6 +157,7 @@ CHAPTERS = [
     ]),
     ('Regija i pregledi po državama', 'Statistika  /  Regija', [
         ('intro', 'Regija rangira vozače iz Hrvatske, BiH, Srbije, Slovenije i Sjeverne Makedonije. U poredak ulaze njihovi pojedinačno evidentirani završeci u bilo kojoj zemlji.'),
+        ('Gdje pronaći povijest breveta?', 'Ispod gumba <b>Pošalji podatke</b> otvori <b>Povijest breveta u regiji</b> za pregled početaka u svih pet zemalja.'),
         ('Kako provjeriti poredak?', 'Otvori <b>Statistika → Regija</b> i odaberi <b>Sve godine</b> ili jednu kalendarsku godinu. Uz ime su mjesto i ukupan broj breveta. Za raspodjelu po državama dodirni ime. Ako dva vozača imaju jednak zbroj, dijele mjesto.'),
         ('region_image',),
         ('Što znače oznake uz ime?', 'Država uz ime odnosi se na vozača. <b>NEP*</b> znači da država još nije utvrđena. Prikaz raspodjele ispod imena govori gdje su vožnje evidentirane.'),

@@ -295,6 +295,32 @@ function brevetStatisticsCountry(ride){
 const regionView={year:'',query:'',limit:50};
 const regionCountries=['HR','BA','RS','SI','MK'];
 
+function regionHistory(){
+  const open=$('region-history')?.open;
+  return `<details class="hr-event" id="region-history"${open?' open':''}>
+    <summary><strong>${t('Povijest breveta u regiji','Brevet history in the region')}</strong></summary>
+    <h3>${rcCountry('HR')} · 2009.</h3>
+    <p>${t('Ares Buršić pokrenuo je Randonneurs Croatie 2009. godine. Prvi hrvatski brevet, <strong>BRM 200 Sveta Nedelja</strong>, održan je 3. listopada 2009. Osnivačka skupština današnje udruge <em>Randoneri Hrvatske – Randonneurs Croatie</em> održana je 15. ožujka 2026.',
+          'Ares Buršić started Randonneurs Croatie in 2009. The first Croatian brevet, <strong>BRM 200 Sveta Nedelja</strong>, took place on 3 October 2009. The founding assembly of the present association, <em>Randoneri Hrvatske – Randonneurs Croatie</em>, took place on 15 March 2026.')}</p>
+    <p><a href="https://randonneurscroatie.hr/o-nama/">Randonneurs Croatie</a> · <a href="https://randonneurscroatie.hr/iz-arhive-prvi-hrvatski-brevet-sveta-nedelja-2009/">${t('Prvi hrvatski brevet','First Croatian brevet')}</a> · <a href="https://randonneurscroatie.hr/o-nama/statut/">${t('Statut','Statutes')}</a></p>
+    <h3>${rcCountry('BA')} · 2012.</h3>
+    <p>${t('Željko Vrbovčan, predstavnik Audax Cluba Parisien za Bosnu i Hercegovinu, organizirao je 2012. u Banjoj Luci prvu seriju breveta. Poslije su se organiziranju breveta pridružili i randoneri iz Šamca, Obudovca i Brčkog.',
+          'In 2012, Željko Vrbovčan, the Audax Club Parisien representative for Bosnia and Herzegovina, organised the first brevet series in Banja Luka. Randonneurs from Šamac, Obudovac and Brčko later joined as organisers.')}</p>
+    <p><a href="https://6yka.com/bih/da-li-ste-culi-za-brevet-trku-u-kojoj-biciklisti-uzivaju-vise-od-100-godina/">BUKA · ${t('Razgovor s Bojanom Šljokićem','Interview with Bojan Šljokić')}</a></p>
+    <h3>${rcCountry('SI')} · 2007.</h3>
+    <p>${t('Prvi brevet u Sloveniji održan je 2007. godine. Četiri godine poslije, 2011., osnovano je <strong>Športno društvo Randonneurs Slovenija</strong>.',
+          'The first Slovenian brevet took place in 2007. Four years later, in 2011, <strong>Športno društvo Randonneurs Slovenija</strong> was founded.')}</p>
+    <p><a href="https://www.randonneurs.si/about/">Randonneurs Slovenija</a></p>
+    <h3>${rcCountry('RS')} · 2011.</h3>
+    <p>${t('Igor Ralić, prvi predstavnik Audax Cluba Parisien za Srbiju, pokrenuo je organiziranje breveta u zemlji. Prvi službeni breveti u suradnji s ACP-om voze se od 2011. godine.',
+          'Igor Ralić, the first Audax Club Parisien representative for Serbia, introduced brevets to the country. Official brevets have been held in cooperation with ACP since 2011.')}</p>
+    <p><a href="https://www.randonneurs-serbia.rs/">Randonneurs Serbia</a></p>
+    <h3>${rcCountry('MK')} · 2025.</h3>
+    <p>${t('Igor Talevski i predsjednik Audax Cluba Parisien Luc Coppin potpisali su 11. srpnja 2025. u Parizu sporazum o partnerstvu kojim je <strong>Randonneurs Macedonia</strong> postala referentna udruga ACP-a za zemlju.',
+          'On 11 July 2025 in Paris, Igor Talevski and Audax Club Parisien president Luc Coppin signed the partnership agreement naming <strong>Randonneurs Macedonia</strong> as the ACP reference association for the country.')}</p>
+  </details>`;
+}
+
 function regionPage(){
   const index=personalPublishedDirectory();
   const years=new Set();
@@ -318,7 +344,7 @@ function regionPage(){
   }
   board.sort((a,b)=>b.total-a.total || a.name.localeCompare(b.name,'hr'));
   board.forEach((row,i)=>{row.rank=i && row.total===board[i-1].total?board[i-1].rank:i+1;});
-  $('other').innerHTML='<h2>'+t('Regija','Region')+'</h2>'+acpDataRequest()+'<p>'+t(
+  $('other').innerHTML='<h2>'+t('Regija','Region')+'</h2>'+acpDataRequest()+regionHistory()+'<p>'+t(
     'Poredak vozača iz Hrvatske, BiH, Srbije, Slovenije i Sjeverne Makedonije po broju završenih breveta u svim zemljama. Za raspodjelu po državama otvori ime vozača.',
     'Ranking of riders from Croatia, Bosnia and Herzegovina, Serbia, Slovenia and North Macedonia by recorded brevet finishes worldwide. Select a rider to see the breakdown by country.')+'</p>'+
     '<div class="hr-rank-filters"><label>'+t('Kalendarska godina','Calendar year')+'<select id="region-year">'+
