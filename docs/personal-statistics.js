@@ -61,21 +61,70 @@ function personalDirectory() {
       sourceReference:'Randonneurs Srpska / BiH'});
   }
   const foreign=RC_ABROAD.concat(regional);
+  personalView.index=makePersonalIndex(events,foreign,attempts);
+  return personalView.index;
+}
+
+function makePersonalIndex(events,foreign,attempts) {
   const riders=riderSeason(events,foreign,'');
   for (const [key,items] of attempts) {
     if (!riders.has(key)) riders.set(key,{name:items[0].name,key,rides:[],ultraRides:[]});
   }
   const choices=[...riders.values()].map(({key,name})=>({key,name,search:hrSearchText(name)}))
     .sort((a,b)=>a.name.localeCompare(b.name,'hr'));
-  personalView.index={feed:hrStats.feed,events,foreign,riders,choices,attempts};
-  return personalView.index;
+  return {feed:hrStats.feed,events,foreign,riders,choices,attempts};
+}
+
+// Some sources use the registration day for the 2025 B-HARD and others the start day.
+function personalFinishKey(name,country,date,km,title) {
+  if (country==='BA' && km===1200 && date==='2025-06-13' && /b[ -]?hard/i.test(title)) date='2025-06-14';
+  return JSON.stringify([hrRiderName(name).toLocaleLowerCase('hr'),country,date,km]);
+}
+
+let publishedIndex=null;
+function personalPublishedDirectory() {
+  const base=personalDirectory();
+  if (publishedIndex?.base===base) return publishedIndex.index;
+  const seen=new Set();
+  for (const rider of base.riders.values()) {
+    for (const ride of rider.rides) {
+      if (ride.kind==='brm' || ride.kind==='lrm') {
+        seen.add(personalFinishKey(rider.name,ride.startCountry||ride.country,ride.date,ride.km,ride.title));
+      }
+    }
+  }
+  const events=[...base.events], foreign=[...base.foreign];
+  const sheets=[...bihArchiveEvents,...Object.values(regionalArchive.events).flat(),...regionalArchive.croatianStarts];
+  for (const sheet of sheets) {
+    const {date,country,km,town,source}=sheet;
+    const kind=km>=1200?'lrm':'brm';
+    const domestic=[];
+    for (const [rawName,time] of sheet.riders) {
+      if (!bihIsFinish(time)) continue;
+      // The BiH archive distinguishes a local namesake and “Darko Kos HR”.
+      // The two Brčko spellings also await confirmation for this particular finish.
+      if ((country==='BA' && ['Darko Kos','Darko Kos HR'].includes(rawName)) ||
+          (country==='BA' && date==='2025-09-20' && rawName==='Aleksandar Novičić')) continue;
+      const name=hrRiderName(rawName);
+      const key=personalFinishKey(name,country,date,km,town);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      if (country==='HR') domestic.push({name,km,time});
+      else foreign.push({name,year:Number(date.slice(0,4)),date,country,km,kind,title:town,time,
+        resultSource:source,sourceReference:source?'':'Zbirna statistika Randonneurs Srpska/BiH'});
+    }
+    if (domestic.length) events.push({date,title:town,url:source,kind,km,riders:domestic});
+  }
+  const index=makePersonalIndex(events,foreign,base.attempts);
+  publishedIndex={base,index};
+  return index;
 }
 
 function personalMatches() {
   const query=hrSearchText(hrRiderName(personalView.query));
   if (!query) return '';
   const terms=query.split(' ');
-  const matches=personalDirectory().choices.filter(r=>terms.every(term=>r.search.includes(term)));
+  const matches=personalPublishedDirectory().choices.filter(r=>terms.every(term=>r.search.includes(term)));
   if (!matches.length) return '<p role="status">'+(hrStats.loading && !hrStats.feed ?
     t('Učitavanje objavljenih rezultata…','Loading published results…') :
     t('Za taj upit nema vozača u dostupnim rezultatima. Pokušaj samo s prezimenom.','No rider found in the available results. Try just the surname.'))+'</p>';
@@ -95,7 +144,7 @@ function personalRiderPicker(rider) {
     if (saved && !rider) html+='<p role="status">'+esc(saved)+' · '+t('Čeka se podudaranje u dostupnim rezultatima.','Waiting for a match in the available results.')+'</p>';
     if (rider) html+=btn('personal-cancel',t('Odustani od promjene','Cancel change'));
   } else {
-    html+='<strong>'+esc(rider.name)+'</strong> '+btn('personal-change',t('Promijeni vozača','Change rider'));
+    html+='<strong>'+riderNameWithCountry(rider.name)+'</strong> '+btn('personal-change',t('Promijeni vozača','Change rider'));
   }
   if (saved) html+=btn('personal-clear',t('Ukloni odabir','Clear selection'));
   if (saveError) html+='<p role="status">'+t('Preglednik nije mogao spremiti odabir na ovom uređaju.','The browser could not save the selection on this device.')+'</p>';
@@ -104,7 +153,7 @@ function personalRiderPicker(rider) {
 }
 
 function publishedPersonalStats(year=personalView.year) {
-  const index=personalDirectory();
+  const index=personalPublishedDirectory();
   const saved=state.prefs.statisticsRider || '';
   const rider=index.riders.get(hrRiderName(saved).toLocaleLowerCase('hr'));
   personalView.report=null;
@@ -126,7 +175,8 @@ function publishedPersonalStats(year=personalView.year) {
       listed.map(r=>[esc(fullDate(r.date)),link(r.resultSource,r.title) || esc(r.title),r.status]))+'</details>':'';
   if (!report) return html+attemptList+'<p role="status">'+t('Za odabranu godinu nema objavljenih vožnji.','No published rides for the selected year.')+'</p>';
   personalView.report={rider:report,year};
-  return html+riderReport(report,year)+attemptList;
+  const legend=riderCountryDecision(rider).status==='estimated'?'<p class="muted">'+riderCountryLegend()+'</p>':'';
+  return html+legend+riderReport(report,year,true)+attemptList;
 }
 
 function renderPersonalStatistics() {
@@ -153,10 +203,13 @@ function exportPersonalReport() {
     ['Rider','Year','Start','Finish','Country','Ride','Type','km','Homologation','Elapsed time','Source',bibHeading])];
   const hasArchiveRefs=rides.some(r=>r.archiveRef);
   if (hasArchiveRefs) rows[0].push(t('Arhivska oznaka','Archive ID'));
+  const showStart=rides.some(r=>brevetStatisticsCountry(r)!==(r.startCountry||r.country));
+  if (showStart) rows[0].push(t('Država starta','Start country'));
   for (const r of rides) {
     const {url,reference}=rcRideSource(r,t('str.','p.'));
-    rows.push([rider.name,r.year,r.date,r.endDate,r.country,r.title,r.kind,r.km,publicResultStatus(r),r.time,url || reference,rideBib(r) || '']);
+    rows.push([rider.name,r.year,r.date,r.endDate,(r.startCountry||r.country)==='ME'?brevetStatisticsCountry(r):r.country,r.title,r.kind,r.km,publicResultStatus(r),r.time,url || reference,rideBib(r) || '']);
     if (hasArchiveRefs) rows[rows.length-1].push(r.archiveRef || '');
+    if (showStart) rows[rows.length-1].push(r.startCountry||r.country||'');
   }
   download('Randonneur_'+rider.name+'_'+(year||'sve')+'.csv','\ufeff'+rows.map(row=>row.map(csvCell).join(';')).join('\r\n'),'text/csv;charset=utf-8');
 }
@@ -179,7 +232,7 @@ document.addEventListener('click',ev=>{
   if (b.dataset.personalSource) {
     personalView.source=b.dataset.personalSource;
   } else if (b.dataset.personalRider) {
-    const rider=personalDirectory().riders.get(b.dataset.personalRider);
+    const rider=personalPublishedDirectory().riders.get(b.dataset.personalRider);
     if (!rider) return;
     if (state.prefs.statisticsRider) personalView.year='';
     resultsYear='';

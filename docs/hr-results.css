@@ -208,3 +208,5 @@
   #bih-ranking :is(th,td) { padding: .45rem .35rem; }
   #bih-ranking th, #bih-ranking td:nth-child(2) { white-space: normal; }
 }
+
+.rider-country{font-size:.8em;font-weight:600;white-space:nowrap;opacity:.85}
