@@ -96,7 +96,7 @@ function personalPublishedDirectory() {
   const events=[...base.events], foreign=[...base.foreign];
   const sheets=[...bihArchiveEvents,...Object.values(regionalArchive.events).flat(),...regionalArchive.croatianStarts];
   for (const sheet of sheets) {
-    const {date,country,km,town,source}=sheet;
+    const {date,country,km,town,source,sourceReference,homologated}=sheet;
     const kind=km>=1200?'lrm':'brm';
     const domestic=[];
     for (const [rawName,time] of sheet.riders) {
@@ -110,8 +110,8 @@ function personalPublishedDirectory() {
       if (seen.has(key)) continue;
       seen.add(key);
       if (country==='HR') domestic.push({name,km,time});
-      else foreign.push({name,year:Number(date.slice(0,4)),date,country,km,kind,title:town,time,
-        resultSource:source,sourceReference:source?'':'Zbirna statistika Randonneurs Srpska/BiH'});
+      else foreign.push({name,year:Number(date.slice(0,4)),date,country,km,kind,title:town,time,homologated,
+        resultSource:source,sourceReference:sourceReference||(source?'':'Zbirna statistika Randonneurs Srpska/BiH')});
     }
     if (domestic.length) events.push({date,title:town,url:source,kind,km,riders:domestic});
   }
@@ -175,8 +175,7 @@ function publishedPersonalStats(year=personalView.year) {
       listed.map(r=>[esc(fullDate(r.date)),link(r.resultSource,r.title) || esc(r.title),r.status]))+'</details>':'';
   if (!report) return html+attemptList+'<p role="status">'+t('Za odabranu godinu nema objavljenih vožnji.','No published rides for the selected year.')+'</p>';
   personalView.report={rider:report,year};
-  const legend=riderCountryDecision(rider).status==='estimated'?'<p class="muted">'+riderCountryLegend()+'</p>':'';
-  return html+legend+riderReport(report,year,true)+attemptList;
+  return html+riderReport(report,year,true)+attemptList;
 }
 
 function renderPersonalStatistics() {
