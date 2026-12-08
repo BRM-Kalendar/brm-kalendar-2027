@@ -261,8 +261,9 @@ def release_check(browser, url, directory):
     link = page.locator('#dopune-rezultata a')
     expect(link).to_have_count(1)
     mail = urlsplit(link.get_attribute('href'))
-    body = parse_qs(mail.query)['body'][0]
-    assert mail.scheme == 'mailto' and 'Vrijeme vožnje' in body
+    assert mail.scheme == 'mailto' and mail.path == 'randonneur.kalendar@gmail.com'
+    assert set(parse_qs(mail.query)) == {'subject'} and parse_qs(mail.query)['subject'][0].isascii()
+    assert 'Vrijeme vožnje' in page.locator('#dopune-rezultata textarea').input_value()
     page.locator('#hr-certificate').fill(certificate(page, 'Tunjo Dominković', '2026-07-25'))
     expect(page.locator('#hr-certificates tbody tr')).to_have_count(1)
     expect(page.locator('#hr-certificates tbody')).to_contain_text('Tunjo Dominković')
@@ -491,8 +492,15 @@ def check_bih_personal_results(browser, url):
         expect(page.locator('[data-result-fix]')).to_have_count(0)
         report = page.locator('#dopune-rezultata a')
         expect(report).to_have_count(1)
-        from urllib.parse import unquote
-        assert name in unquote(report.get_attribute('href'))
+        panel = page.locator('#dopune-rezultata')
+        panel.locator('summary').click()
+        template = panel.locator('textarea').input_value()
+        assert 'Ime i prezime vozača: ' + name in template
+        assert 'Vožnje za dopunu' in template and 'Država' in template and 'Što treba' in template
+        context.grant_permissions(['clipboard-read', 'clipboard-write'])
+        panel.get_by_role('button', name='Kopiraj tekst prijave').click()
+        expect(panel.get_by_role('status')).to_have_text('Tekst je kopiran.')
+        assert page.evaluate('navigator.clipboard.readText()') == template
         cells = countries.get_by_role('row').filter(has_text='Bosna i Hercegovina').get_by_role('cell')
         expect(cells.nth(1)).to_have_text(str(count))
         expect(cells.nth(2)).to_have_text(page.evaluate('km=>fmt(km)', km))
