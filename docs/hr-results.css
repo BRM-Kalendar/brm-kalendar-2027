@@ -129,7 +129,6 @@
 .hr-ride-table { container-type: inline-size; width: 100%; }
 .hr-ride-table :is(td, th) { white-space: normal; overflow-wrap: anywhere; }
 .hr-ride-table :is(button, a, summary) { max-width: 100%; white-space: normal; }
-.hr-ride-table td:last-child button { min-height: 44px; color: var(--ink); }
 /* Give country and ride type enough room for the longest word in each cell. */
 .hr-rider-cards td:is(:nth-child(3), :nth-child(5)) { overflow-wrap: normal; }
 .hr-rider-cards :is(th, td):nth-child(6),
@@ -141,7 +140,6 @@
   .hr-rider-cards th:nth-child(6), .hr-certificate-cards th:nth-child(5) {
     min-width: calc(6ch + 1.4rem);
   }
-  .hr-ride-table td:last-child button { overflow-wrap: normal; }
 }
 .hr-ride-table .abroad-sources ul { padding-inline-start: .25rem; }
 
@@ -167,9 +165,8 @@
   .hr-rider-cards td:nth-child(4) { order: -3; grid-column: 1 / -1; font-weight: 700; }
   .hr-rider-cards td:nth-child(7) { order: -2; font-weight: 700; }
   .hr-rider-cards td:nth-child(6) { order: -1; }
-  .hr-ride-table td:nth-last-child(-n+2) { grid-column: 1 / -1; }
-  .hr-ride-table td:nth-last-child(2) :is(a, summary) { display: inline-flex; min-height: 44px; align-items: center; }
-  .hr-ride-table td:last-child .hr-cell-label { display: none; }
+  .hr-ride-table td:last-child { grid-column: 1 / -1; }
+  .hr-ride-table td:last-child :is(a, summary) { display: inline-flex; min-height: 44px; align-items: center; }
 }
 
 .hr-event .hr-table th:first-child, #abroad-list > .hr-table th:first-child { width: 3.2rem; white-space: nowrap; }

@@ -1,15 +1,5 @@
-function resultContactPanel() {
-  const subject = t('Randonneur Kalendar – dopune i ispravci rezultata', 'Randonneur Kalendar – results updates and corrections');
-  const body = [
-    t('Ime i prezime vozača: ', 'Rider’s full name: '),
-    '',
-    t('Vožnje za dopunu ili ispravak (jedna po retku):', 'Missing rides or corrections (one ride per line):'),
-    t('Datum ili godina | Naziv ili mjesto | Država | km | Homologacija ako je poznata | Što treba dopuniti ili ispraviti',
-      'Date or year | Ride name or town | Country | km | Homologation if known | Addition or correction'),
-    '1. ', '2. ', '',
-    t('Izvori ili napomena: ', 'Sources or notes: ')
-  ].join('\r\n');
-  const href = 'mailto:' + calendarContactEmail + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+function resultContactPanel(riderName = '') {
+  const href = resultContactHref(t, riderName);
   return '<section class="panel result-contact" id="dopune-rezultata"><h3>' + t('Dopune i ispravci rezultata', 'Results updates and corrections') +
     '</h3><p>' + t('Nedostaju ti vožnje na objavljenoj listi ili si uočio pogrešku? Pošalji administratoru jednu poruku za sve dopune i ispravke. Upiši ime jednom, a vožnje navedi po retcima ili priloži svoju tablicu. Za starije vožnje možeš navesti samo godinu. Ako imaš službenu listu ili fotografiju kartona, priloži je.',
       'Is a ride missing from the published results, or have you spotted an error? Email the administrator one list of additions and corrections. Enter your name once and list one ride per line or attach your spreadsheet. For older rides, the year alone is fine. If available, include an official results sheet or a brevet card photo.') +
