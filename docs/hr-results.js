@@ -38,12 +38,12 @@ function hrMerge(base, incoming) {
   return {schema:1,checkedAt,audit,posts:[...byUrl.values()]};
 }
 function hrRedraw() {
-  if (tab==='awards' && awardResultsNeeded()) {
+  if ((tab==='awards' && awardResultsNeeded()) || tab==='results') {
     const active=document.activeElement, inputId=active?.id;
     const search=['series-search','personal-rider-search'].includes(inputId);
     const caret=search?[active.selectionStart,active.selectionEnd]:null;
     const expanded=new Set([...document.querySelectorAll('[data-series-rider][open]')].map(el=>el.dataset.seriesRider));
-    renderAwardsSection();
+    redrawPersonalView();
     for (const el of document.querySelectorAll('[data-series-rider]')) el.open=expanded.has(el.dataset.seriesRider);
     if (search && $(inputId)) {
       $(inputId).focus({preventScroll:true}); $(inputId).setSelectionRange(...caret);

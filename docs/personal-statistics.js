@@ -1,6 +1,26 @@
 /* Private selection of a rider in published results. The personal log remains independent. */
 const personalView={source:'',year:'',editing:false,query:'',index:null,report:null};
 
+let resultsYear='';
+
+function renderMyResults() {
+  $('other').innerHTML='<h2>'+t('Moji rezultati','My results')+'</h2>'+publishedPersonalStats(resultsYear);
+  void hrLoad();
+}
+
+function redrawPersonalView() {
+  if (tab==='results') renderMyResults();
+  else if (tab==='awards') renderAwardsSection();
+  else renderStatistics();
+}
+
+function localResultsHtml(r) {
+  let full=r;
+  r=filterResults(r);
+  let ys=[...new Set(r.map(e=>e.date.slice(0,4)))].sort().reverse();
+  return `${metrics([[r.length,t('Odvoženih','Completed')],[fmt(sum(r))+' km',t('Nominalna kilometraža','Nominal distance')],[r.filter(e=>rec(e).hom).length,t('S homologacijom','With homologation')]])}<div class="row">${btn('addOwn',t('Dodaj povijesni rezultat','Add historical result'),'primary')}${btn('csvResults',t('Izvoz rezultata CSV','Export results CSV'))}${btn('importCSV',t('Uvezi CSV','Import CSV'))}</div>${resultFilters(full)}<div class="panel"><h3>${t('Po državi organizatora','By organising country')}</h3>${[...new Set(r.map(e=>e.c))].map(c=>`<div class="checkline"><span>${esc(country(c))}</span><b>${r.filter(e=>e.c===c).length} · ${fmt(sum(r.filter(e=>e.c===c)))} km</b></div>`).join('')||t('Još nema rezultata.','No results yet.')}</div>${ys.map(y=>`<div class="panel"><h3>${y}</h3>${metrics([200,300,400,600,1000,1200].map(k=>[r.filter(e=>e.date.startsWith(y)&& (k===1200?e.k>=1200:e.k===k)).length,k===1200?'1200+ km':k+' km']))}</div>`).join('')}${eventList(r)}`;
+}
+
 function personalSource() {
   if (personalView.source) return personalView.source;
   return state.prefs.statisticsRider || !completed().length ? 'published' : 'log';
@@ -34,9 +54,8 @@ function personalRiderPicker(rider) {
   const editing=personalView.editing || !rider;
   let html='<section class="panel personal-profile">';
   if (editing) {
-    html+='<p>'+t('Upiši ime ili prezime i odaberi vozača. Aplikacija pamti odabir na ovom uređaju.',
-      'Search by first or last name and select a rider. Your selection is saved on this device.')+'</p>'+
-      field(t('Ime i prezime','Rider name'),input('personal-rider-search',personalView.query,'search','autocomplete="off" aria-controls="personal-matches"'))+
+    html+=field(t('Upiši svoje ime ili prezime','Enter your first or last name'),
+      input('personal-rider-search',personalView.query,'search','autocomplete="off" aria-controls="personal-matches"'))+
       '<div id="personal-matches">'+personalMatches()+'</div>';
     if (saved && !rider) html+='<p role="status">'+esc(saved)+' · '+t('Čeka se podudaranje u dostupnim rezultatima.','Waiting for a match in the available results.')+'</p>';
     if (rider) html+=btn('personal-cancel',t('Odustani od promjene','Cancel change'));
@@ -49,7 +68,7 @@ function personalRiderPicker(rider) {
   return html;
 }
 
-function publishedPersonalStats() {
+function publishedPersonalStats(year=personalView.year) {
   const index=personalDirectory();
   const saved=state.prefs.statisticsRider || '';
   const rider=index.riders.get(hrRiderName(saved).toLocaleLowerCase('hr'));
@@ -59,7 +78,6 @@ function publishedPersonalStats() {
 
   const rides=[...rider.rides,...rider.ultraRides];
   const years=[...new Set(rides.map(r=>String(r.year)))].sort().reverse();
-  const year=personalView.year;
   if (year && !years.includes(year)) years.unshift(year);
   const report=year?riderSeason(index.events,RC_ABROAD,year).get(rider.key):rider;
   html+='<div class="hr-filters">'+field(t('Kalendarska godina','Calendar year'),
@@ -79,11 +97,9 @@ function renderPersonalStatistics() {
     modes.map(([key,label])=>'<button type="button" data-personal-source="'+key+'" aria-pressed="'+(mode===key)+'">'+label+'</button>').join('')+'</div>';
   if (mode==='published') {
     $('other').innerHTML=header+publishedPersonalStats();
-  } else if (completed().length) {
-    $('other').innerHTML=header+renderLogStatistics();
   } else {
-    $('other').innerHTML=header+'<p>'+t('U osobnoj evidenciji još nema vožnji označenih kao odvožene. Za homologacije odaberi Objavljeni rezultati.','Your log has no rides marked as completed yet. Choose Published results to view homologations.')+'</p>'+
-      '<button class="tool" type="button" data-tab="results">'+t('Otvori moje rezultate','Open my results')+'</button>';
+    const rides=completed();
+    $('other').innerHTML=header+(rides.length ? renderLogStatistics() : '')+localResultsHtml(rides);
   }
 }
 
@@ -112,8 +128,9 @@ document.addEventListener('input',ev=>{
 });
 document.addEventListener('change',ev=>{
   if (ev.target.id!=='personal-stat-year') return;
-  personalView.year=ev.target.value;
-  renderStatistics();
+  if (tab==='results') resultsYear=ev.target.value;
+  else personalView.year=ev.target.value;
+  redrawPersonalView();
   $('personal-stat-year')?.focus({preventScroll:true});
 });
 document.addEventListener('click',ev=>{
@@ -125,6 +142,7 @@ document.addEventListener('click',ev=>{
     const rider=personalDirectory().riders.get(b.dataset.personalRider);
     if (!rider) return;
     if (state.prefs.statisticsRider) personalView.year='';
+    resultsYear='';
     state.prefs.statisticsRider=rider.name;
     save();
     personalView.editing=false;
@@ -133,6 +151,7 @@ document.addEventListener('click',ev=>{
     personalView.editing=b.id==='personal-change';
     personalView.query='';
   } else if (b.id==='personal-clear') {
+    resultsYear='';
     delete state.prefs.statisticsRider;
     save();
     personalView.editing=false;
@@ -142,7 +161,7 @@ document.addEventListener('click',ev=>{
     exportPersonalReport();
     return;
   } else return;
-  if (tab==='awards') renderAwardsSection(); else renderStatistics();
+  redrawPersonalView();
   const focus=b.dataset.personalSource?document.querySelector('[data-personal-source="'+b.dataset.personalSource+'"]'):
     $('personal-rider-search') || $('rider-summary-title');
   focus?.focus({preventScroll:true});
