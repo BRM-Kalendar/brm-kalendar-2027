@@ -119,7 +119,7 @@ async function hrLoad(force=false) {
 }
 function hrSwitcher() {
   return '<div class="hr-switch" role="group" aria-label="'+esc(t('Pregled statistike','Statistics view'))+'">'+
-    [['personal',t('Osobna statistika','Personal statistics')],['hr',t('Hrvatski breveti','Croatian brevets')],['abroad',t('RC u inozemstvu','RC abroad')],['combined',t('Pregled po vozaču · M/Ž','Rider overview · M/W')],['certificates',t('Broj homologacije','Homologation number')]].map(([key,label])=>
+    [['personal',t('Osobna statistika','Personal statistics')],['hr',t('Hrvatski breveti','Croatian brevets')],['abroad',t('RC u inozemstvu','RC abroad')],['bih',t('BiH breveti','BiH brevets')],['combined',t('Pregled po vozaču · M/Ž','Rider overview · M/W')],['certificates',t('Broj homologacije','Homologation number')]].map(([key,label])=>
       '<button type="button" data-hr-scope="'+key+'" aria-pressed="'+(hrStats.scope===key)+'">'+esc(label)+'</button>').join('')+'</div>';
 }
 // Verified historical team sheets also supply team and ACP references absent from the live feed.
@@ -405,6 +405,7 @@ function renderPublicStatistics() {
   const historyOpen=!!target.querySelector('.hr-history[open]');
   if (hrStats.scope==='personal') renderPersonalStatistics();
   else if(hrStats.scope==='combined')riderPage();
+  else if(hrStats.scope==='bih')bihPage();
   else if(hrStats.scope==='abroad')rcAbroadPage();
   else if(hrStats.scope==='certificates') hrCertificatePage();
   else hrPage();
@@ -481,6 +482,11 @@ document.addEventListener('DOMContentLoaded',()=>{
   if (sharedEventId()) return;
   const params=new URLSearchParams(location.search);
   const year=params.get('godina');
+  if (params.get('statistika')==='bih') {
+    hrStats.scope='bih';
+    if (year==='sve' || /^\d{4}$/.test(year)) bihView.year=year==='sve'?'':year;
+    tab='statistics';render();return;
+  }
   if (params.get('statistika')==='osobna') {
     hrStats.scope='personal';
     if (year==='sve' || /^\d{4}$/.test(year)) personalView.year=year==='sve'?'':year;
