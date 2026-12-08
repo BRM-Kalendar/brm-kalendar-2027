@@ -31,7 +31,7 @@ def read(name):
     return json.loads((DOCS / name).read_text())
 
 
-def install_feeds(ctx):
+def install_feeds(ctx, include_zagreb=False):
     # Keep the season stable even when the bundled calendar moves to a later year.
     def ride(country, town, day, organiser):
         return {'c':country,'t':town,'date':day,'k':200,'p':organiser,'type':'brm',
@@ -43,6 +43,9 @@ def install_feeds(ctx):
     plain=other[0]
     calendar={'schema':1,'events':[rajsavac,orasje,*other],'checkedAt':STAMP,
               'changes':{plain['id']:{'kind':'new','at':STAMP,'fields':[]}}}
+    if include_zagreb:
+        calendar['events'].extend(e for e in read('calendar-fallback.json')['events']
+                                  if e['date']=='2026-11-07' and e['c']=='HR' and e['t']=='Zagreb')
     entry={'time':'08:00','newsAt':STAMP,'newsFields':['time'],'newsBefore':{'time':'07:00'},
            'newsAfter':{'time':'08:00'},'regState':'open','reg':FORM,'regKind':'direct',
            'regClose':'2026-12-17','regCloseTime':'23:59','regCloseTimezone':'Europe/Zagreb',
@@ -493,7 +496,7 @@ def check_event_results(browser, url):
 
     context = browser.new_context(viewport={"width": 390, "height": 844}, is_mobile=True,
                                   has_touch=True, service_workers="block")
-    install_feeds(context)
+    install_feeds(context, include_zagreb=True)
     page = context.new_page()
     page.clock.set_fixed_time(datetime(2026, 12, 8, 12))
     eid = 'BA|2026-12-05|200|Šamac|Zivkovic Jovan'
@@ -516,6 +519,39 @@ def check_event_results(browser, url):
                       [eid, value, result_url])
         expect(status).to_contain_text(label)
         expect(status.get_by_role('link', name='Završna lista')).to_have_attribute('href', result_url)
+    # Open News first, with no past-event filter or event detail visit.
+    page.goto(url + '?odjeljak=novosti')
+    expect(page.get_by_role('heading', name='Novosti', exact=True)).to_be_visible()
+    news = page.locator('.news-line').filter(has_text='Orašje')
+    expect(news).to_contain_text('Brevet je završio. Čeka se objava rezultata.')
+    expect(news).to_contain_text('Prvi brevet sezone 2027. u BiH')
+    expect(news).to_contain_text('Provjereno')
+    news.locator('[data-event-detail]').click()
+    expect(status).to_contain_text('Čeka se završna lista')
+    page.get_by_role('button',name='Povratak u Novosti').click()
+    page.get_by_role('button',name='Označi sve pročitanim').click()
+    expect(news).not_to_contain_text('Nepročitano')
+    page.wait_for_function('hrStats.feed !== null && !hrStats.loading')
+    page.clock.set_fixed_time(datetime(2026, 12, 9, 12))
+    page.evaluate("id=>{hrStats.feed.eventResults[id].checked='2026-12-09'; hrRedraw()}",eid)
+    expect(news).not_to_contain_text('Nepročitano')
+    page.evaluate("""([id,url])=>{hrStats.feed.eventResults[id]={status:'published',url,
+        changedOn:'2026-12-09',checked:'2026-12-09'}; hrRedraw()}""",[eid,result_url])
+    expect(news).to_contain_text('Nepročitano')
+    expect(news).to_contain_text('Rezultati objavljeni')
+    expect(news).to_contain_text('Prvi brevet sezone 2027. u BiH')
+    expect(news.get_by_role('link',name='Završna lista')).to_have_attribute('href',result_url)
+    page.clock.set_fixed_time(datetime(2026, 12, 23, 12))
+    page.evaluate('hrRedraw()')
+    expect(news).to_contain_text('Rezultati objavljeni')
+    recap=page.locator('.news-line').filter(has_text='Zagreb–Vukovar')
+    expect(recap).to_have_count(1)
+    expect(recap).to_contain_text('Prvi breveti sezone 2027. u Hrvatskoj.')
+    expect(recap).to_contain_text('300 km – 39 · 600 km – 32 · Ukupno 71')
+    for km in (300,600):
+        expect(recap.get_by_role('link',name=f'Završna lista · {km} km')).to_have_attribute(
+            'href', f'https://randonneurscroatie.hr/brm-{km}-km-zagreb-vukovar-2026/')
+    expect(recap).not_to_contain_text('Nepročitano')
     context.close()
 
 
