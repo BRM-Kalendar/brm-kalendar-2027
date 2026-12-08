@@ -14,4 +14,12 @@ const snapshot=vm.runInContext(`hrStats.feed=feed; ({aliases:Object.fromEntries(
 if (process.argv.includes('--regional')) {
   snapshot.regional = vm.runInContext('REGIONAL_FINISHES',context);
 }
+if (process.argv.includes('--profiles')) {
+  for (const name of ['rider-overview','abroad','personal-statistics']) {
+    vm.runInContext(fs.readFileSync(new URL('../docs/'+name+'.js', import.meta.url),'utf8'),context,{filename:name});
+  }
+  snapshot.publicFinishes = vm.runInContext(`[...personalDirectory().riders.values()].flatMap(rider=>
+    rider.rides.filter(r=>r.country==='BA').map(r=>({name:rider.name,country:r.country,
+      date:r.date,km:r.km,kind:r.kind,title:r.title,resultSource:r.resultSource})))`,context);
+}
 process.stdout.write(JSON.stringify(snapshot));
