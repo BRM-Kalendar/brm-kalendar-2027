@@ -62,10 +62,43 @@ function changedLabel43(e,change) {
  }
  return parts.join(' / ');
 }
+const resultNewsStart='2026-11-07';
+
+function groupZagrebVukovarNews(items) {
+ const distances=[300,600];
+ const legs=distances.map(km=>{
+  const url='https://randonneurscroatie.hr/brm-'+km+'-km-zagreb-vukovar-2026/';
+  const item=items.find(i=>i.e.date==='2026-11-07' && i.e.c==='HR' && i.e.k===km && i.result?.url===url);
+  if (!item) return null;
+  const post=hrStats.feed.posts.find(p=>p.url===url);
+  const event=post?.events.find(g=>g.date===item.e.date && g.kind==='brm' && g.km===km && g.place==='Zagreb');
+  return event?.riders.length?{item,km,url,count:event.riders.length}:null;
+ });
+ if (!legs.every(Boolean)) return items;
+
+ const [short,long]=legs;
+ const total=short.count+long.count;
+ const label=t('Prvi breveti sezone 2027. u Hrvatskoj.','The first brevets of the 2027 season in Croatia.')+' '+t('Broj završetaka','Finishes')+' · '+legs.map(l=>l.km+' km – '+fmt(l.count)).join(' · ')+
+   ' · '+t('Ukupno','Total')+' '+fmt(total);
+ const recap={...short.item,legs,at:short.item.e.date,
+  signals:[{key:JSON.stringify(['zg-vu',short.item.e.date,short.count,long.count]),label}]};
+ return [...items.filter(i=>i!==short.item && i!==long.item),recap];
+}
 function newsItems() {
- const currentDate=iso(new Date()), items=[];
+ const now=new Date(), currentDate=iso(now), items=[];
  for (const e of official) {
-  if (e.date<currentDate) continue;
+  if (e.date<currentDate) {
+   const finish=e.endDate||e.date;
+   const result=hrStats.feed?.eventResults?.[e.id];
+   if (finish>=currentDate || !REGION.has(e.c) || isCancelled43(e) || !result) continue;
+   const at=result.changedOn||finish;
+   if (e.date<resultNewsStart || at>currentDate || !/^\d{4}-\d{2}-\d{2}$/.test(result.checked)) continue;
+   const label=result.status==='waiting'
+     ? t('Brevet je završio. Čeka se objava rezultata.','The brevet has ended. Awaiting final results.')
+     : eventResultLabel(result.status);
+   if (label) items.push({e,result,at,signals:[{key:JSON.stringify([e.id,'result',result.status,at]),label}]});
+   continue;
+  }
   const signals=[];
   for (const change of BRMChanges.recent(e)) {
    const label=change.kind==='changed'?changedLabel43(e,change):
@@ -75,7 +108,11 @@ function newsItems() {
   }
   if (signals.length) items.push({e,signals});
  }
- return items.sort((a,b)=>a.e.date.localeCompare(b.e.date)||a.e.k-b.e.k);
+ return groupZagrebVukovarNews(items).sort((a,b)=>{
+  if (a.result && b.result) return b.at.localeCompare(a.at)||b.e.date.localeCompare(a.e.date);
+  if (a.result || b.result) return a.result?-1:1;
+  return a.e.date.localeCompare(b.e.date)||a.e.k-b.e.k;
+ });
 }
 function seenNews(){const s=state.newsSeen;return s&&typeof s==='object'&&!Array.isArray(s)?s:{}}
 function unreadCount(items=newsItems()){const s=seenNews();return items.reduce((n,i)=>n+Number(i.signals.some(x=>!s[x.key])),0)}
@@ -83,12 +120,21 @@ function newsNavLabel(){let n=unreadCount();return t('Novosti','News')+(n?' ('+n
 function markNewsRead(){let s=seenNews(),now=Date.now();s=Object.fromEntries(Object.entries(s).filter(([,v])=>typeof v==='number'&&v>now-400*86400000));for(const i of newsItems())for(const x of i.signals)s[x.key]=now;state.newsSeen=s;save();render()}
 function newsLine(i) {
  const unread=i.signals.some(x=>!seenNews()[x.key]);
- const title=[fullDate(i.e.date),displayTown(i.e),dm(i.e)].join(' · ');
+ if (i.legs) {
+  const sources=i.legs.map(l=>link(l.url,t('Završna lista','Final results')+' · '+l.km+' km')).join(' ');
+  return `<div class="news-line"><b>${esc(fullDate(i.e.date))} · Zagreb–Vukovar</b>
+   ${unread?`<span class="pill">${t('Nepročitano','Unread')}</span>`:''}<p>${esc(i.signals[0].label)}</p>${sources}</div>`;
+ }
+ const seasonNote=i.result && i.e.id==='BA|2026-12-05|200|Šamac|Zivkovic Jovan'
+  ? t('Prvi brevet sezone 2027. u BiH','First brevet of the 2027 season in Bosnia and Herzegovina'):'';
+ const title=[fullDate(i.e.date),displayTown(i.e),dm(i.e),i.result&&i.e.eventName,seasonNote].filter(Boolean).join(' · ');
+ const checked=i.result?' · '+t('Provjereno','Checked')+' '+fullDate(i.result.checked):'';
+ const sheet=i.result && i.result.status!=='waiting'?link(i.result.url,t('Završna lista','Final results')):'';
  return `<div class="news-line"><a data-event-detail href="${esc(eventShareURL(i.e))}"><b>${esc(title)}</b></a>
-  ${unread?`<span class="pill">${t('Nepročitano','Unread')}</span>`:''}<p>${esc(i.signals.map(x=>x.label).join(' · '))}</p></div>`;
+  ${unread?`<span class="pill">${t('Nepročitano','Unread')}</span>`:''}<p>${esc(i.signals.map(x=>x.label).join(' · '))}${esc(checked)}</p>${sheet}</div>`;
 }
-function renderNews(){const items=newsItems(),n=unreadCount(items);$('other').innerHTML=`<h2>${t('Novosti','News')}</h2><p class="muted">${t('Objave i promjene termina, starta, rute i rokova u posljednjih 14 dana.','Announcements and changes to dates, starts, routes and deadlines in the past 14 days.')}</p><div class="row">${btn('newsRead',t('Označi sve pročitanim','Mark all as read'))}<span class="muted">${n} ${t('nepročitanih breveta','unread brevets')}</span></div>${items.length?items.map(newsLine).join(''):`<div class="empty">${t('Nema aktualnih novosti.','No current news.')}</div>`}`}
-function planNews(p){const ids=new Set(p.map(e=>e.id)),items=newsItems().filter(i=>ids.has(i.e.id));return items.length?`<div class="panel plan-news"><h3>${t('Obavijesti za moj plan','My plan alerts')}</h3>${items.map(newsLine).join('')}</div>`:''}
+function renderNews(){const items=newsItems(),n=unreadCount(items);$('other').innerHTML=`<h2>${t('Novosti','News')}</h2><p class="muted">${t('Rezultati breveta od 7. studenoga 2026. i promjene u kalendaru u posljednjih 14 dana.','Brevet results since 7 November 2026 and calendar updates from the past 14 days.')}</p><div class="row">${btn('newsRead',t('Označi sve pročitanim','Mark all as read'))}<span class="muted">${n} ${t('nepročitanih obavijesti','unread updates')}</span></div>${items.length?items.map(newsLine).join(''):`<div class="empty">${t('Nema aktualnih novosti.','No current news.')}</div>`}`}
+function planNews(p){const ids=new Set(p.map(e=>e.id)),items=newsItems().filter(i=>ids.has(i.e.id)||i.legs?.some(l=>ids.has(l.item.e.id)));return items.length?`<div class="panel plan-news"><h3>${t('Obavijesti za moj plan','My plan alerts')}</h3>${items.map(newsLine).join('')}</div>`:''}
 function eventShareURL(e){const u=new URL(location.href);u.hash='';u.search='';u.searchParams.set('event',e.id);return u.href}
 async function shareBrevet(e){if(isOwn(e)||!official.some(x=>x.id===e.id))return;const url=eventShareURL(e), title=titleEvent(e),text=fullDate(e.date)+' · '+country(e.c);try{if(navigator.share){await navigator.share({title,text,url});return}}catch(err){if(err.name==='AbortError')return}try{await navigator.clipboard.writeText(url);alert(t('Poveznica je kopirana.','Link copied.'));return}catch{}prompt(t('Kopiraj poveznicu na brevet:','Copy the brevet link:'),url)}
 function renderShared(){
