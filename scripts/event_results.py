@@ -27,6 +27,23 @@ def home_status(event, posts):
         return dict(status="entered", checked=post["verifiedAt"][:10], url=post["url"])
 
 
+def bosnia_sheet_status(event, url, names, snapshot, day):
+    result = dict(status="published", checked=day, url=url)
+    if not names or not all(isinstance(n, str) and n.strip() for n in names):
+        return result
+
+    def normalized(name):
+        key = " ".join(name.lower().split())
+        return snapshot["aliases"].get(key, key).lower()
+
+    expected = Counter(normalized(name) for name in names)
+    recorded = event_rows({"abroad": snapshot["publicFinishes"]}, event, url)
+    actual = Counter(normalized(row["name"]) for row in recorded)
+    if all(n == 1 for n in expected.values()) and expected == actual:
+        result.update(status="entered", finishers=len(expected))
+    return result
+
+
 def foreign_status(event, source, snapshot, day, entered_list):
     try:
         url, rows, _ = source.foreign(event)
@@ -35,10 +52,15 @@ def foreign_status(event, source, snapshot, day, entered_list):
     except PublishedList as result:
         # Image-only lists require an editor to confirm the imported finishes.
         entered = entered_list.get("url") == result.url and event["date"] <= entered_list.get("checked", "") <= day
+        if event["c"] == "BA":
+            names = entered_list.get("finishers", []) if entered else []
+            return bosnia_sheet_status(event, result.url, names, snapshot, day)
         return dict(status="entered" if entered else "published", checked=day, url=result.url)
     except (Waiting, Review, BrowserError, ValueError, KeyError, IndexError):
         return None
 
+    if event["c"] == "BA":
+        return bosnia_sheet_status(event, url, [row["name"] for row in rows], snapshot, day)
     existing = event_rows(snapshot, event, url)
     diff = differences(event, existing, rows, snapshot["aliases"], url)
     status = "published" if diff else ("entered" if existing else "no_hr")
@@ -89,7 +111,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     feed = load(args.feed)
     snapshot = json.loads(subprocess.check_output(
-        ["node", ROOT / "scripts/audit_snapshot.mjs", args.feed]))
+        ["node", ROOT / "scripts/audit_snapshot.mjs", args.feed, "--profiles"]))
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=args.browser)
         update(feed, load(args.calendar), Sources(browser.new_page(), feed), snapshot,

@@ -41,18 +41,19 @@ function hrMerge(base, incoming) {
   }
   return {schema:1,checkedAt,audit,eventResults,posts:[...byUrl.values()]};
 }
-function eventResultLabel(status) {
+function eventResultLabel(status, finishers) {
   const labels={
     waiting:t('Čeka se završna lista','Awaiting final results'),
     published:t('Rezultati objavljeni','Results published'),
     entered:t('Rezultati uneseni','Results recorded'),
     no_hr:t('Nema hrvatskih završetaka','No Croatian finishers')
   };
+  if (status==='entered' && Number.isInteger(finishers) && finishers>0) return labels.entered+' · '+t('Broj vozača','Finishers')+' '+fmt(finishers);
   return Object.hasOwn(labels,status)?labels[status]:'';
 }
 function eventResultContent(id) {
   const result=hrStats.feed?.eventResults?.[id];
-  const label=eventResultLabel(result?.status);
+  const label=eventResultLabel(result?.status,result?.finishers);
   if (!label || !/^\d{4}-\d{2}-\d{2}$/.test(result.checked)) {
     return hrStats.feed?t('Rezultati još nisu provjereni','Results have not been checked yet'):'';
   }
@@ -307,9 +308,9 @@ function hrCertificateList() {
     return '<p role="status">'+message+'</p>';
   }
   const headers = [t('Vozač','Rider'),t('Datum ili godina','Date or year'),t('Država','Country'),
-    t('Brevet','Brevet'),'km',t('Status','Status'),t('Izvor','Source'),t('Ispravak','Correction')];
+    t('Brevet','Brevet'),'km',t('Status','Status'),t('Izvor','Source')];
   const rows = matches.map(r => [esc(r.name),esc(r.date ? fullDate(r.date) : String(r.year)),esc(rcRideCountry(r)),
-    esc(r.title),r.km == null ? '—' : fmt(r.km),hrHomLink(r),rcRideSourceCell(r),resultFixButton(r)]);
+    esc(r.title),r.km == null ? '—' : fmt(r.km),hrHomLink(r),rcRideSourceCell(r)]);
   return '<p role="status">'+t('Pronađeni zapisi','Matching records')+' · '+fmt(matches.length)+'</p>'+hrTable(headers,rows,{mobileLabels:true,layout:'certificate-cards'});
 }
 
@@ -336,12 +337,12 @@ function hrRecords(events) {
     const open=e.key===hrStats.event || !!q;
     const includeTeam=e.kind==='fleche' && e.visible.some(r=>r.team);
     const count=e.visible.length===e.riders.length ? fmt(e.visible.length) : fmt(e.visible.length)+t(' od ',' of ')+fmt(e.riders.length);
-    const row=e.visible.map(r=>[esc(r.name),...(includeTeam?[esc(r.team||'—')]:[]),fmt(r.km),esc(r.time||'—'),hrHomLink(r),homeResultFixButton(e,r)]);
+    const row=e.visible.map(r=>[esc(r.name),...(includeTeam?[esc(r.team||'—')]:[]),fmt(r.km),esc(r.time||'—'),hrHomLink(r)]);
     return '<details class="hr-event" data-hr-event="'+esc(e.key)+'" '+(open?'open':'')+'><summary><b>'+esc(e.title)+'</b> <span>'+
       esc(fullDate(e.date))+' · '+t('Završeci','Finishes')+' ('+count+')'+'</span></summary>'+
       '<p>'+link(e.url,t('Službeni rezultati','Official results'))+(e.pending?' · '+t('U tijeku je provjera izmjene.','Update awaiting verification.'):'')+'</p>'+
       (e.resultSheetDate?'<p>'+t('Datum na završnoj listi','Date on the results sheet')+' · '+esc(fullDate(e.resultSheetDate))+' · '+link(e.dateSource,t('Datum održavanja','Event date'))+'</p>':'')+
-      hrTable([t('Vozač','Rider'),...(includeTeam?[t('Ekipa','Team')]:[]),'km',t('Vrijeme','Time'),t('Homologacija','Homologation'),t('Ispravak','Correction')],row,{numbered:true})+'</details>';
+      hrTable([t('Vozač','Rider'),...(includeTeam?[t('Ekipa','Team')]:[]),'km',t('Vrijeme','Time'),t('Homologacija','Homologation')],row,{numbered:true})+'</details>';
   }).join('');
   return '<p class="muted" role="status">'+t('Prikazani breveti','Brevet entries shown')+' · '+fmt(entries.length)+' &nbsp; | &nbsp; '+
     t('Završeci','Finishes')+' · '+fmt(sum)+' &nbsp; | &nbsp; '+
@@ -404,7 +405,7 @@ function renderPublicStatistics() {
   target.insertAdjacentHTML('afterbegin',hrSwitcher());
   const publishedPersonal = hrStats.scope === 'personal' && personalSource() === 'published';
   if (hrStats.scope !== 'personal' || publishedPersonal) {
-    target.insertAdjacentHTML('beforeend', resultContactPanel());
+    target.insertAdjacentHTML('beforeend', resultContactPanel(publishedPersonal ? state.prefs.statisticsRider : hrStats.scope === 'combined' ? riderChoices().find(r=>r.key===riderView.key)?.name : ''));
   }
   if (['combined','certificates'].includes(hrStats.scope) || publishedPersonal) void hrLoad();
   if(hrStats.scope==='hr') {

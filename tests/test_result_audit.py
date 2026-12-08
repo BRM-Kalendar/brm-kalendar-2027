@@ -37,7 +37,7 @@ class AuditTest(unittest.TestCase):
 
         source = Sources(None, {})
         event = dict(date="2026-12-05", k=200, c="BA", type="brm", uniqueSlot=True)
-        snapshot = dict(abroad=[], aliases={})
+        snapshot = dict(abroad=[], publicFinishes=[], aliases={})
         def status(html, confirmation=None):
             index = BeautifulSoup(html, "html.parser")
             with patch.object(source, "bosnia_index", return_value=index):
@@ -48,14 +48,20 @@ class AuditTest(unittest.TestCase):
         image = '<section>' + heading + '<img src="sheet.jpg"></section>'
         url = BA_RESULTS + "#ride"
         self.assertEqual(status(image), dict(status="published", checked="2026-12-08", url=url))
-        self.assertEqual(status(image, {"url": url, "checked": "2026-12-08"})["status"], "entered")
+        self.assertEqual(status(image, {"url": url, "checked": "2026-12-08"})["status"], "published")
         self.assertIsNone(status(image + image))
         table = ('<section>' + heading + '<table><tr><th>Ime i prezime</th><th>Homologacija</th>'
                  '<th>Država</th></tr><tr><td>Test</td><td>123</td><td>HR</td></tr></table></section>')
         self.assertEqual(status(table)["status"], "published")
-        snapshot["abroad"].append(dict(name="Test", hom="123", country="BA", kind="brm",
+        snapshot["publicFinishes"].append(dict(name="Test", hom="123", country="BA", kind="brm",
                                        date=event["date"], km=200))
-        self.assertEqual(status(table)["status"], "entered")
+        self.assertEqual(status(table)["finishers"], 1)
+        confirmation = {"url": url, "checked": "2026-12-08", "finishers": ["Test", "Drugi"]}
+        self.assertEqual(status(image, confirmation)["status"], "published")
+        snapshot["publicFinishes"].append(dict(snapshot["publicFinishes"][0], name="Drugi"))
+        self.assertEqual(status(image, confirmation)["finishers"], 2)
+        snapshot["publicFinishes"].append(dict(snapshot["publicFinishes"][0]))
+        self.assertEqual(status(image, confirmation)["status"], "published")
 
     def test_pihac(self):
         rides = [

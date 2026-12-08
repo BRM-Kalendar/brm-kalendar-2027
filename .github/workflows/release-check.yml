@@ -68,3 +68,18 @@ jobs:
       - name: Objavi
         id: deployment
         uses: actions/deploy-pages@v4
+
+  verify-public:
+    name: Provjera BiH završetaka nakon objave
+    needs: [package, deploy]
+    if: always() && needs.package.result == 'success' && (needs.deploy.result == 'success' || needs.package.outputs.source == 'legacy')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install playwright==1.55.0
+      - run: python -m playwright install --with-deps chromium
+      - run: python tests/check_bih_profiles.py 'https://brm-kalendar.github.io/brm-kalendar-2027/'

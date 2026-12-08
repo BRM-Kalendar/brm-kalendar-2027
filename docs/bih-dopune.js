@@ -15,23 +15,23 @@
     const details = main.querySelectorAll(':scope > details');
     const calendar = details[0].querySelector('tbody');
     const table = details[1].querySelector('tbody');
-    const keys = new Set(Array.from(table.rows, row => row.cells[3].textContent + '/' + row.cells[5].textContent));
+    const keys = new Set(Array.from(table.rows, row => JSON.stringify(Array.from(row.cells).slice(0,4).map(c=>c.textContent.trim()))));
     const riders = new Set(Array.from(table.rows, row => row.cells[2].textContent));
     const allRiders = new Set(Array.from(details[2].querySelector('tbody').rows, row => row.cells[0].textContent));
     let kilometres = 11200;
     for (const ride of BIH_2026_DOPUNE) {
-      const key = ride.km + '/' + ride.hom;
+      const [y, m, d] = ride.date.split('-');
+      const date = hr ? Number(d) + '. ' + Number(m) + '. ' + y + '.' : ride.date;
+      const key = JSON.stringify([date, ride.town, ride.name, String(ride.km)]);
       if (keys.has(key)) continue;
       keys.add(key);
       kilometres += ride.km;
       riders.add(ride.name);
       const row = table.insertRow();
-      const [y, m, d] = ride.date.split('-');
-      const date = hr ? Number(d) + '. ' + Number(m) + '. ' + y + '.' : ride.date;
       for (const value of [date, ride.town, ride.name, ride.km, ride.time]) row.insertCell().textContent = value;
       const link = document.createElement('a');
       link.href = ride.resultSource;
-      link.textContent = ride.hom;
+      link.textContent = hr ? 'Homologirano' : 'Homologated';
       row.insertCell().append(link);
       const entry = Array.from(calendar.rows).find(r => Array.from(r.cells[5].querySelectorAll('a')).some(a => a.href === link.href));
       if (entry) entry.cells[4].textContent = Number(entry.cells[4].textContent) + 1;
@@ -52,32 +52,19 @@
   }
 })();
 
-// Add the same reporting action to individual results on the standalone coverage page.
 for (const main of document.querySelectorAll?.('main[data-bih-coverage]') || []) {
+  const tr = (hr, en) => main.lang === 'hr' ? hr : en;
   const sections = main.querySelectorAll(':scope > details');
-  const addColumn = (section, readRide) => {
+  for (const section of [sections[1], sections[2]]) {
     const table = section.querySelector('table');
-    const heading = document.createElement('th');
-    heading.scope = 'col';
-    heading.textContent = main.lang === 'hr' ? 'Ispravak' : 'Correction';
-    table.tHead.rows[0].append(heading);
-    const numberHeader = document.createElement('th');
-    numberHeader.scope = 'col';
-    numberHeader.textContent = main.lang === 'hr' ? 'R. br.' : 'No.';
-    table.tHead.rows[0].prepend(numberHeader);
-    for (const row of table.tBodies[0].rows) {
-      const ride = readRide(row);
-      row.insertCell().innerHTML = resultFixButton(ride);
-      row.insertCell(0).textContent = (row.sectionRowIndex + 1) + '.';
-    }
-  };
-  addColumn(sections[1], row => {
-    const [day, town, name, km, time, number] = Array.from(row.cells, cell => cell.textContent.trim());
-    return {name, date:day, title:'BRM '+km+' km '+town, km, time, hom:number === '—' ? '' : number,
-      resultSource:row.cells[5].querySelector('a')?.href};
-  });
-  addColumn(sections[2], row => ({
-    name:row.cells[0].textContent, title:'B-HARD 2026 · '+row.cells[1].textContent, year:2026,
-    km:1220, time:row.cells[2].textContent, resultSource:sections[2].querySelector('p a')?.href
-  }));
+    const header = document.createElement('th');
+    header.scope = 'col';
+    header.textContent = tr('R. br.', 'No.');
+    table.tHead.rows[0].prepend(header);
+    for (const row of table.tBodies[0].rows) row.insertCell(0).textContent = (row.sectionRowIndex + 1) + '.';
+  }
+  const link = document.createElement('a');
+  link.href = resultContactHref(tr);
+  link.textContent = tr('Prijavi dopune i ispravke rezultata', 'Report missing rides and corrections');
+  main.append(link);
 }

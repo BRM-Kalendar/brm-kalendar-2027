@@ -95,7 +95,7 @@ function newsItems() {
    if (e.date<resultNewsStart || at>currentDate || !/^\d{4}-\d{2}-\d{2}$/.test(result.checked)) continue;
    const label=result.status==='waiting'
      ? t('Brevet je završio. Čeka se objava rezultata.','The brevet has ended. Awaiting final results.')
-     : eventResultLabel(result.status);
+     : eventResultLabel(result.status,result.finishers);
    if (label) items.push({e,result,at,signals:[{key:JSON.stringify([e.id,'result',result.status,at]),label}]});
    continue;
   }
