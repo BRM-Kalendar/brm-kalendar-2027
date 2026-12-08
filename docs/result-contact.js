@@ -1,10 +1,8 @@
 function resultContactPanel(riderName = '') {
-  const href = resultContactHref(t, riderName);
   return '<section class="panel result-contact" id="dopune-rezultata"><h3>' + t('Dopune i ispravci rezultata', 'Results updates and corrections') +
     '</h3><p>' + t('Nedostaju ti vožnje na objavljenoj listi ili si uočio pogrešku? Pošalji administratoru jednu poruku za sve dopune i ispravke. Upiši ime jednom, a vožnje navedi po retcima ili priloži svoju tablicu. Za starije vožnje možeš navesti samo godinu. Ako imaš službenu listu ili fotografiju kartona, priloži je.',
       'Is a ride missing from the published results, or have you spotted an error? Email the administrator one list of additions and corrections. Enter your name once and list one ride per line or attach your spreadsheet. For older rides, the year alone is fine. If available, include an official results sheet or a brevet card photo.') +
-    '</p><div class="row"><a class="primary" href="' + esc(href) + '">' +
-    t('Pripremi prijavu e-poštom', 'Prepare email report') + '</a></div></section>';
+    '</p>' + resultContactForm(t, riderName).outerHTML + '</section>';
 }
 
 const calendarContactDialog = document.getElementById('contact-dialog');
