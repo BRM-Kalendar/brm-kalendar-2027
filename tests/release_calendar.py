@@ -156,6 +156,8 @@ def import_file(page, path, *, accept=True):
         else:
             dialog.dismiss()
     page.once('dialog',answer)
+    if not page.locator('#import').is_visible():
+        page.locator('#personal-transfer summary').click()
     page.locator('#importFile').set_input_files(path)
     page.wait_for_function("document.getElementById('importFile').value === ''")
     assert len(messages) == 1
@@ -333,6 +335,8 @@ def release_check(browser, url, directory):
     expect(page.locator('#release-build')).to_have_text(page.evaluate('BRM_RELEASE.build'))
     page.locator('#langEN').click()
     page.locator('#themeToggle').click()
+    expect(page.locator('#backup')).to_be_hidden()
+    page.locator('#personal-transfer summary').click()
     with page.expect_download() as downloading:
         page.locator('#backup').click()
     backup=Path(directory)/'plan.json'
@@ -556,6 +560,8 @@ def check_offline_build(browser, url):
     navigate(page,'settings')
     expect(page.locator('#release-version')).to_have_text(expected['version'])
     expect(page.locator('#release-build')).to_have_text(expected['build'])
+    expect(page.locator('#restore-prefs')).to_be_hidden()
+    page.get_by_text('Prijenos osobnog plana i postavki',exact=True).click()
     expect(page.locator('#restore-prefs')).to_be_visible()
     guide = page.locator('#nav a.nav-guide')
     expect(guide).to_have_attribute('href', 'BRM_2027_Korisnicke_upute.pdf')

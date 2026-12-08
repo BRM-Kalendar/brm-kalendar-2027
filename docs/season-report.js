@@ -6,10 +6,6 @@ function seasonReportButton(source) {
     t('Izvezi izvješće PDF','Export report PDF')+'</button> <span role="status" class="subtle" data-pdf-status></span>';
 }
 
-function seasonReportNumbers(ride) {
-  return publicResultLabel(ride);
-}
-
 function seasonReportData(source) {
   const allYears=t('Sve godine','All years');
   if (source==='published') {
@@ -17,9 +13,8 @@ function seasonReportData(source) {
     if (!report) return null;
     const r=report.rider;
     const rides=[...r.rides,...r.ultraRides];
-    const hasPlates=rides.some(rideBib);
     const items=rides.map(e=>[e.date||String(e.year),e.title,
-      rcRideCountry(e),e.kind==='fleche'?'Flèche':typeName(e.kind),rcRideKm(e),seasonReportNumbers(e)]);
+      rcRideCountry(e),e.kind==='fleche'?'Flèche':typeName(e.kind),rcRideKm(e),resultElapsedTime(e)]);
     const summary=[t('Pojedinačno evidentirani breveti','Individually recorded brevets')+'  '+fmt(r.count)+'  ·  '+fmt(r.km)+' km'];
     if (rides.some(e=>e.km==null)) summary.push(rcMissingKmNote());
     if (r.rcGap) summary.push(t('Dopuna RC-a do 2025.','RC historical adjustment through 2025')+'  '+fmt(r.rcGap),
@@ -29,7 +24,7 @@ function seasonReportData(source) {
     if (r.awayPermanentCount) summary.push(t('Od toga permanenti u inozemstvu','Of which permanents abroad')+'  '+fmt(r.awayPermanentCount)+'  ·  '+fmt(r.awayPermanentKm)+' km');
     if (r.ultraRides.length) summary.push(t('Ostale ultra vožnje','Other ultra rides')+'  '+r.ultraRides.length+'  ·  '+fmt(r.ultraKm)+' km',
       t('Sve vožnje','All rides')+'  '+(r.count+r.ultraRides.length)+'  ·  '+fmt(r.totalKm)+' km');
-    return {period:report.year||allYears,name:r.name,source:t('Objavljeni rezultati','Published results'),summary,items,hasPlates};
+    return {period:report.year||allYears,name:r.name,source:t('Objavljeni rezultati','Published results'),summary,items,lastColumn:t('Vrijeme vožnje','Elapsed time')};
   }
   const rides=statSelection(),total=rides.reduce((n,e)=>n+statsKm(e),0);
   const known=rides.filter(e=>statsElev(e)!==null),timed=rides.filter(e=>timeSeconds(rec(e).duration)>0);
@@ -95,7 +90,7 @@ async function makeSeasonPdf(lib,template,report) {
   function line(text,x,baseline,size,color){paint(codes(text),x,baseline,size,color);}
   const cols=[{x:36,w:62},{x:104,w:163},{x:273,w:78},{x:357,w:53},{x:416,w:53},{x:475,w:85}];
   const headers=t(['Datum','Brevet / vožnja','Država','Vrsta','km','Homologacija'],['Date','Brevet / ride','Country','Type','km','Homologation']);
-  if (report.hasPlates) headers[5]=t('Broj / oznaka','Number / ID');
+  if (report.lastColumn) headers[5]=report.lastColumn;
   function startPage(isFirst) {
     if(!isFirst) page=pdf.addPage([595.28,841.89]);
     page.node.setFontDictionary(name,fontRef);
