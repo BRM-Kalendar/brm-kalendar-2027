@@ -257,7 +257,8 @@ def merge_seed(seed, live):
     for eid, result in live.get('eventResults', {}).items():
         if result['checked'] >= statuses.get(eid, {}).get('checked', ''):
             statuses[eid] = result
-    return dict(schema=1,checkedAt=live.get('checkedAt'),posts=list(posts.values()),eventResults=statuses)
+    return dict(schema=1,checkedAt=live.get('checkedAt'),posts=list(posts.values()),eventResults=statuses,
+                **({'serbia': live['serbia']} if 'serbia' in live else {}))
 
 
 def remove_republished_rows(posts):

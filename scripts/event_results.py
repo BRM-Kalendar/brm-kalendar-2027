@@ -10,6 +10,7 @@ from zoneinfo import ZoneInfo
 
 from playwright.sync_api import Error as BrowserError, sync_playwright
 from result_audit import differences, event_rows, load, save
+from serbia_results import bundled_sheets, public_sheets, sheet_status
 from result_sources import NoFinalList, PublishedList, Review, Sources, Waiting, matching_home, same_place
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -69,10 +70,18 @@ def foreign_status(event, source, snapshot, day, entered_list):
 
 def update(feed, calendar, source, snapshot, day, config):
     statuses = feed.setdefault("eventResults", {})
+    try:
+        sheets = public_sheets(source.rs_groups(), bundled_sheets(ROOT / "docs/regional-archive.js"))
+    except (Waiting, BrowserError, ValueError, TypeError, KeyError, AttributeError) as error:
+        print(f"Srpski registar nije osvježen ({type(error).__name__}).")
+        sheets = None
+    else:
+        feed["serbia"] = dict(checkedAt=feed.get("checkedAt") or day, events=sheets)
     events = calendar["events"]
     slots = Counter((e["date"], e["c"], e["k"], e.get("type", "brm")) for e in events)
     for event in events:
-        if max(event["date"], event.get("endDate") or event["date"]) >= day:
+        end = max(event["date"], event.get("endDate") or event["date"])
+        if end > day or (end == day and event["c"] != "RS"):
             continue
         if event.get("cancelled") or event.get("status") in ("cancelled", "canceled"):
             continue
@@ -89,14 +98,20 @@ def update(feed, calendar, source, snapshot, day, config):
         )
         if e["c"] == "HR" and unique:
             new = home_status(e, feed["posts"])
+        elif e["c"] == "RS":
+            if sheets is None or e["k"] < 200 or e["type"] not in ("brm", "lrm"):
+                continue
+            new = sheet_status(e, sheets, day)
+            if new:
+                new["registryCheckedAt"] = feed["serbia"]["checkedAt"]
         elif e["c"] != "HR" and supported and previous.get("checked", "") < day:
             new = foreign_status(e, source, snapshot, day, config.get(e["id"], {}).get("enteredList", {}))
         else:
             continue
         if new and new["checked"] >= previous.get("checked", ""):
-            if new["status"] == "waiting" and previous.get("url"):
+            if new["status"] == "waiting" and previous.get("url") and e["c"] != "RS":
                 continue
-            if previous.get("status") == new["status"]:
+            if previous.get("status") == new["status"] and previous.get("finishers") == new.get("finishers"):
                 new["changedOn"] = previous.get("changedOn") or e.get("endDate") or e["date"]
             else:
                 new["changedOn"] = new["checked"]
