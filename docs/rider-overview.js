@@ -130,6 +130,24 @@ function riderSummary() {
   return riderReport(rider,riderView.year);
 }
 
+function riderCountryTable(rides) {
+  const totals=new Map();
+  for (const ride of rides) {
+    const country=ride.startCountry||ride.country||'';
+    const row=totals.get(country)||{count:0,km:0};
+    row.count++;
+    row.km=(row.km==null || ride.km==null)?null:row.km+ride.km;
+    totals.set(country,row);
+  }
+  if (!totals.size) return '';
+  const rows=[...totals].map(([country,row])=>[
+    country?rcCountry(country):t('Država nepotvrđena','Country unconfirmed'),row.count,row.km
+  ]).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],state.prefs.lang));
+  return '<details class="rider-countries"><summary>'+t('Breveti po državi starta','Brevets by start country')+'</summary>'+
+    hrTable([t('Država','Country'),t('Broj breveta','Brevets'),'km'],
+      rows.map(([country,count,km])=>[esc(country),fmt(count),km==null?'—':fmt(km)]))+'</details>';
+}
+
 function riderReport(rider,year) {
   const metrics=[
     [t('Breveti u Hrvatskoj','Brevets in Croatia'),fmt(rider.homeKm),fmt(rider.homeCount)],
@@ -170,7 +188,7 @@ function riderReport(rider,year) {
       link('https://randonneurscroatie.hr/results-of-brevet-200-km-sveta-nedelja-on-3-10-2009/',t('Rezultati Svete Nedelje','Sveta Nedelja results'))+'</p>';
   }
   return '<section class="panel rider-summary"><h3 tabindex="-1" id="rider-summary-title">'+esc(rider.name)+' · '+esc(year || t('Sve godine','All years'))+'</h3>'+
-    hrCategoryEvidence(rider)+(rider.rcBase?'<p>'+t('Statistike RC-a za 2025., str. 18','RC statistics for 2025, p. 18')+' · '+t('Ukupno do kraja 2025.','Total through 2025')+' · '+fmt(rider.rcBase)+'</p>':'')+hrTable([t('Vrsta vožnje','Ride type'),'km',t('Broj vožnji','Rides')],metrics)+(year?'':riderYearTable(entries))+'<h4>'+t('Pojedinačno evidentirane vožnje','Individually recorded rides')+'</h4>'+
+    hrCategoryEvidence(rider)+(rider.rcBase?'<p>'+t('Statistike RC-a za 2025., str. 18','RC statistics for 2025, p. 18')+' · '+t('Ukupno do kraja 2025.','Total through 2025')+' · '+fmt(rider.rcBase)+'</p>':'')+hrTable([t('Vrsta vožnje','Ride type'),'km',t('Broj vožnji','Rides')],metrics)+riderCountryTable(rider.rides)+(year?'':riderYearTable(entries))+'<h4>'+t('Pojedinačno evidentirane vožnje','Individually recorded rides')+'</h4>'+
     hrTable([t('Start / godina','Start / year'),t('Država','Country'),t('Vožnja','Ride'),t('Vrsta','Type'),'km',entries.some(rideBib)?t('Broj / oznaka','Number / ID'):t('Homologacija','Homologation'),t('Vrijeme vožnje','Elapsed time'),t('Izvor','Source'),t('Ispravak','Correction')],details,{mobileLabels:true,layout:'rider-cards',numbered:true})+
     archiveNote+
     (entries.some(r=>r.km==null)?'<p class="muted">'+rcMissingKmNote()+'</p>':'')+

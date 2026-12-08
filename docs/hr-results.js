@@ -158,7 +158,7 @@ function rideBib(ride) {
 function publicResultStatus(ride) {
   if (ride.nonAcpSource) return t('Bez homologacije ACP-a','No ACP homologation');
   if (ride.homologated || ride.hom || ride.acpHom) return t('Homologirano','Homologated');
-  if (rideBib(ride) && ride.resultSource && /^\d{1,3}:[0-5]\d(?::[0-5]\d)?$/.test(ride.time || '') &&
+  if (rideBib(ride) && (ride.resultSource || ride.sourceReference) && /^\d{1,3}:[0-5]\d(?::[0-5]\d)?$/.test(ride.time || '') &&
       !/^(?:DNF|DNS|DQ|DSQ|OTL)$/i.test(ride.status || '')) {
     return t('Potvrđen završetak','Confirmed finish');
   }

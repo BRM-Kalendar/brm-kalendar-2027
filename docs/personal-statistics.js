@@ -29,10 +29,22 @@ function personalSource() {
 function personalDirectory() {
   if (personalView.index?.feed===hrStats.feed) return personalView.index;
   const events=hrPublicEvents();
-  const riders=riderSeason(events,RC_ABROAD,'');
+  const finishKey=r=>JSON.stringify([hrRiderName(r.name),r.country,r.date,r.kind,r.km]);
+  const recorded=new Set(RC_ABROAD.filter(r=>r.date).map(finishKey));
+  const regional=[];
+  for (const r of REGIONAL_FINISHES) {
+    const key=finishKey(r);
+    if (recorded.has(key)) continue;
+    recorded.add(key);
+    regional.push({name:r.name, year:r.year, date:r.date, country:r.country, title:r.title,
+      km:r.km, kind:r.kind, time:r.time, homologated:Boolean(r.hom),
+      sourceReference:'Randonneurs Srpska / BiH'});
+  }
+  const foreign=RC_ABROAD.concat(regional);
+  const riders=riderSeason(events,foreign,'');
   const choices=[...riders.values()].map(({key,name})=>({key,name,search:hrSearchText(name)}))
     .sort((a,b)=>a.name.localeCompare(b.name,'hr'));
-  personalView.index={feed:hrStats.feed,events,riders,choices};
+  personalView.index={feed:hrStats.feed,events,foreign,riders,choices};
   return personalView.index;
 }
 
@@ -79,7 +91,7 @@ function publishedPersonalStats(year=personalView.year) {
   const rides=[...rider.rides,...rider.ultraRides];
   const years=[...new Set(rides.map(r=>String(r.year)))].sort().reverse();
   if (year && !years.includes(year)) years.unshift(year);
-  const report=year?riderSeason(index.events,RC_ABROAD,year).get(rider.key):rider;
+  const report=year?riderSeason(index.events,index.foreign,year).get(rider.key):rider;
   html+='<div class="hr-filters">'+field(t('Kalendarska godina','Calendar year'),
     sel('personal-stat-year',[['',t('Sve godine','All years')],...years.map(y=>[y,y])],year));
   if (report) html+=btn('personal-report-csv',t('Izvezi objavljene rezultate CSV','Export published results CSV'))+' '+seasonReportButton('published');
