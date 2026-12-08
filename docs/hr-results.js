@@ -41,19 +41,23 @@ function hrMerge(base, incoming) {
   }
   return {schema:1,checkedAt,audit,eventResults,posts:[...byUrl.values()]};
 }
-function eventResultContent(id) {
-  const result=hrStats.feed?.eventResults?.[id];
+function eventResultLabel(status) {
   const labels={
     waiting:t('Čeka se završna lista','Awaiting final results'),
     published:t('Rezultati objavljeni','Results published'),
     entered:t('Rezultati uneseni','Results recorded'),
     no_hr:t('Nema hrvatskih završetaka','No Croatian finishers')
   };
-  if (!result || !Object.hasOwn(labels,result.status) || !/^\d{4}-\d{2}-\d{2}$/.test(result.checked)) {
+  return Object.hasOwn(labels,status)?labels[status]:'';
+}
+function eventResultContent(id) {
+  const result=hrStats.feed?.eventResults?.[id];
+  const label=eventResultLabel(result?.status);
+  if (!label || !/^\d{4}-\d{2}-\d{2}$/.test(result.checked)) {
     return hrStats.feed?t('Rezultati još nisu provjereni','Results have not been checked yet'):'';
   }
   const sheet=result.status==='waiting'?'':link(result.url,t('Završna lista','Final results'));
-  return '<strong>'+labels[result.status]+'</strong> · '+t('Provjereno','Checked')+' '+esc(fullDate(result.checked))+
+  return '<strong>'+label+'</strong> · '+t('Provjereno','Checked')+' '+esc(fullDate(result.checked))+
     (sheet?' '+sheet:'');
 }
 
@@ -64,6 +68,12 @@ function eventResultCard(e) {
 }
 
 function hrRedraw() {
+  const label=newsNavLabel();
+  for (const el of document.querySelectorAll('#nav [data-tab="news"], #mobileNav option[value="news"]')) {
+    if (el.textContent!==label) el.textContent=label;
+  }
+  if (tab==='news') renderNews();
+  if (tab==='plan') renderOther();
   if (tab==='calendar' || tab==='shared') {
     for (const el of document.querySelectorAll('[data-result-for]')) {
       el.innerHTML=eventResultContent(el.dataset.resultFor);
