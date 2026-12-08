@@ -5,6 +5,8 @@ on:
     paths:
       - '.github/workflows/hr-results.yml'
       - 'scripts/hr_results.py'
+      - 'scripts/event_results.py'
+      - 'scripts/result_sources.py'
       - 'docs/hr-results-fallback.json'
   workflow_dispatch:
   schedule:
@@ -25,7 +27,7 @@ jobs:
           python-version: '3.12'
       - name: Install reader
         run: |
-          pip install playwright==1.55.0
+          pip install playwright==1.55.0 cryptography beautifulsoup4
           python -m playwright install --with-deps chromium
       - name: Load latest published results or initialise from the bundled results
         shell: bash
@@ -43,6 +45,11 @@ jobs:
           fi
       - name: Read the public homologations
         run: python scripts/hr_results.py --input /tmp/previous-results.json --output /tmp/results-feed/hr-results.json
+      - name: Update result status on event cards
+        run: |
+          git fetch origin refs/heads/calendar-data
+          git show FETCH_HEAD:calendar.json > /tmp/result-calendar.json
+          python scripts/event_results.py --feed /tmp/results-feed/hr-results.json --calendar /tmp/result-calendar.json
       - name: Publish verified data
         working-directory: /tmp/results-feed
         run: |

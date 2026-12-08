@@ -1,0 +1,95 @@
+"""Publish event-level result status, dates and source links for the regional calendar."""
+import argparse
+from collections import Counter
+from datetime import datetime
+import json
+from pathlib import Path
+import subprocess
+from urllib.parse import urlsplit
+from zoneinfo import ZoneInfo
+
+from playwright.sync_api import Error as BrowserError, sync_playwright
+from result_audit import differences, event_rows, load, save
+from result_sources import NoFinalList, PublishedList, Review, Sources, Waiting, matching_home, same_place
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def home_status(event, posts):
+    matches = [
+        post for post in posts if post.get("verifiedAt") and not post.get("pending")
+        and any(matching_home(event, group) and group["riders"]
+                and (same_place(event, group["place"]) or same_place(event, post["title"]))
+                for group in post["events"])
+    ]
+    if len(matches) == 1:
+        post = matches[0]
+        return dict(status="entered", checked=post["verifiedAt"][:10], url=post["url"])
+
+
+def foreign_status(event, source, snapshot, day, entered_list):
+    try:
+        url, rows, _ = source.foreign(event)
+    except NoFinalList:
+        return dict(status="waiting", checked=day)
+    except PublishedList as result:
+        # Image-only lists require an editor to confirm the imported finishes.
+        entered = entered_list.get("url") == result.url and event["date"] <= entered_list.get("checked", "") <= day
+        return dict(status="entered" if entered else "published", checked=day, url=result.url)
+    except (Waiting, Review, BrowserError, ValueError, KeyError, IndexError):
+        return None
+
+    existing = event_rows(snapshot, event, url)
+    diff = differences(event, existing, rows, snapshot["aliases"], url)
+    status = "published" if diff else ("entered" if existing else "no_hr")
+    return dict(status=status, checked=day, url=url)
+
+
+def update(feed, calendar, source, snapshot, day, config):
+    statuses = feed.setdefault("eventResults", {})
+    events = calendar["events"]
+    slots = Counter((e["date"], e["c"], e["k"], e.get("type", "brm")) for e in events)
+    for event in events:
+        if max(event["date"], event.get("endDate") or event["date"]) >= day:
+            continue
+        if event.get("cancelled") or event.get("status") in ("cancelled", "canceled"):
+            continue
+        e = {"type": "brm", **event}
+        unique = slots[e["date"], e["c"], e["k"], e["type"]] == 1
+        e["uniqueSlot"] = unique
+        previous = statuses.get(e["id"], {})
+        explicit = config.get(e["id"], {}).get("url")
+        if explicit:
+            e["resultUrl"] = explicit
+        club = urlsplit(e.get("clubWeb") or e.get("page") or "").hostname
+        supported = explicit or e["c"] == "RS" or (
+            e["c"] == "BA" and club in ("www.randonneurs-srpska-bih.com", "randonneurs-srpska-bih.com")
+        )
+        if e["c"] == "HR" and unique:
+            new = home_status(e, feed["posts"])
+        elif e["c"] != "HR" and supported and previous.get("checked", "") < day:
+            new = foreign_status(e, source, snapshot, day, config.get(e["id"], {}).get("enteredList", {}))
+        else:
+            continue
+        if new and new["checked"] >= previous.get("checked", ""):
+            if new["status"] == "waiting" and previous.get("url"):
+                continue
+            statuses[e["id"]] = new
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--feed", type=Path, required=True)
+    parser.add_argument("--calendar", type=Path, required=True)
+    parser.add_argument("--browser")
+    args = parser.parse_args()
+    feed = load(args.feed)
+    snapshot = json.loads(subprocess.check_output(
+        ["node", ROOT / "scripts/audit_snapshot.mjs", args.feed]))
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(executable_path=args.browser)
+        update(feed, load(args.calendar), Sources(browser.new_page(), feed), snapshot,
+               datetime.now(ZoneInfo("Europe/Zagreb")).date().isoformat(),
+               load(ROOT / "data/result-sources.json"))
+        browser.close()
+    save(args.feed, feed)

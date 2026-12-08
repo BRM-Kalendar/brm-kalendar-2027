@@ -4,6 +4,8 @@ import re
 from datetime import date, timedelta
 from functools import lru_cache
 from urllib.parse import urlsplit
+from urllib.request import urlopen
+from bs4 import BeautifulSoup
 from zoneinfo import ZoneInfo
 from datetime import datetime
 
@@ -14,10 +16,18 @@ class Waiting(Exception):
     """The organiser has not published a usable final result yet."""
 
 
+class NoFinalList(Waiting):
+    """An identifiable results index has no final list for this event."""
+
+
 class Review(Exception):
     def __init__(self, reason, url):
         super().__init__(reason)
         self.url = url
+
+
+class PublishedList(Review):
+    """The specific final list is available but requires editorial review."""
 
 
 MONTHS = (
@@ -256,39 +266,54 @@ class Sources:
             if not matches[0]["rezultati"]:
                 raise Waiting("Čeka se lista rezultata")
             return RS_SITE + "?goto=rezultati", result, None
-        raise Waiting("Čeka se objava u srpskom registru")
+        raise NoFinalList("Čeka se objava u srpskom registru")
+
+    @lru_cache(maxsize=1)
+    def bosnia_index(self):
+        try:
+            with urlopen(BA_RESULTS, timeout=15) as response:
+                return BeautifulSoup(response.read(), "html.parser")
+        except OSError as err:
+            raise Waiting("Stranica rezultata BiH trenutačno nije dostupna") from err
 
     def bosnia(self, e):
-        safe_goto(self.page, BA_RESULTS)
+        headings = self.bosnia_index().select("h1, h2, h3")
         day = date.fromisoformat(e["date"])
-        month = MONTHS[day.month - 1]
-        pattern = rf'^{e["k"]}\s*k(?:m)?\s+{day.day}\s+{month}[a-z]*\s+{day.year}$'
-        heads = self.page.locator("h1,h2,h3").evaluate_all(
-            "(xs)=>xs.map(x=>({text:x.textContent,id:x.id}))"
-        )
-        m = [h for h in heads if re.match(pattern, simple(h["text"]))]
-        if not m:
-            raise Waiting("Čeka se završna lista organizatora BiH")
-        url = BA_RESULTS + "#" + m[0]["id"]
-        if len(m) != 1 or not e.get("uniqueSlot"):
-            raise Review(
-                "Provjeri mjesto starta na listama istoga datuma i duljine", url
-            )
-        section = self.page.locator('[id="' + m[0]["id"] + '"]').locator(
-            "xpath=ancestor::section[1]"
-        )
-        if section.locator("img").count():
-            raise Review("Objavljena slikovna lista. Provjeri hrvatske završetke.", url)
-        return self.tabular(e, url, section)
-
-    def tabular(self, e, url, section=None):
+        months = {"juni": "jun", "juli": "jul", "decembra": "decembar"}
+        expected = (e["k"], day.day, MONTHS[day.month - 1], day.year)
+        matches = []
+        recognized = False
+        for heading in headings:
+            title = simple(heading.get_text(" ", strip=True))
+            match = re.fullmatch(r"(\d[\d ]*)k(?:m)?\s+(\d(?: ?\d)?)\s+([a-z]+)\s+(\d{4})", title)
+            if match:
+                recognized = True
+                km, d, month, year = match.groups()
+                if (int(km.replace(" ", "")), int(d.replace(" ", "")), months.get(month, month), int(year)) == expected:
+                    matches.append(heading)
+        if not recognized:
+            raise Waiting("Format popisa rezultata BiH nije prepoznat")
+        if not matches:
+            raise NoFinalList("Čeka se završna lista organizatora BiH")
+        if len(matches) != 1 or not e.get("uniqueSlot"):
+            raise Review("Provjeri mjesto starta na listama istoga datuma i duljine", BA_RESULTS)
+        anchor = matches[0].get("id")
+        url = BA_RESULTS + ("#" + anchor if anchor else "")
+        section = matches[0].find_parent("section")
         if section is None:
+            raise Waiting("Format završne liste BiH nije prepoznat")
+        if section.find("img"):
+            raise PublishedList("Objavljena slikovna lista. Provjeri hrvatske završetke.", url)
+        tables = [
+            dict(rows=[[cell.get_text(" ", strip=True) for cell in row.find_all(["th", "td"])]
+                       for row in table.select("tr")], complete=True)
+            for table in section.select("table")
+        ]
+        return self.tabular(e, url, tables)
+
+    def tabular(self, e, url, tables=None):
+        if tables is None:
             tables = full_tables(self.page.main_frame)
-        else:
-            rows = section.locator("table").evaluate_all(
-                "(ts)=>ts.map(t=>Array.from(t.rows,r=>Array.from(r.cells,c=>c.textContent.trim())))"
-            )
-            tables = [dict(rows=rows_, complete=True) for rows_ in rows]
         countries = {}
         for table in tables:
             if not table["rows"]:
@@ -360,7 +385,7 @@ class Sources:
         if explicit and urlsplit(url).path.lower().endswith(
             (".pdf", ".jpg", ".png", ".xlsx")
         ):
-            raise Review("Organizator je objavio završnu listu u privitku", url)
+            raise PublishedList("Organizator je objavio završnu listu u privitku", url)
         safe_goto(self.page, url)
         scoped = bool(
             explicit
@@ -394,7 +419,7 @@ class Sources:
                 .path.lower()
                 .endswith((".pdf", ".jpg", ".png", ".xlsx"))
             ):
-                raise Review("Organizator je objavio završnu listu u privitku", target)
+                raise PublishedList("Organizator je objavio završnu listu u privitku", target)
             safe_goto(self.page, target)
             return self.tabular(e, target)
         if explicit:

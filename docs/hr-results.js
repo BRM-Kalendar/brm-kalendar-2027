@@ -35,9 +35,40 @@ function hrMerge(base, incoming) {
   const checkedAt=[base.checkedAt,incoming.checkedAt].filter(Boolean)
     .sort((a,b)=>Date.parse(b)-Date.parse(a))[0]||null;
   const audit = [incoming.audit,base.audit].filter(a=>a && Array.isArray(a.events)).sort((a,b)=>String(b.checked).localeCompare(String(a.checked)))[0];
-  return {schema:1,checkedAt,audit,posts:[...byUrl.values()]};
+  const eventResults={...base.eventResults};
+  for (const [id,result] of Object.entries(incoming.eventResults||{})) {
+    if (result?.checked && result.checked >= (eventResults[id]?.checked||'')) eventResults[id]=result;
+  }
+  return {schema:1,checkedAt,audit,eventResults,posts:[...byUrl.values()]};
 }
+function eventResultContent(id) {
+  const result=hrStats.feed?.eventResults?.[id];
+  const labels={
+    waiting:t('Čeka se završna lista','Awaiting final results'),
+    published:t('Rezultati objavljeni','Results published'),
+    entered:t('Rezultati uneseni','Results recorded'),
+    no_hr:t('Nema hrvatskih završetaka','No Croatian finishers')
+  };
+  if (!result || !Object.hasOwn(labels,result.status) || !/^\d{4}-\d{2}-\d{2}$/.test(result.checked)) {
+    return hrStats.feed?t('Rezultati još nisu provjereni','Results have not been checked yet'):'';
+  }
+  const sheet=result.status==='waiting'?'':link(result.url,t('Završna lista','Final results'));
+  return '<strong>'+labels[result.status]+'</strong> · '+t('Provjereno','Checked')+' '+esc(fullDate(result.checked))+
+    (sheet?' '+sheet:'');
+}
+
+function eventResultCard(e) {
+  if (isOwn(e) || isCancelled43(e) || !REGION.has(e.c) || (e.endDate||e.date)>=today) return '';
+  hrLoad();
+  return '<p class="ride-result" data-result-for="'+esc(e.id)+'">'+eventResultContent(e.id)+'</p>';
+}
+
 function hrRedraw() {
+  if (tab==='calendar' || tab==='shared') {
+    for (const el of document.querySelectorAll('[data-result-for]')) {
+      el.innerHTML=eventResultContent(el.dataset.resultFor);
+    }
+  }
   if ((tab==='awards' && awardResultsNeeded()) || tab==='results') {
     const active=document.activeElement, inputId=active?.id;
     const search=['series-search','personal-rider-search'].includes(inputId);

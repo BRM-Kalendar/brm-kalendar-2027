@@ -253,7 +253,11 @@ def merge_seed(seed, live):
         if not old or not old.get('events') or (p.get('events') and
                 (p.get('verifiedAt') or '') >= (old.get('verifiedAt') or '')):
             posts[p['url']] = p
-    return dict(schema=1,checkedAt=live.get('checkedAt'),posts=list(posts.values()))
+    statuses = dict(seed.get('eventResults', {}))
+    for eid, result in live.get('eventResults', {}).items():
+        if result['checked'] >= statuses.get(eid, {}).get('checked', ''):
+            statuses[eid] = result
+    return dict(schema=1,checkedAt=live.get('checkedAt'),posts=list(posts.values()),eventResults=statuses)
 
 
 def remove_republished_rows(posts):
@@ -356,7 +360,7 @@ def sync(feed, context, now):
             item['pending'] = True
             print('Pending:', url, str(err).splitlines()[0][:170])
     remove_republished_rows(posts.values())
-    return {'schema':1, 'checkedAt':now, 'posts':sorted(posts.values(),key=lambda p:p['url'])}
+    return {**feed, 'schema':1, 'checkedAt':now, 'posts':sorted(posts.values(),key=lambda p:p['url'])}
 
 
 if __name__ == '__main__':

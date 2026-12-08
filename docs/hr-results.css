@@ -199,3 +199,5 @@
 @container (max-width:58rem) {
   .long-award .hr-long-award td:last-child .hr-cell-label {display:block}
 }
+
+.ride-result:empty{display:none}
