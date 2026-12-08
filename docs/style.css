@@ -85,4 +85,4 @@ body.dark #author-bike-slot img {
 @media (max-width: 690px) {
   .ride-more > summary { padding: .6rem 0; }
 }
-.permanent-registration{text-decoration:none}
+.permanent-actions a{text-decoration:none}
