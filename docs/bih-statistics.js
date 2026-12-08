@@ -9,28 +9,38 @@ function regionalLabel(scope){
 function regionalCountries(){
   return hrStats.scope==='bih'?bihRiderCountries:regionalCountrySources[regionalScopes[hrStats.scope]];
 }
+function countrySheets(country){
+  if(country==='RS' && hrStats.feed?.serbia?.events?.length) return hrStats.feed.serbia.events;
+  return regionalArchive.events[country];
+}
 function regionalEvents(){
-  return hrStats.scope==='bih'?bihArchiveEvents:regionalArchive.events[regionalScopes[hrStats.scope]];
+  return hrStats.scope==='bih'?bihArchiveEvents:countrySheets(regionalScopes[hrStats.scope]);
 }
 
-const bihIsFinish=value=>/^\d+:\d\d$/.test(value);
+const bihIsFinish=value=>value==='FIN'||/^\d+:\d\d$/.test(value);
 function bihCondition(value){
-  const conditions={'Čeka se lista':t('Čeka se objava rezultata','Awaiting results'),'Bez završitelja':t('Bez završitelja','No finishers'),'Nije održan':t('Nije održan','Cancelled'),'Bez potvrde':t('Bez potvrđenog završetka','Finish unconfirmed')};
+  const conditions={FIN:t('Završio bez upisanog vremena','Finished, time unavailable'),'Čeka se lista':t('Čeka se objava rezultata','Awaiting results'),'Bez završitelja':t('Bez završitelja','No finishers'),'Nije održan':t('Nije održan','Cancelled'),'Bez potvrde':t('Bez potvrđenog završetka','Finish unconfirmed')};
   return conditions[value]||value;
 }
 function bihOptions(values,selected,all){
   return [[ '',all],...values.map(v=>[v,v])].map(([value,label])=>'<option value="'+esc(value)+'"'+(selected===value?' selected':'')+'>'+esc(label)+'</option>').join('');
 }
+function regionalYears(archive){
+  return [...new Set(archive.map(e=>e.date.slice(0,4)))].sort().reverse();
+}
+function regionalDistances(archive){
+  return [...new Set(archive.map(e=>e.km))].sort((a,b)=>a-b).map(String);
+}
 function bihPage(){
   const target=$('other'),bihView=regionalView(),archive=regionalEvents();
   const isBiH=hrStats.scope==='bih';
   const descriptions={
-    srb:t('Srbija · završne liste Randonneurs Serbia.','Serbia · Randonneurs Serbia finish sheets.'),
+    srb:t('Završne liste Randonneurs Serbia provjeravaju se svakih šest sati. Poredak uključuje završene brevete od 200 km i više.','Randonneurs Serbia finish sheets are checked every six hours. The ranking includes finishes on brevets of 200 km or more.'),
     slo:t('Slovenija · završne liste Randonneurs Slovenija.','Slovenia · Randonneurs Slovenija finish sheets.'),
     mkd:t('Sjeverna Makedonija · rezultati prema službenim homologacijskim listama organizatora Randonneurs Macedonia.','North Macedonia · results from the official homologation lists supplied by Randonneurs Macedonia.')
   };
-  const years=[...new Set(archive.map(e=>e.date.slice(0,4)))].sort().reverse();
-  const lengths=[...new Set(archive.map(e=>e.km))].sort((a,b)=>a-b).map(String);
+  const years=regionalYears(archive);
+  const lengths=regionalDistances(archive);
   target.innerHTML='<h2>'+regionalLabel(hrStats.scope)+'</h2><div class="hr-rank-filters">'+
     '<label>'+t('Kalendarska godina','Calendar year')+'<select id="bih-year">'+bihOptions(years,bihView.year,t('Sve godine','All years'))+'</select></label>'+
     '<label>'+t('Duljina (km)','Distance (km)')+'<select id="bih-km">'+bihOptions(lengths,bihView.km,t('Sve duljine','All distances'))+'</select></label>'+

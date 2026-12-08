@@ -37,9 +37,13 @@ function hrMerge(base, incoming) {
   const audit = [incoming.audit,base.audit].filter(a=>a && Array.isArray(a.events)).sort((a,b)=>String(b.checked).localeCompare(String(a.checked)))[0];
   const eventResults={...base.eventResults};
   for (const [id,result] of Object.entries(incoming.eventResults||{})) {
-    if (result?.checked && result.checked >= (eventResults[id]?.checked||'')) eventResults[id]=result;
+    const old=eventResults[id];
+    if (old?.registryCheckedAt && (!result?.registryCheckedAt || old.registryCheckedAt>result.registryCheckedAt)) continue;
+    if (result?.checked && result.checked >= (old?.checked||'')) eventResults[id]=result;
   }
-  return {schema:1,checkedAt,audit,eventResults,posts:[...byUrl.values()]};
+  const serbia=[incoming.serbia,base.serbia].filter(data=>Array.isArray(data?.events) && data.events.length && data.checkedAt)
+    .sort((a,b)=>Date.parse(b.checkedAt)-Date.parse(a.checkedAt))[0];
+  return {schema:1,checkedAt,audit,eventResults,serbia,posts:[...byUrl.values()]};
 }
 function eventResultLabel(status, finishers) {
   const labels={
@@ -48,7 +52,7 @@ function eventResultLabel(status, finishers) {
     entered:t('Rezultati uneseni','Results recorded'),
     no_hr:t('Nema hrvatskih završetaka','No Croatian finishers')
   };
-  if (status==='entered' && Number.isInteger(finishers) && finishers>0) return labels.entered+' · '+t('Broj vozača','Finishers')+' '+fmt(finishers);
+  if (status==='entered' && Number.isInteger(finishers) && finishers>=0) return labels.entered+' · '+t('Broj vozača','Finishers')+' '+fmt(finishers);
   return Object.hasOwn(labels,status)?labels[status]:'';
 }
 function eventResultContent(id) {
@@ -63,9 +67,12 @@ function eventResultContent(id) {
 }
 
 function eventResultCard(e) {
-  if (isOwn(e) || isCancelled43(e) || !REGION.has(e.c) || (e.endDate||e.date)>=today) return '';
+  const end=e.endDate||e.date;
+  if (isOwn(e) || isCancelled43(e) || !REGION.has(e.c) || end>today || (end===today && e.c!=='RS')) return '';
   hrLoad();
-  return '<p class="ride-result" data-result-for="'+esc(e.id)+'">'+eventResultContent(e.id)+'</p>';
+  const sameDay=end===today;
+  const hidden=sameDay && hrStats.feed?.eventResults?.[e.id]?.status!=='entered';
+  return '<p class="ride-result" data-result-for="'+esc(e.id)+'"'+(sameDay?' data-same-day':'')+(hidden?' hidden':'')+'>'+eventResultContent(e.id)+'</p>';
 }
 
 function hrRedraw() {
@@ -77,7 +84,9 @@ function hrRedraw() {
   if (tab==='plan') renderOther();
   if (tab==='calendar' || tab==='shared') {
     for (const el of document.querySelectorAll('[data-result-for]')) {
-      el.innerHTML=eventResultContent(el.dataset.resultFor);
+      const id=el.dataset.resultFor;
+      if (el.hasAttribute('data-same-day')) el.hidden=hrStats.feed?.eventResults?.[id]?.status!=='entered';
+      el.innerHTML=eventResultContent(id);
     }
   }
   if ((tab==='awards' && awardResultsNeeded()) || tab==='results') {
@@ -91,7 +100,14 @@ function hrRedraw() {
       $(inputId).focus({preventScroll:true}); $(inputId).setSelectionRange(...caret);
     }
   }
-  if (tab==='statistics' && Object.hasOwn(regionalScopes,hrStats.scope) && $('bih-events')) bihResults();
+  if (tab==='statistics' && Object.hasOwn(regionalScopes,hrStats.scope) && $('bih-events')) {
+    if(hrStats.scope==='srb') {
+      const archive=regionalEvents(), view=regionalView();
+      $('bih-year').innerHTML=bihOptions(regionalYears(archive),view.year,t('Sve godine','All years'));
+      $('bih-km').innerHTML=bihOptions(regionalDistances(archive),view.km,t('Sve duljine','All distances'));
+    }
+    bihResults();
+  }
   if (tab==='statistics' && (['hr','combined','certificates','regija'].includes(hrStats.scope) || (hrStats.scope==='personal' && personalSource()==='published'))) renderStatistics();
 }
 async function hrLoad(force=false) {
