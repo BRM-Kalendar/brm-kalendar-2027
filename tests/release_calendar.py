@@ -91,7 +91,7 @@ def check_sources(page):
         certificate(page, 'Dario Abičić', '2026-07-25'): 'https://www.randonneurs-srpska-bih.com/rezultati#h.i1fziomfji9i_l'
     }
     def check_link(row, target):
-        source = row.locator('td').nth(-2)
+        source = row.locator('td').last
         expect(source.locator('a')).to_have_count(1)
         expect(source.get_by_role('link', name='Rezultat ↗', exact=True)).to_have_attribute('href',target)
         expect(source).not_to_contain_text('RC 2025')
@@ -131,7 +131,7 @@ def check_result_widths(page, selector):
         page.set_viewport_size({'width':width, 'height':850})
         sizes = row.evaluate("""row => {
             const box = row.closest('.hr-ride-table');
-            const actions = [row.querySelector('button'), ...row.querySelectorAll('a')];
+            const actions = [...row.querySelectorAll('a,button')];
             const within = el => {
                 const r = el.getBoundingClientRect();
                 return r.width > 0 && r.left >= 0 && r.right <= innerWidth + 1;
@@ -144,11 +144,8 @@ def check_result_widths(page, selector):
         if width == 1440:
             assert sizes[0] == 'table-row', sizes
     page.set_viewport_size({'width':390, 'height':850})
-    row.get_by_role('button',name='Prijavi ispravak').click()
-    dialog = page.get_by_role('dialog',name='Prijavi ispravak')
-    expect(dialog).to_contain_text('Dario Abičić')
-    expect(dialog).to_contain_text('Homologirano')
-    page.keyboard.press('Escape')
+    expect(row.locator('[data-result-fix]')).to_have_count(0)
+    expect(page.locator('#dopune-rezultata a')).to_have_count(1)
 
 
 def import_file(page, path, *, accept=True):
@@ -259,26 +256,13 @@ def release_check(browser, url, directory):
     page.locator('#hr-certificate').fill(certificate(page, 'Mensur Krdžalić', '2026-07-25'))
     expect(page.locator('#hr-certificates')).to_contain_text('Mensur Krdžalić')
     expect(page.locator('#hr-certificates')).not_to_contain_text('Tunjo Dominković')
-    action = page.locator('#hr-certificates button[data-result-fix]')
-    action.click()
-    dialog = page.get_by_role('dialog', name='Prijavi ispravak')
-    expect(dialog).to_contain_text('Mensur Krdžalić')
-    expect(dialog).not_to_contain_text(certificate(page, 'Mensur Krdžalić', '2026-07-25'))
-    expect(dialog).to_contain_text('BRM 200 km Orašje')
-    dialog.locator('[data-copy]').click()
-    assert not dialog.locator('[name=proposal]').evaluate('x => x.validity.valid')
-    dialog.get_by_label('Što treba ispraviti?').fill('Provjeri broj i vrijeme & usporedi s listom.')
-    dialog.locator('[name=evidence]').fill('https://example.org/lista?a=1&b=2')
     from urllib.parse import parse_qs, urlsplit
-    mail = urlsplit(dialog.locator('[data-mail]').get_attribute('href'))
+    expect(page.locator('[data-result-fix]')).to_have_count(0)
+    link = page.locator('#dopune-rezultata a')
+    expect(link).to_have_count(1)
+    mail = urlsplit(link.get_attribute('href'))
     body = parse_qs(mail.query)['body'][0]
-    assert mail.scheme == 'mailto' and certificate(page, 'Mensur Krdžalić', '2026-07-25') not in body and 'a=1&b=2' in body and '& usporedi' in body
-    page.evaluate("Object.defineProperty(navigator, 'clipboard', {configurable:true,value:{writeText: async t => {window.copiedReport=t}}})")
-    dialog.locator('[data-copy]').click()
-    expect(dialog.get_by_role('status')).to_have_text('Prijava je kopirana.')
-    assert body in page.evaluate('copiedReport')
-    page.keyboard.press('Escape')
-    expect(action).to_be_focused()
+    assert mail.scheme == 'mailto' and 'Vrijeme vožnje' in body
     page.locator('#hr-certificate').fill(certificate(page, 'Tunjo Dominković', '2026-07-25'))
     expect(page.locator('#hr-certificates tbody tr')).to_have_count(1)
     expect(page.locator('#hr-certificates tbody')).to_contain_text('Tunjo Dominković')
@@ -289,10 +273,7 @@ def release_check(browser, url, directory):
     page.locator('#hr-certificate').fill(certificate(page, 'Ares Buršić', '2017-07-08'))
     duplicate_rows = page.locator('#hr-certificates tbody tr')
     assert duplicate_rows.count() >= 2
-    for row in duplicate_rows.all():
-        row.locator('[data-result-fix]').click()
-        expect(dialog).to_contain_text(row.locator('td').first.evaluate('td=>td.lastChild.textContent'))
-        page.keyboard.press('Escape')
+    expect(duplicate_rows.locator('[data-result-fix]')).to_have_count(0)
     page.locator('#hr-certificate').fill(certificate(page, 'Mario Greč', '2024-04-27', 'acpHom'))
     acp_row = page.locator('#hr-certificates tbody tr').filter(has_text='Mario Greč')
     expect(acp_row).to_contain_text('Homologirano')
@@ -330,10 +311,8 @@ def release_check(browser, url, directory):
     rank_row = page.locator('#rider-summary tr').filter(has_text='Flèche Slovenija')
     expect(rank_row).to_have_count(1)
     expect(rank_row).to_contain_text('593')
-    rank_row.locator('[data-result-fix]').click()
-    expect(dialog).to_contain_text('Roberto Setnik')
-    expect(dialog).not_to_contain_text(certificate(page, 'Roberto Setnik', '2016-04-08'))
-    dialog.get_by_role('button',name='Zatvori').click()
+    expect(rank_row.locator('[data-result-fix]')).to_have_count(0)
+    expect(page.locator('#dopune-rezultata')).to_have_count(1)
     navigate(page,'settings')
     expect(page.locator('#release-version')).to_have_text(page.evaluate('BRM_RELEASE.version'))
     expect(page.locator('#release-build')).to_have_text(page.evaluate('BRM_RELEASE.build'))
@@ -500,12 +479,20 @@ def check_bih_personal_results(browser, url):
     page.goto(url + '?odjeljak=rezultati')
     page.wait_for_function('hrStats.feed && !hrStats.loading')
 
+    from check_bih_profiles import audit
+    audit(page)
+
     for name, count, km, seasons in [('Đuro Benković', 15, 4900, [5, 4, 3, 3]),
                                       ('Josip Lešić', 6, 2500, [1, 2, 1, 2])]:
         page.locator('#personal-rider-search').fill(name)
         page.get_by_role('button', name=name, exact=True).click()
         countries = page.locator('.rider-countries')
         countries.locator('summary').click()
+        expect(page.locator('[data-result-fix]')).to_have_count(0)
+        report = page.locator('#dopune-rezultata a')
+        expect(report).to_have_count(1)
+        from urllib.parse import unquote
+        assert name in unquote(report.get_attribute('href'))
         cells = countries.get_by_role('row').filter(has_text='Bosna i Hercegovina').get_by_role('cell')
         expect(cells.nth(1)).to_have_text(str(count))
         expect(cells.nth(2)).to_have_text(page.evaluate('km=>fmt(km)', km))
