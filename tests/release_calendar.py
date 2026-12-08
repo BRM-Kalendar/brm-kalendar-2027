@@ -555,6 +555,13 @@ def check_bih_personal_results(browser, url):
     row.locator('summary').click()
     expect(row).to_contain_text('Bosna i Hercegovina · 123')
     expect(row).to_contain_text('Srbija · 7')
+    for name, abroad in [('Goran Zec', 'Mađarska · 2'), ('Siniša Babić', 'Australija · 1')]:
+        page.locator('#region-search').fill(name)
+        expect(row.locator('td').last).to_have_text('207')
+        row.locator('summary').click()
+        expect(row).to_contain_text(abroad)
+    page.locator('#region-search').fill('Stephen Kenny')
+    expect(row).to_have_count(0)
     context.close()
 
 
