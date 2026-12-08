@@ -262,6 +262,12 @@ function acpDataRequest(code){
     'We invite the ACP representative for '+rcCountry(code)+' to send official finish lists and corrections to rider records to help keep the results accurate.'):t(
     'Molimo predstavnike ACP-a za Hrvatsku, BiH, SLO, SRB i MKD da nam pošalju službene završne liste i ispravke podataka o vozačima kako bi evidencija bila što točnija.',
     'We invite the ACP representatives for Croatia, Bosnia and Herzegovina, Slovenia, Serbia and North Macedonia to send official finish lists and corrections to rider records to help keep the results accurate.');
+  if (!code) {
+    const body = [t('Država: ', 'Country: '), t('Datum, naziv i kilometri breveta: ', 'Date, ride name and distance: '),
+      t('Službena završna lista (poveznica ili privitak): ', 'Official finish list (link or attachment): '),
+      t('Ispravci podataka o vozačima: ', 'Rider record corrections: ')].join('\r\n');
+    return '<div class="acp-request"><p>'+esc(message)+'</p>'+contactEmailLink(t('Pošalji podatke','Send data'),subject,body).outerHTML+'</div>';
+  }
   return '<p class="acp-request">'+esc(message)+' <a href="mailto:'+calendarContactEmail+'?subject='+encodeURIComponent(subject)+'">'+
     t('Pošalji podatke','Send results')+'</a></p>';
 }
