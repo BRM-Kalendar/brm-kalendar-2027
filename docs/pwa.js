@@ -6,5 +6,40 @@ function standalone(){return matchMedia('(display-mode: standalone)').matches||n
 function refresh(){box.classList.toggle('is-offline',!navigator.onLine);status.textContent=!navigator.onLine?t('Izvan mreže · posljednja spremljena baza','Offline · last saved calendar'):ready?t('Dostupno i bez interneta','Available offline'):failed?t('Izvanmrežna instalacija nije dostupna','Offline installation unavailable'):t('Priprema izvanmrežnog rada…','Preparing offline access…');install.textContent=t('Instaliraj aplikaciju','Install app');install.hidden=standalone();update.textContent=t('Dostupna nova verzija · osvježi','Update available · refresh');if(!help.hidden)help.textContent=t('Android/Chrome: izbornik ⋮ → Instaliraj aplikaciju ili Dodaj na početni zaslon. iPhone/Safari: Dijeli → Dodaj na početni zaslon.','Android/Chrome: menu ⋮ → Install app or Add to Home screen. iPhone/Safari: Share → Add to Home Screen.');}
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();prompt=e;refresh()});window.addEventListener('appinstalled',()=>{prompt=null;help.hidden=true;refresh()});install.onclick=async()=>{if(prompt){const p=prompt;prompt=null;try{await p.prompt();await p.userChoice}catch{} }else help.hidden=!help.hidden;refresh()};
 window.addEventListener('online',refresh);window.addEventListener('offline',refresh);new MutationObserver(refresh).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});refresh();
-if('serviceWorker' in navigator && window.isSecureContext){navigator.serviceWorker.register(new URL('sw.js',root),{scope:root.pathname,updateViaCache:"none"}).then(reg=>{const watch=()=>{waiting=reg.waiting||null;update.hidden=!waiting;refresh()};watch();reg.addEventListener('updatefound',()=>{const w=reg.installing;w?.addEventListener('statechange',()=>{if(w.state==='installed')watch();if(w.state==='redundant'&&!navigator.serviceWorker.controller){failed=true;refresh()}})});navigator.serviceWorker.ready.then(()=>{ready=true;refresh()});update.onclick=()=>{if(waiting){updating=true;waiting.postMessage('SKIP_WAITING')}};navigator.serviceWorker.addEventListener('controllerchange',()=>{if(updating){waiting=null;update.hidden=true;location.reload()}});}).catch(()=>{failed=true;refresh()})}else{failed=true;refresh()}
+if('serviceWorker' in navigator && window.isSecureContext){
+  const serviceWorker=navigator.serviceWorker;
+  serviceWorker.register(new URL('sw.js',root),{scope:root.pathname,updateViaCache:'none'}).then(reg=>{
+    let controller=serviceWorker.controller, reloadAvailable=false;
+    const watch=()=>{
+      waiting=reg.waiting || null;
+      update.hidden=!waiting && !reloadAvailable;
+      refresh();
+    };
+    watch();
+    const trackInstallation=()=>{
+      const worker=reg.installing;
+      worker?.addEventListener('statechange',()=>{
+        if(worker.state==='installed')watch();
+        if(worker.state==='redundant' && !serviceWorker.controller){failed=true;refresh();}
+      });
+    };
+    trackInstallation();
+    reg.addEventListener('updatefound',trackInstallation);
+    serviceWorker.ready.then(()=>{ready=true;refresh();});
+    update.onclick=()=>{
+      if(waiting){
+        updating=true;
+        update.disabled=true;
+        waiting.postMessage('SKIP_WAITING');
+      }else if(reloadAvailable)location.reload();
+    };
+    serviceWorker.addEventListener('controllerchange',()=>{
+      if(updating){location.reload();return;}
+      // Offer a refresh on the other tabs without interrupting an open form.
+      if(controller && controller!==serviceWorker.controller)reloadAvailable=true;
+      controller=serviceWorker.controller;
+      watch();
+    });
+  }).catch(()=>{failed=true;refresh();});
+}else{failed=true;refresh();}
 })();

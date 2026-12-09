@@ -89,6 +89,9 @@ function personalFinishKey(name,country,date,km,title) {
 }
 
 let publishedIndex=null;
+function publishedPersonalRider(name=state.prefs.statisticsRider || '') {
+  return personalPublishedDirectory().riders.get(hrRiderName(name).toLocaleLowerCase('hr'));
+}
 function personalPublishedDirectory() {
   const base=personalDirectory();
   if (publishedIndex?.base===base) return publishedIndex.index;
@@ -105,7 +108,7 @@ function personalPublishedDirectory() {
   const events=[...base.events], foreign=[...base.foreign];
   const sheets=[...bihArchiveEvents,...Object.keys(regionalArchive.events).flatMap(countrySheets),...regionalArchive.croatianStarts];
   for (const sheet of sheets) {
-    const {date,country,km,town,source,sourceReference,homologated}=sheet;
+    const {date,country,km,town,source,sourceReference,homologated,originalDate,rc12Month}=sheet;
     const kind=sheet.kind||(km>=1200?'lrm':'brm');
     const domestic=[];
     for (const [rawName,time] of sheet.riders) {
@@ -118,11 +121,11 @@ function personalPublishedDirectory() {
       const key=personalFinishKey(name,country,date,kind==='fleche'?'fleche':km,town);
       if (seen.has(key)) continue;
       seen.add(key);
-      if (country==='HR') domestic.push({name,km,time});
-      else foreign.push({name,year:Number(date.slice(0,4)),date,country,km,kind,title:town,time:time==='FIN'?'':time,homologated,
+      if (country==='HR') domestic.push({name,km,time,homologated});
+      else foreign.push({name,year:Number(date.slice(0,4)),date,originalDate,rc12Month,country,km,kind,title:town,time:time==='FIN'?'':time,homologated,
         resultSource:source,sourceReference:sourceReference||(source?'':'Zbirna statistika Randonneurs Srpska/BiH')});
     }
-    if (domestic.length) events.push({date,title:town,url:source,kind,km,riders:domestic});
+    if (domestic.length) events.push({date,originalDate,rc12Month,title:town,url:source,kind,km,riders:domestic});
   }
   const index=makePersonalIndex(events,foreign,base.attempts);
   publishedIndex={base,index};
@@ -172,8 +175,7 @@ function personalRiderPicker(rider) {
 
 function publishedPersonalStats(year=personalView.year) {
   const index=personalPublishedDirectory();
-  const saved=state.prefs.statisticsRider || '';
-  const rider=index.riders.get(hrRiderName(saved).toLocaleLowerCase('hr'));
+  const rider=publishedPersonalRider();
   personalView.report=null;
   let html=personalRiderPicker(rider);
   if (!rider || personalView.editing) return html;

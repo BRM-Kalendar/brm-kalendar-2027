@@ -3,6 +3,7 @@
 #season-bar:not([hidden]){display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.6rem;position:sticky;z-index:5;bottom:0;padding:.65rem .8rem max(.65rem,env(safe-area-inset-bottom));background:var(--card,#fff);color:var(--text,#20354f);border-top:2px solid #16675c;box-shadow:0 -3px 14px #0002}
 .season-find{border:1px solid currentColor;border-radius:.4rem;padding:.32rem .55rem;margin:.25rem 0 .45rem;background:transparent;color:inherit;cursor:pointer}
 .monthtile .season-find{max-width:100%;font-size:.84rem;line-height:1.25}
+.monthtile small{display:block;overflow-wrap:anywhere}
 #season-dialog{width:min(52rem,95vw);max-height:88vh;overflow:auto;padding:1rem}
 .season-dialog-head,.season-options li{display:flex;align-items:center;justify-content:space-between;gap:.75rem}
 .season-dialog-head h2{margin:.25rem 0}

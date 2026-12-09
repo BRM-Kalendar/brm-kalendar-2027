@@ -56,23 +56,26 @@ function seasonSourceControl() {
   const source='<div class="panel">'+field(t('Izvor rezultata za praćenje napretka','Results source for tracking progress'),
     sel('season-source',choices,published?'published':'log'))+'</div>';
   if (!published) return source;
-  const key=hrRiderName(state.prefs.statisticsRider||'').toLocaleLowerCase('hr');
-  return source+personalRiderPicker(personalDirectory().riders.get(key));
+  return source+personalRiderPicker(publishedPersonalRider());
 }
 
 function seasonAwardResults() {
   if (!seasonUsingPublic()) return completed().filter(valid);
   hrLoad();
-  const person=personalDirectory().riders.get(hrRiderName(state.prefs.statisticsRider).toLocaleLowerCase('hr'));
-  return (person?.rides||[]).filter(r=>r.hom && r.date && r.date<=today)
-    .map(r=>({date:r.date,k:r.km,type:r.kind,c:r.country,title:r.title,hom:r.hom,originalDate:r.originalDate,rc12Month:r.rc12Month}));
+  return (publishedPersonalRider()?.rides||[]).filter(r=>!r.nonAcpSource && awardHomologationNumber(r) && r.date && r.date<=today)
+    .map(r=>({date:r.date,k:r.km,type:r.kind,c:r.country,title:r.title,hom:awardHomologationNumber(r),originalDate:r.originalDate,rc12Month:r.rc12Month}));
 }
 
-function seasonRcStatuses(monthsToCheck) {
-  if (!seasonUsingPublic()) return monthsToCheck.map(rcMonthStatus);
-  const covered=new Set(seasonAwardResults().filter(e=>['brm','lrm','pbp'].includes(e.type) && e.k>=200)
-    .map(e=>rc12RideMonth(e.date,e.type,e.originalDate,e.rc12Month)));
-  return monthsToCheck.map(m=>covered.has(m)?'brm':'none');
+function rc12LogRides() {
+  return completed().map(event=>{
+    const entry=rec(event);
+    return {
+      date:event.date,originalDate:entry.originalDate ?? event.originalDate,rc12Month:rcMonth(event),kind:event.type,
+      country:event.c,km:event.type==='lrm'?(event.lrmDistance||event.k):event.k,
+      title:[event.t,event.lrmName||event.name].filter(Boolean).join(' – '),
+      hom:entry.hom,rcConfirmed:entry.rcConfirmed,special:event.special
+    };
+  });
 }
 
 function seasonMissingButton(kind,value,label) {
@@ -84,7 +87,7 @@ function seasonEligible(e,req) {
   if (!e || e.date<today || e.organizerAnnounced || isCancelled43(e) || BRMChanges.kind(e)==='cancelled') return false;
   if (['closed','full','deadline'].includes(registrationState(e)) && !['planned','registered'].includes(status(e))) return false;
   if (req.kind==='sr') return e.type==='brm' && e.k===Number(req.value) && e.date.slice(0,4)===String(state.prefs.srYear);
-  if (req.kind==='rc12') return ['brm','lrm','pbp'].includes(e.type) && e.k>=200 && rcMonth(e)===req.value;
+  if (req.kind==='rc12') return ['brm','lrm'].includes(e.type) && e.k>=200 && rcMonth(e)===req.value;
   const rules=PBP_RULES[seasonPbpYear()];
   return req.kind==='pbp' && !!rules && e.type==='brm' && e.k>=Number(req.value) && e.date>=rules.qualFrom && e.date<=rules.qualTo;
 }

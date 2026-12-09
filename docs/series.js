@@ -83,41 +83,71 @@ function rc12HistoryNotice(history) {
   return t('Potrebna provjera · u prikazu Službeni dobitnici pošalji dopunu razdoblja priznanja za '+years+'.',
     'Review needed · use Official recipients to send the missing award period for '+years+'.');
 }
-function rc12UsedLabel() {
-  return t('Mjesec iskorišten za ranije priznanje','Month used for a previous award');
+function awardHomologationNumber(ride) {
+  return [ride.hom,ride.acpHom].map(value=>String(value??'').trim()).find(value=>value && !/^[-–—]+$/.test(value)) || '';
 }
-function rc12MonthlyFinishes(events, asOf) {
-  const riders=new Map();
-  for(const event of events){
-    if(event.date>asOf || !['brm','lrm','perm'].includes(event.kind))continue;
-    const month=rc12RideMonth(event.date,event.kind,event.originalDate,event.rc12Month);
-    if(month<'2024-01')continue;
-    if(event.kind==='perm' && rcCalendar(month).hr.length)continue;
-    for(const result of event.riders){
-      if(!String(result.hom??'').trim() || result.km<200 || result.nonAcpSource || (event.kind==='perm' && !result.rcConfirmed))continue;
-      const name=hrRiderName(result.name), key=name.toLocaleLowerCase('hr');
-      if(!riders.has(key)) riders.set(key,{name,months:new Map()});
-      const months=riders.get(key).months, prior=months.get(month);
-      const permanent=event.kind==='perm';
-      if(!prior || (prior.event.kind==='perm' && !permanent) ||
-        ((prior.event.kind==='perm')===permanent && event.date<prior.event.date)) months.set(month,{event,result});
-    }
+const rc12StatusOrder=['brm','perm','number','pending','permanent','organised','ineligible','missing'];
+function rc12Counts(status) {
+  return status==='brm' || status==='perm';
+}
+function rc12StatusLabel(status) {
+  return {
+    brm:t('Računa se · BRM/LRM','Qualifying BRM/LRM'),
+    perm:t('Računa se · permanent','Qualifying permanent'),
+    number:t('Homologacija potvrđena · potreban broj','Homologated · number needed'),
+    pending:t('Čeka potvrdu homologacije','Awaiting homologation'),
+    permanent:t('Permanent čeka potvrdu RC-a','Permanent awaits RC confirmation'),
+    organised:t('Permanent · evidentiran je organizirani BRM/LRM','Permanent · an organised BRM/LRM is listed'),
+    ineligible:t('Vožnja izvan uvjeta RC12','Ride outside RC12 requirements'),
+    used:t('Mjesec iskorišten za ranije priznanje','Month used for a previous award'),
+    missing:t('Nedostaje završetak','No recorded finish')
+  }[status];
+}
+function rc12RideStatus(ride, month, asOf=today) {
+  if (!ride?.date || ride.date>asOf || !['brm','lrm','perm'].includes(ride.kind) ||
+      !Number.isFinite(Number(ride.km)) || Number(ride.km)<200 ||
+      [ride.time,ride.status].some(value=>/^(?:DNF|DNS|DQ|DSQ|OTL)$/i.test(String(value||'').trim()))) return 'missing';
+  if (ride.nonAcpSource || ride.special) return 'ineligible';
+  if (ride.kind==='perm') {
+    if (rcCalendar(month).hr.length) return 'organised';
+    if (!ride.rcConfirmed) return 'permanent';
   }
-  return riders;
+  if (!awardHomologationNumber(ride)) return ride.homologated?'number':'pending';
+  return ride.kind==='perm'?'perm':'brm';
+}
+function rc12EvidenceOrder(a,b) {
+  return rc12StatusOrder.indexOf(a.status)-rc12StatusOrder.indexOf(b.status) ||
+    a.ride.date.localeCompare(b.ride.date) || (a.ride.title||'').localeCompare(b.ride.title||'','hr');
+}
+function rc12MonthlyFinishes(rides, asOf=today) {
+  const months=new Map();
+  for (const ride of rides) {
+    const month=rc12RideMonth(ride.date,ride.kind,ride.originalDate,ride.rc12Month);
+    if (month<'2024-01') continue;
+    const status=rc12RideStatus(ride,month,asOf);
+    if (status==='missing') continue;
+    const old=months.get(month), entry={ride,status};
+    if (!old || rc12EvidenceOrder(entry,old)<0) months.set(month,entry);
+  }
+  return months;
+}
+function rc12PublishedRiders(asOf) {
+  return [...personalPublishedDirectory().riders.values()].map(({name,rides})=>
+    ({name,months:rc12MonthlyFinishes(rides,asOf)})).filter(rider=>rider.months.size);
 }
 
 function rc12Series(rider, start, history) {
   const period=seriesMonth(start,11), slots=seriesSlots('rc12',period);
-  const rides=slots.map(m=>rider.months.get(m));
-  const count=rides.filter((ride,i)=>ride && !history.used.has(slots[i])).length;
-  return {name:rider.name,period,slots,rides,count,kind:'rc12',history};
+  const months=slots.map(m=>rider.months.get(m) || {status:'missing'});
+  const count=months.filter((entry,i)=>rc12Counts(entry.status) && !history.used.has(slots[i])).length;
+  return {name:rider.name,period,slots,months,count,kind:'rc12',history};
 }
 
-function findCompletedRC12(events, asOf) {
+function findCompletedRC12(asOf) {
   const awards=rc12AwardEntries(), completed=[];
-  for(const rider of rc12MonthlyFinishes(events,asOf).values()){
+  for(const rider of rc12PublishedRiders(asOf)){
     const history=rc12AwardHistory(rider.name,awards);
-    const candidates=[...rider.months.keys()].sort().map(start=>({
+    const candidates=[...rider.months].filter(([,entry])=>rc12Counts(entry.status)).map(([start])=>({
       ...rc12Series(rider,start,history),
       review:history.unknown.some(year=>start<=year+'-12')
     })).filter(s=>s.count===12);
@@ -143,9 +173,9 @@ function seriesCandidates(events, kind, yr, start, asOf) {
   if(kind==='rc12'){
     if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(start) || start<'2024-01' || start>asOf.slice(0,7)) return [];
     const awards=rc12AwardEntries();
-    return [...rc12MonthlyFinishes(events,asOf).values()]
+    return rc12PublishedRiders(asOf)
       .map(rider=>rc12Series(rider,start,rc12AwardHistory(rider.name,awards)))
-      .filter(series=>series.rides.some(Boolean))
+      .filter(series=>series.months.some(entry=>entry.ride))
       .sort((a,b)=>b.count-a.count || a.name.localeCompare(b.name,'hr'));
   }
   const period=yr, slots=seriesSlots(kind,period);
@@ -176,10 +206,17 @@ function seriesCandidates(events, kind, yr, start, asOf) {
 }
 function seriesRideTable(series) {
   return hrTable([t('Dionica / mjesec','Distance / month'),t('Start','Start'),t('Brevet','Brevet'),'km',t('Homologacija','Homologation')],series.slots.map((slot,i)=>{
-    const row=series.rides[i], label=series.kind==='sr'?slot+' km':seriesLabel(slot);
-    const monthCell=esc(label)+(series.history?.used.has(slot)?'<br><strong>'+esc(rc12UsedLabel())+'</strong>':'');
-    return row ? [monthCell,esc(fullDate(row.event.date)),link(row.event.url,row.event.title),fmt(row.result.km),hrHomLink(row.result)] :
-      [monthCell,'—',t('Nedostaje homologacija','Missing homologation'),'—','—'];
+    if (series.kind==='rc12') {
+      const {ride,status}=series.months[i];
+      const used=series.history.used.has(slot);
+      const monthCell=esc(seriesLabel(slot));
+      const label=rc12StatusLabel(used?'used':status);
+      return ride ? [monthCell,esc(fullDate(ride.date)),link(ride.resultSource || ride.url,ride.title) || esc(ride.title),
+        fmt(ride.km),esc(label)] : [monthCell,'—',esc(label),'—','—'];
+    }
+    const row=series.rides[i], label=slot+' km';
+    return row ? [label,esc(fullDate(row.event.date)),link(row.event.url,row.event.title),fmt(row.result.km),hrHomLink(row.result)] :
+      [label,'—',t('Nedostaje homologacija','Missing homologation'),'—','—'];
   }));
 }
 function seriesYear() {
@@ -188,8 +225,7 @@ function seriesYear() {
 
 function rc12OverviewPanel(year) {
   const clock=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Zagreb'});
-  const events=[...hrPublicEvents(),...rcAbroadAwardEvents()];
-  completedRC12Series=findCompletedRC12(events,clock).filter(s=>!year || s.period.startsWith(year));
+  completedRC12Series=findCompletedRC12(clock).filter(s=>!year || s.period.startsWith(year));
   return '<label>'+t('Vozač','Rider')+'<input type="search" id="rc12-overview-search" value="'+esc(rc12OverviewSearch)+'"></label>'+
     '<p class="muted">'+t(
       'Pregled navodi serije s vožnjom u svih 12 mjeseci prema dostupnim homologacijama. Ako se moguća razdoblja preklapaju, prikazana su kao alternative. Za dodjelu priznanja RC provjerava članstvo i zahtjev.',
@@ -239,11 +275,11 @@ function seriesRenderList() {
     return;
   }
   const start=seriesYear()+'-'+e.startMonth;
-  const events=[...hrPublicEvents(),...rcAbroadAwardEvents()];
+  const events=kind==='sr'?[...hrPublicEvents(),...rcAbroadAwardEvents()]:[];
   visibleSeries=seriesCandidates(events,kind,seriesYear(),start,clock);
   const full=kind==='sr'?4:12, q=hrSearchText(hrRiderName(e.search));
   const count=visibleSeries.filter(s=>s.count===full).length;
-  const matches=s=>(e.progress || (kind==='rc12'?s.rides.every(Boolean):s.count===full)) && hrSearchText(s.name).includes(q);
+  const matches=s=>(e.progress || (kind==='rc12'?s.months.every(entry=>rc12Counts(entry.status)):s.count===full)) && hrSearchText(s.name).includes(q);
   const heading=kind==='sr' ? '<b>'+fmt(count)+'</b> '+t('vozača s potpunom serijom u dostupnoj evidenciji.','riders with a complete series in the available records.') :
     '<strong>'+esc(seriesLabel(start)+' – '+seriesLabel(seriesMonth(start,11)))+'</strong>';
   target.innerHTML='<p>'+heading+'</p>'+
@@ -325,7 +361,7 @@ function srCertificate(ride){
 }
 function publishedAwardRider(name,includeNumbers=false){
   if(!name)return null;
-  const rider=personalPublishedDirectory().riders.get(hrRiderName(name).toLocaleLowerCase('hr'));
+  const rider=publishedPersonalRider(name);
   if(!rider)return null;
   const affiliation=riderCountryDecision(rider);
   // Consult the numbered regional supplement only for the confirmed applicant.

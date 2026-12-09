@@ -1,10 +1,7 @@
 // The personal log and the published directory have independent ride records and period choices.
 
 function longAwardSource() {
-  if (seasonUsingPublic()) {
-    const key = hrRiderName(state.prefs.statisticsRider).toLocaleLowerCase('hr');
-    return personalDirectory().riders.get(key)?.rides || [];
-  }
+  if (seasonUsingPublic()) return publishedPersonalRider()?.rides || [];
   return completed().filter(valid).map(event => {
     const entry = rec(event);
     return {

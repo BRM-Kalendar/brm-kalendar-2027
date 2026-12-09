@@ -6,9 +6,7 @@ let publicName='', publishedRows=[], rows={}, profile={}, start='', confirmAll=f
 const blank=()=>({date:'',original:'',rc12Month:'',km:200,name:'',hom:'',kind:'brm',permanent:false});
 const field=(name,id,value,type='text',attrs='')=>`<label>${name}<input id="${id}" type="${type}" value="${esc(value)}" ${attrs}></label>`;
 const permanentList=[['Antivalentinovo – Požega',200],['Kondrić',200],['Senjski Uskoci',300],['Saborski Medo',400]];
-const validKind=k=>['brm','lrm','perm'].includes(k);
 const sourceMonth=r=>rc12RideMonth(r.date,r.kind,r.original,r.rc12Month);
-const hrEvents=m=>(adapter.events()||[]).filter(e=>e.c==='HR'&&e.date.startsWith(m)&&['brm','lrm'].includes(e.type)&&!e.cancelled&&!['cancelled','canceled'].includes(e.status));
 const formKey=()=>publicName ? key+'.public.'+publicName+'|'+start : key;
 function fromEvent(e) {
   const kind=e.type||(e.k>=1200?'lrm':'brm');
@@ -17,28 +15,34 @@ function fromEvent(e) {
 }
 function fromPublished(r) {
   return {date:r.date,original:r.originalDate||'',rc12Month:r.rc12Month||'',km:r.km,
-    name:[names[r.country]||rcCountry(r.country),r.title].filter(Boolean).join(' – '),hom:String(r.hom||'').trim(),kind:r.kind,permanent:r.rcConfirmed===true};
+    name:[names[r.country]||rcCountry(r.country),r.title].filter(Boolean).join(' – '),hom:awardHomologationNumber(r),kind:r.kind,
+    title:r.title,permanent:r.rcConfirmed===true,homologated:r.homologated,nonAcpSource:r.nonAcpSource,special:r.special,time:r.time,status:r.status};
 }
-function rideKey(r) { return [r.kind,r.km,r.hom.trim().toUpperCase()].join('|'); }
+function rideKey(r) {
+  const hom=awardHomologationNumber(r);
+  return hom?[r.kind,r.km,hom.toUpperCase()].join('|'):JSON.stringify([r.kind,r.km,r.date,r.name]);
+}
+function formRideStatus(r,m) {
+  return rc12RideStatus({...r,rcConfirmed:r.permanent},m);
+}
 function reason(r,m) {
-  if(!r || !validKind(r.kind) || !dateOk(r.date) || r.date>today() || !r.name.trim() || !r.hom.trim() || !Number.isFinite(+r.km) || +r.km<200)
-    return 'Za ovaj mjesec nedostaje završetak s datumom, nazivom, duljinom i homologacijom.';
+  if(!r || !dateOk(r.date) || !r.name.trim()) return rc12StatusLabel('missing');
   if(sourceMonth(r)!==m) return rc12PreviousMonth(r.date)===m && r.kind!=='perm' ?
     'Ako je vožnja bila odgođena, potvrdi odgodu za ovaj mjesec.' : 'Upiši vožnju u redak za mjesec starta.';
-  if(r.kind==='perm' && (hrEvents(m).length || !r.permanent)) return 'Za permanent provjeri prihvatljivost prema pravilima RC-a.';
-  return '';
+  const status=formRideStatus(r,m);
+  return rc12Counts(status)?'':rc12StatusLabel(status);
 }
 function monthChoices() {
   const choices=new Map(months(start).map(m=>[m,[]])),seen=new Set();
-  const rides=publicName ? publishedRows : (adapter.completed?.()||[]).map(fromEvent);
+  const rides=publicName ? publishedRows : (adapter.completed?.()||[]).map(fromPublished);
   for(const r of rides) {
-    if(!dateOk(r.date)||r.date>today()||!validKind(r.kind)||!r.hom||!(+r.km>=200)) continue;
+    if(!dateOk(r.date)) continue;
     const m=sourceMonth(r), group=choices.get(m), id=rideKey(r);
-    if(!group || seen.has(id) || (r.kind==='perm' && hrEvents(m).length)) continue;
+    if(!group || seen.has(id) || formRideStatus(r,m)==='missing') continue;
     seen.add(id); group.push(r);
   }
-  for(const [m,group] of choices) group.sort((a,b)=>
-    Number(!!reason(a,m))-Number(!!reason(b,m))||a.date.localeCompare(b.date)||a.name.localeCompare(b.name,'hr')||a.hom.localeCompare(b.hom));
+  for(const [m,group] of choices) group.sort((a,b)=>rc12EvidenceOrder(
+    {ride:a,status:formRideStatus(a,m)},{ride:b,status:formRideStatus(b,m)}));
   return choices;
 }
 function fill(choices) {
@@ -97,7 +101,7 @@ function monthIssues() {
   const history=rc12AwardHistory(publicName || awardForms.fullName(profile));
   for(const m of months(start)) {
     const r=rows[m],id=rideKey(r);
-    let msg=history.used.has(m) ? rc12UsedLabel()+'.' : reason(r,m);
+    let msg=history.used.has(m) ? rc12StatusLabel('used') : reason(r,m);
     if(!msg && seen.has(id)) msg='Isti homologirani rezultat već je odabran.';
     if(!msg) seen.add(id);
     issues.set(m,msg);
@@ -126,7 +130,7 @@ function check() {
   let count=0;
   for(const [m,msg] of issues){
     if(!msg)count++;
-    const out=$('rc12_msg_'+m);out.textContent=msg;out.hidden=!msg;
+    $('rc12_msg_'+m).textContent=msg || rc12StatusLabel(formRideStatus(rows[m],m));
   }
   $('rc12_progress').textContent=count+' / 12 popunjenih mjeseci';
   const needs=missingForSend(count);
@@ -178,7 +182,7 @@ function render() {
   const choices=monthChoices();fill(choices);
   const mm=months(start), sharing=awardForms.canShare();
   dlg.innerHTML=`<div class="rc12-head"><h2>RC12 – zahtjev za priznanje${publicName?' · '+esc(publicName):''}</h2></div>
-    <p class="rc12-muted">Za svaki mjesec odabire se jedan brevet. Ako ih ima više, predložen je prvi po datumu.</p>
+    <p class="rc12-muted">Za svaki mjesec odabire se jedna vožnja. Prednost ima prihvatljivi BRM ili LRM, zatim potvrđeni permanent.</p>
     <div class="rc12-actions rc12-period">${rc12StartPicker('rc12Start',start)}<button type="button" id="rc12_save">Spremi nacrt</button></div>
     <details id="rc12_profile"><summary>Osobni podaci za zahtjev</summary>${applicantPicker()}<div class="rc12-grid">${field('Ime','rc12_first',profile.first,'text','maxlength="60"')}${field('Prezime','rc12_last',profile.last,'text','maxlength="60"')}${field('Datum rođenja','rc12_birth',profile.birth,'date')}${field('Adresa','rc12_address',profile.address,'text','maxlength="100"')}${field('Grad','rc12_city',profile.city,'text','maxlength="60"')}${field('Poštanski broj','rc12_zip',profile.zip,'text','maxlength="12"')}${field('Datum podnošenja','rc12_submitted',profile.submitted||today(),'date')}</div>
     <fieldset class="rc12-month"><legend>Podaci o klubu</legend>
@@ -319,14 +323,12 @@ function show(name,firstMonth,results) {
   dlg.showModal();render();void template().catch(()=>{});
 }
 function open() { show('',adapter.start?.()||today().slice(0,7),[]); }
-function publishedRequest(name,month,seed=[]) {
-  const rider=personalDirectory().riders.get(hrRiderName(name).toLocaleLowerCase('hr'));
-  show(name,month,[...(rider?.rides||[]).map(fromPublished),...seed]);
+function publishedRequest(name,month) {
+  const rider=publishedPersonalRider(name);
+  show(name,month,(rider?.rides||[]).map(fromPublished));
 }
 window.openPublicRC12=function(series){
-  const seed=series.rides.filter(Boolean).map(({event:e,result:r})=>
-    ({date:e.date,original:e.originalDate||'',rc12Month:e.rc12Month||'',km:r.km,name:(e.countryLabel||'Hrvatska')+' – '+e.title,hom:String(r.hom),kind:e.kind,permanent:r.rcConfirmed===true}));
-  publishedRequest(series.name,series.slots[0],seed);
+  publishedRequest(series.name,series.slots[0]);
 };
 let templatePromise;function template(){if(window.RC12_TEMPLATE)return Promise.resolve(window.RC12_TEMPLATE);return templatePromise||=(new Promise((ok,no)=>{let s=document.createElement('script');s.src='rc12-template.js';s.onload=()=>ok(window.RC12_TEMPLATE);s.onerror=()=>{templatePromise=null;no(Error('Predložak nije učitan.'))};document.head.append(s)}))}
 const encoder=new TextEncoder(),decoder=new TextDecoder(), bytes=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));
