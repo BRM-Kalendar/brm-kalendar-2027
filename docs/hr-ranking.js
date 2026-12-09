@@ -91,7 +91,7 @@ function hrCategoryLabel(code) {
 function hrCategoryFilter() {
   return '<div class="hr-views category-filters" role="group" aria-label="'+
     t('Kategorija poretka','Standings category')+'">'+['','M','Z'].map(code=>
-      '<button type="button" data-rider-category="'+code+'" aria-pressed="'+(code===hrCategory)+'">'+
+      '<button type="button" class="ui-action" data-rider-category="'+code+'" aria-pressed="'+(code===hrCategory)+'">'+
       hrCategoryLabel(code)+'</button>').join('')+'</div>';
 }
 

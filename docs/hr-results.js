@@ -143,9 +143,18 @@ async function loadHrResults() {
   } finally {hrStats.loading=false;hrRedraw();}
 }
 function hrSwitcher() {
+  const views=[
+    ['personal',t('Osobna statistika','Personal statistics'),'user'],
+    ['hr',t('Hrvatski breveti','Croatian brevets'),'chart'],
+    ['abroad',t('RC u inozemstvu','RC abroad'),'globe'],
+    ['combined',t('Pregled po vozaču · M/Ž','Rider overview · M/W'),'user'],
+    ['certificates',t('Broj homologacije','Homologation number'),'check'],
+    ...Object.keys(regionalScopes).map(scope=>[scope,regionalLabel(scope),'chart']),
+    ['regija',t('Regija','Region'),'globe']
+  ];
   return '<div class="hr-switch" role="group" aria-label="'+esc(t('Pregled statistike','Statistics view'))+'">'+
-    [['personal',t('Osobna statistika','Personal statistics')],['hr',t('Hrvatski breveti','Croatian brevets')],['abroad',t('RC u inozemstvu','RC abroad')],['combined',t('Pregled po vozaču · M/Ž','Rider overview · M/W')],['certificates',t('Broj homologacije','Homologation number')],...Object.keys(regionalScopes).map(scope=>[scope,regionalLabel(scope)]),['regija',t('Regija','Region')]].map(([key,label])=>
-      '<button type="button" data-hr-scope="'+key+'" aria-pressed="'+(hrStats.scope===key)+'">'+esc(label)+'</button>').join('')+'</div>';
+    views.map(([key,label,icon])=>'<button type="button" class="ui-action" data-hr-scope="'+key+'" aria-pressed="'+
+      (hrStats.scope===key)+'">'+actionLabel(icon,label)+'</button>').join('')+'</div>';
 }
 // Verified historical team sheets also supply team and ACP references absent from the live feed.
 const hrFlecheSheets = new Map(RC_ARCHIVE.flatMap(post=>post.events
@@ -400,9 +409,10 @@ function hrPage() {
   const other=$('other');
   const yearSelect='<label>'+t('Godina','Year')+'<select id="hr-year"><option value="">'+t('Sve godine','All years')+'</option>'+
     years.map(y=>'<option '+(hrStats.year===y?'selected':'')+'>'+y+'</option>').join('')+'</select></label>';
-  const viewButtons=[['events',t('Po brevetima','By brevet')],['riders',t('Poredak vozača','Rider standings')]];
+  const viewButtons=[['events',t('Po brevetima','By brevet'),'calendar'],['riders',t('Poredak vozača','Rider standings'),'user']];
   const views='<div class="hr-views" role="group" aria-label="'+t('Prikaz hrvatskih rezultata','Croatian results view')+'">'+
-    viewButtons.map(([key,label])=>'<button type="button" data-hr-view="'+key+'" aria-pressed="'+(hrStats.view===key)+'">'+label+'</button>').join('')+'</div>';
+    viewButtons.map(([key,label,icon])=>'<button type="button" class="ui-action" data-hr-view="'+key+'" aria-pressed="'+
+      (hrStats.view===key)+'">'+actionLabel(icon,label)+'</button>').join('')+'</div>';
   const scopeNote='<aside class="hr-scope-note"><strong>'+t('Napomena','Note')+'</strong> '+
     t('Pregled je u testnoj fazi. Zbroj uključuje evidentirane završetke u Hrvatskoj, među njima Flèche i homologirane permanente.',
       'This view is in testing. Totals include recorded finishes in Croatia, including Flèche and homologated permanents.')+'</aside>';

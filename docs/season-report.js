@@ -2,8 +2,8 @@
 let seasonPdfLibrary=null;
 
 function seasonReportButton(source) {
-  return '<button type="button" class="tool" data-season-pdf="'+source+'">'+
-    t('Izvezi izvješće PDF','Export report PDF')+'</button> <span role="status" class="subtle" data-pdf-status></span>';
+  return '<button type="button" class="ui-action" data-season-pdf="'+source+'">'+
+    actionLabel('download',t('Izvezi izvješće PDF','Export report PDF'))+'</button> <span role="status" class="subtle" data-pdf-status></span>';
 }
 
 function seasonReportData(source) {

@@ -181,7 +181,8 @@ function renderTitleRecords() {
   const through = t('Zaključno s '+rcPublishedRecords.through+'. godinom', 'Through '+rcPublishedRecords.through);
   const modes = series ? '<div class="hr-views" role="group" aria-label="'+t('Pregled titule','Title view')+'">'+
     [[false,t('Službeni dobitnici','Official recipients')],[true,key==='rc12'?t('Provjeri razdoblje','Check a period'):t('Tko je ispunio uvjete?','Who has qualified?')]].map(([value,label])=>
-      '<button type="button" data-qualified="'+value+'" aria-pressed="'+(value===qualified)+'">'+label+'</button>').join('')+'</div>' : '';
+      '<button type="button" class="ui-action" data-qualified="'+value+'" aria-pressed="'+
+      (value===qualified)+'">'+actionLabel(value?'check':'trophy',label)+'</button>').join('')+'</div>' : '';
   $('other').innerHTML = '<section class="panel rc-records'+(key==='starts'?' rc-best-seasons':'')+'">'+
     '<div class="hr-rank-filters">'+recordSelect(titles?'records-title':'records-board',titles?t('Titula','Title'):t('Poredak','Standings'),names,key)+
     (filter?.html||'')+'</div><h3>'+esc(names[key])+'</h3>'+modes+

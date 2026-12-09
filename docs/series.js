@@ -11,10 +11,11 @@ function renderAwardsSection() {
   // A calendar feed can finish loading while the rider is filling in the application.
   if(awardsView==='forms' && activeForm && activeForm.lang===state.prefs.lang &&
      activeForm.dataset.candidate===awardForms.candidate())return;
-  const views=[['titles',t('Titule','Titles')],['records',t('Rekordi','Records')],['progress',t('Moj napredak','My progress')],['medals',t('Medalje','Medals')],['forms',t('Obrasci','Forms')]];
+  const views=[['titles',t('Titule','Titles'),'trophy'],['records',t('Rekordi','Records'),'chart'],
+    ['progress',t('Moj napredak','My progress'),'check'],['medals',t('Medalje','Medals'),'medal'],['forms',t('Obrasci','Forms'),'form']];
   const title=t('Priznanja i rekordi','Awards and records');
-  const buttons=views.map(([key,label])=>'<button type="button" data-awards-view="'+key+'" aria-pressed="'+
-    (awardsView===key)+'">'+label+'</button>').join('');
+  const buttons=views.map(([key,label,icon])=>'<button type="button" class="ui-action" data-awards-view="'+key+'" aria-pressed="'+
+    (awardsView===key)+'">'+actionLabel(icon,label)+'</button>').join('');
   if (awardsView==='forms') renderRegionalForms();
   else if (awardsView==='medals') medalGallery.render();
   else if (awardsView!=='progress') renderTitleRecords();
@@ -260,7 +261,8 @@ function renderRegionalForms(){
     '<option value="5000">Randonneur 5000</option><option value="10000">Randonneur 10000</option></select></label>'+
     '<section data-direct hidden><h4>'+t('Izravno ACP-u','Apply directly to ACP')+'</h4><div></div></section>'+
     awardForms.routeFields()+'<div data-period></div>'+
-    '<p data-how></p><p data-load-status role="status" hidden></p><button class="primary" type="submit">'+t('Popuni obrazac za predstavnika','Fill in the form for the representative')+'</button></form>';
+    '<p data-how></p><p data-load-status role="status" hidden></p><button class="ui-action ui-action-primary" type="submit">'+
+    actionLabel('form',t('Popuni obrazac za predstavnika','Fill in the form for the representative'))+'</button></form>';
   const form=root.querySelector('form'),route=awardForms.bindRoute(form);
   form.lang=state.prefs.lang;
   form.dataset.candidate=candidate;
