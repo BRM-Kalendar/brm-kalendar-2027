@@ -780,10 +780,30 @@ def check_bih_personal_results(browser, url):
     page.locator('#region-search').fill('Zivkovic Jovan')
     expect(row).to_have_count(1)
     expect(row.locator('summary')).to_have_text('Jovan Živković BiH')
-    expect(row.locator('td').last).to_have_text('141')
+    expect(row.locator('td').last).to_have_text('145')
     row.locator('summary').click()
     expect(row).to_contain_text('Bosna i Hercegovina · 123')
-    expect(row).to_contain_text('Srbija · 7')
+    expect(row).to_contain_text('Srbija · 11')
+    for query, name, count in [('Bojan Trajkovic', 'Bojan Trajković', 35),
+                               ('David Černetić', 'David Černetič', 88)]:
+        page.locator('#region-search').fill(query)
+        expect(row).to_have_count(1)
+        expect(row.locator('summary')).to_have_text(name + ' SLO')
+        expect(row.locator('td').last).to_have_text(str(count))
+    for query, name, count in [('Sead Hadzic', 'Sead Hadžić', 4),
+                               ('Sead Hadzić', 'Sead Hadžić', 4),
+                               ('Janosevic Aleksandar', 'Aleksandar Janošević', 88),
+                               ('Ivan Maricic', 'Ivan Maričić', 31)]:
+        page.locator('#region-search').fill(query)
+        expect(row).to_have_count(1)
+        expect(row.locator('summary')).to_contain_text(name)
+        expect(row.locator('td').last).to_have_text(str(count))
+    assert page.evaluate("""() => {
+        const rider=personalPublishedDirectory().riders.get('ivan maričić');
+        return rider.rides.filter(ride=>ride.country==='SI' && ride.date==='2026-01-17' && ride.km===200).length===1
+            && personalPublishedDirectory().riders.has('ivan malić')
+            && personalPublishedDirectory().riders.has('ivan matić');
+    }""")
     for name, abroad in [('Goran Zec', 'Mađarska · 2'), ('Siniša Babić', 'Australija · 1')]:
         page.locator('#region-search').fill(name)
         expect(row.locator('td').last).to_have_text('207')
@@ -850,7 +870,7 @@ def check_serbia_sync(browser, url):
     sheet = dict(id="test-event", date=ride["date"], km=200, country="RS", town="Icebreaker Beograd",
                  source="https://www.randonneurs-serbia.rs/?goto=rezultati", riders=[["Test Vozač","DNS"]])
     feed = read("hr-results-fallback.json")
-    feed["serbia"] = dict(checkedAt="2026-12-08T06:41:00Z", events=[sheet])
+    feed["serbia"] = dict(checkedAt="2026-12-08T06:41:00Z", namesRepaired=True, events=[sheet])
     result = dict(status="entered", finishers=0, checked="2026-12-08", url=sheet["source"])
     feed["eventResults"][ride["id"]] = result
     headers = {"Access-Control-Allow-Origin":"*"}
@@ -1289,6 +1309,28 @@ def check_offline_build(browser, url):
     page.get_by_role('button',name='Službeni dobitnici').click()
     expect(page.locator('.rc-records tbody tr')).to_have_count(2)
     expect(page.locator('#series-search')).to_have_count(0)
+    zlatko=page.locator('.rc-records tbody tr').filter(has_text='Zlatko Adžijević')
+    expect(zlatko.locator('.rc12-award-period')).to_contain_text('rujan 2024. – kolovoz 2025.')
+    expect(zlatko.locator('select')).to_have_count(0)
+    correction=zlatko.get_by_role('link',name='Pošalji ispravak · Zlatko Adžijević · 2025')
+    mail=urlsplit(correction.get_attribute('href'))
+    assert mail.scheme=='mailto' and mail.path=='randonneur.kalendar@gmail.com'
+    body=parse_qs(mail.query)['body'][0]
+    assert 'Zlatko Adžijević' in body and 'rujan 2024. – kolovoz 2025.' in body
+    assert 'Ispravno razdoblje' in body
+    page.locator('#records-year').select_option('')
+    expect(page.locator('.rc12-award-period')).to_have_count(7)
+    periods=page.locator('.rc12-award-period > span').all_text_contents()
+    assert periods.count('siječanj 2024. – prosinac 2024.')==5
+    assert 'veljača 2024. – siječanj 2025.' in periods
+    page.evaluate("""() => {
+        state.prefs.rc12AwardStarts = {'2025|zlatko adžijević|1':'2024-01'};
+        renderAwardsSection();
+    }""")
+    expect(zlatko.locator('.rc12-award-period')).to_contain_text('rujan 2024. – kolovoz 2025.')
+    assert page.evaluate("""() => [...rc12AwardHistory('Zlatko Adžijević').used]""")==[
+        *(f'2024-{m:02}' for m in range(9,13)), *(f'2025-{m:02}' for m in range(1,9))]
+    page.locator('#records-year').select_option('2025')
     # Use a fictitious award and monthly finishes in this browser context only.
     page.evaluate("""() => {
         rcPublishedTitles.rc12.push(['2025','Test RC12']);
@@ -1309,7 +1351,13 @@ def check_offline_build(browser, url):
     expect(rider.locator('summary')).to_contain_text('12/12')
     expect(rider.locator('summary')).to_contain_text('Potrebna provjera')
     page.get_by_role('button',name='Službeni dobitnici').click()
-    page.get_by_role('combobox',name='Razdoblje priznanja · Test RC12 · 2025').select_option('2024-12')
+    unrecorded=page.locator('.rc-records tbody tr').filter(has_text='Test RC12')
+    expect(unrecorded).to_contain_text('Potrebna provjera')
+    expect(unrecorded.get_by_role('link',name='Pošalji ispravak · Test RC12 · 2025')).to_be_visible()
+    page.evaluate("""() => {
+        rcPublishedTitles.rc12.at(-1)[2]='2024-12';
+        renderAwardsSection();
+    }""")
     check_period.click()
     page.locator('#series-start').select_option('01')
     expect(rider.locator('summary')).to_contain_text('1/12')
