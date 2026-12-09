@@ -45,20 +45,42 @@ function hrMerge(base, incoming) {
   }
   const serbia=[incoming.serbia,base.serbia].filter(data=>Array.isArray(data?.events) && data.events.length && data.checkedAt)
     .sort((a,b)=>Date.parse(b.checkedAt)-Date.parse(a.checkedAt))[0];
-  return {schema:1,checkedAt,audit,eventResults,serbia,posts:[...byUrl.values()]};
+  const macedoniaFacebook=[incoming.macedoniaFacebook,base.macedoniaFacebook]
+    .filter(data=>Array.isArray(data?.posts) && Number.isFinite(Date.parse(data.checkedAt)))
+    .sort((a,b)=>Date.parse(b.checkedAt)-Date.parse(a.checkedAt))[0];
+  return {schema:1,checkedAt,audit,eventResults,serbia,macedoniaFacebook,posts:[...byUrl.values()]};
 }
 function eventResultLabel(status, finishers) {
   const labels={
     waiting:t('Čeka se završna lista','Awaiting final results'),
     published:t('Rezultati objavljeni','Results published'),
     entered:t('Rezultati uneseni','Results recorded'),
-    no_hr:t('Nema hrvatskih završetaka','No Croatian finishers')
+    no_hr:t('Nema hrvatskih završetaka','No Croatian finishers'),
+    not_held:t('Brevet nije održan · Nitko nije startao (DNS).','Brevet not held · All riders listed as DNS.')
   };
-  if (status==='entered' && Number.isInteger(finishers) && finishers>=0) return labels.entered+' · '+t('Broj vozača','Finishers')+' '+fmt(finishers);
+  if (['entered','published'].includes(status) && finishers===0) return t('Završna lista objavljena · Bez evidentiranih završetaka','Final results published · No recorded finishes');
+  if (['entered','published'].includes(status) && Number.isInteger(finishers) && finishers>0) return labels[status]+' · '+t('Broj završetaka','Finishes')+' '+fmt(finishers);
   return Object.hasOwn(labels,status)?labels[status]:'';
 }
-function eventResultContent(id) {
+function resolvedEventResult(id, event) {
   const result=hrStats.feed?.eventResults?.[id];
+  if (result?.status!=='entered' || result.finishers!==0) {
+    return result;
+  }
+  const e=event||official.find(e=>e.id===id);
+  if (!e || e.c!=='RS') return result;
+  const sheets=countrySheets('RS').filter(sheet=>sheet.date===e.date && sheet.km===e.k &&
+    (!e.serbiaId || sheet.id===e.serbiaId));
+  const uniqueSlot=e.serbiaId||official.filter(other=>other.c==='RS' && other.date===e.date && other.k===e.k).length===1;
+  // Older result feeds recorded zero finishes for both DNS-only lists and rides with starters.
+  const riders=uniqueSlot && sheets.length===1 && sheets[0].riders;
+  if (!riders?.length) return result;
+  if (riders.every(([,value])=>value==='DNS')) return {...result,status:'not_held'};
+  if (riders.some(([,value])=>['DNF','OTL'].includes(value))) return {...result,started:true};
+  return result;
+}
+function eventResultContent(id) {
+  const result=resolvedEventResult(id);
   const label=eventResultLabel(result?.status,result?.finishers);
   if (!label || !/^\d{4}-\d{2}-\d{2}$/.test(result.checked)) {
     return hrStats.feed?t('Rezultati još nisu provjereni','Results have not been checked yet'):'';
@@ -68,12 +90,15 @@ function eventResultContent(id) {
     (sheet?' '+sheet:'');
 }
 
+function resultShownOnEventDate(id) {
+  return ['entered','not_held'].includes(hrStats.feed?.eventResults?.[id]?.status);
+}
 function eventResultCard(e) {
   const end=e.endDate||e.date;
   if (isOwn(e) || isCancelled43(e) || !REGION.has(e.c) || end>today || (end===today && e.c!=='RS')) return '';
   hrLoad();
   const sameDay=end===today;
-  const hidden=sameDay && hrStats.feed?.eventResults?.[e.id]?.status!=='entered';
+  const hidden=sameDay && !resultShownOnEventDate(e.id);
   return '<p class="ride-result" data-result-for="'+esc(e.id)+'"'+(sameDay?' data-same-day':'')+(hidden?' hidden':'')+'>'+eventResultContent(e.id)+'</p>';
 }
 
@@ -87,7 +112,7 @@ function hrRedraw() {
   if (tab==='calendar' || tab==='shared') {
     for (const el of document.querySelectorAll('[data-result-for]')) {
       const id=el.dataset.resultFor;
-      if (el.hasAttribute('data-same-day')) el.hidden=hrStats.feed?.eventResults?.[id]?.status!=='entered';
+      if (el.hasAttribute('data-same-day')) el.hidden=!resultShownOnEventDate(id);
       el.innerHTML=eventResultContent(id);
     }
   }

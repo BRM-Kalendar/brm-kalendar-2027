@@ -10,7 +10,11 @@ Osobni plan i ručno upisane vožnje spremaju se u preglednik. Za prijenos na dr
 
 Upute vode od prve prijave na brevet do evidencije završetka, provjere homologacije i zahtjeva za medalju. U sadržaju odaberi i poglavlja o permanentima, međunarodnim priznanjima, sigurnosnoj kopiji ili radu bez interneta.
 
-## Aktualna verzija · v4.13.30
+## Aktualna verzija · v4.13.31
+
+U **Novostima** odaberi državu organizatora. Otvaranje prijava, završetak breveta i objava rezultata prikazuju se kao zasebne vijesti. Naslov otvara detalje u Novostima, a poveznica na završnu listu otvara se u novoj kartici. [Otvori Novosti](https://brm-kalendar.github.io/brm-kalendar-2027/?odjeljak=novosti)
+
+## v4.13.30
 
 U odjeljku **Priznanja i rekordi → RC12 → Tko je ispunio uvjete?** pregledaj dovršena razdoblja prema objavljenim homologacijama. Odaberi godinu završetka ili ime vozača. [Otvori pregled RC12](https://brm-kalendar.github.io/brm-kalendar-2027/?priznanja=rc12&pregled=ispunjeni)
 
@@ -154,3 +158,7 @@ Evidenciji inozemnih rezultata dodan je potvrđeni završetak slovenskog breveta
 ## Izvori
 
 Podaci o brevetima potječu iz kalendara organizatora, Audax Club Parisien i Les Randonneurs Mondiaux. Karta koristi Natural Earth i [OpenStreetMap](https://www.openstreetmap.org/copyright).
+
+### Facebook objave za MKD
+
+Za redovitu provjeru službene Facebook stranice Randonneurs Macedonia postavi brojčani ID stranice u GitHub Actions varijablu `MK_FACEBOOK_PAGE_ID`, a odobreni Meta Graph API token s pravom čitanja u tajnu `MK_FACEBOOK_ACCESS_TOKEN`. Zatim ručno pokreni postojeći workflow **Croatian brevet homologations** i provjeri MKD u Novostima. Redoviti workflow provjerava do 50 najnovijih objava. Za objave koje Meta označi javnima aplikacija prikazuje datum i poveznicu na izvor. [Meta Graph API](https://developers.facebook.com/docs/graph-api/reference/page/published_posts/)

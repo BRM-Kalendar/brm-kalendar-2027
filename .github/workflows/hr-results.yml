@@ -7,6 +7,8 @@ on:
       - 'scripts/hr_results.py'
       - 'scripts/event_results.py'
       - 'scripts/result_sources.py'
+      - 'scripts/serbia_results.py'
+      - 'scripts/macedonia_facebook.py'
       - 'docs/hr-results-fallback.json'
   workflow_dispatch:
   schedule:
@@ -50,6 +52,12 @@ jobs:
           git fetch origin refs/heads/calendar-data
           git show FETCH_HEAD:calendar.json > /tmp/result-calendar.json
           python scripts/event_results.py --feed /tmp/results-feed/hr-results.json --calendar /tmp/result-calendar.json
+      - name: Check official Macedonian Facebook posts
+        continue-on-error: true
+        env:
+          MK_FACEBOOK_PAGE_ID: ${{ vars.MK_FACEBOOK_PAGE_ID }}
+          MK_FACEBOOK_ACCESS_TOKEN: ${{ secrets.MK_FACEBOOK_ACCESS_TOKEN }}
+        run: python scripts/macedonia_facebook.py /tmp/results-feed/hr-results.json
       - name: Publish verified data
         working-directory: /tmp/results-feed
         run: |

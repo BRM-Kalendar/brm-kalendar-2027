@@ -101,4 +101,7 @@ def sheet_status(event, sheets, day):
         return dict(status="waiting", checked=day)
     sheet = matches[0]
     finishes = sum(":" in value or value == "FIN" for _, value in sheet["riders"])
-    return dict(status="entered", checked=day, url=sheet["source"], finishers=finishes)
+    no_starters = bool(sheet["riders"]) and all(value == "DNS" for _, value in sheet["riders"])
+    started = finishes > 0 or any(value in ("DNF", "OTL") for _, value in sheet["riders"])
+    return dict(status="not_held" if no_starters else "entered", checked=day,
+                url=sheet["source"], finishers=finishes, started=started)
