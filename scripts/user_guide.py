@@ -12,7 +12,7 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen.canvas import Canvas
 from reportlab.platypus import Paragraph
 
-EDITION = 'v4.13.28'
+EDITION = 'v4.13.29'
 REVISION = date(2026, 12, 9)
 BASE = 'https://brm-kalendar.github.io/brm-kalendar-2027/'
 PDF = Path(__file__).resolve().parents[1] / 'docs' / 'BRM_2027_Korisnicke_upute.pdf'
@@ -104,11 +104,12 @@ CHAPTERS = [
     ]),
     ('Odaberi i odvezi permanent', 'Permanenti  /  Moj plan  /  Rezultati', [
         ('intro', 'Permanent ima utvrđenu trasu, a datum biraš u dogovoru s organizatorom. Evo kako spremiti Kondrić u plan i evidentirati završetak.'),
-        ('1. Odaberi rutu', 'Otvori <b>Permanenti</b> i pronađi <b>Kondrić · 200 km</b>. Oznaka 200 km predstavlja nazivnu duljinu. Na kartici su navedeni i stvarna duljina trase, približno 204 km, uspon i vremenski limit. Ispod kartica je <b>Službeni popis permanenata</b>.'),
+        ('1. Odaberi rutu', 'Otvori <b>Permanenti → Hrvatska</b> i pronađi <b>Kondrić · 200 km</b>. Oznaka 200 km predstavlja nazivnu duljinu. Na kartici su navedeni i stvarna duljina trase, približno 204 km, uspon i vremenski limit. Ispod kartica je <b>Službeni popis permanenata</b>.'),
         ('2. Provjeri uvjete i prijavi se', 'Na kartici rute otvori <b>Detalji i trasa</b>. Odaberi datum vožnje pa na vrhu odjeljka dodirni <a href="https://randonneurscroatie.hr/o-nama/prijavi-permanent-brevet/" color="#006B68"><b>Prijavi se za vožnju</b></a> i ispuni službeni obrazac. Za pitanja odaberi <a href="mailto:permanent@randonneurscroatie.hr?subject=Upit%20o%20permanent%20brevetu" color="#006B68"><b>Pošalji upit</b></a>. Otvorit će se e-poruka organizatoru.'),
         ('3. Dodaj u osobni plan', 'Vrati se na karticu i pritisni <b>Dodaj u moj plan</b>. U osobnom zapisu postavi dogovoreni datum, provjeri vrstu i duljinu, odaberi <b>Planiran</b> ili <b>Prijavljen</b> pa spremi. Otvori <b>Moj plan</b> i provjeri datum uz Kondrić.'),
         ('4. Spremi rezultat', 'Nakon cilja odaberi <b>Uredi moj zapis → Odvožen</b>. Upiši trajanje, a stvarnu duljinu i uspon prema svojoj vožnji. Kada organizator potvrdi završetak, upiši njegovu oznaku u polje homologacije. Za priznavanje u RC12 slijedi iduće poglavlje.'),
         ('Posebna vožnja od 600 km', '<b>Croatian Super Randonnée</b> posebno je označena u katalogu. Za nju provjeri objavljene uvjete organizatora.'),
+        ('Slovenski permanenti', 'Pod <b>Permanenti → Slovenija</b> prikazane su rute od 200 km naviše. Za prijavu otvori stranicu rute, a za popis vozača odaberi <b>Potvrđeni završeci</b> gdje postoje objavljeni rezultati. Te vožnje možeš pronaći i u <b>Mojim rezultatima</b>.'),
     ]),
     ('RC12 kroz 12 uzastopnih mjeseci', 'Priznanja i rekordi  /  Moj napredak', [
         ('intro', 'RC12 prati po jednu priznatu vožnju u svakome od 12 uzastopnih mjeseci. Seriju možeš početi bilo kojeg mjeseca od siječnja 2024. Primjerice, niz od studenoga 2025. završava u listopadu 2026.'),
@@ -129,7 +130,7 @@ CHAPTERS = [
     ]),
     ('Provjeri objavljeni rezultat', 'Statistika', [
         ('intro', 'U Statistici možeš pronaći službeno objavljenu vožnju i provjeriti vrijeme ili broj homologacije. Za početak je dovoljan naziv breveta, ime vozača ili broj.'),
-        ('Imam broj homologacije', 'Otvori <b>Statistika → Broj homologacije</b>. Upiši cijeli broj ili oznaku sa slovima. Ako isti završetak ima i zasebnu oznaku ACP-a, možeš ga pronaći po objema. Kada ima više pogodaka, usporedi vozača, datum, udaljenost i završnu listu.'),
+        ('Imam broj homologacije', 'Otvori <b>Statistika → Broj homologacije</b>. Upiši cijeli broj ili potpunu oznaku. Pretraga obuhvaća sve države i godine zastupljene u evidenciji brojeva. Ako isti završetak ima i zasebnu oznaku ACP-a, možeš ga pronaći po objema. Kada ima više pogodaka, usporedi vozača, datum, udaljenost i završnu listu.'),
         ('Znam naziv hrvatskog breveta', 'Otvori <b>Hrvatski breveti → Po brevetima</b>, odaberi godinu i upiši mjesto ili naziv. Otvori redak breveta. Stupac <b>R. br.</b> broji prikazane završitelje od 1 za svaki brevet. Za usporedbu s ukupnim brojem pregledaj cijeli popis bez filtra na ime.'),
         ('Tražim vožnje iste osobe', 'Za sve objavljene vožnje otvori <b>Rezultati</b>, upiši prezime i odaberi osobu. U prikazu <b>Pojedinačno evidentirane vožnje</b> usporedi datum, državu, kilometre, vrijeme vožnje i status homologacije. Poveznica <b>Rezultat ↗</b> vodi do izvora kad je dostupan.'),
         ('Tražim vožnju u inozemstvu', 'U <b>RC u inozemstvu</b> odaberi godinu, državu ili vrstu. Za Paris–Brest–Paris možeš tražiti po startnoj oznaci vozača. Ona označava njegov start. Upisani datum za izdanja 2011., 2015., 2019. i 2023. odnosi se na start tog vozača.'),
@@ -148,7 +149,7 @@ CHAPTERS = [
     ]),
     ('Poredak vozača i provjera zbroja', 'Statistika  /  Hrvatski breveti', [
         ('intro', 'Želiš li provjeriti od kojih se vožnji sastoji nečiji godišnji rezultat? Kreni od imena u poretku i otvori popis pojedinačnih završetaka.'),
-        ('1. Otvori odgovarajući poredak', 'Odaberi <b>Statistika → Hrvatski breveti → Poredak vozača</b>. Izaberi godinu, kategoriju i po želji <b>Distanca</b>. Uz sve distance vidiš završetke različitih duljina. Za primjer odaberi samo 200 km i pogledaj kako se oba poretka mijenjaju.'),
+        ('1. Otvori odgovarajući poredak', 'Odaberi <b>Statistika → Po državama → Hrvatska → Hrvatski breveti → Poredak vozača</b>. Izaberi godinu, kategoriju i po želji <b>Distanca</b>. Uz sve distance vidiš završetke različitih duljina. Za primjer odaberi samo 200 km i pogledaj kako se oba poretka mijenjaju.'),
         ('2. Pročitaj dvije ljestvice', '<b>Najviše kilometara</b> poredava vozače po zbroju homologiranih kilometara. <b>Najviše završenih breveta</b> poredava ih po broju završetaka. Vozači s jednakim rezultatom dijele mjesto. Upiši prezime u <b>Pronađi vozača</b> ili odaberi <b>Prikaži još vozača</b>.'),
         ('3. Otvori ime i provjeri retke', 'Odabirom imena dobivaš datume, brevete, duljine, vremena i homologacije na kojima se temelji zbroj. Ako su tri navedena završetka po 200 km, zajedno daju 600 homologiranih kilometara. Za usporedbu gledaj istu godinu i iste filtre u oba prikaza.'),
         ('4. Gdje su inozemni završeci?', 'U <b>Pregled po vozaču · M/Ž</b> odaberi godinu i vozača za objedinjeni pregled. Ondje odvojeno pročitaj hrvatske i inozemne brevete. U <b>RC u inozemstvu</b> možeš pregledati vožnje prema državi. Kod arhivskog zapisa crtica može značiti da izvor potvrđuje završetak bez objavljenog broja.'),
@@ -168,7 +169,7 @@ CHAPTERS = [
     ]),
     ('Kartica vozača i značenje ukupnih brojeva', 'Statistika  /  Pregled po vozaču · M/Ž', [
         ('intro', 'Kada želiš saznati koliko je jedna osoba vozila u Hrvatskoj i koliko u inozemstvu, kreni od kartice vozača. Isti prikaz daje godišnji i višegodišnji pregled.'),
-        ('1. Odaberi godinu, kategoriju i osobu', 'Otvori <b>Statistika → Pregled po vozaču · M/Ž</b>. Odaberi godinu ili <b>Sve godine</b>. Možeš prikazati sve, muškarce ili žene. Pod <b>Pronađi vozača</b> upiši prezime i odaberi puno ime. Ako osobu ne vidiš u kategoriji, pokušaj pod <b>Svi</b>.'),
+        ('1. Odaberi godinu, kategoriju i osobu', 'Otvori <b>Statistika → Po državama → Hrvatska → Vozači · M/Ž</b>. Odaberi godinu ili <b>Sve godine</b>. Možeš prikazati sve, muškarce ili žene. Pod <b>Pronađi vozača</b> upiši prezime i odaberi puno ime. Ako osobu ne vidiš u kategoriji, pokušaj pod <b>Svi</b>.'),
         ('2. Prati podzbrojeve', 'Otvori odabranog vozača pa pročitaj broj vožnji i kilometre u Hrvatskoj i inozemstvu. Ako država nije utvrđena, takvi zapisi imaju svoju skupinu. Retci <b>Od toga</b> pokazuju koliko već uračunatih vožnji čine domaći Flèche ili permanenti.'),
         ('3. Kako čitati ukupan broj za sve godine?', 'Ako službena statistika RC-a do kraja 2025. ima više završetaka od broja pronađenih pojedinačnih zapisa, prikaz može sadržavati <b>Dopuna RC-a do 2025.</b> U tom slučaju zbroj uključuje i tu razliku. Zato broj redaka s nazivom i datumom može biti manji od ukupnog broja breveta.'),
         ('4. Pregledaj vožnje i izvore', 'U tablici <b>Pojedinačno evidentirane vožnje</b> svaki redak ima svoj redni broj. Usporedi datum, državu, naslov, kilometre i izvor. Ako je poznata samo godina, u stupcu <b>Start / godina</b> piše godina.'),
