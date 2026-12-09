@@ -12,7 +12,7 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen.canvas import Canvas
 from reportlab.platypus import Paragraph
 
-EDITION = 'v4.13.29'
+EDITION = 'v4.13.31'
 REVISION = date(2026, 12, 9)
 BASE = 'https://brm-kalendar.github.io/brm-kalendar-2027/'
 PDF = Path(__file__).resolve().parents[1] / 'docs' / 'BRM_2027_Korisnicke_upute.pdf'
@@ -74,16 +74,17 @@ CHAPTERS = [
         ('1. Spremi vožnju koja te zanima', 'Na kartici breveta otvori <b>Pojedinosti i moj zapis</b> ako je odjeljak zatvoren. Pod <b>Moj status</b> odaberi <b>Planiran</b>. Otvori <b>Moj plan</b> i odaberi godinu vožnje kako bi je pronašao na popisu.'),
         ('2. Pošalji prijavu organizatoru', 'U <b>Kalendaru</b> uključi <b>Prijave otvorene</b>. Provjeri mjesto starta, datum, udaljenost i objavljeni rok. Odaberi <b>Prijavi se</b>, ispuni obrazac i pošalji ga. Ako je obrazac zajednički za više vožnji, u njemu odaberi svoj brevet.'),
         ('3. Označi da si se prijavio', 'Vrati se u <b>Moj plan</b> i na toj vožnji promijeni <b>Moj status</b> u <b>Prijavljen</b>. Ako u kalendaru postoji samo datum održavanja, otvori najavu organizatora i ondje provjeri kada se otvaraju prijave.'),
-        ('Provjeri promjene prije polaska', 'Otvori <b>Moj plan</b> i pogledaj <b>Obavijesti za moj plan</b> ako ih ima. U <b>Novostima</b> vidiš promjene u posljednjih 14 dana. Ako je start pomaknut i poznata su oba vremena, prikazuju se prethodno i novo vrijeme.'),
+        ('Provjeri promjene prije polaska', 'U <b>Mojem planu</b> pogledaj <b>Obavijesti za moj plan</b> ako ih ima. U <b>Novostima</b> možeš izdvojiti državu organizatora. Ako je start pomaknut i poznata su oba vremena, prikazuju se prethodno i novo vrijeme.'),
         ('Prenesi termine u osobni kalendar', 'U <b>Mojem planu</b> odaberi godinu pa <b>Izvoz plana .ics</b> za kalendarsku aplikaciju ili <b>Izvoz plana CSV</b> za tablicu. U glavnom Kalendaru isti formati obuhvaćaju filtrirani prikaz događaja.'),
     ]),
     ('Novosti, dijeljenje i podsjetnici', 'Novosti  /  Kalendar  /  Moj plan', [
-        ('intro', 'U Novostima pratiš što su organizatori promijenili. Za svoje vožnje provjeri i obavijesti u planu, osobito prije puta na start.'),
-        ('Što znači broj uz Novosti?', 'Otvori <b>Novosti</b> za izmjene termina i obavijesti o održanim brevetima. U objavi pogledaj čeka li se završna lista ili već postoji poveznica na rezultate. Odabirom <b>Označi sve pročitanim</b> spremaš odabir u ovom pregledniku.'),
-        ('Primjer pomaknutog starta', 'Ako vidiš „Start pomaknut sa 7:00 na 8:00”, otvori naziv breveta i provjeri najavu. Ako je vožnja planirana ili si se prijavio, promjenu možeš pronaći i pod <b>Moj plan → Obavijesti za moj plan</b>. Kod otkazanog breveta provjeri upute organizatora.'),
+        ('intro', 'U Novostima pratiš prijave, održavanje i rezultate. Pod <b>Država organizatora</b> odaberi HR, BiH, SRB, SLO, MKD ili <b>Sve države</b>.'),
+        ('Kako pratiti jedan brevet?', '<b>Prijave otvorene</b>, <b>Brevet je završio</b> i <b>Rezultati objavljeni</b> zasebne su vijesti. Ranije objave ostaju u popisu. Ako nitko nije startao prema završnoj listi, prikazuje se <b>Brevet nije održan</b>.'),
+        ('Kako otvoriti detalje i označiti pročitano?', 'Dodirni naslov da proširiš vijest. Poveznica <b>Završna lista</b> otvara izvor u novoj kartici. Broj uz <b>Novosti</b> pokazuje koliko je objava nepročitano. Gumb <b>Označi sve pročitanim</b> sprema stanje u ovom pregledniku.'),
         ('Podijeli karticu sa suvozačem', 'Na kartici javno objavljenog breveta odaberi <b>Podijeli</b>. Na telefonu odaberi aplikaciju i primatelja. Ako se otvori mogućnost kopiranja, zalijepi poveznicu u poruku. Primatelj otvara podatke o istom brevetu. Tvoj status i bilješke ostaju u tvojoj evidenciji.'),
         ('Podsjetnik za vožnju', 'Odaberi <b>Podsjetnik .ics</b> na kartici i otvori ili uvezi datoteku u svoju kalendarsku aplikaciju. U izvozu je termin vožnje i podsjetnik dan prije. Provjeri postavke obavijesti u kalendaru na telefonu.'),
         ('Podsjetnik za zadnji dan prijave', 'Ako postoji budući rok, na kartici potraži <b>Rok prijave u Google kalendar</b>. Otvori pripremljeni unos i spremi ga. To je podsjetnik na zatvaranje prijava. Prijavu i dalje šalješ putem obrasca organizatora.'),
+        ('link', 'Otvori Novosti', '?odjeljak=novosti'),
     ]),
     ('Vlastiti događaj i statusi vožnje', 'Moj plan  /  Rezultati', [
         ('intro', 'Kada vožnje nema u objavljenom kalendaru, možeš je dodati kao vlastiti događaj. Prije toga pretraži mjesto i datum kako istu vožnju ne bi unio dvaput.'),
@@ -181,7 +182,7 @@ CHAPTERS = [
         ('Objavljeni rezultati', 'Otvori <b>Statistika → Osobna statistika → Objavljeni rezultati</b>. Upiši prezime, odaberi puno ime pa godinu ili <b>Sve godine</b>. Preglednik pamti odabranog vozača.'),
         ('Moja evidencija', 'Za pregled vlastitih upisa odaberi <b>Osobna statistika → Moja evidencija</b>. Ako koja vožnja nedostaje, provjeri je li u tvom osobnom zapisu označena kao <b>Odvožen</b> i je li obuhvaćena odabranom godinom.'),
         ('Stvarni kilometri, vrijeme i uspon', 'U osobni zapis možeš upisati stvarnu duljinu, uspon, ukupno vrijeme, vrijeme vožnje i poveznicu na aktivnost. Kada stvarna duljina nedostaje, osobni zbroj koristi nominalnu. Uz vrijeme i uspon provjeri za koliko vožnji postoji podatak.'),
-        ('Izvezi vožnje odabranog vozača', '<b>Izvezi izvješće PDF</b> preuzima izvješće za odabranog vozača i razdoblje. U tablici je vrijeme svake vožnje kada je poznato. <b>Izvezi objavljene rezultate CSV</b> preuzima tablicu za Excel ili Calc. Stupac <b>Vrijeme</b> sadrži evidentirano vrijeme. Za godišnji izvještaj prvo odaberi godinu.'),
+        ('Izvezi vožnje odabranog vozača', 'Pod <b>Kalendarska godina</b> odaberi jednu godinu ili <b>Sve godine</b>. <b>Izvezi objavljene rezultate CSV</b> preuzima tablicu za Excel ili Calc, a <b>Izvezi izvješće PDF</b> izvješće za čitanje ili ispis. Oba izvoza uključuju vrijeme vožnje kada je evidentirano.'),
         ('Uvezi vlastitu tablicu', 'U <b>Osobna statistika → Moja evidencija</b> odaberi <b>Izvoz rezultata CSV</b> kao predložak. Zadrži zaglavlja i kodiranje UTF-8. Nakon <b>Uvezi CSV</b> pregledaj broj novih, preskočenih i neispravnih redaka pa potvrdi uvoz.'),
         ('link', 'Otvori osobnu statistiku', '?statistika=osobna'),
     ]),
@@ -189,6 +190,7 @@ CHAPTERS = [
         ('intro', 'Za pregled dodijeljenih titula otvori <b>Priznanja i rekordi → Titule</b>. Svaka titula prvo prikazuje <b>Sve godine</b>. Za uži pregled odaberi godinu.'),
         ('Pronađi objavljenu titulu', 'Odaberi <b>Super Randonneur</b>, <b>RC12</b>, <b>Randonneur 5000</b> ili <b>Randonneur 10000</b>. Za Super Randonneur i RC12 odaberi <b>Službeni dobitnici</b>. Prikaz navodi godinu i ime dobitnika prema objavljenom popisu RC-a.'),
         ('Tko je dobio RC12 u 2025.?', 'U <b>Službenim dobitnicima</b> odaberi RC12 i 2025. godinu. Ako imaš odobreni zahtjev, uz vozača odaberi njegovih 12 mjeseci. Podatak se sprema na uređaj, a na drugi uređaj možeš ga prenijeti sigurnosnom kopijom s postavkama.'),
+        ('Tko je ispunio uvjete za RC12?', 'Uz RC12 odaberi <b>Tko je ispunio uvjete?</b> i filtriraj po <b>Godini završetka</b> ili imenu vozača. Prikaz iz objavljenih rezultata navodi dovršena razdoblja. Za dodijeljena priznanja otvori <b>Službeni dobitnici</b>.'),
         ('Pripremi zahtjev za Super Randonneur', 'U prikazu <b>Tko je ispunio uvjete?</b> pronađi vozača, odaberi <b>Ispuni zahtjev za medalju</b> i provjeri vožnje za 200, 300, 400 i 600 km. U <b>Obrascima</b> potvrdi svoje ime. Za svaku duljinu odaberi željeni brevet. Njegov broj homologacije automatski se upisuje u zahtjev.'),
         ('Popuni obrazac RC12', 'U prikazu <b>Provjeri razdoblje</b> odaberi godinu početka i početni mjesec. Otvori vozača za pregled 12 mjeseci. Ranije iskorišteni mjeseci izuzeti su iz zbroja. Oznaka <b>Potrebna provjera</b> znači da nedostaje razdoblje ranijeg priznanja. Nakon provjere odaberi <b>Popuni obrazac RC12</b>.'),
         ('Pošalji zahtjev', 'Preuzmi popunjeni Word obrazac i otvori pripremljenu poruku. Provjeri primatelja i privitak pa pošalji iz svog programa za e-poštu. Ako privitak nedostaje, priloži preuzeti obrazac.'),
@@ -296,7 +298,7 @@ CHAPTERS = [
         ('intro', 'Open Randonneur Calendar in your browser. The first screen lists upcoming regional rides. No account is required. Select <b>EN</b> at the top for English. On a phone, use <b>Section</b> to switch views.'),
         ('link', 'Open Randonneur Calendar', ''),
         ('Find a brevet and register', 'Select <b>Entries open</b> in the regional calendar. Open the ride, check the date, country and deadline, then choose <b>Register</b> to open the organiser’s form. In the annual calendar, selecting the event opens its public details.'),
-        ('Keep a plan', 'Set your status to <b>Planned</b> or <b>Registered</b>. In <b>My plan</b>, choose a year before exporting a CSV or ICS. <b>News</b> lists recent changes. Changes to saved rides also appear in your plan.'),
+        ('Keep a plan', 'Set your status to <b>Planned</b> or <b>Registered</b>. In <b>My plan</b>, choose a year before exporting a CSV or ICS. In <b>News</b>, filter by organising country and select a headline to see the details. Entry openings, finishes and results appear as separate updates.'),
         ('Check a result', 'Open <b>Results</b>, enter a surname and select a rider. Check ride dates and times, then use <b>Suggest changes</b> below the list to send updates. Under <b>Statistics</b> you can also search by a full homologation number or open <b>Region</b> to compare riders across countries.'),
         ('Export your results', 'Under <b>Personal statistics → Published results</b>, select a rider and year for a PDF or CSV. <b>My log</b> uses locally recorded rides. Use <b>Settings</b> to export a JSON backup for transfer to another browser or device.'),
         ('Find an award or a record', 'In <b>Titles</b>, choose the award and year. For SR and RC12, <b>Official recipients</b> lists published titles. For SR, select <b>Who has qualified?</b>. For RC12, choose <b>Check a period</b>, the starting year and month. Review previous award periods before applying. For club rankings, choose <b>Records</b>. To see what you still need, choose <b>My progress</b>.'),

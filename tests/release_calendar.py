@@ -700,6 +700,19 @@ def check_bih_personal_results(browser, url):
                                       ('Josip Lešić', 6, 2500, [1, 2, 1, 2])]:
         page.locator('#personal-rider-search').fill(name)
         page.get_by_role('button', name=name, exact=True).click()
+        if name == 'Đuro Benković':
+            for width in (320, 1050):
+                page.set_viewport_size({'width':width,'height':844})
+                boxes = page.locator('.personal-report-actions :is(select,button)').evaluate_all(
+                    '(controls) => controls.map(control => control.getBoundingClientRect().toJSON())')
+                assert len(boxes) == 3, boxes
+                if width == 1050:
+                    assert all(abs(box['top']-boxes[0]['top']) < 1 and
+                               abs(box['height']-boxes[0]['height']) < 1 for box in boxes), boxes
+                else:
+                    assert all(abs(box['left']-boxes[0]['left']) < 1 and
+                               abs(box['right']-boxes[0]['right']) < 1 for box in boxes), boxes
+            page.set_viewport_size({'width':390,'height':844})
         countries = page.locator('.rider-countries')
         expect(countries).to_have_attribute('open','')
         expect(page.locator('[data-result-fix]')).to_have_count(0)
