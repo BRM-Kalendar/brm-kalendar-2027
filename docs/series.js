@@ -7,6 +7,10 @@ let awardsView = 'titles';
 let pendingAwardAnchor = '';
 
 function renderAwardsSection() {
+  const activeForm=$('other').querySelector('.regional-forms');
+  // A calendar feed can finish loading while the rider is filling in the application.
+  if(awardsView==='forms' && activeForm && activeForm.lang===state.prefs.lang &&
+     activeForm.dataset.candidate===awardForms.candidate())return;
   const views=[['titles',t('Titule','Titles')],['records',t('Rekordi','Records')],['progress',t('Moj napredak','My progress')],['medals',t('Medalje','Medals')],['forms',t('Obrasci','Forms')]];
   const title=t('Priznanja i rekordi','Awards and records');
   const buttons=views.map(([key,label])=>'<button type="button" data-awards-view="'+key+'" aria-pressed="'+
@@ -28,7 +32,7 @@ function renderAwardsSection() {
     pendingAwardAnchor='';
     requestAnimationFrame(()=>$(id)?.scrollIntoView({block:'start'}));
   }
-  if (awardResultsNeeded() || awardsView==='forms') void hrLoad();
+  if (awardResultsNeeded()) void hrLoad();
 }
 
 function awardResultsNeeded() {
@@ -258,6 +262,8 @@ function renderRegionalForms(){
     awardForms.routeFields()+'<div data-period></div>'+
     '<p data-how></p><p data-load-status role="status" hidden></p><button class="primary" type="submit">'+t('Popuni obrazac za predstavnika','Fill in the form for the representative')+'</button></form>';
   const form=root.querySelector('form'),route=awardForms.bindRoute(form);
+  form.lang=state.prefs.lang;
+  form.dataset.candidate=candidate;
   function selectedPerson(){return form.elements.useApplicant?.checked ? publishedAwardRider(candidate) || {name:candidate,rides:[]} : null;}
   function suggestCountry(){
     if(!form.elements.repCountry.value && selectedPerson()?.country)route.choose(selectedPerson().country);
@@ -272,6 +278,7 @@ function renderRegionalForms(){
     }
   };
   suggestCountry();
+  void hrLoad().then(()=>{if(form.isConnected)suggestCountry();});
   function showAward(){
     const award=form.elements.award.value, sr=award==='sr';
     form.querySelector('[data-direct]').hidden=sr;
