@@ -1,5 +1,5 @@
 // Club awards and annual records are published snapshots, independent of calculated qualifications.
-const recordView = { country: 'HR', title: 'sr', board: 'kmMen', year: '', boardYear: '', qualified: false };
+const recordView = { country: 'HR', title: 'sr', board: 'kmMen', year: '', boardYear: '', qualified: false, rc12Overview: false };
 const rcStatisticsSource = 'https://randonneurscroatie.hr/statistike-za-2025/';
 const regionalAwardSources = {
   BA:'https://www.randonneurs-srpska-bih.com/rezultati',
@@ -52,6 +52,7 @@ function readAwardsLink(params) {
   if (view==='serije' || view==='rc12') {
     recordView.title=view==='rc12'?'rc12':'sr';
     recordView.qualified=true;
+    recordView.rc12Overview=view==='rc12' && params.get('pregled')==='ispunjeni';
     recordView.year=view==='rc12' && selectedYear<'2024' ? '' : selectedYear;
   } else {
     if (Object.hasOwn(rcPublishedTitles,title)) recordView.title=title;
@@ -69,12 +70,11 @@ function recordSelect(id, label, options, value) {
     '<option value="'+esc(key)+'"'+(key===value?' selected':'')+'>'+esc(text)+'</option>').join('')+'</select></label>';
 }
 
-function recordYearFilter(years, year, singleYear=false, startYear=false) {
+function recordYearFilter(years, year, singleYear=false, label=t('Godina','Year')) {
   const available = [...new Set(years)].sort().reverse();
   const last = Math.max(new Date().getFullYear(), Number(available[0]), Number(year));
   const first = Math.min(Number(available.at(-1)), Number(year || available.at(-1)));
   const options = Array.from({length:last-first+1}, (_,i)=>String(last-i));
-  const label=startYear ? t('Godina početka','Starting year') : t('Godina','Year');
   return {year, html:'<label>'+label+'<select id="records-year">'+
     (singleYear?'':'<option value=""'+(year===''?' selected':'')+'>'+t('Sve godine','All years')+'</option>')+
     options.map(y=>'<option'+(year===y?' selected':'')+'>'+esc(y)+'</option>').join('')+'</select></label>'};
@@ -238,36 +238,48 @@ function renderTitleRecords() {
   const key = titles ? recordView.title : recordView.board;
   const series = titles && (key==='sr' || key==='rc12');
   const qualified = series && recordView.qualified;
+  const overview=qualified && key==='rc12' && recordView.rc12Overview;
   const annual = key==='kmMen' || key==='kmWomen';
   const titleYears = titles ? rcPublishedTitles[key].map(([y])=>y) : [];
   if (qualified && key==='sr') titleYears.push(...hrPublicEvents().map(e=>e.date.slice(0,4)), ...rcAbroadAwardEvents().map(e=>e.date.slice(0,4)));
-  const filter = titles ? recordYearFilter(titleYears,qualified ? seriesYear() : recordView.year,qualified,qualified && key==='rc12') :
+  const manualYear=qualified && !overview;
+  const yearLabel=overview?t('Godina završetka','Finish year'):manualYear && key==='rc12'?t('Godina početka','Starting year'):undefined;
+  const filter = titles ? recordYearFilter(titleYears,manualYear ? seriesYear() : recordView.year,manualYear,yearLabel) :
     annual ? recordYearFilter(Object.keys(rcPublishedRecords[key]),recordView.boardYear) : null;
   const through = t('Zaključno s '+rcPublishedRecords.through+'. godinom', 'Through '+rcPublishedRecords.through);
-  const modes = series ? '<div class="hr-views" role="group" aria-label="'+t('Pregled titule','Title view')+'">'+
-    [[false,t('Službeni dobitnici','Official recipients')],[true,key==='rc12'?t('Provjeri razdoblje','Check a period'):t('Tko je ispunio uvjete?','Who has qualified?')]].map(([value,label])=>
-      '<button type="button" class="ui-action" data-qualified="'+value+'" aria-pressed="'+
-      (value===qualified)+'">'+actionLabel(value?'check':'trophy',label)+'</button>').join('')+'</div>' : '';
+  const modes=[['false',t('Službeni dobitnici','Official recipients'),'trophy']];
+  if(key==='rc12') modes.push(['completed',t('Tko je ispunio uvjete?','Who has qualified?'),'check'],
+    ['true',t('Provjeri razdoblje','Check a period'),'calendar']);
+  else modes.push(['true',t('Tko je ispunio uvjete?','Who has qualified?'),'check']);
+  const mode=overview?'completed':String(qualified);
+  const switches = series ? '<div class="hr-views" role="group" aria-label="'+t('Pregled titule','Title view')+'">'+
+    modes.map(([value,label,icon])=>'<button type="button" class="ui-action" data-qualified="'+value+'" aria-pressed="'+
+      (value===mode)+'">'+actionLabel(icon,label)+'</button>').join('')+'</div>' : '';
   $('other').innerHTML = '<section class="panel rc-records'+(key==='starts'?' rc-best-seasons':'')+'">'+
     '<div class="hr-rank-filters">'+awardCountryControl()+recordSelect(titles?'records-title':'records-board',titles?t('Titula','Title'):t('Poredak','Standings'),names,key)+
-    (filter?.html||'')+'</div><h3>'+esc(names[key])+'</h3>'+modes+
+    (filter?.html||'')+'</div><h3>'+esc(names[key])+'</h3>'+switches+
     (!filter?'<p class="muted">'+esc(through)+'</p>':'')+
-    (qualified?seriesPanel(key,filter.year):titles?publishedTitleTable(key,filter.year):recordTable(key,filter?.year))+'</section>';
-  if (qualified) renderQualifications();
+    (overview?rc12OverviewPanel(filter.year):qualified?seriesPanel(key,filter.year):titles?
+      publishedTitleTable(key,filter.year):recordTable(key,filter?.year))+'</section>';
+  if(overview) renderRC12Overview();
+  else if(qualified) renderQualifications();
 }
 
 document.addEventListener('click',event=>{
   const button = event.target.closest('[data-qualified]');
   if (!button) return;
-  recordView.qualified=button.dataset.qualified==='true';
+  const mode=button.dataset.qualified;
+  recordView.qualified=mode!=='false';
+  recordView.rc12Overview=mode==='completed';
   if (recordView.title==='rc12') seriesState.startMonth='';
   renderAwardsSection();
-  document.querySelector('[data-qualified="'+recordView.qualified+'"]')?.focus({preventScroll:true});
+  document.querySelector('[data-qualified="'+mode+'"]')?.focus({preventScroll:true});
 });
 document.addEventListener('change',event=>{
   if (event.target.id==='records-country') {
     recordView.country=event.target.value;
     recordView.qualified=false;
+    recordView.rc12Overview=false;
     recordView.boardYear='';
     recordView.year='';
     renderAwardsSection();
@@ -293,6 +305,7 @@ document.addEventListener('change',event=>{
   recordView[field]=event.target.value;
   if (field==='title') {
     recordView.qualified=false;
+    recordView.rc12Overview=false;
     recordView.year='';
   }
   if (field==='board') recordView.boardYear='';

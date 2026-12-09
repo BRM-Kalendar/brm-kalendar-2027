@@ -3,6 +3,8 @@ const seriesState = {startMonth:'', search:'', progress:false};
 const seriesDistances = [200, 300, 400, 600];
 const seriesRules = 'https://randonneurscroatie.hr/titule/';
 let visibleSeries = [];
+let completedRC12Series = [];
+let rc12OverviewSearch = '';
 let awardsView = 'titles';
 let pendingAwardAnchor = '';
 
@@ -59,7 +61,11 @@ function rc12AwardEntries() {
     const name = hrRiderName(raw), base = year+'|'+name.toLocaleLowerCase('hr');
     const number = (occurrences.get(base) || 0) + 1;
     occurrences.set(base, number);
-    const id = base+'|'+number, start = publishedStart || state.prefs.rc12AwardStarts?.[id] || '';
+    const id = base+'|'+number;
+    // RC12 began in January 2024, the only possible start for an award in 2024.
+    // Ditrih's 2025 award period was provided by the calendar editor.
+    const knownStart=year==='2024'?'2024-01':year==='2025' && name==='Vjekoslav Ditrih'?'2024-02':'';
+    const start=publishedStart || state.prefs.rc12AwardStarts?.[id] || knownStart;
     return {id, year, name, start, end:start ? seriesMonth(start,11) : '', publishedStart};
   });
 }
@@ -81,37 +87,91 @@ function rc12HistoryNotice(history) {
 function rc12UsedLabel() {
   return t('Mjesec iskorišten za ranije priznanje','Month used for a previous award');
 }
+function rc12MonthlyFinishes(events, asOf) {
+  const riders=new Map();
+  for(const event of events){
+    if(event.date>asOf || !['brm','lrm','perm'].includes(event.kind))continue;
+    const month=rc12RideMonth(event.date,event.kind,event.originalDate,event.rc12Month);
+    if(month<'2024-01')continue;
+    if(event.kind==='perm' && rcCalendar(month).hr.length)continue;
+    for(const result of event.riders){
+      if(!String(result.hom??'').trim() || result.km<200 || result.nonAcpSource || (event.kind==='perm' && !result.rcConfirmed))continue;
+      const name=hrRiderName(result.name), key=name.toLocaleLowerCase('hr');
+      if(!riders.has(key)) riders.set(key,{name,months:new Map()});
+      const months=riders.get(key).months, prior=months.get(month);
+      const permanent=event.kind==='perm';
+      if(!prior || (prior.event.kind==='perm' && !permanent) ||
+        ((prior.event.kind==='perm')===permanent && event.date<prior.event.date)) months.set(month,{event,result});
+    }
+  }
+  return riders;
+}
+
+function rc12Series(rider, start, history) {
+  const period=seriesMonth(start,11), slots=seriesSlots('rc12',period);
+  const rides=slots.map(m=>rider.months.get(m));
+  const count=rides.filter((ride,i)=>ride && !history.used.has(slots[i])).length;
+  return {name:rider.name,period,slots,rides,count,kind:'rc12',history};
+}
+
+function findCompletedRC12(events, asOf) {
+  const awards=rc12AwardEntries(), completed=[];
+  for(const rider of rc12MonthlyFinishes(events,asOf).values()){
+    const history=rc12AwardHistory(rider.name,awards);
+    const candidates=[...rider.months.keys()].sort().map(start=>({
+      ...rc12Series(rider,start,history),
+      review:history.unknown.some(year=>start<=year+'-12')
+    })).filter(s=>s.count===12);
+    // Allocate complete series with known history before possible overlaps.
+    candidates.sort((a,b)=>Number(a.review)-Number(b.review)||a.period.localeCompare(b.period));
+    const reserved=new Set(), byYear=new Map();
+    for(const series of candidates){
+      if(series.slots.some(m=>reserved.has(m))) continue;
+      series.slots.forEach(m=>reserved.add(m));
+      byYear.set(series.period.slice(0,4),series);
+    }
+    // Keep a finished period visible in a year even when it overlaps another possible claim.
+    for(const series of candidates){
+      const year=series.period.slice(0,4);
+      if(!byYear.has(year)) byYear.set(year,{...series,alternative:true});
+    }
+    completed.push(...byYear.values());
+  }
+  return completed.sort((a,b)=>b.period.localeCompare(a.period)||a.name.localeCompare(b.name,'hr'));
+}
+
 function seriesCandidates(events, kind, yr, start, asOf) {
-  if (kind==='rc12' && (!/^\d{4}-(0[1-9]|1[0-2])$/.test(start) || start<'2024-01' || start>asOf.slice(0,7))) return [];
-  const period = kind==='sr' ? yr : seriesMonth(start,11), slots = seriesSlots(kind,period);
-  const riders = new Map(), awards = kind==='rc12' ? rc12AwardEntries() : [];
+  if(kind==='rc12'){
+    if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(start) || start<'2024-01' || start>asOf.slice(0,7)) return [];
+    const awards=rc12AwardEntries();
+    return [...rc12MonthlyFinishes(events,asOf).values()]
+      .map(rider=>rc12Series(rider,start,rc12AwardHistory(rider.name,awards)))
+      .filter(series=>series.rides.some(Boolean))
+      .sort((a,b)=>b.count-a.count || a.name.localeCompare(b.name,'hr'));
+  }
+  const period=yr, slots=seriesSlots(kind,period);
+  const riders=new Map();
   for(const e of events) {
-    if(!['brm','lrm'].includes(e.kind)||e.date>asOf) continue;
-    const month=rc12RideMonth(e.date,e.kind,e.originalDate,e.rc12Month);
+    if(e.kind!=='brm'||e.date>asOf||!e.date.startsWith(yr)) continue;
     for(const r of e.riders) {
-      if(!r.hom||r.km<200) continue;
-      const slot=kind==='sr'?r.km:month;
-      if(kind==='sr' && (e.kind!=='brm'||!seriesDistances.includes(slot)||!e.date.startsWith(yr)))continue;
-      if(kind==='rc12' && (slot<start || slot>period))continue;
+      const slot=r.km;
+      if(!r.hom || !seriesDistances.includes(slot)) continue;
       const raw=r.name.normalize('NFC').trim().replace(/\s+/g,' '), name=hrNameSpellings.get(raw.toLocaleLowerCase('hr'))||raw;
       const key=name.toLocaleLowerCase('hr');
-      if(!riders.has(key)) riders.set(key,{name,slots:new Map(),alternatives:kind==='sr'?new Map():null});
+      if(!riders.has(key)) riders.set(key,{name,slots:new Map(),alternatives:new Map()});
       const rider=riders.get(key), prior=rider.slots.get(slot);
       const row={event:e,result:r};
-      if(kind==='sr'){
-        if(!rider.alternatives.has(slot)) rider.alternatives.set(slot,new Map());
-        const options=rider.alternatives.get(slot), hom=String(r.hom).trim();
-        if(!options.has(hom)||e.date<options.get(hom).event.date) options.set(hom,row);
-      }
+      if(!rider.alternatives.has(slot)) rider.alternatives.set(slot,new Map());
+      const options=rider.alternatives.get(slot), hom=String(r.hom).trim();
+      if(!options.has(hom)||e.date<options.get(hom).event.date) options.set(hom,row);
       if(!prior||e.date<prior.event.date) rider.slots.set(slot,row);
     }
   }
   const out=[];
   for(const rider of riders.values()) {
     const rides=slots.map(slot=>rider.slots.get(slot));
-    const history=kind==='rc12' ? rc12AwardHistory(rider.name,awards) : null;
-    const count=rides.filter((ride,i)=>ride && !history?.used.has(slots[i])).length;
-    out.push({name:rider.name,period,slots,rides,count,kind,history,alternatives:rider.alternatives});
+    const count=rides.filter(Boolean).length;
+    out.push({name:rider.name,period,slots,rides,count,kind,history:null,alternatives:rider.alternatives});
   }
   return out.sort((a,b)=>b.count-a.count || a.name.localeCompare(b.name,'hr'));
 }
@@ -125,6 +185,46 @@ function seriesRideTable(series) {
 }
 function seriesYear() {
   return recordView.year || String(new Date().getFullYear());
+}
+
+function rc12OverviewPanel(year) {
+  const clock=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Zagreb'});
+  const events=[...hrPublicEvents(),...rcAbroadAwardEvents()];
+  completedRC12Series=findCompletedRC12(events,clock).filter(s=>!year || s.period.startsWith(year));
+  return '<label>'+t('Vozač','Rider')+'<input type="search" id="rc12-overview-search" value="'+esc(rc12OverviewSearch)+'"></label>'+
+    '<p class="muted">'+t(
+      'Pregled navodi serije s vožnjom u svih 12 mjeseci prema dostupnim homologacijama. Ako se moguća razdoblja preklapaju, prikazana su kao alternative. Za dodjelu priznanja RC provjerava članstvo i zahtjev.',
+      'This list shows 12-month series supported by the available homologations. Overlapping periods are shown as alternatives. RC checks membership and the application before awarding the title.')+
+    ' '+link(seriesRules,t('Pravila RC-a','RC rules'))+'</p><div id="rc12-overview"></div>';
+}
+
+function renderRC12Overview() {
+  const target=$('rc12-overview');
+  if(!target) return;
+  const query=hrSearchText(rc12OverviewSearch);
+  const rows=completedRC12Series.map((series,index)=>{
+    if(!hrSearchText(series.name).includes(query))return '';
+    const period=seriesLabel(series.slots[0])+' – '+seriesLabel(series.period);
+    const statuses=[];
+    let note='';
+    if(series.review){
+      statuses.push(t('Provjeriti ranije priznanje','Check previous award'));
+      note+='<p>'+esc(rc12HistoryNotice(series.history))+'</p>';
+    }
+    if(series.alternative){
+      statuses.push(t('Alternativno razdoblje','Alternative period'));
+      note+='<p>'+t('Ovo razdoblje dijeli mjesece s drugom mogućom serijom. Za zahtjev odaberi jedno od razdoblja koja se preklapaju.',
+        'This period shares months with another possible series. Choose one of the overlapping periods for your application.')+'</p>';
+    }
+    const status=statuses.length?' · '+esc(statuses.join(' · ')):'';
+    const form=series.review?'':'<button type="button" class="ui-action" data-rc12-overview-form="'+index+'">'+
+      actionLabel('form',t('Popuni obrazac RC12','Fill RC12 form'))+'</button>';
+    return '<details class="panel" data-rc12-qualified="'+esc(series.name)+'" data-rc12-period="'+esc(series.period)+'"><summary><strong>'+esc(series.name)+
+      '</strong> · '+esc(period)+' · 12/12'+status+'</summary>'+note+seriesRideTable(series)+form+'</details>';
+  }).filter(Boolean);
+  target.innerHTML=rows.length?'<p role="status">'+t('Dovršene serije','Completed series')+' · <strong>'+fmt(rows.length)+'</strong></p>'+rows.join(''):
+    '<p role="status">'+(hrStats.loading && !hrStats.feed?t('Učitavanje rezultata…','Loading results…'):
+      t('Nema dovršenih serija za ovaj odabir.','No completed series match this selection.'))+'</p>';
 }
 
 function srRequestLabel() {
@@ -183,8 +283,17 @@ document.addEventListener('change',ev=>{
   else return;
   renderAwardsSection(); $(id)?.focus({preventScroll:true});
 });
-document.addEventListener('input',ev=>{if(ev.target.id==='series-search'){seriesState.search=ev.target.value;seriesRenderList();}});
+document.addEventListener('input',ev=>{
+  if(ev.target.id==='series-search'){seriesState.search=ev.target.value;seriesRenderList();}
+  if(ev.target.id==='rc12-overview-search'){rc12OverviewSearch=ev.target.value;renderRC12Overview();}
+});
 document.addEventListener('click',ev=>{
+  const rc12Form=ev.target.closest('[data-rc12-overview-form]');
+  if(rc12Form){
+    const series=completedRC12Series[Number(rc12Form.dataset.rc12OverviewForm)];
+    if(series && !series.review)window.openPublicRC12(series);
+    return;
+  }
   const candidate=ev.target.closest('[data-award-candidate]');
   if(candidate)awardForms.selectCandidate(candidate.dataset.awardCandidate);
   const view=ev.target.closest('[data-awards-view]');

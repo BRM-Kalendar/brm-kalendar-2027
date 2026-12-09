@@ -10,7 +10,11 @@ Osobni plan i ručno upisane vožnje spremaju se u preglednik. Za prijenos na dr
 
 Upute vode od prve prijave na brevet do evidencije završetka, provjere homologacije i zahtjeva za medalju. U sadržaju odaberi i poglavlja o permanentima, međunarodnim priznanjima, sigurnosnoj kopiji ili radu bez interneta.
 
-## Aktualna verzija · v4.13.29
+## Aktualna verzija · v4.13.30
+
+U odjeljku **Priznanja i rekordi → RC12 → Tko je ispunio uvjete?** pregledaj dovršena razdoblja prema objavljenim homologacijama. Odaberi godinu završetka ili ime vozača. [Otvori pregled RC12](https://brm-kalendar.github.io/brm-kalendar-2027/?priznanja=rc12&pregled=ispunjeni)
+
+## v4.13.29
 
 Pod **Statistika → Po državama** odaberi državu i željeni pregled. U **Priznanjima i rekordima** možeš odabrati državu organizatora. U **Permanentima → Slovenija** nalaze se rute od 200 km naviše, s potvrđenim završecima prema listama organizatora.
 
