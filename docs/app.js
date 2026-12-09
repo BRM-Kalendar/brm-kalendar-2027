@@ -176,8 +176,6 @@ function rcMonth(e) {
   return rc12RideMonth(e.date,e.type,r.originalDate ?? e.originalDate,r.rc12Month ?? e.rc12Month);
 }
 function rcCalendar(m){let hr=official.filter(e=>e.c==='HR'&&e.date.startsWith(m)&&['brm','lrm'].includes(e.type)&&e.k>=200&&!e.cancelled&&!['cancelled','canceled'].includes(e.status));let complete=m>=`${year-1}-11`&&m<=`${year}-10`&&String(window.BRM_SYNC?.data?.season)===String(year)&&window.BRM_SYNC?.status==='online'&&Date.now()-Date.parse(window.BRM_SYNC?.data?.checkedAt)<7*86400000&&Date.now()-Date.parse(window.BRM_SYNC?.data?.lrmCheckedAt)<7*86400000;return {hr,complete}}
-function rcPermanentEligible(e){return e.type==='perm'&&e.k>=200&&!e.special&&valid(e)&&rec(e).rcConfirmed===true&&rcCalendar(e.date.slice(0,7)).hr.length===0}
-function rcMonthStatus(m){let rides=completed().filter(e=>valid(e)&&rcMonth(e)===m&&e.k>=200);if(rides.some(e=>['brm','lrm','pbp'].includes(e.type)))return 'brm';if(rides.some(rcPermanentEligible))return 'perm';if(rides.some(e=>e.type==='perm'))return 'pending';return 'none'}
 function rc12StartPicker(id, start) {
   const [yearText, month] = start.split('-');
   const currentYear = Number(yearText);
@@ -194,10 +192,27 @@ function rc12StartPicker(id, start) {
 function rc12SelectedStart(id) {
   return $(id+'Year').value+'-'+$(id+'Month').value;
 }
-function monthAward(title,start){let mm=periodMonths(start),st=seasonRcStatuses(mm);
-  const history=rc12AwardHistory(seasonUsingPublic()?state.prefs.statisticsRider:'');
-  mm.forEach((m,i)=>{if(history.used.has(m))st[i]='used';});
-  const n=st.filter(x=>x==='brm'||x==='perm').length;return `<div class="panel" id="rc12"><div class="medal-progress-head"><h3>${title}</h3>${medalGallery.thumbnail('rc12')}</div>${rc12StartPicker('rcStart',start)}${history.unknown.length?'<p>'+esc(rc12HistoryNotice(history))+'</p>':''}<p><b>${n} / 12</b> ${t('mjeseci','months')}</p>${progress(n,12)}<div class="monthgrid">${mm.map((m,i)=>{let x=st[i],cal=rcCalendar(m),label=x==='used'?rc12UsedLabel():x==='brm'?'BRM/LRM':x==='perm'?'RCP':x==='pending'?t('Provjera','Review'):cal.hr.length?t('BRM/LRM u HR','BRM/LRM in HR'):cal.complete?t('Moguć RCP*','RCP possible*'):t('Provjeri kalendar','Check calendar');return `<div class="monthtile ${['brm','perm'].includes(x)?'ok':''}">${['brm','perm'].includes(x)?'✓':'○'} ${esc(short()[+m.slice(5)-1])} ${m.slice(2,4)}<br><small>${esc(label)}</small>${!['brm','perm','used'].includes(x)&&m>=today.slice(0,7)?seasonMissingButton('rc12',m,monthName(m)):''}</div>`}).join('')}</div><p class="subtle">${t('RC12: najmanje jedan homologirani BRM/LRM mjesečno, tijekom 12 uzastopnih mjeseci. Permanent (RCP) ≥ 200 km samo kada nema organiziranog breveta, uz potvrdu RC i broj homologacije. *Kalendar provjerava hrvatske termine; pravila ne određuju zemljopisni obuhvat iznimke. Za izvansezonske ili nepotpune podatke provjeri kod RC.','RC12: at least one homologated BRM/LRM each month for 12 consecutive months. RCP ≥ 200 km only if no organised brevet, with RC confirmation and homologation number. *The app checks Croatian dates; the rules do not define the geographical scope. Confirm incomplete or out-of-season data with RC.')}</p><button class="primary" ${seasonUsingPublic()?'data-rc12-published="'+esc(state.prefs.statisticsRider)+'"':'data-rc12-open'}>${t('Popuni RC12 zahtjev (Word)','Fill RC12 application (Word)')}</button>${btn('goPerm',t('Pogledaj permanente','Browse permanents'))}${link('https://randonneurscroatie.hr/titule/',t('Službena pravila','Official rules'))}</div>`}
+function monthAward(title,start) {
+  const published=seasonUsingPublic(), rider=published?publishedPersonalRider():null;
+  const history=rc12AwardHistory(published?state.prefs.statisticsRider:'');
+  const months=rc12MonthlyFinishes(published?(rider?.rides||[]):rc12LogRides());
+  const series=rc12Series({name:rider?.name,months},start,history);
+  const tiles=series.slots.map((m,i)=>{
+    const entry=series.months[i], status=history.used.has(m)?'used':entry.status, credited=rc12Counts(status);
+    const ride=entry.ride?'<small>'+esc(fullDate(entry.ride.date)+' · '+entry.ride.title)+'</small>':'';
+    const suggestion=!credited && status!=='used' && m>=today.slice(0,7)?seasonMissingButton('rc12',m,monthName(m)):'';
+    return `<div class="monthtile ${credited?'ok':''}" data-rc12-month="${m}" data-rc12-status="${status}">
+      ${credited?'✓':'○'} ${esc(short()[+m.slice(5)-1])} ${m.slice(2,4)}<br>
+      <small>${esc(rc12StatusLabel(status))}</small>${ride}${suggestion}</div>`;
+  }).join('');
+  const open=published?'data-rc12-published="'+esc(state.prefs.statisticsRider)+'"':'data-rc12-open';
+  return `<div class="panel" id="rc12"><div class="medal-progress-head"><h3>${title}</h3>${medalGallery.thumbnail('rc12')}</div>
+    ${rc12StartPicker('rcStart',start)}${history.unknown.length?'<p>'+esc(rc12HistoryNotice(history))+'</p>':''}
+    <p><b>${series.count} / 12</b> ${t('mjeseci','months')}</p>${progress(series.count,12)}<div class="monthgrid">${tiles}</div>
+    <p class="subtle">${t('Za RC12 se računa jedan BRM ili LRM sa službenim brojem homologacije u svakom od 12 uzastopnih mjeseci. Permanent od najmanje 200 km traži broj homologacije i potvrdu RC-a za mjesec bez organiziranog breveta. Za tu iznimku aplikacija provjerava hrvatske termine.','RC12 counts one BRM or LRM with an official homologation number in each of 12 consecutive months. A permanent of at least 200 km needs a homologation number and RC confirmation for a month with no organised brevet. For this exception, the app checks Croatian dates.')}</p>
+    <button class="primary" ${open}>${t('Popuni RC12 zahtjev (Word)','Fill RC12 application (Word)')}</button>
+    ${btn('goPerm',t('Pogledaj permanente','Browse permanents'))}${link('https://randonneurscroatie.hr/titule/',t('Službena pravila','Official rules'))}</div>`;
+}
 let permanentCountry=sectionParams.get('drzava')?.toUpperCase()==='SI'?'SI':'HR';
 function renderPermanents(){
   const heading='<h2>'+t('Permanent breveti','Permanent rides')+'</h2>'+

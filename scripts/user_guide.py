@@ -12,7 +12,7 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen.canvas import Canvas
 from reportlab.platypus import Paragraph
 
-EDITION = 'v4.13.34'
+EDITION = 'v4.13.35'
 REVISION = date(2026, 12, 9)
 BASE = 'https://brm-kalendar.github.io/brm-kalendar-2027/'
 PDF = Path(__file__).resolve().parents[1] / 'docs' / 'BRM_2027_Korisnicke_upute.pdf'
@@ -115,7 +115,7 @@ CHAPTERS = [
     ('RC12 kroz 12 uzastopnih mjeseci', 'Priznanja i rekordi  /  Moj napredak', [
         ('intro', 'RC12 prati po jednu priznatu vožnju u svakome od 12 uzastopnih mjeseci. Seriju možeš početi bilo kojeg mjeseca od siječnja 2024. Primjerice, niz od studenoga 2025. završava u listopadu 2026.'),
         ('1. Postavi početak i izvor', 'Otvori <b>Moj napredak</b> i odaberi <b>Moja evidencija</b> ili <b>Objavljeni rezultati</b> pa vozača. Na kartici <b>RC12</b> odaberi početni mjesec i godinu. Pročitaj zbroj iznad 12 polja. Za brevet koji prelazi u idući mjesec mjerodavan je datum starta.'),
-        ('2. Pročitaj polje koje nedostaje', '<b>BRM/LRM u HR</b> označava organizirani hrvatski termin u tom mjesecu. <b>Moguć RCP*</b> upućuje da aplikacija u raspoloživom kalendaru nije našla takav termin. <b>Provjeri kalendar</b> traži dodatnu provjeru podataka. Za budući mjesec pritisni <b>Pronađi</b> za pregled vožnji.'),
+        ('2. Pročitaj stanje mjeseca', '<b>Računa se</b> znači da je ispunjen uvjet za taj mjesec. Ako je homologacija potvrđena, a aplikacija nema broj, dopuni ga u obrascu. Posebno su označeni završeci koji čekaju potvrdu i mjeseci iskorišteni za ranije priznanje. Za budući mjesec odaberi <b>Pronađi</b>.'),
         ('3. Ako želiš iskoristiti permanent', 'Provjeri kod RC-a može li se u mjesecu bez organiziranog breveta priznati permanent od najmanje 200 km. U <b>Mojoj evidenciji</b> spremi vožnju kao odvoženu, dodaj broj i tek nakon potvrde označi <b>RC je potvrdio prihvatljivost permanenta za RC12</b>. Vrati se na RC12 i provjeri taj mjesec.'),
         ('4. Ako je organizator odgodio brevet', 'Zadrži stvarni datum starta. Za organizirani brevet koji je pomaknut u idući mjesec otvori <b>Uredi moj zapis → Odgoda za RC12</b>, provjeri ponuđeni mjesec i označi <b>Računaj za…</b>. Provjeri niz nakon spremanja. Kad je izvorni datum poznat iz rezultata, provjeri već dodijeljeni mjesec.'),
         ('5. Pregledaj zahtjev', 'Na kartici pritisni <b>Popuni RC12 zahtjev (Word)</b>. U svakom mjesecu provjeri datum, vrstu, kilometre i broj. Za više završetaka koristi <b>Odaberi vožnju</b>. Za nepotpuno polje odaberi <b>Dopuni vožnju</b> ili <b>Uredi podatke</b>. Prije slanja provjeri homologacije i potvrdi da mjesece već nisi iskoristio za ranije priznanje.'),
@@ -276,7 +276,7 @@ CHAPTERS = [
         ('2. Što možeš koristiti na putu?', 'Uz poruku <b>Izvan mreže · posljednja spremljena baza</b> možeš otvoriti spremljeni plan, osnovnu kartu i ove upute. Prije puta zasebno spremi trasu ako ti treba u navigaciji. Za vanjske stranice organizatora, nove podatke, detaljnu mrežnu kartu i slanje prijave potrebna je veza.'),
         ('3. Provjeri koliko je podataka poznato', 'U <b>Postavke → Podaci i potpunost</b> pročitaj zasebne brojke za regionalni i međunarodni kalendar. Razlikuju poznate uspone, izravne trase, pojedinosti i poveznice za prijave. <b>Osvježi kalendar</b> učitava posljednju objavljenu bazu.'),
         ('4. Protumači provjeru ACP-a i LRM-a', 'Na dnu kalendara izvori imaju zasebna vremena. <b>Bez promjena od prethodne provjere</b> znači da u uspoređenim regionalnim podacima tog izvora nema razlike od prethodnog očitanja. <b>Prvo očitanje spremljeno za sljedeću usporedbu</b> znači da usporedba tek slijedi. Ako provjera nije uspjela, pročitaj vrijeme posljednje uspješne provjere.'),
-        ('5. Prilagodi prikaz i osvježi izdanje', 'Oznake <b>HR / EN</b> mijenjaju jezik, a tipka sa suncem ili mjesecom temu. U <b>Postavkama</b> provjeri verziju i oznaku izdanja. Kad se prikaže <b>Dostupna nova verzija · osvježi</b>, dodirni je dok si na mreži.'),
+        ('5. Prilagodi prikaz i osvježi izdanje', 'Oznake <b>HR / EN</b> mijenjaju jezik, a tipka sa suncem ili mjesecom temu. Gumb <b>Dostupna nova verzija · osvježi</b> pojavljuje se nakon provjere svih datoteka. Dodirni ga pa u <b>Postavkama</b> provjeri verziju i oznaku izdanja.'),
     ]),
     ('Kad nešto ne možeš pronaći', 'Pomoć pri svakodnevnom korištenju', [
         ('intro', 'Kreni od prikaza u kojem tražiš podatak, godine koju si odabrao i uređaja na kojem si spremio zapis.'),

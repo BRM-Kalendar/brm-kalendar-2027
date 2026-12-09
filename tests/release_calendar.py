@@ -1,5 +1,7 @@
 """Release smoke test. Run with Python Playwright and its Chromium browser installed."""
+import base64
 import csv
+import hashlib
 import json
 import os
 import re
@@ -1232,6 +1234,18 @@ def check_offline_build(browser, url):
     dialog = page.get_by_role('dialog',name='Zahtjev za medalju Super Randonneur · 2025')
     expect(dialog.locator('[name=first]')).to_have_value('Igor')
     expect(dialog.locator('[name=last]')).to_have_value('Filla')
+    viewport = page.viewport_size
+    actions = dialog.locator('.rc12-submit').locator('a, button')
+    expect(actions).to_have_count(3)
+    for width in [viewport['width'], 390, 320]:
+        page.set_viewport_size({**viewport, 'width': width})
+        boxes = actions.evaluate_all('items => items.map(item => item.getBoundingClientRect().toJSON())')
+        for box in boxes:
+            assert box['height'] >= 44
+            assert abs(box['height']-boxes[0]['height']) < 1
+            assert abs(box['width']-boxes[0]['width']) < 1
+            assert abs(box['y']-boxes[0]['y']) < 1
+    page.set_viewport_size(viewport)
     numbers = ['994744','349126','224737','175170']
     for i, number in enumerate(numbers):
         rides = dialog.locator(f'[name=ride{i}]')
@@ -1342,6 +1356,8 @@ def check_offline_build(browser, url):
         }));
         hrPublicEvents=()=>rides;
         rcAbroadAwardEvents=()=>[];
+        personalView.index=null;
+        publishedIndex=null;
         renderAwardsSection();
     }""")
     check_period=page.get_by_role('button',name='Provjeri razdoblje')
@@ -1364,7 +1380,7 @@ def check_offline_build(browser, url):
     expect(rider.locator('summary')).to_contain_text('Preklapanje')
     rider.locator('summary').click()
     expect(rider.locator('tr').filter(has_text='Mjesec iskorišten')).to_have_count(11)
-    expect(rider).to_contain_text('Homologirano')
+    expect(rider).to_contain_text('Računa se · BRM/LRM')
     expect(rider).not_to_contain_text('TEST1')
     rider.locator('[data-series-form]').click()
     expect(page.locator('#rc12_2025-12_hom')).to_have_value('TEST12')
@@ -1406,6 +1422,166 @@ def check_offline_build(browser, url):
     context.close()
 
 
+def check_rc12_evidence(browser, url):
+    context=browser.new_context(viewport={'width':390,'height':844},is_mobile=True,
+                                has_touch=True,service_workers='block')
+    install_feeds(context)
+    page=context.new_page()
+    page.clock.set_fixed_time(datetime(2026,12,9,12))
+    page.goto(url+'?priznanja=napredak#rc12')
+    page.evaluate("""() => {
+        const name = 'Probni vozač RC12';
+        const sheet=(date, town, homologated) => ({
+            date,town,homologated,km:200,country:'RS',riders:[[name,'9:25']]
+        });
+        regionalArchive.events.RS.push(
+            sheet('2025-02-23','Objavljena homologacija bez broja',true),
+            sheet('2025-03-30','Evidentiran završetak',false)
+        );
+        const ride=(date,kind,title,details={}) => ({
+            date,kind,title,name,km:200,year:2025,country:'SI',...details
+        });
+        RC_ABROAD.push(
+            ride('2025-02-09','brm','Odgođeni BRM',{originalDate:'2025-01-30',hom:'RC12-TEST-1'}),
+            ride('2025-04-04','perm','Permanent za provjeru',{hom:'RC12-TEST-2'}),
+            ride('2025-05-04','perm','Potvrđeni permanent',{hom:'RC12-TEST-3',rcConfirmed:true})
+        );
+        rcPublishedTitles.rc12.push(['2024', name, '2024-01']);
+        state.prefs.statisticsRider=name;
+        state.prefs.seasonSource='published';
+        state.prefs.rcStart='2024-12';
+        personalView.index=null;
+        publishedIndex=null;
+        renderAwardsSection();
+    }""")
+    expect(page.locator('#rc12 > p b')).to_have_text('2 / 12')
+    statuses={
+        '2024-12':('used','Mjesec iskorišten za ranije priznanje'),
+        '2025-01':('brm','Računa se · BRM/LRM'),
+        '2025-02':('number','Homologacija potvrđena · potreban broj'),
+        '2025-03':('pending','Čeka potvrdu homologacije'),
+        '2025-04':('permanent','Permanent čeka potvrdu RC-a'),
+        '2025-05':('perm','Računa se · permanent'),
+        '2025-06':('missing','Nedostaje završetak'),
+    }
+    for month,(status,label) in statuses.items():
+        tile=page.locator(f'[data-rc12-month="{month}"]')
+        expect(tile).to_have_attribute('data-rc12-status',status)
+        expect(tile).to_contain_text(label)
+    expect(page.locator('[data-rc12-month="2025-02"]')).to_contain_text('Objavljena homologacija bez broja')
+    page.locator('[data-rc12-published]').click()
+    expect(page.locator('#rc12_progress')).to_contain_text('2 / 12')
+    for month,(_,label) in statuses.items():
+        expect(page.locator(f'#rc12_msg_{month}')).to_have_text(label)
+    expect(page.locator('#rc12_2025-01_date')).to_have_value('2025-02-09')
+    expect(page.locator('#rc12_2025-02_hom')).to_have_value('')
+    expect(page.locator('#rc12_send')).to_be_disabled()
+    page.locator('#rc12_edit_2025-02 summary').click()
+    page.locator('#rc12_2025-02_hom').fill('RC12-TEST-4')
+    expect(page.locator('#rc12_msg_2025-02')).to_have_text('Računa se · BRM/LRM')
+    expect(page.locator('#rc12_progress')).to_contain_text('3 / 12')
+    page.locator('#rc12_close').click()
+    expect(page.locator('#rc12 > p b')).to_have_text('2 / 12')
+    context.close()
+
+
+def check_release_update(browser):
+    assets=(DOCS/'release-assets.js').read_text(encoding='utf-8')
+    manifest=json.loads(assets.split(' = ',1)[1].strip().removesuffix(';'))
+    release=(DOCS/'release.js').read_text(encoding='utf-8')
+    records=(DOCS/'title-records-data.js').read_bytes()
+    key="'2025|zlatko adžijević|1': '2024-09'".encode()
+    assert key in records
+    old_records=records.replace(key,key.replace(b'2024-09',b'2024-08'))
+    old_version='v4.13.34'
+    old_build='2026.12.09.21'
+    old_release=re.sub(r"version: '[^']+'",f"version: '{old_version}'",release).replace(manifest['build'],old_build).encode()
+    old_manifest=dict(manifest,build=old_build,integrity=dict(manifest['integrity']))
+    for path,data in [('release.js',old_release),('title-records-data.js',old_records)]:
+        old_manifest['integrity'][path]='sha256-'+base64.b64encode(hashlib.sha256(data).digest()).decode()
+    old_assets=('const BRM_RELEASE_ASSETS = '+json.dumps(old_manifest)+';').encode()
+    state={'release':'old'}
+
+    class UpgradeHandler(Handler):
+        def do_GET(self):
+            name=urlparse(self.path).path
+            data=None
+            phase=state['release']
+            if phase=='old':
+                data={'/release.js':old_release,'/release-assets.js':old_assets,'/title-records-data.js':old_records}.get(name)
+            elif phase=='mixed' and name=='/title-records-data.js':
+                data=old_records
+            if data is None:
+                return super().do_GET()
+            self.send_response(200)
+            self.send_header('Content-Type','application/javascript')
+            self.send_header('Cache-Control','no-store')
+            self.end_headers()
+            self.wfile.write(data)
+
+    with ThreadingHTTPServer(('127.0.0.1',0),partial(UpgradeHandler,directory=str(DOCS))) as site:
+        Thread(target=site.serve_forever,daemon=True).start()
+        try:
+            url=f'http://127.0.0.1:{site.server_port}/?priznanja=titule&titula=rc12'
+            context=browser.new_context(viewport={'width':390,'height':844})
+            install_feeds(context)
+            page=context.new_page()
+            page.goto(url)
+            page.wait_for_function('navigator.serviceWorker.controller !== null')
+            old_page=context.new_page()
+            old_page.goto(url)
+            row=page.locator('.rc-records tr').filter(has_text='Zlatko Adžijević')
+            expect(row).to_contain_text('kolovoz 2024. – srpanj 2025.')
+            assert page.evaluate('BRM_RELEASE.version')==old_version
+
+            def update(expected):
+                return page.evaluate("""async expected => {
+                    const reg = await navigator.serviceWorker.getRegistration();
+                    const attempt = new Promise((resolve,reject) => {
+                        const deadline = setTimeout(()=>reject(new Error('Update did not settle')),20000);
+                        reg.addEventListener('updatefound',()=>{
+                            const worker=reg.installing;
+                            const check=()=>{
+                                if (worker.state===expected || ['installed','redundant'].includes(worker.state)) {
+                                    clearTimeout(deadline);
+                                    resolve(worker.state);
+                                }
+                            };
+                            worker.addEventListener('statechange',check);
+                            check();
+                        },{once:true});
+                    });
+                    await reg.update();
+                    return attempt;
+                }""",expected)
+
+            state['release']='mixed'
+            assert update('redundant')=='redundant'
+            expect(page.locator('#brm-update')).to_be_hidden()
+            expect(row).to_contain_text('kolovoz 2024. – srpanj 2025.')
+            context.set_offline(True)
+            page.reload()
+            expect(row).to_contain_text('kolovoz 2024. – srpanj 2025.')
+            context.set_offline(False)
+
+            state['release']='new'
+            assert update('installed')=='installed'
+            expect(page.locator('#brm-update')).to_be_visible()
+            page.locator('#brm-update').click()
+            expect(row).to_contain_text('rujan 2024. – kolovoz 2025.')
+            assert page.evaluate('BRM_RELEASE.build')==manifest['build']
+            expect(old_page.locator('#brm-update')).to_be_visible()
+            expect(old_page.locator('.rc-records tr').filter(has_text='Zlatko Adžijević')).to_contain_text('kolovoz 2024.')
+            old_page.locator('#brm-update').click()
+            expect(old_page.locator('.rc-records tr').filter(has_text='Zlatko Adžijević')).to_contain_text('rujan 2024.')
+            context.set_offline(True)
+            page.reload()
+            expect(row).to_contain_text('rujan 2024. – kolovoz 2025.')
+            context.close()
+        finally:
+            site.shutdown()
+
+
 if __name__ == '__main__':
     with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(DOCS))) as site:
         Thread(target=site.serve_forever,daemon=True).start()
@@ -1414,6 +1590,8 @@ if __name__ == '__main__':
                 browser=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'))
                 release_check(browser,'http://127.0.0.1:'+str(site.server_port)+'/',work)
                 check_offline_build(browser, 'http://127.0.0.1:'+str(site.server_port)+'/')
+                check_release_update(browser)
+                check_rc12_evidence(browser,'http://127.0.0.1:'+str(site.server_port)+'/')
                 check_serbia_sync(browser,'http://127.0.0.1:'+str(site.server_port)+'/')
                 check_event_results(browser,'http://127.0.0.1:'+str(site.server_port)+'/')
                 check_bih_personal_results(browser,'http://127.0.0.1:'+str(site.server_port)+'/')
