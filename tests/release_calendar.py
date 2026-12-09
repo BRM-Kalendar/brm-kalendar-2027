@@ -516,6 +516,10 @@ def check_regional_forms(browser, url):
             expect(portal).to_have_attribute('href','https://myaccount.audax-club-parisien.com/')
         for country, address in cases.items():
             chooser.locator('[name=repCountry]').select_option(country)
+            if country=='BA':
+                page.evaluate('render()')  # Background calendar refresh while choosing a representative.
+                expect(chooser.locator('[name=award]')).to_have_value(award)
+                expect(chooser.locator('[name=repCountry]')).to_have_value(country)
             chooser.locator('[type=submit]').click()
             dialog = page.locator('dialog[open]')
             expect(dialog.locator('[data-contact]')).to_contain_text(address)
