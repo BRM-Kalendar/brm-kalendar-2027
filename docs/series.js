@@ -7,13 +7,12 @@ let awardsView = 'titles';
 let pendingAwardAnchor = '';
 
 function renderAwardsSection() {
-  const views=[['titles',t('Titule','Titles')],['records',t('Rekordi','Records')],['progress',t('Moj napredak','My progress')],['medals',t('Medalje','Medals')],
-    ['permanent',t('Permanent medalje!!','Permanent medals!!')]];
+  const views=[['titles',t('Titule','Titles')],['records',t('Rekordi','Records')],['progress',t('Moj napredak','My progress')],['medals',t('Medalje','Medals')],['forms',t('Obrasci','Forms')]];
   const title=t('Priznanja i rekordi','Awards and records');
   const buttons=views.map(([key,label])=>'<button type="button" data-awards-view="'+key+'" aria-pressed="'+
     (awardsView===key)+'">'+label+'</button>').join('');
-  if (awardsView==='medals') medalGallery.render();
-  else if (awardsView==='permanent') medalGallery.renderPermanent();
+  if (awardsView==='forms') renderRegionalForms();
+  else if (awardsView==='medals') medalGallery.render();
   else if (awardsView!=='progress') renderTitleRecords();
   else {
     $('other').innerHTML=seasonSourceControl();
@@ -29,7 +28,7 @@ function renderAwardsSection() {
     pendingAwardAnchor='';
     requestAnimationFrame(()=>$(id)?.scrollIntoView({block:'start'}));
   }
-  if (awardResultsNeeded()) void hrLoad();
+  if (awardResultsNeeded() || awardsView==='forms') void hrLoad();
 }
 
 function awardResultsNeeded() {
@@ -180,6 +179,8 @@ document.addEventListener('change',ev=>{
 });
 document.addEventListener('input',ev=>{if(ev.target.id==='series-search'){seriesState.search=ev.target.value;seriesRenderList();}});
 document.addEventListener('click',ev=>{
+  const candidate=ev.target.closest('[data-award-candidate]');
+  if(candidate)awardForms.selectCandidate(candidate.dataset.awardCandidate);
   const view=ev.target.closest('[data-awards-view]');
   if(view){
     awardsView=view.dataset.awardsView;
@@ -204,36 +205,146 @@ document.addEventListener('click',ev=>{
   const s=visibleSeries[Number(button.dataset.seriesForm)];if(!s)return;
   if(s.kind==='rc12')window.openPublicRC12(s);else openSRRequest(s);
 });
-function openSRRequest(s) {
-  if (s.kind !== 'sr' || s.count !== seriesDistances.length) return;
+function srCertificate(ride){
+  if(ride.kind!=='brm' || ride.nonAcpSource)return '';
+  return [ride.acpHom,ride.hom].map(value=>String(value??'').trim()).find(value=>/^\d+$/.test(value)) || '';
+}
+function publishedAwardRider(name,includeNumbers=false){
+  if(!name)return null;
+  const rider=personalPublishedDirectory().riders.get(hrRiderName(name).toLocaleLowerCase('hr'));
+  if(!rider)return null;
+  const affiliation=riderCountryDecision(rider);
+  // Consult the numbered regional supplement only for the confirmed applicant.
+  const supplements=includeNumbers?REGIONAL_FINISHES.filter(r=>hrRiderName(r.name)===rider.name && srCertificate(r)):[];
+  function numberFor(ride){
+    const number=srCertificate(ride);
+    if(number || ride.kind!=='brm' || ride.nonAcpSource)return number;
+    const matching=supplements.filter(r=>r.date===ride.date && r.km===ride.km && r.country===ride.country);
+    const numbers=new Set(matching.map(srCertificate));
+    return numbers.size===1?[...numbers][0]:'';
+  }
+  const rides=rider.rides.filter(r=>r.date && r.date<=today && longAwardKind(r)).map(r=>({
+    date:r.date,km:r.km,title:r.title,kind:r.kind,country:r.country,organizerCountry:r.organizerCountry,
+    ...(includeNumbers?{hom:numberFor(r)}:{}),elev:r.elev,publishedFinishProof:homologationConfirmed(r) || longAwardEvidence(r)
+  })).filter(r=>r.publishedFinishProof);
+  return {name:rider.name,country:affiliation.status==='confirmed'?affiliation.code:'',rides};
+}
+async function srRiderForForm(name){
+  if(!hrStats.feed)await hrLoad();
+  return publishedAwardRider(name,true);
+}
+function srApplicationSeries(person,year,representative){
+  const alternatives=new Map();
+  for(const ride of person?.rides || []){
+    const sameYear=ride.date.slice(0,4)===String(year);
+    const sameSeason=ride.date>=String(Number(year)-1)+'-11-01' && ride.date<=year+'-10-31';
+    if(ride.kind!=='brm' || !seriesDistances.includes(ride.km) || !(sameYear || representative!=='HR' && sameSeason))continue;
+    if(!alternatives.has(ride.km))alternatives.set(ride.km,new Map());
+    const options=alternatives.get(ride.km),hom=srCertificate(ride);
+    const key=JSON.stringify([ride.date,ride.title,ride.country,hom]);
+    options.set(key,{event:{date:ride.date,title:ride.title,country:ride.country},result:{km:ride.km,hom}});
+  }
+  return {name:person?.name||'',statistics:!!person,kind:'sr',period:year,alternatives,resolveNumbers:person?.resolveNumbers};
+}
+function renderRegionalForms(){
+  const root=$('other'),candidate=awardForms.candidate();
+  root.innerHTML='<form class="panel regional-forms"><h3>'+t('Obrasci za priznanja','Award applications')+'</h3>'+
+    '<section class="award-applicant">'+(candidate?'<strong>'+esc(candidate)+'</strong><label class="award-self"><input type="checkbox" name="useApplicant"'+
+      (state.prefs.confirmedAwardRider===candidate?' checked':'')+'>'+t('Ovo su moji podaci','These are my details')+'</label>':'')+
+    '<a href="?statistika=osobna&amp;odabir=vozac" data-pick-rider>'+ (candidate?t('Promijeni vozača','Change rider'):t('Odaberi vozača iz statistike','Choose a rider from statistics'))+'</a></section>'+
+    '<label>'+t('Priznanje','Award')+'<select name="award"><option value="sr">Super Randonneur (SR)</option>'+
+    '<option value="5000">Randonneur 5000</option><option value="10000">Randonneur 10000</option></select></label>'+
+    '<section data-direct hidden><h4>'+t('Izravno ACP-u','Apply directly to ACP')+'</h4><div></div></section>'+
+    awardForms.routeFields()+'<div data-period></div>'+
+    '<p data-how></p><p data-load-status role="status" hidden></p><button class="primary" type="submit">'+t('Popuni obrazac za predstavnika','Fill in the form for the representative')+'</button></form>';
+  const form=root.querySelector('form'),route=awardForms.bindRoute(form);
+  function selectedPerson(){return form.elements.useApplicant?.checked ? publishedAwardRider(candidate) || {name:candidate,rides:[]} : null;}
+  function suggestCountry(){
+    if(!form.elements.repCountry.value && selectedPerson()?.country)route.choose(selectedPerson().country);
+  }
+  if(form.elements.useApplicant)form.elements.useApplicant.onchange=()=>{
+    awardForms.confirmCandidate(form.elements.useApplicant.checked);
+    suggestCountry();
+    const start=form.elements.awardStart;
+    if(start && start.value===start.defaultValue){
+      start.defaultValue=suggestedLongStart(selectedPerson()?.rides || [],form.elements.award.value==='5000'?4:6);
+      start.value=start.defaultValue;
+    }
+  };
+  suggestCountry();
+  function showAward(){
+    const award=form.elements.award.value, sr=award==='sr';
+    form.querySelector('[data-direct]').hidden=sr;
+    form.querySelector('[data-direct] div').innerHTML=sr?'':awardForms.portalLink(Number(award));
+    form.querySelector('[data-period]').innerHTML=sr?'<label>'+t('Sezona','Season')+
+      '<input name="awardYear" type="number" min="1921" max="'+(Number(today.slice(0,4))+1)+'" value="'+today.slice(0,4)+'" required></label>':
+      '<label>'+t('Početak razdoblja','Period start')+'<input type="date" name="awardStart" value="'+
+      suggestedLongStart(selectedPerson()?.rides || [],award==='5000'?4:6)+'" max="'+today+'" required></label>';
+    form.querySelector('[data-how]').textContent=sr?
+      t('Za SR odaberi po jednu vožnju od 200, 300, 400 i 600 km. Obrazac preuzima broj homologacije za svaku odabranu vožnju.',
+        'Choose one ride at each SR distance. The form fills in the homologation number for each selected ride.'):
+      t('Za provjeru kod predstavnika pripremi Word obrazac s vožnjama.','Prepare a Word application with your rides for your representative to review.');
+  }
+  form.elements.award.onchange=showAward;
+  form.onsubmit=async event=>{
+    event.preventDefault();
+    const award=form.elements.award.value,person=selectedPerson();
+    if(award==='sr'){
+      const year=form.elements.awardYear.value,selection=route.selection(),button=form.querySelector('[type=submit]');
+      const message=form.querySelector('[data-load-status]');
+      if(button.disabled)return;
+      try{
+        button.disabled=true;message.hidden=false;message.textContent=t('Učitavanje vožnji…','Loading rides…');
+        const rider=person?await srRiderForForm(person.name,year):null;
+        if(!form.isConnected || award!==form.elements.award.value || year!==form.elements.awardYear.value ||
+           (person?.name||'')!==(selectedPerson()?.name||'') || selection.country!==route.selection().country){message.hidden=true;return;}
+        if(person && !rider)throw Error('Missing rider');
+        message.hidden=true;
+        openSRRequest(srApplicationSeries(rider,year,selection.country),selection);
+      }catch{message.textContent=t('Učitavanje vožnji nije uspjelo. Pokušaj ponovno.','Could not load the rides. Please try again.');}
+      finally{button.disabled=false;}
+
+    }else longMedal.open(Number(award),form.elements.awardStart.value,route.selection(),person);
+  };
+  showAward();
+}
+function openSRRequest(s,initialRoute={}) {
+  if(s.kind!=='sr')return;
   const dlg = document.createElement('dialog');
   dlg.className = 'rc12-dialog';
   dlg.setAttribute('aria-labelledby', 'sr-request-title');
   const [first, ...last] = s.name.trim().split(/\s+/);
-  const recipient=awardForms.acpRecipient;
   const saved=awardForms.get(s.name), remembered=!!awardForms.load(s.name);
   const keys=['first','last','birth','address','postal','city','country','club','department','code'];
   const labels={first:t('ime','given name'),last:t('prezime','surname'),birth:t('datum rođenja','date of birth'),
     address:t('adresa','street address'),postal:t('poštanski broj','postal code'),city:t('mjesto','city'),country:t('država','country')};
-  const sharing=awardForms.canShare();
   const canChooseFile = window.self === window.top && typeof window.showSaveFilePicker === 'function';
   function field(key, label, value='', type='text', required=false) {
     value=saved?.[key==='postal'?'zip':key] ?? value;
     return '<label>'+label+'<input name="'+key+'" type="'+type+'" value="'+esc(value)+'"'+
       (required?' required':'')+'></label>';
   }
-  const choices = seriesDistances.map(distance => [...s.alternatives.get(distance).values()]
-    .sort((a,b) => a.event.date.localeCompare(b.event.date)));
+  const choices = seriesDistances.map(distance => [...(s.alternatives.get(distance)?.values() || [])]
+    .sort((a,b) => Number(!!b.result.hom)-Number(!!a.result.hom) || a.event.date.localeCompare(b.event.date)));
   const pickers = choices.map((options,i) => {
     const optionTags = options.map(({event,result},index) =>
-      '<option value="'+index+'">'+esc(fullDate(event.date)+' · '+event.title+' · '+result.hom)+'</option>');
-    return '<label>'+seriesDistances[i]+' km<select name="ride'+i+'">'+optionTags.join('')+'</select></label>';
+      '<option value="'+index+'">'+esc(fullDate(event.date)+' · '+event.title+(!s.statistics && result.hom?' · '+result.hom:''))+'</option>');
+    const km=seriesDistances[i];
+    return '<fieldset class="rc12-month"><legend>'+km+' km</legend>'+
+      '<label'+(options.length?'':' hidden')+'>'+t('Brevet','Brevet')+'<select name="ride'+i+'">'+optionTags.join('')+
+      (s.statistics?(options.length?'':'<option value="missing"></option>'):'<option value="manual">'+t('Ručni unos','Enter manually')+'</option>')+'</select></label>'+
+      '<label data-cert="'+i+'" hidden>'+t('Broj homologacije','Homologation number')+
+      '<input name="cert'+i+'" readonly></label><p data-no-cert="'+i+'" role="status" hidden></p>'+
+      '<div data-manual="'+i+'"'+(options.length?' hidden':'')+'><label>'+t('Datum vožnje','Ride date')+
+      '<input type="date" max="'+today+'" name="date'+i+'"></label><label>'+t('Naziv breveta','Brevet name')+
+      '<input name="title'+i+'"></label><label>'+t('Broj homologacije','Homologation number')+
+      '<input name="hom'+i+'" inputmode="numeric" autocomplete="off"></label></div></fieldset>';
   });
   dlg.innerHTML = '<form autocomplete="off"><div class="rc12-head"><h2 id="sr-request-title">'+
     t('Zahtjev za medalju Super Randonneur','Super Randonneur medal request')+' · '+esc(s.period)+'</h2></div>'+
-    '<p>'+t('Odaberi po jednu vožnju za svaku duljinu. Osobne i klupske podatke možeš dopuniti i u Wordu.',
-    'Select one ride per distance. You can also complete your personal and club details in Word.')+'</p>'+
-    '<details data-profile><summary>'+t('Osobni podaci za zahtjev','Personal details for the request')+'</summary>'+
+    '<p>'+t('Za svaku duljinu odaberi vožnju ili upiši datum, naziv i broj homologacije.',
+    'For each distance select a ride or enter its date, name and homologation number.')+'</p>'+
+    awardForms.routeFields()+'<details data-profile'+(s.name && !initialRoute.country && !s.statistics?'':' open')+'><summary>'+t('Osobni podaci za zahtjev','Personal details for the request')+'</summary>'+
     (saved?'<p class="rc12-muted">'+t('Preuzeti podaci za ','Details restored for ')+esc(s.name)+'. '+t('Sva polja možeš urediti.','You can edit every field.')+'</p>':'')+'<div class="rc12-grid">'+
       field('first',t('Ime','Given name'),first,'text',true)+field('last',t('Prezime','Surname'),last.join(' '),'text',true)+
       field('birth',t('Datum rođenja','Date of birth'),'','date')+field('address',t('Ulica i kućni broj','Street address'))+
@@ -241,15 +352,12 @@ function openSRRequest(s) {
       field('country',t('Država','Country'))+'</div>'+
       '<label class="rc12-check"><input type="checkbox" name="remember" '+(remembered?'checked':'')+'>'+t('Spremi osobne podatke na ovom uređaju.','Remember my personal details on this device.')+'</label></details>'+
     '<fieldset class="rc12-month"><legend>'+t('Podaci o klubu','Club details')+'</legend>'+
-      '<button type="button" data-rc>'+t('Upiši Randonneurs Croatie','Use Randonneurs Croatie')+'</button>'+
       '<div class="rc12-grid">'+field('club',t('Puni naziv kluba','Full club name'))+
       field('department',t('Département kluba (ako je primjenjivo)','French club département (if applicable)'))+
       field('code',t('ACP broj kluba','ACP club code'))+'</div></fieldset>'+
     '<fieldset class="rc12-month"><legend>'+t('Homologacije','Homologations')+'</legend>'+
       '<div class="sr-rides">'+pickers.join('')+'</div></fieldset>'+
-    '<p class="rc12-muted">'+t('Primatelj zahtjeva','Recipient')+' · <strong data-recipient>'+esc(recipient)+'</strong> '+
-      (sharing?'<button type="button" class="rc12-copy" data-copy>'+t('Kopiraj adresu','Copy address')+'</button>':'')+'</p>'+
-    '<p data-ready class="rc12-muted" id="sr-send-status"></p><p data-feedback role="status" aria-live="polite"></p>'+
+    '<button type="button" data-retry-numbers hidden>'+t('Ponovno učitaj brojeve','Retry loading numbers')+'</button><p data-ready class="rc12-muted" id="sr-send-status"></p><p data-feedback role="status" aria-live="polite"></p>'+
     '<details data-options><summary>'+t('Druge mogućnosti slanja','Other sending options')+'</summary>'+
       '<button type="button" data-eml>'+t('Preuzmi poruku s privitkom','Download email with attachment')+'</button> '+
       '<a data-mailto>'+t('Otvori adresiranu poruku','Open addressed email')+'</a>'+
@@ -257,26 +365,59 @@ function openSRRequest(s) {
     (canChooseFile?'<button type="button" data-save>'+t('Spremi kao…','Save as…')+'</button>':'')+
     '<div data-outside></div>'+
     '<div class="rc12-actions rc12-submit"><a data-download class="sr-download" download>'+t('Preuzmi obrazac','Download form')+'</a>'+
-      '<button type="button" class="rc12-primary" data-send aria-describedby="sr-send-status">'+t('Pošalji RC-u','Send to RC')+'</button>'+
+      '<button type="button" class="rc12-primary" data-send aria-describedby="sr-send-status">'+t('Pripremi poruku za predstavnika','Prepare email to representative')+'</button>'+
       '<button type="button" data-close>'+t('Zatvori','Close')+'</button></div></form>';
   document.body.appendChild(dlg);
   const form = dlg.querySelector('form'), inputs = form.elements;
+  const route=awardForms.bindRoute(form,initialRoute);
   const download = form.querySelector('[data-download]'), saveButton = form.querySelector('[data-save]');
   const status=form.querySelector('[data-feedback]'),send=form.querySelector('[data-send]'),options=form.querySelector('[data-options]');
   const ready=form.querySelector('[data-ready]'),mailto=form.querySelector('[data-mailto]');
   function applicantData(){return Object.fromEntries(keys.map(key=>[key,inputs.namedItem(key).value.trim()]));}
   function updateProfile(removeSaved=false){
     const a=applicantData(),values={...a,zip:a.postal};
-    if(!inputs.remember.checked && !removeSaved){awardForms.stage(s.name,values);return;}
-    if(!awardForms.remember(s.name,inputs.remember.checked?values:null))
+    const name=s.name || awardForms.fullName(a);
+    if(!name)return;
+    if(!inputs.remember.checked && !removeSaved){if(s.name)awardForms.stage(name,values);return;}
+    if(!awardForms.remember(name,inputs.remember.checked?values:null))
       status.textContent=t('Spremanje na ovom uređaju nije dostupno.','Storage is unavailable on this device.');
   }
   function message(a){
+    if(form.elements.repCountry.value!=='HR')return {
+      subject:'Super Randonneur '+s.period+' – medal application',
+      body:'Dear ACP representative,\r\n\r\nPlease find attached my Super Randonneur medal application for '+s.period+'.\r\n\r\n'+a.first+' '+a.last
+    };
     return {subject:'Super Randonneur '+s.period+' – zahtjev za medalju',
       body:'Poštovani,\r\n\r\nu privitku dostavljam zahtjev za medalju Super Randonneur za '+s.period+'. godinu.\r\n\r\nSrdačan pozdrav,\r\n'+a.first+' '+a.last};
   }
   inputs.birth.max = new Date().toLocaleDateString('sv-SE', {timeZone:'Europe/Zagreb'});
   let objectUrl='', file=null, filename='';
+  const numberStatus=new Map();
+  const retryNumbers=form.querySelector('[data-retry-numbers]');
+  function selectedRows(){
+    return choices.map((options,i)=>options[inputs.namedItem('ride'+i).value]).filter(Boolean);
+  }
+  async function refreshNumbers(){
+    if(!s.resolveNumbers)return;
+    const rows=selectedRows().filter(row=>!row.result.hom && !numberStatus.has(row));
+    if(!rows.length)return;
+    rows.forEach(row=>numberStatus.set(row,'loading'));
+    prepare();
+    try{
+      const numbers=await s.resolveNumbers(rows);
+      if(numbers.length!==rows.length)throw Error('Missing response');
+      rows.forEach((row,i)=>{
+        row.result.hom=/^\d+$/.test(numbers[i])?numbers[i]:'';
+        numberStatus.set(row,'done');
+      });
+    }catch{rows.forEach(row=>numberStatus.set(row,'error'));}
+    if(dlg.isConnected)prepare();
+  }
+  retryNumbers.onclick=()=>{
+    selectedRows().filter(row=>numberStatus.get(row)==='error').forEach(row=>numberStatus.delete(row));
+    void refreshNumbers();
+  };
+
   function prepare() {
     if (objectUrl) URL.revokeObjectURL(objectUrl);
     objectUrl=''; file=null;
@@ -288,12 +429,44 @@ function openSRRequest(s) {
     const missing=Object.entries(labels).filter(([key])=>!applicant[key]).map(([,label])=>label);
     if(applicant.birth && !inputs.birth.validity.valid)missing.push(labels.birth);
     send.disabled=true;options.hidden=true;mailto.removeAttribute('href');
-    ready.textContent=missing.length?t('Za slanje dopuni osobne podatke','To send, complete the personal details')+' ('+missing.join(', ')+').':
-      (sharing?t('Odaberi svoju poštu i upiši prikazanu adresu primatelja. Word će biti u privitku.','Choose your email app and enter the recipient shown above. The Word form will be attached.'):
-       t('Zahtjev je spreman. Otvori pripremljenu poruku s privitkom i potvrdi slanje u svojoj pošti.','The request is ready. Open the prepared email with its attachment and confirm sending in your email app.'));
-    if (!applicant.first || !applicant.last || !inputs.birth.validity.valid) return;
+    const recipient=route.address();
+    retryNumbers.hidden=true;
+    const selected=choices.map((list,i)=>{
+      const value=inputs.namedItem('ride'+i).value, manual=value==='manual';
+      form.querySelector('[data-manual="'+i+'"]').hidden=!manual;
+      const row=manual?null:list[Number(value)], cert=inputs.namedItem('cert'+i);
+      const homNumber=row?.result.hom || '';
+      cert.value=homNumber;
+      form.querySelector('[data-cert="'+i+'"]').hidden=!row;
+      const notice=form.querySelector('[data-no-cert="'+i+'"]');
+      notice.hidden=manual || !!homNumber;
+      if(!notice.hidden){
+        notice.textContent=row?t('Broj homologacije još nije evidentiran za ovu vožnju.','No homologation number has been recorded for this ride yet.'):
+          t('Nema evidentirane vožnje ove duljine.','No recorded ride at this distance.');
+        if(numberStatus.get(row)==='loading')notice.textContent=t('Učitavanje broja…','Loading number…');
+        if(numberStatus.get(row)==='error'){
+          notice.textContent=t('Broj se trenutačno ne može učitati.','The number could not be loaded.');retryNumbers.hidden=false;
+        }
+        missing.push(seriesDistances[i]+' km');
+      }
+      if(row)return row;
+      if(!manual)return {event:{date:'',title:''},result:{km:seriesDistances[i],hom:''}};
+      const date=inputs.namedItem('date'+i),title=inputs.namedItem('title'+i).value.trim(),hom=inputs.namedItem('hom'+i).value.trim();
+      if(!date.value || !date.validity.valid || !title || !/^\d+$/.test(hom))missing.push(seriesDistances[i]+' km');
+      return {event:{date:date.value,title},result:{km:seriesDistances[i],hom}};
+    });
+    if(selected.every(row=>row.event.date)){
+      const dates=selected.map(row=>row.event.date);
+      const year=Number(s.period),inCalendar=dates.every(date=>date.slice(0,4)===String(year));
+      const inSeason=dates.every(date=>date>=String(year-1)+'-11-01' && date<=String(year)+'-10-31');
+      if(!inCalendar && (inputs.repCountry.value==='HR' || !inSeason))missing.push(t('datumi u odabranoj sezoni','dates in the selected season'));
+    }
+    if(!recipient)missing.push(t('zemlja i e-mail predstavnika','representative’s country and email'));
+    ready.textContent=missing.length?t('Za slanje dopuni','To send, complete')+' · '+missing.join(', ')+'.':
+      t('Otvori pripremljenu poruku s privitkom i potvrdi slanje u svojoj pošti.','Open the prepared email with its attachment and confirm sending in your email app.');
+    if (!applicant.first || !applicant.last || !inputs.birth.validity.valid ||
+        (s.statistics && selected.some(row=>!row.result.hom))) return;
     try {
-      const selected=choices.map((options,i)=>options[Number(inputs.namedItem('ride'+i).value)]);
       file=window.makeSRDocument(applicant,selected);
       const rider=(applicant.first+' '+applicant.last).replace(/[^\p{L}\p{N}-]+/gu,'-');
       filename='Super-Randonneur-'+s.period+'-'+rider+'.docx';
@@ -311,31 +484,23 @@ function openSRRequest(s) {
         'Could not create the form. Refresh the app and reopen the request.');
     }
   }
-  form.querySelector('[data-rc]').onclick=()=>{
-    inputs.club.value=awardForms.rcClub.club; inputs.code.value=awardForms.rcClub.code; inputs.department.value='—'; prepare();
-    updateProfile();
-  };
   form.addEventListener('input',e=>{
     prepare();
     if(e.target===inputs.remember || keys.includes(e.target.name))updateProfile(e.target===inputs.remember && !inputs.remember.checked);
   });
-  const copy=form.querySelector('[data-copy]');
-  if(copy)copy.onclick=async()=>{
-    try{await navigator.clipboard.writeText(recipient);status.textContent=t('Adresa primatelja je kopirana.','Recipient address copied.');}
-    catch{const range=document.createRange();range.selectNodeContents(form.querySelector('[data-recipient]'));const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);status.textContent=t('Adresa je označena. Odaberi Kopiraj.','Address selected. Choose Copy.');}
-  };
-  async function sendForm(forceEmail=false){
+  async function sendForm(){
+    const recipient=route.address();
     prepare();
     if(!file || send.disabled)return;
     try{
       const attachment=new File([file],filename,{type:file.type});
-      const result=await awardForms.send({file:attachment,recipient,...message(applicantData()),emlName:'SR-Poruka-'+s.period+'.eml',forceEmail});
+      const result=await awardForms.send({file:attachment,recipient,...message(applicantData()),emlName:'SR-Poruka-'+s.period+'.eml',forceEmail:true});
       status.textContent=awardForms.sendMessage(result,recipient);
     }catch{status.textContent=t('Priprema poruke nije uspjela. Preuzmi Word obrazac i priloži ga e-pošti.','Could not prepare the message. Download the Word form and attach it to an email.');}
   }
   send.onclick=()=>sendForm();
   form.querySelector('[data-eml]').onclick=()=>sendForm(true);
-  form.addEventListener('change',e=>{if(e.target.tagName==='SELECT')prepare();});
+  form.addEventListener('change',e=>{if(e.target.tagName==='SELECT'){prepare();if(e.target.name.startsWith('ride'))void refreshNumbers();}});
   form.querySelector('[data-close]').onclick=()=>dlg.close();
   download.addEventListener('click',ev=>{
     if(!file){ev.preventDefault();form.reportValidity();return;}
@@ -359,7 +524,7 @@ function openSRRequest(s) {
     form.querySelector('[data-outside]').append(outside);
   }
   dlg.addEventListener('close',()=>{if(objectUrl)URL.revokeObjectURL(objectUrl);dlg.remove();},{once:true});
-  prepare();dlg.showModal();
+  prepare();dlg.showModal();void refreshNumbers();
 }
 let pendingSRRequest=null;
 function openSRFromLink(){

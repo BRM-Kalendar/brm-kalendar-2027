@@ -68,7 +68,7 @@ const longMedal = (() => {
       if (entry.km) writeCell(cells[1],String(entry.km));
       writeCell(cells[2],formDate(entry.ride.date));
       writeCell(cells[3],entry.ride.title);
-      writeCell(cells[4],numbers.get(entry));
+      writeCell(cells[4],numbers.get(entry.ride));
     }
     const main = rows(tables[0]);
     selection.required.forEach((entry,index) => {
@@ -106,13 +106,20 @@ const longMedal = (() => {
     return awardForms.zip(parts);
   }
 
-  function open(target, start) {
-    const published = seasonUsingPublic();
-    const rider = published ? hrRiderName(state.prefs.statisticsRider) : '';
-    const assessment = longAwardAssessment(longAwardSource(),target,start,target===5000?4:6);
-    const selection = selectRides(assessment,target);
-    const selected = [...selection.required,...selection.balance].filter(Boolean);
-    const numbers = new Map(selected.map(row => [row,certificate(row.ride)]));
+  function open(target, start, initialRoute, applicantRider) {
+    const published = !initialRoute && seasonUsingPublic();
+    const rider = applicantRider?.name || (published ? hrRiderName(state.prefs.statisticsRider) : '');
+    const rides=initialRoute ? [...(applicantRider?.rides || [])] : [...longAwardSource()];
+    const manual=new Set(),numbers=new Map(), years=target===5000 ? 4 : 6;
+    let assessment,selection,selected,complete;
+    function assess(){
+      assessment=longAwardAssessment(rides,target,start,years);
+      selection=selectRides(assessment,target);
+      selected=[...selection.required,...selection.balance].filter(Boolean);
+      complete=selection.required.every(Boolean) && selection.km>=target && selected.every(row=>row.km>0);
+      for(const row of selected)if(!numbers.has(row.ride))numbers.set(row.ride,certificate(row.ride));
+    }
+    assess();
     const [first,...last] = rider.split(/\s+/);
     const values = {first,last:last.join(' '),...awardForms.get(rider)};
     const labels = {first:t('Ime','First name'),last:t('Prezime','Last name'),birth:t('Datum rođenja','Date of birth'),
@@ -121,37 +128,54 @@ const longMedal = (() => {
     const dlg = document.createElement('dialog');
     dlg.className = 'rc12-dialog';
     dlg.setAttribute('aria-labelledby','long-medal-title');
-    const complete = selection.required.every(Boolean) && selection.km>=target && selected.every(row=>row.km>0);
-    const recipient = awardForms.acpRecipient;
     const title = 'Randonneur '+target;
-    const subject = title+' – zahtjev za medalju';
-    const mailBody = name => 'Poštovani,\r\n\r\nu privitku dostavljam svoj zahtjev za medalju '+title+'.\r\n\r\nSrdačan pozdrav,\r\n'+name;
+    const subject = () => title+(form.elements.repCountry.value==='HR'?' – zahtjev za medalju':' – medal application');
+    const mailBody = name => form.elements.repCountry.value!=='HR' ? 'Dear ACP representative,\r\n\r\nPlease review my attached '+title+' application.\r\n\r\n'+name : 'Poštovani,\r\n\r\nu privitku dostavljam svoj zahtjev za medalju '+title+'.\r\n\r\nSrdačan pozdrav,\r\n'+name;
     const personalFields = Object.entries(labels).map(([key,label]) =>
       '<label>'+label+'<input name="'+key+'" '+(key==='birth'?'type="date" max="'+today+'"':'type="text"')+
       ' value="'+esc(values[key] || '')+'"></label>').join('');
-    const list = selected.map((row,index) => {
-      const label = fullDate(row.ride.date)+' · '+row.ride.title+' · '+(row.km ? fmt(row.km)+' km' : t('km za provjeru','km to verify'));
-      return '<li>'+esc(label)+(numbers.get(row) ? ' · '+esc(numbers.get(row)) :
-        '<label>'+t('Broj homologacije','Certification number')+'<input data-number="'+index+'"></label>')+'</li>';
-    }).join('');
+    function rideList(){
+      return selected.map((row,index)=>{
+        const label=fullDate(row.ride.date)+' · '+row.ride.title+' · '+fmt(row.km)+' km';
+        return '<li>'+esc(label)+(certificate(row.ride)?' · '+esc(certificate(row.ride)):
+          '<label>'+t('Broj homologacije','Homologation number')+'<input data-number="'+index+'" value="'+esc(numbers.get(row.ride)||'')+'"></label>')+'</li>';
+      }).join('');
+    }
     dlg.innerHTML = '<form><div class="rc12-head"><h2 id="long-medal-title">'+t('Zahtjev za medalju','Medal application')+' · '+title+'</h2></div>'+
-      '<p>'+t('Razdoblje','Period')+' · '+esc(fullDate(start))+' – '+esc(fullDate(assessment.end))+'</p>'+
+      awardForms.routeFields()+'<p>'+t('Razdoblje','Period')+' · '+esc(fullDate(start))+' – '+'<span data-end>'+esc(fullDate(assessment.end))+'</span></p>'+
       '<fieldset class="rc12-month"><legend>'+t('Podaci podnositelja','Applicant details')+'</legend><div class="rc12-grid">'+personalFields+'</div>'+
-      '<button type="button" data-club>'+t('Upiši Randonneurs Croatie','Use Randonneurs Croatie')+'</button></fieldset>'+
-      '<details><summary>'+t('Vožnje za zahtjev','Rides in the application')+' ('+selected.length+') · '+fmt(selection.km)+' km</summary>'+
-      (list ? '<ol>'+list+'</ol>' : '<p>'+t('U razdoblju nema uračunatih vožnji.','No counted rides in this period.')+'</p>')+'</details>'+
-      '<p>'+link(seriesRules,t('Pravila i obrasci Randonneurs Croatie','Randonneurs Croatie rules and forms'))+' · <a download href="obrasci/R'+target+'_formulaire_EN.doc">'+t('Izvorni prazan obrazac ACP-a (.doc)','Original blank ACP form (.doc)')+'</a></p>'+
-      (target===5000 ? '<p>'+t('Za službenu prijavu R5000 od 2026. koristi portal ACP-a.','From 2026 the official R5000 application is submitted through the ACP portal.')+' '+
-        link('https://myaccount.audax-club-parisien.com/',t('Otvori prijavu ACP-a','Open ACP application'))+'</p>' : '')+
-      '<p>'+t('Primatelj','Recipient')+' · <strong>'+recipient+'</strong></p><p data-ready aria-live="polite"></p>'+
+      (rider?'<label class="rc12-check"><input name="remember" type="checkbox"'+(awardForms.load(rider)?' checked':'')+'>'+
+        t('Spremi osobne podatke na ovom uređaju.','Remember my personal details on this device.')+'</label>':'')+'</fieldset>'+
+      '<details><summary>'+t('Vožnje za zahtjev','Rides in the application')+' <span data-total></span></summary><ol data-rides></ol></details>'+
+      '<details data-manual-rides><summary>'+t('Dodaj vožnju koja nedostaje','Add a missing ride')+'</summary><div class="rc12-grid">'+
+      '<label>'+t('Datum vožnje','Ride date')+'<input name="rideDate" type="date" min="'+start+'" max="'+today+'"></label>'+
+      '<label>'+t('Naziv','Ride name')+'<input name="rideTitle"></label><label>'+t('Vrsta','Type')+
+      '<select name="rideKind"><option value="brm">BRM</option><option value="pbp">Paris–Brest–Paris</option>'+
+      '<option value="lrm">LRM (1200+ km)</option><option value="fleche">Flèche / National Arrow</option>'+
+      '<option value="velocio">Flèche Vélocio</option></select></label>'+
+      '<label>km<input type="number" min="1" step="any" name="rideKm"></label><label>'+
+      t('Broj homologacije','Homologation number')+'<input name="rideHom" autocomplete="off"></label>'+
+      '<label>'+t('Uspon (m), ako je važan za R10000','Climbing (m), if relevant for R10000')+
+      '<input type="number" min="0" name="rideElev"></label></div>'+
+      '<button type="button" data-add>'+t('Dodaj vožnju','Add ride')+'</button><p data-add-status role="status"></p><ul data-added></ul></details>'+
+      '<p><a download href="obrasci/R'+target+'_formulaire_EN.doc">'+t('Izvorni prazan obrazac ACP-a (.doc)','Original blank ACP form (.doc)')+'</a></p>'+
+      awardForms.portalLink(target)+'<p data-ready aria-live="polite"></p>'+
       '<div class="rc12-actions rc12-submit"><button type="button" data-download>'+t('Preuzmi Word','Download Word')+'</button>'+
-      '<button type="button" class="rc12-primary" data-send>'+t('Pošalji ACP predstavniku','Send to ACP representative')+'</button>'+
+      '<button type="button" class="rc12-primary" data-send>'+t('Pripremi poruku za predstavnika','Prepare email to representative')+'</button>'+
       '<button type="button" data-close>'+t('Zatvori','Close')+'</button></div>'+
       '<p><a data-mailto>'+t('Otvori u mojoj pošti','Open in my email app')+'</a> · '+
       t('Ručno priloži dovršeni Word obrazac.','Attach the completed Word form.')+'</p>'+
       '<p data-status role="status"></p></form>';
     document.body.append(dlg);
     const form = dlg.querySelector('form');
+    const route=awardForms.bindRoute(form,initialRoute);
+    function showRides(){
+      form.querySelector('[data-end]').textContent=fullDate(assessment.end);
+      form.querySelector('[data-total]').textContent='('+selected.length+') · '+fmt(selection.km)+' km';
+      form.querySelector('[data-rides]').innerHTML=rideList();
+      form.querySelector('[data-added]').innerHTML=[...manual].map((r,i)=>'<li>'+esc(fullDate(r.date)+' · '+r.title)+
+        ' <button type="button" data-remove="'+i+'">'+t('Ukloni','Remove')+'</button></li>').join('');
+    }
     const send = form.querySelector('[data-send]'), download = form.querySelector('[data-download]');
     const status = form.querySelector('[data-status]');
     const applicant = () => Object.fromEntries(Object.keys(labels).map(key => [key,form.elements[key].value.trim()]));
@@ -159,11 +183,16 @@ const longMedal = (() => {
       const person = applicant();
       const missing = Object.keys(labels).filter(key => !person[key]);
       if (person.birth && !form.elements.birth.validity.valid) missing.push('birth');
-      const needNumbers = selected.some(row=>!numbers.get(row));
-      send.disabled = !complete || missing.length>0 || needNumbers;
-      form.querySelector('[data-mailto]').href = 'mailto:'+recipient+'?subject='+encodeURIComponent(subject)+'&body='+
+      const needNumbers = selected.some(row=>!numbers.get(row.ride));
+      const recipient=route.address();
+      send.disabled = !recipient || !complete || missing.length>0 || needNumbers;
+      const mailto=form.querySelector('[data-mailto]');
+      if(recipient)mailto.href='mailto:'+recipient+'?subject='+encodeURIComponent(subject())+'&body='+
         encodeURIComponent(mailBody([person.first,person.last].filter(Boolean).join(' ')));
+      else mailto.removeAttribute('href');
+      mailto.hidden=!recipient;
       const notes = [];
+      if(!recipient)notes.push(t('Odaberi zemlju predstavnika i provjeri adresu.','Choose the representative’s country and check their email.'));
       if (!complete) notes.push(t('Možeš preuzeti nacrt. Za slanje još nedostaju vožnje ili kilometri.',
         'You can download a draft. Rides or distance are still missing.'));
       if (missing.length) notes.push(t('Dopuni podatke','Complete the fields')+' ('+missing.map(key=>labels[key]).join(', ')+').');
@@ -173,18 +202,49 @@ const longMedal = (() => {
       return !send.disabled;
     }
     form.oninput = event => {
+      if(rider && (Object.hasOwn(labels,event.target.name) || event.target.name==='remember')){
+        const details=applicant();
+        if(form.elements.remember.checked)awardForms.remember(rider,details);
+        else if(event.target.name==='remember')awardForms.remember(rider,null);
+        else awardForms.stage(rider,details);
+      }
       if (event.target.hasAttribute('data-number')) {
         const row = selected[Number(event.target.dataset.number)];
         const number = event.target.value.trim();
-        numbers.set(row, number!==row.ride.pbpPlate && !/^[-–—]+$/.test(number) ? number : '');
+        numbers.set(row.ride, number!==row.ride.pbpPlate && !/^[-–—]+$/.test(number) ? number : '');
       }
       update();
     };
-    form.querySelector('[data-club]').onclick = () => {
-      form.elements.club.value = awardForms.rcClub.club;
-      form.elements.code.value = awardForms.rcClub.code;
-      update();
+    form.addEventListener('change',update);
+    const addStatus=form.querySelector('[data-add-status]');
+    form.querySelector('[data-add]').onclick=()=>{
+      const f=form.elements,kind=f.rideKind.value;
+      const ride={date:f.rideDate.value,title:f.rideTitle.value.trim(),kind:kind==='velocio'?'fleche':kind,
+        country:kind==='velocio'?'FR':'',km:Number(f.rideKm.value),hom:f.rideHom.value.trim(),elev:Number(f.rideElev.value)};
+      if(!ride.date || !f.rideDate.validity.valid || !ride.title || !f.rideKm.validity.valid || !(ride.km>0) ||
+         !f.rideElev.validity.valid || !/[0-9]/.test(ride.hom) || (kind==='pbp' && ride.km!==1200) ||
+         (kind==='lrm' && ride.km<1200)){
+        addStatus.textContent=t('Provjeri datum, naziv, duljinu i broj homologacije.','Check the date, name, distance and homologation number.');
+        return;
+      }
+      if(rides.some(r=>r.date===ride.date && Number(r.km)===ride.km && (certificate(r)===ride.hom || norm(r.title)===norm(ride.title)))){
+        addStatus.textContent=t('Ta je vožnja već unesena.','This ride is already listed.');return;
+      }
+      const check=longAwardAssessment([...rides,ride],target,start,years);
+      if(!check.included.some(row=>row.ride===ride)){
+        addStatus.textContent=t('Provjeri razdoblje zahtjeva i vrstu vožnje.','Check the application period and ride type.');return;
+      }
+      rides.push(ride);manual.add(ride);assess();showRides();update();
+      for(const name of ['rideDate','rideTitle','rideKm','rideElev','rideHom'])f[name].value='';
+      addStatus.textContent=t('Dodana vožnja','Ride added')+' · '+ride.title;
     };
+    form.querySelector('[data-added]').onclick=e=>{
+      const button=e.target.closest('[data-remove]');if(!button)return;
+      const ride=[...manual][Number(button.dataset.remove)];
+      rides.splice(rides.indexOf(ride),1);manual.delete(ride);numbers.delete(ride);
+      assess();showRides();update();addStatus.textContent='';
+    };
+    showRides();
     async function prepare(email) {
       const ready = update();
       if (email && !ready) return;
@@ -200,8 +260,8 @@ const longMedal = (() => {
         const name = [person.first,person.last].filter(Boolean).join(' ');
         const filename = ['R'+target,isReady?'Zahtjev':'Nacrt',name].filter(Boolean).join('-').replace(/[^\p{L}\p{N}-]+/gu,'-')+'.docx';
         if (email) {
-          await awardForms.send({file:new File([blob],filename,{type:blob.type}),recipient,
-            subject,body:mailBody(name),
+          await awardForms.send({file:new File([blob],filename,{type:blob.type}),recipient:route.address(),
+            subject:subject(),body:mailBody(name),
             emlName:'R'+target+'-poruka.eml',forceEmail:true});
           status.textContent = t('Otvori preuzetu poruku .eml. Adresa i Word privitak su pripremljeni. Provjeri poruku i potvrdi slanje. Ako tvoja pošta ne otvara .eml, odaberi „Otvori u mojoj pošti”.',
             'Open the downloaded .eml. The address and Word attachment are ready. Review and send. If your email app cannot open .eml, choose “Open in my email app”.');

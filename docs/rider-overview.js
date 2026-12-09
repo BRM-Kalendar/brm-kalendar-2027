@@ -127,7 +127,7 @@ function riderYearTable(rides) {
 function riderSummary() {
   const rider=riderView.season.get(riderView.key);
   if (!rider || !hrInCategory(rider)) return '';
-  return riderReport(rider,riderView.year);
+  return '<a class="link" data-award-candidate="'+esc(rider.name)+'" href="?priznanja=obrasci">'+t('Obrasci za priznanja','Award applications')+'</a>'+riderReport(rider,riderView.year);
 }
 
 function riderCountryTable(rides,open) {
@@ -288,6 +288,7 @@ document.addEventListener('change',ev=>{
   }
   if (ev.target.id==='rider-choice') {
     riderView.key=ev.target.value;
+    awardForms.selectCandidate(riderView.season.get(riderView.key)?.name || '');
     $('rider-summary').innerHTML=riderSummary();
   }
 });
@@ -296,6 +297,7 @@ document.addEventListener('input',ev=>{
   riderView.search=ev.target.value;
   const matches=riderChoices();
   if (!matches.some(r=>r.key===riderView.key)) riderView.key=matches.length===1?matches[0].key:'';
+  if(riderView.key)awardForms.selectCandidate(riderView.season.get(riderView.key).name);
   $('rider-choice').innerHTML=riderOptions();
   $('rider-summary').innerHTML=riderSummary();
 });
@@ -303,6 +305,7 @@ document.addEventListener('click',ev=>{
   const button=ev.target.closest('button');
   if (button?.dataset.seasonRider) {
     riderView.key=button.dataset.seasonRider; riderView.search='';
+    awardForms.selectCandidate(riderView.season.get(riderView.key).name);
     $('rider-search').value=''; $('rider-choice').innerHTML=riderOptions();
     $('rider-summary').innerHTML=riderSummary();
     $('rider-summary-title')?.focus();

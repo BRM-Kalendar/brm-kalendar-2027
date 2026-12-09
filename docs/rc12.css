@@ -32,3 +32,7 @@
 .rc12-start-picker .field {min-width:0;margin:0}
 .rc12-start-picker select {width:100%;min-width:0;min-height:44px}
 @media (max-width:480px) {.rc12-dialog .rc12-period {grid-template-columns:minmax(0,1fr)}.rc12-period>button {justify-self:start}}
+
+.regional-forms{max-width:42rem}.regional-forms h3{margin-top:0}.regional-forms label{display:grid;gap:.3rem;max-width:30rem}.regional-forms select,.regional-forms input{width:100%;min-height:44px}.award-route [data-contact]{overflow-wrap:anywhere;margin:.55rem 0 0}.award-route [hidden],.regional-forms [hidden]{display:none!important}.regional-forms [data-direct]{border-inline-start:3px solid #337786;padding:0 1rem;margin:1.25rem 0}.regional-forms [data-direct] h4{margin:.5rem 0}.regional-forms [data-direct] p{margin:.6rem 0}.regional-forms [data-how]{margin:1rem 0}.rc12-dialog [data-manual] label+label{margin-top:.45rem}
+
+.award-applicant{margin-bottom:1.2rem}.regional-forms .award-self{display:flex;align-items:center;gap:.55rem;min-height:44px}.regional-forms .award-self input{width:1.15rem;min-height:0;height:1.15rem}.award-applicant a{display:inline-block;margin:.25rem 0}.award-route [data-club-hint]{margin:.4rem 0 0}

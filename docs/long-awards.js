@@ -29,6 +29,7 @@ function longAwardKind(ride) {
 }
 
 function longAwardEvidence(ride) {
+  if(ride.publishedFinishProof===true)return true;
   const certificate = String(ride.hom || ride.acpHom || '').trim();
   if (certificate && !/^[-–—]+$/.test(certificate)) return true;
   // PBP results can prove a finish by elapsed time without publishing a certificate number.

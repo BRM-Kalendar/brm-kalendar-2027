@@ -112,8 +112,14 @@ function hrRedraw() {
   }
   if (tab==='statistics' && (['hr','combined','certificates','regija'].includes(hrStats.scope) || (hrStats.scope==='personal' && personalSource()==='published'))) renderStatistics();
 }
-async function hrLoad(force=false) {
-  if (hrStats.loading || (!force && Date.now()-hrStats.tried<300000)) return;
+let hrPending=null;
+function hrLoad(force=false) {
+  if(hrPending)return hrPending;
+  if(!force && Date.now()-hrStats.tried<300000)return Promise.resolve();
+  hrPending=loadHrResults().finally(()=>{hrPending=null;});
+  return hrPending;
+}
+async function loadHrResults() {
   hrStats.loading=true; hrStats.tried=Date.now();
   try {
     if (!hrStats.feed) {
@@ -467,6 +473,7 @@ document.addEventListener('click',ev=>{
   if(b?.dataset.hrRider){
     const board=hrRank.boards[b.dataset.hrBoard];
     board.rider=board.rider===b.dataset.hrRider?'':b.dataset.hrRider;
+    if(board.rider)awardForms.selectCandidate(b.textContent.trim());
     $('hr-rank-results').innerHTML=hrRankRows(hrPublicEvents());
     document.querySelector('[data-hr-board="'+b.dataset.hrBoard+'"][data-hr-rider="'+CSS.escape(b.dataset.hrRider)+'"]')?.focus({preventScroll:true});
   }
@@ -517,6 +524,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   }
   if (params.get('statistika')==='osobna') {
     hrStats.scope='personal';
+    if(params.get('odabir')==='vozac'){personalView.source='published';personalView.editing=true;}
     if (year==='sve' || /^\d{4}$/.test(year)) personalView.year=year==='sve'?'':year;
     tab='statistics';
     render();

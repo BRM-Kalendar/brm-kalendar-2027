@@ -22,8 +22,9 @@ function recordBoardNames() {
 // Accept current links and bookmarks shared before this view moved out of Statistics.
 function readAwardsLink(params) {
   const view=params.get('priznanja') || params.get('prikaz');
+  if(view==='obrasci'){awardsView='forms';return true;}
   if (view==='medalje' || view==='permanent-medalje') {
-    awardsView=view==='medalje'?'medals':'permanent';
+    awardsView='medals';
     return true;
   }
   if (params.get('planiranje')==='priznanja' || view==='napredak') {
