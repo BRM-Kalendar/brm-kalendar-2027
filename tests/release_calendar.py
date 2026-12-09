@@ -77,6 +77,60 @@ def navigate(page, tab):
         page.locator('#nav [data-tab="'+tab+'"]').click()
 
 
+def open_croatian_stats(page, view):
+    page.locator('[data-hr-scope="countries"]').click()
+    page.locator('#stats-country').select_option('hr')
+    page.locator('#stats-hr-view').select_option(view)
+
+
+def check_country_sections(browser, url):
+    context=browser.new_context(viewport={'width':390,'height':844},is_mobile=True,has_touch=True,service_workers='block')
+    install_feeds(context)
+    page=context.new_page()
+    page.goto(url+'?statistika=bih&godina=2026')
+    expect(page.locator('[data-hr-scope]')).to_have_count(4)
+    expect(page.locator('#stats-country')).to_have_value('bih')
+    assert page.evaluate("""() => riderCountryDecision(personalPublishedDirectory().riders.get('đuro benković'))""")=={
+        'code':'BA','status':'confirmed'
+    }
+    expect(page.locator('#bih-events')).to_contain_text('Čeka se objava rezultata')
+    page.locator('#stats-country').select_option('mkd')
+    mail=page.get_by_role('link',name='Pošalji podatke',exact=True)
+    expect(mail.locator('svg')).to_be_visible()
+    query=parse_qs(urlsplit(mail.get_attribute('href')).query)
+    assert 'Sjeverna Makedonija' in query['subject'][0] and 'Država: Sjeverna Makedonija' in query['body'][0]
+    open_croatian_stats(page,'abroad')
+    expect(page.locator('#abroad-country')).to_be_visible()
+    page.goto(url+'?statistika=homologacija')
+    expect(page.locator('#other')).to_contain_text('sve države i godine')
+    page.goto(url+'?priznanja=titule&drzava=SI')
+    expect(page.locator('#records-country')).to_have_value('SI')
+    expect(page.locator('.rc-records')).to_contain_text('Andrej Zaman')
+    expect(page.locator('#records-title')).to_have_count(0)
+    page.locator('[data-awards-view="records"]').click()
+    page.locator('#records-country').select_option('BA')
+    expect(page.locator('.rc-records')).to_contain_text('Poredak prema dostupnim rezultatima')
+    expect(page.locator('.rc-records tbody tr').first).to_be_visible()
+    page.locator('#records-country').select_option('HR')
+    expect(page.locator('#records-board')).to_be_visible()
+    page.goto(url+'?odjeljak=permanenti&drzava=SI')
+    expect(page.locator('[data-permanent-country="SI"]')).to_have_attribute('aria-pressed','true')
+    expect(page.locator('.awardgrid a')).to_have_count(20)
+    assert page.evaluate('slovenianPermanents.every(([,km])=>km>=200)')
+    crnjanka=page.locator('.awardgrid article').filter(has_text='Črnjanka')
+    crnjanka.locator('summary').click()
+    expect(crnjanka.locator('tbody tr')).to_have_count(24)
+    assert page.evaluate("""() => {
+        const rides=[...personalPublishedDirectory().riders.values()].flatMap(r=>r.rides)
+            .filter(r=>r.country==='SI' && r.kind==='perm');
+        return [rides.length, rides.filter(r=>r.finishRef && r.homologated && !r.hom).length,
+            Math.min(...rides.map(r=>r.km))];
+    }""")==[353,242,200]
+    page.locator('[data-permanent-country="HR"]').click()
+    expect(page.locator('[data-perm]')).to_have_count(5)
+    context.close()
+
+
 def certificate(page, rider, day, field='hom'):
     return page.evaluate("""([name,date,field]) => {
         const ride=hrNumberedRides().find(r=>r.name===name && r.date===date && r[field]);
@@ -100,13 +154,13 @@ def check_sources(page):
         row = page.locator('#hr-certificates tbody tr').filter(has_text='Dario Abičić')
         expect(row).to_contain_text('Homologirano')
         expect(row).not_to_contain_text(cert)
-    page.locator('[data-hr-scope="combined"]').click()
+    open_croatian_stats(page, 'combined')
     for year, cert in [('2025',certificate(page, 'Dario Abičić', '2025-06-13')),('2026',certificate(page, 'Dario Abičić', '2026-07-25'))]:
         page.locator('#rider-year').select_option(year)
         page.locator('#rider-choice').select_option(label='Dario Abičić')
         row = page.locator('.hr-rider-cards tbody tr').filter(has=page.locator('a[href="'+finishes[cert]+'"]')).first
         check_link(row,finishes[cert])
-    page.locator('[data-hr-scope="abroad"]').click()
+    open_croatian_stats(page, 'abroad')
     page.locator('#abroad-rider').fill('Dario Abičić')
     for cert, target in finishes.items():
         check_link(page.locator('#abroad-list > .hr-table tbody tr').filter(has=page.locator('a[href="'+target+'"]')).first,target)
@@ -223,7 +277,7 @@ def release_check(browser, url, directory):
     navigate(page,'plan')
     expect(page.locator('.plan-news')).to_contain_text('Start pomaknut s 07:00 na 08:00')
     navigate(page,'statistics')
-    page.locator('[data-hr-scope="hr"]').click()
+    open_croatian_stats(page, 'hr')
     page.locator('#hr-year').select_option('2026')
     race = page.locator('details.hr-event').filter(has=page.locator('summary b',has_text='BRM 300 km Zagreb-Vukovar 2026'))
     race.locator('summary').click()
@@ -283,7 +337,7 @@ def release_check(browser, url, directory):
     page.locator('#hr-certificate').fill(certificate(page, 'Dario Abičić', '2026-09-05'))
     expect(page.locator('#hr-certificates tbody')).to_contain_text('Dario Abičić')
     check_result_widths(page,'#hr-certificates tbody tr')
-    page.locator('[data-hr-scope="combined"]').click()
+    open_croatian_stats(page, 'combined')
     page.locator('#rider-year').select_option('2026')
     page.locator('#rider-choice').select_option(label='Dario Abičić')
     check_result_widths(page,'#rider-summary .hr-rider-cards tbody tr')
@@ -689,7 +743,9 @@ def check_bih_personal_results(browser, url):
         && e.riders.some(r=>r.name==='Ivan Rogić') && e.countryLabel===rcCountry('BA'))""")
     page.goto(url+'?statistika=regija')
     page.wait_for_function('hrStats.feed && !hrStats.loading')
-    assert page.locator('[data-hr-scope]').all_text_contents()[-2:] == ['MKD breveti','Regija']
+    assert page.locator('[data-hr-scope]').all_text_contents() == [
+        'Osobna statistika','Po državama','Regija','Broj homologacije'
+    ]
     page.locator('#region-search').fill('Tunjo Dominković')
     row = page.locator('#region-ranking tbody tr')
     expect(row.locator('td').last).to_have_text('69')
@@ -716,6 +772,51 @@ def check_bih_personal_results(browser, url):
         expect(row).to_contain_text(abroad)
     page.locator('#region-search').fill('Stephen Kenny')
     expect(row).to_have_count(0)
+    context.close()
+
+
+def check_slovenian_rider_counts(browser, url):
+    context = browser.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True,
+                                  has_touch=True, service_workers='block')
+    install_feeds(context)
+    page = context.new_page()
+    query = '&godina=2026&pojam=Pezelj'
+    page.goto(url + '?statistika=slo' + query)
+    page.wait_for_function('hrStats.feed && !hrStats.loading')
+    expect(page.locator('#bih-totals')).to_contain_text('Breveti bez permanenata 5 · Permanenti 15 · Ukupno 20 · 5.100 km')
+    page.locator('#bih-ranking > summary').click()
+    row = page.locator('#bih-ranking tbody tr').filter(has_text='Hrvoje Pezelj')
+    assert row.locator('td').all_text_contents()[2:6] == ['5', '15', '20', '5.100']
+    permanent = page.get_by_text('Završeni permanenti', exact=True)
+    permanent.click()
+    expect(permanent.locator('../..').locator('tbody tr')).to_have_count(15)
+    page.locator('#bih-km').select_option('600')
+    expect(page.locator('#bih-totals')).to_contain_text('Breveti bez permanenata 1 · Permanenti 0 · Ukupno 1 · 600 km')
+    page.locator('#bih-km').select_option('')
+    page.locator('#bih-search').fill('Srečko Likar')
+    expect(page.locator('#bih-totals')).to_contain_text('Breveti bez permanenata 9 · Permanenti 4 · Ukupno 13')
+    expect(page.locator('#bih-events summary').filter(has_text='Flèche Slovenija')).to_have_count(1)
+
+    page.goto(url + '?statistika=inozemstvo&drzava=SI&vrsta=brevets' + query)
+    summary = page.locator('#abroad-list > p').first
+    expect(summary).to_contain_text('Završeci · 20')
+    expect(summary).to_contain_text('Breveti bez permanenata · 5 · Permanenti · 15 · 5.100 km')
+    expect(page.locator('#abroad-list > .hr-table tbody tr').filter(has_text='Sprostitvena')).to_have_count(2)
+    page.locator('#abroad-kind').select_option('perm')
+    expect(summary).to_contain_text('Završeci · 15')
+
+    page.goto(url + '?odjeljak=rezultati')
+    page.wait_for_function('hrStats.feed && !hrStats.loading')
+    page.locator('#personal-rider-search').fill('Pezelj')
+    page.get_by_role('button', name='Hrvoje Pezelj', exact=True).click()
+    page.locator('#personal-stat-year').select_option('2026')
+    row = page.locator('.rider-countries tbody tr').filter(has_text='Slovenija')
+    assert row.locator('td').all_text_contents() == ['Slovenija', '20', '5.100', '5', '15']
+    assert page.evaluate("""() => {
+        const index = personalPublishedDirectory();
+        return [...index.riders.values()].flatMap(r => r.rides).filter(r =>
+            r.date === '2026-04-17' && r.kind === 'fleche' && r.country === 'SI').length === 11;
+    }""")
     context.close()
 
 
@@ -911,7 +1012,10 @@ def check_offline_build(browser, url):
     for query, scope in [('vozac&godina=sve', 'combined'), ('osobna', 'personal'), ('inozemstvo', 'abroad')]:
         assert '?statistika=' + query in pdf, ('Missing guide link', query)
         page.goto(url + '?statistika=' + query)
-        expect(page.locator(f'[data-hr-scope="{scope}"]')).to_have_attribute('aria-pressed', 'true')
+        group = 'personal' if scope == 'personal' else 'countries'
+        expect(page.locator(f'[data-hr-scope="{group}"]')).to_have_attribute('aria-pressed', 'true')
+        if group == 'countries':
+            expect(page.locator('#stats-hr-view')).to_have_value(scope)
     navigate(page,'statistics')
     expect(page.locator('[data-hr-scope="titles"]')).to_have_count(0)
     navigate(page,'awards')
@@ -1153,10 +1257,12 @@ if __name__ == '__main__':
                 check_serbia_sync(browser,'http://127.0.0.1:'+str(site.server_port)+'/')
                 check_event_results(browser,'http://127.0.0.1:'+str(site.server_port)+'/')
                 check_bih_personal_results(browser,'http://127.0.0.1:'+str(site.server_port)+'/')
+                check_slovenian_rider_counts(browser,'http://127.0.0.1:'+str(site.server_port)+'/')
                 check_pbp_card(browser,'http://127.0.0.1:'+str(site.server_port)+'/')
                 check_long_medal_documents(browser,'http://127.0.0.1:'+str(site.server_port)+'/',work)
                 check_applicant_from_statistics(browser,'http://127.0.0.1:'+str(site.server_port)+'/')
                 check_regional_forms(browser,'http://127.0.0.1:'+str(site.server_port)+'/')
+                check_country_sections(browser,'http://127.0.0.1:'+str(site.server_port)+'/')
                 browser.close()
         finally:
             site.shutdown()
