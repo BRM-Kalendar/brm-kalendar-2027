@@ -4,13 +4,17 @@
 
 Pregledaj termine breveta, mjesta starta, udaljenosti i prijave organizatora. U godišnjem kalendaru uz mjesto starta prikazana je kratica države. Svoje vožnje možeš dodati u **Moj plan**, a objavljene rezultate potražiti u odjeljku **Statistika**.
 
-Osobni plan i ručno upisane vožnje spremaju se u preglednik. Za prijenos na drugi uređaj koristi **Postavke → Sigurnosna kopija**.
+Osobni plan i ručno upisane vožnje spremaju se u preglednik. Za prijenos na drugi uređaj koristi **Postavke → Prijenos osobnog plana i postavki**.
 
-[Korisničke upute v4.13.27 (PDF)](https://brm-kalendar.github.io/brm-kalendar-2027/BRM_2027_Korisnicke_upute.pdf)
+[Korisničke upute v4.13.28 (PDF)](https://brm-kalendar.github.io/brm-kalendar-2027/BRM_2027_Korisnicke_upute.pdf)
 
 Upute vode od prve prijave na brevet do evidencije završetka, provjere homologacije i zahtjeva za medalju. U sadržaju odaberi i poglavlja o permanentima, međunarodnim priznanjima, sigurnosnoj kopiji ili radu bez interneta.
 
-## Aktualna verzija · v4.13.27
+## Aktualna verzija · v4.13.28
+
+Glavne radnje u odjeljcima **Moj plan**, **Rezultati**, **Statistika**, **Priznanja i rekordi** i **Permanenti** imaju ujednačene gumbe i ikone. U **Postavkama** se upute za instalaciju prikazuju odmah ispod verzije aplikacije.
+
+## v4.13.27
 
 U odjeljku **Priznanja i rekordi → Obrasci** odaberi SR, Randonneur 5000 ili Randonneur 10000 i zemlju predstavnika. Za SR potvrdi odabranog vozača iz Statistike. Za svaku od četiri duljine možeš odabrati brevet, a obrazac preuzima njegov evidentirani homologacijski broj. [Otvori obrasce](https://brm-kalendar.github.io/brm-kalendar-2027/?priznanja=obrasci)
 

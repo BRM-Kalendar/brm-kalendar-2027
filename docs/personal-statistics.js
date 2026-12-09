@@ -18,7 +18,7 @@ function localResultsHtml(r) {
   let full=r;
   r=filterResults(r);
   let ys=[...new Set(r.map(e=>e.date.slice(0,4)))].sort().reverse();
-  return `${metrics([[r.length,t('Odvoženih','Completed')],[fmt(sum(r))+' km',t('Nominalna kilometraža','Nominal distance')],[r.filter(e=>rec(e).hom).length,t('S homologacijom','With homologation')]])}<div class="row">${btn('addOwn',t('Dodaj povijesni rezultat','Add historical result'),'primary')}${btn('csvResults',t('Izvoz rezultata CSV','Export results CSV'))}${btn('importCSV',t('Uvezi CSV','Import CSV'))}</div>${resultFilters(full)}<div class="panel"><h3>${t('Po državi organizatora','By organising country')}</h3>${[...new Set(r.map(e=>e.c))].map(c=>`<div class="checkline"><span>${esc(country(c))}</span><b>${r.filter(e=>e.c===c).length} · ${fmt(sum(r.filter(e=>e.c===c)))} km</b></div>`).join('')||t('Još nema rezultata.','No results yet.')}</div>${ys.map(y=>`<div class="panel"><h3>${y}</h3>${metrics([200,300,400,600,1000,1200].map(k=>[r.filter(e=>e.date.startsWith(y)&& (k===1200?e.k>=1200:e.k===k)).length,k===1200?'1200+ km':k+' km']))}</div>`).join('')}${eventList(r)}`;
+  return `${metrics([[r.length,t('Odvoženih','Completed')],[fmt(sum(r))+' km',t('Nominalna kilometraža','Nominal distance')],[r.filter(e=>rec(e).hom).length,t('S homologacijom','With homologation')]])}<div class="row">${actionButton('addOwn',t('Dodaj povijesni rezultat','Add historical result'),'plus',true)}${actionButton('csvResults',t('Izvoz rezultata CSV','Export results CSV'),'download')}${actionButton('importCSV',t('Uvezi CSV','Import CSV'),'upload')}</div>${resultFilters(full)}<div class="panel"><h3>${t('Po državi organizatora','By organising country')}</h3>${[...new Set(r.map(e=>e.c))].map(c=>`<div class="checkline"><span>${esc(country(c))}</span><b>${r.filter(e=>e.c===c).length} · ${fmt(sum(r.filter(e=>e.c===c)))} km</b></div>`).join('')||t('Još nema rezultata.','No results yet.')}</div>${ys.map(y=>`<div class="panel"><h3>${y}</h3>${metrics([200,300,400,600,1000,1200].map(k=>[r.filter(e=>e.date.startsWith(y)&& (k===1200?e.k>=1200:e.k===k)).length,k===1200?'1200+ km':k+' km']))}</div>`).join('')}${eventList(r)}`;
 }
 
 function personalSource() {
@@ -142,12 +142,20 @@ function personalRiderPicker(rider) {
       input('personal-rider-search',personalView.query,'search','autocomplete="off" aria-controls="personal-matches"'))+
       '<div id="personal-matches">'+personalMatches()+'</div>';
     if (saved && !rider) html+='<p role="status">'+esc(saved)+' · '+t('Čeka se podudaranje u dostupnim rezultatima.','Waiting for a match in the available results.')+'</p>';
-    if (rider) html+=btn('personal-cancel',t('Odustani od promjene','Cancel change'));
   } else {
-    html+='<strong>'+riderNameWithCountry(rider.name)+'</strong> '+btn('personal-change',t('Promijeni vozača','Change rider'));
+    html+='<strong>'+riderNameWithCountry(rider.name)+'</strong>';
   }
-  if(rider && !editing) html+=' <a class="link" data-award-candidate="'+esc(rider.name)+'" href="?priznanja=obrasci">'+t('Obrasci za priznanja','Award applications')+'</a> ';
-  if (saved) html+=btn('personal-clear',t('Ukloni odabir','Clear selection'));
+  if (saved) {
+    html+='<div class="profile-actions">';
+    if (rider && editing)
+      html+=actionButton('personal-cancel',t('Odustani od promjene','Cancel change'),'switch');
+    if (rider && !editing) {
+      html+=actionButton('personal-change',t('Promijeni vozača','Change rider'),'switch')+
+        '<a class="ui-action" data-award-candidate="'+esc(rider.name)+'" href="?priznanja=obrasci">'+
+        actionLabel('form',t('Obrasci za priznanja','Award applications'))+'</a>';
+    }
+    html+=actionButton('personal-clear',t('Ukloni odabir','Clear selection'),'close')+'</div>';
+  }
   if (saveError) html+='<p role="status">'+t('Preglednik nije mogao spremiti odabir na ovom uređaju.','The browser could not save the selection on this device.')+'</p>';
   html+='</section>';
   return html;
@@ -168,7 +176,7 @@ function publishedPersonalStats(year=personalView.year) {
   const report=year?riderSeason(index.events,index.foreign,year).get(rider.key):(rides.length?rider:null);
   html+='<div class="hr-filters">'+field(t('Kalendarska godina','Calendar year'),
     sel('personal-stat-year',[['',t('Sve godine','All years')],...years.map(y=>[y,y])],year));
-  if (report) html+=btn('personal-report-csv',t('Izvezi objavljene rezultate CSV','Export published results CSV'))+' '+seasonReportButton('published');
+  if (report) html+=actionButton('personal-report-csv',t('Izvezi objavljene rezultate CSV','Export published results CSV'),'download')+seasonReportButton('published');
   html+='</div>';
   const listed=attempts.filter(r=>!year || String(r.year)===year);
   const attemptList=listed.length?'<details class="panel"><summary>'+t('DNS i DNF','DNS and DNF')+' ('+listed.length+')</summary>'+
@@ -184,7 +192,8 @@ function renderPersonalStatistics() {
   const modes=[['published',t('Objavljeni rezultati','Published results')],['log',t('Moja evidencija','My log')]];
   const header='<h2>'+t('Osobna statistika','Personal statistics')+'</h2>'+
     '<div class="hr-views" role="group" aria-label="'+t('Izvor statistike','Statistics source')+'">'+
-    modes.map(([key,label])=>'<button type="button" data-personal-source="'+key+'" aria-pressed="'+(mode===key)+'">'+label+'</button>').join('')+'</div>';
+    modes.map(([key,label])=>'<button type="button" class="ui-action" data-personal-source="'+key+'" aria-pressed="'+
+      (mode===key)+'">'+actionLabel(key==='published'?'chart':'form',label)+'</button>').join('')+'</div>';
   if (mode==='published') {
     $('other').innerHTML=header+publishedPersonalStats();
   } else {

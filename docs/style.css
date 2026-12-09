@@ -85,4 +85,48 @@ body.dark #author-bike-slot img {
 @media (max-width: 690px) {
   .ride-more > summary { padding: .6rem 0; }
 }
-.permanent-actions a{text-decoration:none}
+.ui-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  max-width: 100%;
+  min-height: 44px;
+  padding: .55rem .8rem;
+  border: 1px solid var(--border);
+  border-radius: .65rem;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: .9375rem;
+  font-weight: 650;
+  line-height: 1.3;
+  text-align: start;
+  text-decoration: none;
+}
+.ui-action span { min-width: 0; overflow-wrap: anywhere; }
+.ui-action-icon { flex: 0 0 1.125rem; width: 1.125rem; height: 1.125rem; }
+.ui-action:hover:not(:disabled) { background: var(--soft); border-color: var(--muted); }
+.ui-action:is(.ui-action-primary, [aria-pressed="true"]) {
+  color: #fff;
+  background: #183e5f;
+  border-color: #183e5f;
+}
+.ui-action:is(.ui-action-primary, [aria-pressed="true"]):hover:not(:disabled) {
+  background: #214f75;
+  border-color: #214f75;
+}
+.ui-action:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
+.ui-action:disabled { opacity: .6; cursor: default; }
+.dark .ui-action:is(.ui-action-primary, [aria-pressed="true"]) {
+  background: #294f73;
+  border-color: #7394b6;
+}
+.profile-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.personal-profile:has(> strong) { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem; }
+.personal-profile > strong { overflow-wrap: anywhere; }
+@media (max-width: 540px) {
+  .personal-profile:has(> strong) { align-items: flex-start; flex-direction: column; }
+  .profile-actions { display: grid; width: 100%; }
+  .profile-actions .ui-action { justify-content: flex-start; }
+}

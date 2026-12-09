@@ -24,8 +24,13 @@ function resultContactForm(tr, riderName = '') {
 
 function contactEmailLink(caption, subject, body) {
   const link = document.createElement('a');
-  link.className = 'primary';
-  link.textContent = caption;
+  if (typeof actionLabel === 'function') {
+    link.className = 'ui-action ui-action-primary';
+    link.innerHTML = actionLabel('mail',caption);
+  } else {
+    link.className = 'primary';
+    link.textContent = caption;
+  }
   link.href = 'mailto:' + calendarContactEmail + '?subject=' + encodeURIComponent(subject) +
     '&body=' + encodeURIComponent(body);
   return link;

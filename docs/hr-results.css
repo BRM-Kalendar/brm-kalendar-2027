@@ -1,5 +1,4 @@
 .hr-switch,.hr-filters{display:flex;gap:.65rem;align-items:end;flex-wrap:wrap;margin:1rem 0}
-.hr-switch button[aria-pressed="true"]{background:var(--accent,#285e69);color:white}
 .hr-filters label{display:grid;gap:.35rem}.hr-filters label:nth-child(2){flex:1;min-width:min(15rem,100%)}
 .hr-filters input,.hr-filters select{max-width:100%;width:100%}
 .hr-table{max-width:100%;overflow-x:auto;margin:.7rem 0}.hr-table table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
@@ -8,8 +7,7 @@
 .hr-event summary span{display:inline-block;margin-left:.4rem;font-size:.94em}.hr-history tr:last-child{font-weight:700}
 @media(max-width:540px){.hr-filters{align-items:stretch}.hr-filters label:nth-child(2){flex-basis:100%}.hr-event summary span{display:block;margin-left:1rem}}
 .hr-views{display:flex;gap:.3rem;flex-wrap:wrap;margin:.5rem 0 1rem}
-.hr-views button,.hr-more{font:inherit;border:1px solid var(--border);border-radius:.45rem;background:var(--white);color:inherit;padding:.5rem .8rem}
-.hr-views button[aria-pressed="true"]{background:#214d6a;color:#fff;border-color:#214d6a}
+.hr-more{font:inherit;border:1px solid var(--border);border-radius:.45rem;background:var(--white);color:inherit;padding:.5rem .8rem}
 .hr-rank-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10.5rem),1fr));gap:.65rem}
 .hr-rank-filters label{display:grid;gap:.3rem;font-size:.9rem}
 .hr-rank-filters select,.hr-rank-filters input{box-sizing:border-box;width:100%;min-width:0;border:1px solid var(--border);border-radius:.4rem;background:var(--white);color:inherit;padding:.45rem}
@@ -65,7 +63,7 @@
 .personal-profile{margin-block:1rem}
 .personal-profile>p:first-child{margin-top:0}
 .personal-profile>.field{max-width:28rem}
-.personal-profile>button,.personal-matches button{min-height:44px;margin:.25rem .4rem .25rem 0}
+.personal-matches button{min-height:44px;margin:.25rem .4rem .25rem 0}
 .personal-matches{margin-top:.5rem}
 
 /* The two collapsed rankings use separate tables inside details. */

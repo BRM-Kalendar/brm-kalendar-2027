@@ -12,7 +12,7 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen.canvas import Canvas
 from reportlab.platypus import Paragraph
 
-EDITION = 'v4.13.27'
+EDITION = 'v4.13.28'
 REVISION = date(2026, 12, 9)
 BASE = 'https://brm-kalendar.github.io/brm-kalendar-2027/'
 PDF = Path(__file__).resolve().parents[1] / 'docs' / 'BRM_2027_Korisnicke_upute.pdf'
@@ -264,7 +264,7 @@ CHAPTERS = [
         ('1. Spremi kopiju na starom uređaju', 'Odaberi <b>Izvezi sigurnosnu kopiju</b>. Datoteka <b>Randonneur_backup.json</b> sadrži tvoje statuse vožnji, osobne rezultate, ručno dodane događaje, povezane podatke, postavke i spremljene sukobe pri uvozu. Prenesi datoteku na drugi uređaj.'),
         ('2. Uvezi i pregledaj razlike', 'Odaberi <b>Uvezi sigurnosnu kopiju</b>. Na novom je uređaju označeno <b>Preuzmi postavke iz kopije</b>. Na uređaju koji koristiš uključi tu mogućnost ako želiš prenijeti i postavke. Provjeri broj novih vožnji, već evidentiranih i onih sa sukobom pa potvrdi.'),
         ('3. Provjeri svoj plan', 'Otvori <b>Moj plan</b> i odaberi istu godinu. Ako je vožnja lokalno planirana, a u kopiji odvožena, preuzima se odvoženi zapis. Kod ostalih sukoba zadržava se lokalni zapis. Drugu inačicu možeš pronaći u sljedećem izvozu.'),
-        ('Dodaj aplikaciju na početni zaslon', 'Na Androidu u Chromeu otvori izbornik i odaberi instalaciju ili dodavanje na početni zaslon. Na iPhoneu u Safariju odaberi <b>Dijeli → Dodaj na početni zaslon</b>. Na užem zaslonu odjeljke biraš pod <b>Odjeljak</b>. Gumb <b>Upute</b> otvara ovaj PDF.'),
+        ('Dodaj aplikaciju na početni zaslon', 'Upute <b>Instalacija aplikacije</b> nalaze se odmah ispod verzije u Postavkama. Na Androidu u Chromeu otvori izbornik i odaberi instalaciju ili dodavanje na početni zaslon. Na iPhoneu u Safariju odaberi <b>Dijeli → Dodaj na početni zaslon</b>. Na užem zaslonu odjeljke biraš pod <b>Odjeljak</b>.'),
         ('Ako vidiš stariju verziju', 'U <b>Postavkama</b> provjeri verziju i oznaku izdanja. Kad se prikaže <b>Dostupna nova verzija · osvježi</b>, pritisni taj gumb. Za otvaranje prijavnog obrasca organizatora potrebna je internetska veza.'),
     ]),
     ('Postavke i rad bez interneta', 'Postavke  /  Kalendar', [
