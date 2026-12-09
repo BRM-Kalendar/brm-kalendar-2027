@@ -182,10 +182,11 @@ function publishedPersonalStats(year=personalView.year) {
   const years=[...new Set([...rides,...attempts].map(r=>String(r.year)))].sort().reverse();
   if (year && !years.includes(year)) years.unshift(year);
   const report=year?riderSeason(index.events,index.foreign,year).get(rider.key):(rides.length?rider:null);
-  html+='<div class="hr-filters">'+field(t('Kalendarska godina','Calendar year'),
-    sel('personal-stat-year',[['',t('Sve godine','All years')],...years.map(y=>[y,y])],year));
+  html+='<div class="personal-report-controls"><label class="field" for="personal-stat-year">'+
+    t('Kalendarska godina','Calendar year')+'</label><div class="personal-report-actions">'+
+    sel('personal-stat-year',[['',t('Sve godine','All years')],...years.map(y=>[y,y])],year);
   if (report) html+=actionButton('personal-report-csv',t('Izvezi objavljene rezultate CSV','Export published results CSV'),'download')+seasonReportButton('published');
-  html+='</div>';
+  html+='</div></div>';
   const listed=attempts.filter(r=>!year || String(r.year)===year);
   const attemptList=listed.length?'<details class="panel"><summary>'+t('DNS i DNF','DNS and DNF')+' ('+listed.length+')</summary>'+
     hrTable([t('Datum','Date'),t('Vožnja','Ride'),t('Ishod','Outcome')],
