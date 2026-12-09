@@ -63,6 +63,27 @@ class AuditTest(unittest.TestCase):
         snapshot["publicFinishes"].append(dict(snapshot["publicFinishes"][0]))
         self.assertEqual(status(image, confirmation)["status"], "published")
 
+    def test_slovenian_result_publication_date_is_preserved(self):
+        from event_results import update
+        from result_sources import NoFinalList, Sources, Waiting
+
+        url = "https://www.randonneurs.si/brevet-detail/?slug=nocna-za-najdaljso-noc-2026"
+        calendar = {"events": [dict(id="slo", date="2026-12-19", k=200, c="SI",
+                                    t="Nova Gorica", page=url, type="brm")]}
+        feed = {"posts": []}
+        source = Sources(None, {})
+        with patch.object(source, "rs_groups", side_effect=Waiting), \
+                patch.object(source, "foreign", side_effect=NoFinalList):
+            update(feed, calendar, source, {}, "2026-12-20", {})
+        self.assertEqual(feed["eventResults"]["slo"]["status"], "waiting")
+        with patch.object(source, "rs_groups", side_effect=Waiting), \
+                patch.object(source, "foreign", return_value=(url, [{"name": "Test"}], None)):
+            update(feed, calendar, source, {}, "2026-12-21", {})
+            update(feed, calendar, source, {}, "2026-12-22", {})
+        result = feed["eventResults"]["slo"]
+        self.assertEqual((result["status"], result["finishers"]), ("published", 1))
+        self.assertEqual((result["publishedOn"], result["checked"]), ("2026-12-21", "2026-12-22"))
+
     def test_pihac(self):
         rides = [
             (g, r)

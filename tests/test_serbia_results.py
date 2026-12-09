@@ -32,7 +32,8 @@ class SerbiaResultsTest(unittest.TestCase):
 
     def test_published_dns_then_finish_correction_withdrawal_and_retry(self):
         self.group["rezultati"] = [self.row("Vozač Test", "dns")]
-        self.assertEqual(self.refresh()["finishers"], 0)
+        first = self.refresh()
+        self.assertEqual((first["status"], first["finishers"]), ("not_held", 0))
         self.group["rezultati"] = [self.row("Vozač Test", "finisher", "10:40")] * 2
         status = self.refresh()
         self.assertEqual((status["status"], status["finishers"]), ("entered", 1))
@@ -50,7 +51,9 @@ class SerbiaResultsTest(unittest.TestCase):
         self.assertEqual(merge_seed({"posts":[]}, self.feed)["serbia"], self.feed["serbia"])
         self.source.rs_groups.side_effect = None
         self.group["rezultati"] = [self.row("Vozač Test", "dnf", "10:30")]
-        self.assertEqual(self.refresh()["finishers"], 0)
+        last = self.refresh()
+        self.assertEqual((last["status"], last["finishers"]), ("entered", 0))
+        self.assertEqual(last["publishedOn"], first["publishedOn"])
         self.assertEqual(self.feed["serbia"]["events"][0]["riders"], [["Vozač Test", "DNF"]])
 
     def test_same_day_two_events_and_short_non_brevet(self):
