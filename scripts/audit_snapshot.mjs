@@ -15,7 +15,7 @@ if (process.argv.includes('--regional')) {
   snapshot.regional = vm.runInContext('REGIONAL_FINISHES',context);
 }
 if (process.argv.includes('--profiles')) {
-  for (const name of ['rider-overview','abroad','personal-statistics']) {
+  for (const name of ['si-permanent-results','rider-overview','abroad','personal-statistics']) {
     vm.runInContext(fs.readFileSync(new URL('../docs/'+name+'.js', import.meta.url),'utf8'),context,{filename:name});
   }
   snapshot.publicFinishes = vm.runInContext(`[...personalDirectory().riders.values()].flatMap(rider=>
