@@ -925,12 +925,12 @@ def check_event_results(browser, url):
     country_filter=page.get_by_role('combobox',name='Država organizatora')
     assert country_filter.locator('option').all_text_contents() == ['Sve države','HR','SLO','MKD','BiH','SRB']
     read_all=page.get_by_role('button',name='Označi sve pročitanim')
-    for width in (390, 1050):
+    for width in (320, 390, 1050):
         page.set_viewport_size({'width':width,'height':844})
         select_box=country_filter.bounding_box()
         button_box=read_all.bounding_box()
-        assert abs(select_box['y']-button_box['y']) < 1
-        assert abs(select_box['height']-button_box['height']) < 1
+        assert abs(select_box['y']-button_box['y']) < 1, (width, select_box, button_box)
+        assert abs(select_box['height']-button_box['height']) < 1, (width, select_box, button_box)
     page.set_viewport_size({'width':390,'height':844})
     country_filter.select_option('SI')
     expect(page.locator('.news-line')).to_have_count(1)
