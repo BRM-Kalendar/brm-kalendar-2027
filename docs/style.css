@@ -54,6 +54,11 @@ body.dark #author-bike-slot img {
 }
 
 .footer-contact { min-height: 1.65rem; }
+#footer { scroll-margin-top: 5rem; }
+.footer-organisers, .footer-organiser-links { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
+.footer-organisers { column-gap: .7rem; }
+.footer-organiser-links > .link { display: inline-flex; align-items: center; min-height: 44px; margin: 0; gap: .45rem; }
+.footer-organiser-links img { display: block; border-radius: 2px; box-shadow: 0 0 0 1px var(--border); }
 .contact-dialog { width: min(27rem, calc(100% - 2rem)); padding: clamp(1rem, 3.5vw, 1.6rem); }
 .contact-dialog .contact-header { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
 .contact-dialog h2 { margin: 0; line-height: 1.2; }

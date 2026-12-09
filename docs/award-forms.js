@@ -117,10 +117,10 @@ const awardForms=(()=>{
     download(await draft(file,recipient,subject,body),emlName);
     return 'email';
   }
-  function sendMessage(result,recipient) {
+  function sendMessage(result) {
     if(result==='cancelled')return t('Dijeljenje je zatvoreno. Zahtjev možeš ponovno pripremiti.','Sharing was closed. You can prepare the request again.');
-    if(result==='shared')return t('U aplikaciji za e-poštu provjeri privitak, upiši '+recipient+' kao primatelja i potvrdi slanje.',
-      'Check the attachment in your email app, enter '+recipient+' as recipient and confirm sending.');
+    if(result==='shared')return t('U aplikaciji za e-poštu provjeri privitak, upotrijebi adresu navedenu u obrascu i potvrdi slanje.',
+      'Check the attachment in your email app, use the address shown on the form, and confirm sending.');
     return t('Otvori preuzetu poruku .eml u programu za e-poštu. Adresa i privitak su pripremljeni. Pregledaj poruku i odaberi Pošalji. Ako se otvori samo za čitanje, odaberi Druge mogućnosti slanja.',
       'Open the downloaded .eml message in your email app, check the recipient and attachment, then send. If it opens read-only, use Other sending options.');
   }
@@ -149,28 +149,30 @@ function zip(entries){let local=[],central=[],off=0,cdSize=0;for(let [name,data]
     state.prefs.confirmedAwardRider=confirmed?candidate():'';
     save();
   }
-  function routeFields(){
+  function routeFields({showRecipient=true}={}){
     const choices=Object.entries(contacts).map(([code,[hr,en]])=>
       '<option value="'+code+'">'+t(hr,en)+'</option>').join('');
     return '<fieldset class="rc12-month award-route"><legend>'+t('Predstavnik ACP-a','ACP representative')+'</legend>'+
       '<label>'+t('Zemlja predstavnika','Country of representative')+'<select name="repCountry">'+
       '<option value="">'+t('Odaberi zemlju','Choose a country')+'</option>'+choices+
       '<option value="other">'+t('Druga zemlja','Other country')+'</option></select></label>'+
-      '<p data-contact aria-live="polite"></p><p data-club-hint class="muted" hidden></p><label data-custom hidden>'+t('E-mail predstavnika','Representative’s email')+
-      '<input type="email" name="repEmail" autocomplete="off"></label></fieldset>';
+      (showRecipient?'<p data-contact aria-live="polite" hidden></p><label data-custom hidden>'+t('E-mail predstavnika','Representative’s email')+
+        '<input type="email" name="repEmail" autocomplete="off"></label>':'')+'<p data-club-hint class="muted" hidden></p></fieldset>';
   }
   function bindRoute(form,initial={}){
     const select=form.elements.repCountry, email=form.elements.repEmail;
     const club=form.elements.club, code=form.elements.code;
+    const contact=form.querySelector('[data-contact]');
     let previousCountry,automaticClub=!(club?.value || code?.value) ||
       Object.values(clubs).some(entry=>entry.club===club?.value && entry.code===code?.value);
     // Keep an explicitly edited club together with its code when the recipient changes.
     for(const input of [club,code])input?.addEventListener('input',()=>{automaticClub=false;});
     function show(){
       const entry=contacts[select.value],custom=select.value==='other';
-      const text=form.querySelector('[data-contact]');
-      text.textContent=entry ? entry[2]+' · '+entry[3] : '';
-      text.hidden=!entry;
+      if(contact){
+        contact.textContent=entry ? entry[2]+' · '+entry[3] : '';
+        contact.hidden=!entry;
+      }
       const proposed=clubs[select.value],hint=form.querySelector('[data-club-hint]');
       if(!club && proposed)hint.textContent=t('Klub za obrazac','Club for the form')+' · '+proposed.club+' · ACP '+proposed.code;
       hint.hidden=!!club || !proposed;
@@ -181,19 +183,22 @@ function zip(entries){let local=[],central=[],off=0,cdSize=0;for(let [name,data]
         }
       }
       previousCountry=select.value;
-      form.querySelector('[data-custom]').hidden=!custom;
-      email.disabled=!custom;
+      if(email){
+        form.querySelector('[data-custom]').hidden=!custom;
+        email.disabled=!custom;
+      }
     }
     function choose(code){
       select.value=Object.hasOwn(contacts,code)||code==='other'?code:'';
       show();
     }
     choose(initial.country);
-    email.value=initial.country==='other' ? initial.email||'' : '';
+    if(email)email.value=initial.country==='other' ? initial.email||'' : '';
     select.addEventListener('change',show);
     select.addEventListener('input',show);
     function address(){
       if(select.value!=='other')return contacts[select.value]?.[3] || '';
+      if(!email)return '';
       const value=email.value.trim();
       return email.validity.valid && /^[a-zA-Z0-9._+%-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(value) ? value : '';
     }

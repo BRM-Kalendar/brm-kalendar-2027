@@ -365,7 +365,7 @@ async function handleDocument(action) {
     const file=new File([doc],filename,{type:doc.type});
     const {subject,body}=mailContent();
     const result=await awardForms.send({file,recipient:rc12Email,subject,body,emlName:'RC12-Poruka-'+start+'.eml',forceEmail:action==='email'});
-    msg.textContent=awardForms.sendMessage(result,rc12Email);
+    msg.textContent=awardForms.sendMessage(result);
   }catch(e){msg.textContent='Priprema datoteke nije uspjela. Pokušaj ponovo.';}
 }
 

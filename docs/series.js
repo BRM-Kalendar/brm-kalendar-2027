@@ -405,7 +405,7 @@ function renderRegionalForms(){
     '<label>'+t('Priznanje','Award')+'<select name="award"><option value="sr">Super Randonneur (SR)</option>'+
     '<option value="5000">Randonneur 5000</option><option value="10000">Randonneur 10000</option></select></label>'+
     '<section data-direct hidden><h4>'+t('Izravno ACP-u','Apply directly to ACP')+'</h4><div></div></section>'+
-    awardForms.routeFields()+'<div data-period></div>'+
+    awardForms.routeFields({showRecipient:false})+'<div data-period></div>'+
     '<p data-how></p><p data-load-status role="status" hidden></p><button class="ui-action ui-action-primary" type="submit">'+
     actionLabel('form',t('Popuni obrazac za predstavnika','Fill in the form for the representative'))+'</button></form>';
   const form=root.querySelector('form'),route=awardForms.bindRoute(form);
@@ -649,7 +649,7 @@ function openSRRequest(s,initialRoute={}) {
     try{
       const attachment=new File([file],filename,{type:file.type});
       const result=await awardForms.send({file:attachment,recipient,...message(applicantData()),emlName:'SR-Poruka-'+s.period+'.eml',forceEmail:true});
-      status.textContent=awardForms.sendMessage(result,recipient);
+      status.textContent=awardForms.sendMessage(result);
     }catch{status.textContent=t('Priprema poruke nije uspjela. Preuzmi Word obrazac i priloži ga e-pošti.','Could not prepare the message. Download the Word form and attach it to an email.');}
   }
   send.onclick=()=>sendForm();
