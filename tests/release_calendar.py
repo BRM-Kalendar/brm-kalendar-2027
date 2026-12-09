@@ -1187,6 +1187,14 @@ def check_offline_build(browser, url):
     expect(page.locator('[data-awards-view="records"]')).to_have_attribute('aria-pressed','true')
     expect(page.locator('#records-board')).to_have_value('kmWomen')
     expect(page.locator('.rc-records tbody tr')).to_have_count(2)
+    page.goto(url+'?priznanja=rc12&pregled=ispunjeni&godina=2026')
+    page.wait_for_function('hrStats.feed && !hrStats.loading')
+    expect(page.get_by_role('combobox',name='Godina završetka')).to_have_value('2026')
+    ditrih=page.locator('[data-rc12-qualified="Vjekoslav Ditrih"]')
+    expect(ditrih.locator('summary')).to_contain_text('studeni 2025. – listopad 2026. · 12/12')
+    ditrih.locator('summary').click()
+    expect(ditrih.locator('tbody tr')).to_have_count(12)
+    expect(ditrih.get_by_role('button',name='Popuni obrazac RC12')).to_be_visible()
     page.goto(url+'?priznanja=rc12&godina=2025')
     expect(page.locator('#records-title')).to_have_value('rc12')
     expect(page.locator('#records-year')).to_have_value('2025')
@@ -1203,7 +1211,9 @@ def check_offline_build(browser, url):
         rcPublishedTitles.rc12.push(['2025','Test RC12']);
         const rides = Array.from({length:24}, (_,i) => ({
             kind:'brm', date:seriesMonth('2024-12',i)+'-01', title:'Test',
-            riders:[{name:'Test RC12',km:200,hom:'TEST'+i}]
+            riders:[{name:'Test RC12',km:200,hom:'TEST'+i},
+                    {name:'Dvije RC12 serije',km:200,hom:'DOUBLE'+i},
+                    ...(i>=1 && i<=13 ? [{name:'RC12 s alternativom',km:200,hom:'ALT'+i}] : [])]
         }));
         hrPublicEvents=()=>rides;
         rcAbroadAwardEvents=()=>[];
@@ -1236,6 +1246,25 @@ def check_offline_build(browser, url):
     expect(rider.locator('summary')).to_contain_text('12/12')
     expect(rider.locator('summary')).not_to_contain_text('Preklapanje')
     expect(rider.locator('summary')).not_to_contain_text('Potrebna provjera')
+    page.get_by_role('button',name='Tko je ispunio uvjete?').click()
+    page.locator('#records-year').select_option('')
+    page.locator('#rc12-overview-search').fill('Dvije RC12 serije')
+    both=page.locator('[data-rc12-qualified="Dvije RC12 serije"]')
+    expect(both).to_have_count(2)
+    assert set(both.locator('summary').all_text_contents()) == {
+        'Dvije RC12 serije · prosinac 2024. – studeni 2025. · 12/12',
+        'Dvije RC12 serije · prosinac 2025. – studeni 2026. · 12/12',
+    }
+    page.locator('#records-year').select_option('2026')
+    expect(both).to_have_count(1)
+    page.locator('#rc12-overview-search').fill('RC12 s alternativom')
+    alternative=page.locator('[data-rc12-qualified="RC12 s alternativom"]')
+    expect(alternative.locator('summary')).to_contain_text('Alternativno razdoblje')
+    page.locator('#rc12-overview-search').fill('Test RC12')
+    new_series=page.locator('[data-rc12-qualified="Test RC12"]')
+    expect(new_series).to_have_count(1)
+    expect(new_series.locator('summary')).to_contain_text('prosinac 2025. – studeni 2026. · 12/12')
+    check_period.click()
     page.locator('#records-year').select_option('2024')
     expect(page.locator('[data-series-rider]')).to_have_count(0)
     navigate(page,'calendar')
