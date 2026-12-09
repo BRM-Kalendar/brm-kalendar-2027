@@ -12,7 +12,7 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen.canvas import Canvas
 from reportlab.platypus import Paragraph
 
-EDITION = 'v4.13.35'
+EDITION = 'v4.13.36'
 REVISION = date(2026, 12, 9)
 BASE = 'https://brm-kalendar.github.io/brm-kalendar-2027/'
 PDF = Path(__file__).resolve().parents[1] / 'docs' / 'BRM_2027_Korisnicke_upute.pdf'
@@ -231,7 +231,7 @@ CHAPTERS = [
         ('Odaberi titulu i razdoblje', 'Na kartici <b>Randonneur 5000</b> ili <b>Randonneur 10000</b> provjeri datum početka razdoblja. Odaberi <b>Ispuni zahtjev za medalju</b>.'),
         ('Provjeri popis za zahtjev', 'Otvori <b>Vožnje za zahtjev</b>. Obrazac prvo popunjava obvezne vožnje, a zatim dodaje duže vožnje do potrebne kilometraže. Provjeri datume i brojeve. Broj koji nedostaje možeš dopisati prema potvrdi organizatora.'),
         ('Dopuni osobne i klupske podatke', 'Upiši datum rođenja, adresu i podatke kluba. Odabirom zemlje upisuju se naziv i ACP broj predloženoga kluba. Ako nastupaš za drugi klub, možeš ih promijeniti. <b>Preuzmi Word</b> dostupan je i za nacrt.'),
-        ('Pošalji svojem predstavniku', 'Odaberi zemlju i provjeri primatelja. Kad popuniš obrazac, odaberi <b>Pripremi poruku za predstavnika</b>. Otvori preuzetu poruku s priloženim Word obrascem, provjeri je i potvrdi slanje. Na telefonu možeš odabrati i <b>Otvori u mojoj pošti</b> te ručno priložiti Word.'),
+        ('Pošalji svojem predstavniku', 'Odaberi zemlju i otvori obrazac. Ime i adresu primatelja provjeri uz zemlju predstavnika u obrascu. Kad ga popuniš, odaberi <b>Pripremi poruku za predstavnika</b>. Otvori preuzetu poruku s priloženim Word obrascem, provjeri je i potvrdi slanje. Na telefonu možeš odabrati i <b>Otvori u mojoj pošti</b> te ručno priložiti Word.'),
         ('Izravna prijava za R5000 i R10000', 'Odaberi <b>Podnesi zahtjev na portalu ACP-a</b>. Prijavi se, otvori <b>Registrations</b>, izaberi priznanje i dovrši prijavu na portalu.'),
         ('link', 'Otvori Moj napredak', '?priznanja=napredak'),
         ('link', 'Otvori obrasce za priznanja', '?priznanja=obrasci'),

@@ -562,6 +562,21 @@ def check_applicant_from_statistics(browser,url):
     context.close()
 
 
+def check_award_actions(page, dialog):
+    viewport = page.viewport_size
+    actions = dialog.locator('.rc12-submit').locator('a, button')
+    expect(actions).to_have_count(3)
+    for width in (1050, 390, 320):
+        page.set_viewport_size({**viewport, 'width': width})
+        boxes = actions.evaluate_all('items => items.map(item => item.getBoundingClientRect().toJSON())')
+        for box in boxes:
+            assert box['height'] >= 44, boxes
+            assert abs(box['height']-boxes[0]['height']) < 1, boxes
+            assert abs(box['width']-boxes[0]['width']) < 1, boxes
+            assert abs(box['y']-boxes[0]['y']) < 1, boxes
+    page.set_viewport_size(viewport)
+
+
 def check_regional_forms(browser, url):
     context = browser.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True, service_workers='block')
     page = context.new_page()
@@ -582,10 +597,15 @@ def check_regional_forms(browser, url):
                 page.evaluate('render()')  # Background calendar refresh while choosing a representative.
                 expect(chooser.locator('[name=award]')).to_have_value(award)
                 expect(chooser.locator('[name=repCountry]')).to_have_value(country)
+            expect(chooser.locator('[data-contact]')).to_have_count(0)
+            assert address not in chooser.inner_text()
             chooser.locator('[type=submit]').click()
             dialog = page.locator('dialog[open]')
             expect(dialog.locator('[data-contact]')).to_contain_text(address)
+            assert dialog.inner_text().count(address) == 1
             expect(dialog.locator('[name=repCountry]')).to_have_value(country)
+            if country=='HR':
+                check_award_actions(page,dialog)
             if award!='sr':
                 expect(dialog.locator('[data-mailto]')).to_have_attribute('href',re.compile('^mailto:'+re.escape(address)))
             assert dialog.evaluate('d => d.scrollWidth <= d.clientWidth + 1')
@@ -593,9 +613,12 @@ def check_regional_forms(browser, url):
 
     chooser.locator('[name=award]').select_option('sr')
     chooser.locator('[name=awardYear]').fill('2025')
-    chooser.locator('[name=repCountry]').select_option('RS')
+    chooser.locator('[name=repCountry]').select_option('other')
+    expect(chooser.locator('[name=repEmail]')).to_have_count(0)
     chooser.locator('[type=submit]').click()
     dialog = page.locator('dialog[open]')
+    expect(dialog.locator('[name=repCountry]')).to_have_value('other')
+    expect(dialog.locator('[name=repEmail]')).to_be_visible()
     person = dict(first='Ana', last='Test', birth='1985-01-03', address='Test 1', postal='10000', city='Test', country='Srbija')
     for key, value in person.items():
         dialog.locator(f'[name={key}]').fill(value)
@@ -603,8 +626,8 @@ def check_regional_forms(browser, url):
         dialog.locator(f'[name=date{i}]').fill(f'2025-0{i+2}-15')
         dialog.locator(f'[name=title{i}]').fill(f'BRM test {km}')
         dialog.locator(f'[name=hom{i}]').fill('9000'+str(i))
-    dialog.locator('[name=repCountry]').select_option('other')
     expect(dialog.locator('[data-send]')).to_be_disabled()
+    expect(dialog.locator('[data-contact]')).to_be_hidden()
     dialog.locator('[name=repEmail]').fill('test@example.org')
     expect(dialog.locator('[data-send]')).to_be_enabled()
     dialog.locator('[name=repCountry]').select_option('MK')
@@ -1099,6 +1122,23 @@ def check_offline_build(browser, url):
     navigate(page,'settings')
     expect(page.locator('#release-version')).to_have_text(expected['version'])
     expect(page.locator('#release-build')).to_have_text(expected['build'])
+    organisers = page.get_by_role('group', name='Nacionalni organizatori')
+    links = organisers.get_by_role('link')
+    expect(links).to_have_text(['HR', 'SLO', 'BiH', 'SRB', 'MKD', 'HU', 'AT'])
+    expect(organisers.get_by_role('link', name='BiH · Randonneurs Srpska / BiH')).to_have_attribute(
+        'href', 'https://www.randonneurs-srpska-bih.com/')
+    page.wait_for_function("""() => {
+        const flags = [...document.querySelectorAll('#footer-organisers img')];
+        return flags.length === 7 && flags.every(img => img.src.startsWith('data:image/webp;') && img.complete && img.naturalWidth);
+    }""")
+    viewport = page.viewport_size
+    for width in (320, 390, 1050):
+        page.set_viewport_size({**viewport, 'width': width})
+        assert links.evaluate_all('''items => items.every(link => {
+            const r = link.getBoundingClientRect();
+            return r.x >= 0 && r.right <= innerWidth && r.height >= 44;
+        })'''), width
+    page.set_viewport_size(viewport)
     expect(page.locator('#restore-prefs')).to_be_hidden()
     page.get_by_text('Prijenos osobnog plana i postavki',exact=True).click()
     expect(page.locator('#restore-prefs')).to_be_visible()
@@ -1234,18 +1274,7 @@ def check_offline_build(browser, url):
     dialog = page.get_by_role('dialog',name='Zahtjev za medalju Super Randonneur · 2025')
     expect(dialog.locator('[name=first]')).to_have_value('Igor')
     expect(dialog.locator('[name=last]')).to_have_value('Filla')
-    viewport = page.viewport_size
-    actions = dialog.locator('.rc12-submit').locator('a, button')
-    expect(actions).to_have_count(3)
-    for width in [viewport['width'], 390, 320]:
-        page.set_viewport_size({**viewport, 'width': width})
-        boxes = actions.evaluate_all('items => items.map(item => item.getBoundingClientRect().toJSON())')
-        for box in boxes:
-            assert box['height'] >= 44
-            assert abs(box['height']-boxes[0]['height']) < 1
-            assert abs(box['width']-boxes[0]['width']) < 1
-            assert abs(box['y']-boxes[0]['y']) < 1
-    page.set_viewport_size(viewport)
+    check_award_actions(page,dialog)
     numbers = ['994744','349126','224737','175170']
     for i, number in enumerate(numbers):
         rides = dialog.locator(f'[name=ride{i}]')
@@ -1470,12 +1499,18 @@ def check_rc12_evidence(browser, url):
         expect(tile).to_contain_text(label)
     expect(page.locator('[data-rc12-month="2025-02"]')).to_contain_text('Objavljena homologacija bez broja')
     page.locator('[data-rc12-published]').click()
+    dialog=page.locator('#rc12_dialog')
+    check_award_actions(page,dialog)
+    assert dialog.inner_text().count('info@randonneurscroatie.hr') == 1
     expect(page.locator('#rc12_progress')).to_contain_text('2 / 12')
     for month,(_,label) in statuses.items():
         expect(page.locator(f'#rc12_msg_{month}')).to_have_text(label)
     expect(page.locator('#rc12_2025-01_date')).to_have_value('2025-02-09')
     expect(page.locator('#rc12_2025-02_hom')).to_have_value('')
     expect(page.locator('#rc12_send')).to_be_disabled()
+    with page.expect_download() as downloaded:
+        page.locator('#rc12_docx').click()
+    assert downloaded.value.suggested_filename == 'RC12-Nacrt-2024-12.docx'
     page.locator('#rc12_edit_2025-02 summary').click()
     page.locator('#rc12_2025-02_hom').fill('RC12-TEST-4')
     expect(page.locator('#rc12_msg_2025-02')).to_have_text('Računa se · BRM/LRM')

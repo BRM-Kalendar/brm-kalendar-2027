@@ -6,11 +6,17 @@ Pregledaj termine breveta, mjesta starta, udaljenosti i prijave organizatora. U 
 
 Osobni plan i ručno upisane vožnje spremaju se u preglednik. Za prijenos na drugi uređaj koristi **Postavke → Prijenos osobnog plana i postavki**.
 
-[Korisničke upute v4.13.35 (PDF)](https://brm-kalendar.github.io/brm-kalendar-2027/BRM_2027_Korisnicke_upute.pdf)
+[Korisničke upute v4.13.36 (PDF)](https://brm-kalendar.github.io/brm-kalendar-2027/BRM_2027_Korisnicke_upute.pdf)
 
 Upute vode od prve prijave na brevet do evidencije završetka, provjere homologacije i zahtjeva za medalju. U sadržaju odaberi i poglavlja o permanentima, međunarodnim priznanjima, sigurnosnoj kopiji ili radu bez interneta.
 
-## Aktualna verzija · v4.13.35
+## Aktualna verzija · v4.13.36
+
+Pri otvaranju zahtjeva za SR, Randonneur 5000 ili Randonneur 10000 najprije odaberi zemlju. Ime i adresa predstavnika prikazani su jednom u otvorenom obrascu, gdje možeš provjeriti kome će biti adresirana pripremljena poruka. [Otvori obrasce](https://brm-kalendar.github.io/brm-kalendar-2027/?priznanja=obrasci)
+
+U podnožju zastavice i kratice zemalja vode na stranice nacionalnih organizatora.
+
+## v4.13.35
 
 Rezultati, Moj napredak i obrazac RC12 koriste istu evidenciju. Uz svaki mjesec vidiš koja se vožnja računa, gdje treba dopuniti homologaciju i koji je mjesec iskorišten za ranije priznanje. Aplikacija nudi osvježavanje kada je spremila i provjerila sve datoteke novog izdanja. [Otvori RC12](https://brm-kalendar.github.io/brm-kalendar-2027/?priznanja=napredak#rc12)
 
