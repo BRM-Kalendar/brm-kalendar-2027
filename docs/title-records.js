@@ -1,6 +1,17 @@
 // Club awards and annual records are published snapshots, independent of calculated qualifications.
-const recordView = { title: 'sr', board: 'kmMen', year: '', boardYear: '', qualified: false };
+const recordView = { country: 'HR', title: 'sr', board: 'kmMen', year: '', boardYear: '', qualified: false };
 const rcStatisticsSource = 'https://randonneurscroatie.hr/statistike-za-2025/';
+const regionalAwardSources = {
+  BA:'https://www.randonneurs-srpska-bih.com/rezultati',
+  SI:'https://www.randonneurs.si/super-randonneur/',
+  RS:'https://www.randonneurs-serbia.rs/',
+  MK:'https://www.facebook.com/RandonneursMacedonia/'
+};
+// Published in the Slovenian organiser's 2026 Super Randonneur register.
+const slovenianSR2026 = [
+  ['Andrej Zaman',2],['Anže Račič',1],['Hrvoje Pezelj',1],['Marjan Godar',1],
+  ['Matej Grum',1],['Matjaž Kobal',1],['Srečko Likar',1],['Zvonimir Knežević',1]
+];
 
 function recordTitleNames() {
   return {sr: 'Super Randonneur', rc12: 'RC12', r5000: 'Randonneur 5000', r10000: 'Randonneur 10000'};
@@ -35,6 +46,8 @@ function readAwardsLink(params) {
   }
   if (!['titule','rekordi','serije','rc12'].includes(view) && params.get('statistika')!=='titule') return false;
   const year=params.get('godina'), title=params.get('titula'), board=params.get('poredak');
+  const country=(params.get('drzava')||'').toUpperCase();
+  if (['titule','rekordi'].includes(view) && Object.hasOwn(regionalAwardSources,country)) recordView.country=country;
   const selectedYear=/^\d{4}$/.test(year) && Number(year)>=2007 && Number(year)<=new Date().getFullYear() ? year : '';
   if (view==='serije' || view==='rc12') {
     recordView.title=view==='rc12'?'rc12':'sr';
@@ -167,8 +180,60 @@ function recordTable(board, year) {
     '<p class="muted">'+source+'</p>';
 }
 
+function awardCountryControl() {
+  return recordSelect('records-country',t('Država organizatora','Organiser country'),
+    Object.fromEntries(regionCountries.map(code=>[code,rcCountry(code)])),recordView.country);
+}
+
+function renderRegionalTitleRecords(titles) {
+  const country=recordView.country;
+  const heading=titles?t('Titule','Titles'):t('Rekordi','Records');
+  let filters=awardCountryControl(), content;
+  if (titles) {
+    const official=country==='SI'?'<h4>Super Randonneur · 2026.</h4>'+
+      hrTable([t('Vozač','Rider'),t('Serije','Series')],slovenianSR2026.map(([name,count])=>[esc(name),fmt(count)]),{numbered:true}):
+      '<p role="status">'+t('Službeni popisi dobitnika za ovu državu još nisu uneseni.',
+        'Official award lists for this country have not been added yet.')+'</p>';
+    content=official+'<div class="row">'+
+      actionLink(regionalAwardSources[country],t('Stranica organizatora','Organiser website'),'external')+
+      '<a class="ui-action" href="?priznanja=obrasci">'+actionLabel('form',t('Obrasci za priznanja','Award applications'))+'</a></div>';
+  } else {
+    const archive=country==='BA'?bihArchiveEvents:countrySheets(country);
+    const years=regionalYears(archive);
+    if (years.length) filters+=recordYearFilter(years,recordView.boardYear).html;
+    const totals=new Map();
+    for (const event of archive) {
+      if (event.date>today || event.km<200 || recordView.boardYear && !event.date.startsWith(recordView.boardYear)) continue;
+      const riders=new Set(event.riders.filter(([,time])=>bihIsFinish(time)).map(([name])=>hrRiderName(name)));
+      for (const name of riders) {
+        const key=name.toLocaleLowerCase('hr');
+        const row=totals.get(key)||{name,count:0,km:0};
+        row.count++;
+        row.km+=event.km;
+        totals.set(key,row);
+      }
+    }
+    const rows=hrRankedRiders(totals.values(),'count').slice(0,10)
+      .map(row=>[fmt(row.rank)+'.',esc(row.name),fmt(row.count),fmt(row.km)]);
+    const scope=Object.keys(regionalScopes).find(key=>regionalScopes[key]===country);
+    const scopeUrl='?statistika='+scope+'&amp;godina='+esc(recordView.boardYear||'sve');
+    content='<h4>'+t('Poredak prema dostupnim rezultatima','Standings from available results')+'</h4>'+
+      '<p class="muted">'+t('Zbroj potvrđenih završetaka na brevetima od najmanje 200 km u evidenciji odabrane države.',
+        'Recorded finishes on brevets of at least 200 km in the selected country’s archive.')+'</p>'+
+      (rows.length?hrTable([t('Mjesto','Rank'),t('Vozač','Rider'),t('Završeci','Finishes'),'km'],rows):
+        '<p role="status">'+t('Za ovu godinu još nema završetaka u evidenciji.','No finishes are recorded for this year yet.')+'</p>')+
+      '<p><a href="'+scopeUrl+'">'+t('Pogledaj završne liste','View finish lists')+'</a></p>';
+  }
+  $('other').innerHTML='<section class="panel rc-records"><div class="hr-rank-filters">'+filters+'</div><h3>'+
+    heading+' · '+esc(rcCountry(country))+'</h3>'+content+'</section>';
+}
+
 function renderTitleRecords() {
   const titles = awardsView==='titles';
+  if (recordView.country!=='HR') {
+    renderRegionalTitleRecords(titles);
+    return;
+  }
   const names = titles ? recordTitleNames() : recordBoardNames();
   const key = titles ? recordView.title : recordView.board;
   const series = titles && (key==='sr' || key==='rc12');
@@ -184,7 +249,7 @@ function renderTitleRecords() {
       '<button type="button" class="ui-action" data-qualified="'+value+'" aria-pressed="'+
       (value===qualified)+'">'+actionLabel(value?'check':'trophy',label)+'</button>').join('')+'</div>' : '';
   $('other').innerHTML = '<section class="panel rc-records'+(key==='starts'?' rc-best-seasons':'')+'">'+
-    '<div class="hr-rank-filters">'+recordSelect(titles?'records-title':'records-board',titles?t('Titula','Title'):t('Poredak','Standings'),names,key)+
+    '<div class="hr-rank-filters">'+awardCountryControl()+recordSelect(titles?'records-title':'records-board',titles?t('Titula','Title'):t('Poredak','Standings'),names,key)+
     (filter?.html||'')+'</div><h3>'+esc(names[key])+'</h3>'+modes+
     (!filter?'<p class="muted">'+esc(through)+'</p>':'')+
     (qualified?seriesPanel(key,filter.year):titles?publishedTitleTable(key,filter.year):recordTable(key,filter?.year))+'</section>';
@@ -200,6 +265,15 @@ document.addEventListener('click',event=>{
   document.querySelector('[data-qualified="'+recordView.qualified+'"]')?.focus({preventScroll:true});
 });
 document.addEventListener('change',event=>{
+  if (event.target.id==='records-country') {
+    recordView.country=event.target.value;
+    recordView.qualified=false;
+    recordView.boardYear='';
+    recordView.year='';
+    renderAwardsSection();
+    $('records-country')?.focus({preventScroll:true});
+    return;
+  }
   const awardId=event.target.dataset.rc12Award;
   if (awardId) {
     const previous=state.prefs.rc12AwardStarts, starts={...previous};

@@ -60,7 +60,13 @@ function personalDirectory() {
       km:r.km, kind:r.kind, time:r.time, homologated:Boolean(r.hom),
       sourceReference:'Randonneurs Srpska / BiH'});
   }
-  const foreign=RC_ABROAD.concat(regional);
+  const slovenianPermanents=Object.entries(siPermanentSheets).flatMap(([slug,{title,results}])=>results
+    .map(([date,name,km,time,recorded],index)=>recorded?null:{
+      name,year:Number(date.slice(0,4)),date,country:'SI',kind:'perm',km,title,time,homologated:true,
+      resultSource:'https://www.randonneurs.si/permanent-brevet-detail/?slug='+encodeURIComponent(slug),
+      finishRef:slug+'-'+index
+    }).filter(Boolean));
+  const foreign=RC_ABROAD.concat(regional,slovenianPermanents);
   personalView.index=makePersonalIndex(events,foreign,attempts);
   return personalView.index;
 }
@@ -88,8 +94,10 @@ function personalPublishedDirectory() {
   const seen=new Set();
   for (const rider of base.riders.values()) {
     for (const ride of rider.rides) {
-      if (ride.kind==='brm' || ride.kind==='lrm') {
-        seen.add(personalFinishKey(rider.name,ride.startCountry||ride.country,ride.date,ride.km,ride.title));
+      if (['brm','lrm','fleche'].includes(ride.kind)) {
+        const distance=ride.kind==='fleche'?'fleche':ride.km;
+        const country=ride.kind==='fleche'?ride.organizerCountry||ride.country:ride.startCountry||ride.country;
+        seen.add(personalFinishKey(rider.name,country,ride.date,distance,ride.title));
       }
     }
   }
@@ -97,7 +105,7 @@ function personalPublishedDirectory() {
   const sheets=[...bihArchiveEvents,...Object.keys(regionalArchive.events).flatMap(countrySheets),...regionalArchive.croatianStarts];
   for (const sheet of sheets) {
     const {date,country,km,town,source,sourceReference,homologated}=sheet;
-    const kind=km>=1200?'lrm':'brm';
+    const kind=sheet.kind||(km>=1200?'lrm':'brm');
     const domestic=[];
     for (const [rawName,time] of sheet.riders) {
       if (!bihIsFinish(time)) continue;
@@ -106,7 +114,7 @@ function personalPublishedDirectory() {
       if ((country==='BA' && ['Darko Kos','Darko Kos HR'].includes(rawName)) ||
           (country==='BA' && date==='2025-09-20' && rawName==='Aleksandar Novičić')) continue;
       const name=hrRiderName(rawName);
-      const key=personalFinishKey(name,country,date,km,town);
+      const key=personalFinishKey(name,country,date,kind==='fleche'?'fleche':km,town);
       if (seen.has(key)) continue;
       seen.add(key);
       if (country==='HR') domestic.push({name,km,time});
