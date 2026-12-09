@@ -14,6 +14,7 @@ from serbia_results import bundled_sheets, public_sheets, sheet_status
 from result_sources import NoFinalList, PublishedList, Review, Sources, Waiting, matching_home, same_place
 
 ROOT = Path(__file__).resolve().parents[1]
+FINAL_STATUSES = {"entered", "published", "no_hr", "not_held"}
 
 
 def home_status(event, posts):
@@ -62,6 +63,8 @@ def foreign_status(event, source, snapshot, day, entered_list):
 
     if event["c"] == "BA":
         return bosnia_sheet_status(event, url, [row["name"] for row in rows], snapshot, day)
+    if event["c"] == "SI":
+        return dict(status="published", checked=day, url=url, finishers=len(rows))
     existing = event_rows(snapshot, event, url)
     diff = differences(event, existing, rows, snapshot["aliases"], url)
     status = "published" if diff else ("entered" if existing else "no_hr")
@@ -93,7 +96,13 @@ def update(feed, calendar, source, snapshot, day, config):
         if explicit:
             e["resultUrl"] = explicit
         club = urlsplit(e.get("clubWeb") or e.get("page") or "").hostname
-        supported = explicit or e["c"] == "RS" or (
+        page = urlsplit(e.get("page") or "")
+        slovenia = (e["c"] == "SI" and e["date"] >= "2026-11-07" and page.scheme == "https"
+                    and page.hostname in ("www.randonneurs.si", "randonneurs.si")
+                    and page.path.rstrip("/") == "/brevet-detail" and page.query)
+        if slovenia and not explicit:
+            e["detailSource"] = e["page"]
+        supported = explicit or e["c"] == "RS" or slovenia or (
             e["c"] == "BA" and club in ("www.randonneurs-srpska-bih.com", "randonneurs-srpska-bih.com")
         )
         if e["c"] == "HR" and unique:
@@ -111,6 +120,11 @@ def update(feed, calendar, source, snapshot, day, config):
         if new and new["checked"] >= previous.get("checked", ""):
             if new["status"] == "waiting" and previous.get("url") and e["c"] != "RS":
                 continue
+            if new["status"] in FINAL_STATUSES:
+                new["publishedOn"] = previous.get("publishedOn") or (
+                    previous.get("changedOn") if previous.get("status") in FINAL_STATUSES
+                    else None
+                ) or new["checked"]
             if previous.get("status") == new["status"] and previous.get("finishers") == new.get("finishers"):
                 new["changedOn"] = previous.get("changedOn") or e.get("endDate") or e["date"]
             else:

@@ -395,8 +395,10 @@ class Sources:
         if scoped:
             try:
                 return self.tabular(e, url)
-            except Waiting:
-                pass
+            except Waiting as error:
+                if (e["c"] == "SI" and "/brevet-detail/" in url
+                        and not self.page.get_by_role("heading", name="Homologacije", exact=True).count()):
+                    raise NoFinalList("Slovenski organizator još nema završnu listu na stranici breveta") from error
         candidates = []
         for link in self.page.locator("a[href]").evaluate_all(
             "(ls)=>ls.map(a=>[a.textContent.trim(),a.href])"

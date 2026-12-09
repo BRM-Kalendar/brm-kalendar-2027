@@ -423,7 +423,11 @@ def save_entry(old,page,stamp,status,r=None,kind=None):
  return new
 
 def update_registration_news(previous, entry, stamp):
- # An open form is a calendar status. Keep the last material notice across routine checks.
+ # Preserve the first confirmed opening when later checks close the form.
+ opened=(previous.get('regOpenedAt')
+         or (previous.get('regState')=='open' and previous.get('regVerifiedAt'))
+         or (entry.get('regState')=='open' and entry.get('regVerifiedAt')))
+ if opened:entry['regOpenedAt']=opened
  fields=[k for k in ('time','startLocation','actual','elev','route','fee','regOpen','regOpenTime','regClose','regCloseTime','endDate','cancelled')
          if entry.get(k) not in (None,'') and entry[k]!=previous.get(k)]
  if entry.get('regState')=='closed' and previous.get('regState') in ('open','link'):
