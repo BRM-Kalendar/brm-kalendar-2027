@@ -146,6 +146,7 @@ function personalRiderPicker(rider) {
   } else {
     html+='<strong>'+riderNameWithCountry(rider.name)+'</strong> '+btn('personal-change',t('Promijeni vozača','Change rider'));
   }
+  if(rider && !editing) html+=' <a class="link" data-award-candidate="'+esc(rider.name)+'" href="?priznanja=obrasci">'+t('Obrasci za priznanja','Award applications')+'</a> ';
   if (saved) html+=btn('personal-clear',t('Ukloni odabir','Clear selection'));
   if (saveError) html+='<p role="status">'+t('Preglednik nije mogao spremiti odabir na ovom uređaju.','The browser could not save the selection on this device.')+'</p>';
   html+='</section>';
@@ -235,6 +236,7 @@ document.addEventListener('click',ev=>{
     if (!rider) return;
     if (state.prefs.statisticsRider) personalView.year='';
     resultsYear='';
+    awardForms.selectCandidate(rider.name);
     state.prefs.statisticsRider=rider.name;
     save();
     personalView.editing=false;
@@ -244,6 +246,7 @@ document.addEventListener('click',ev=>{
     personalView.query='';
   } else if (b.id==='personal-clear') {
     resultsYear='';
+    awardForms.selectCandidate('');
     delete state.prefs.statisticsRider;
     save();
     personalView.editing=false;

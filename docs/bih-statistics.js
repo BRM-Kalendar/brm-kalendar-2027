@@ -146,7 +146,7 @@ function bihRanking(board,directory){
   const rows=board.map(r=>{
     const rides=includeHR?bihCroatianFinishes(r.name,directory):null;
     const away=includeHR?'<td>'+bihAwayCell(r.name,rides)+'</td><td>'+(rides?r.count+rides.length:'—')+'</td>':'';
-    return '<tr><td>'+(r.count?r.rank+'.':'—')+'</td><td>'+esc(r.name)+'</td><td>'+r.count+'</td><td>'+r.km+'</td>'+away+'</tr>';
+    return '<tr><td>'+(r.count?r.rank+'.':'—')+'</td><td><a href="?priznanja=obrasci" data-award-candidate="'+esc(r.name)+'">'+esc(r.name)+'</a></td><td>'+r.count+'</td><td>'+r.km+'</td>'+away+'</tr>';
   });
   const note=includeHR?t(' Za vozače s potvrđenom pripadnošću odabranoj državi stupac „Inozemstvo (HR)” broji hrvatske brevete. Odaberi broj za popis vožnji. Crtica označava da nema potvrđene poveznice.',' For verified riders from the selected country, the abroad column counts Croatian brevets. Select a count to see the rides. A dash means no verified link.'):'';
 
@@ -364,7 +364,7 @@ function regionPage(){
     const terms=hrSearchText(regionView.query).split(' ').filter(Boolean);
     const matches=board.filter(r=>terms.every(term=>hrSearchText(r.name).includes(term)));
     const rows=matches.slice(0,regionView.limit).map(r=>[r.rank+'.',
-      '<details><summary>'+riderNameWithCountry(r.name)+'</summary>'+[...r.counts].sort((a,b)=>b[1]-a[1]).map(([country,count])=>
+      '<details><summary data-award-candidate="'+esc(r.name)+'">'+riderNameWithCountry(r.name)+'</summary>'+[...r.counts].sort((a,b)=>b[1]-a[1]).map(([country,count])=>
         esc(country?rcCountry(country):t('Država nepotvrđena','Country unconfirmed'))+' · '+fmt(count)).join('<br>')+'</details>',fmt(r.total)]);
     $('region-ranking').innerHTML=(rows.length?hrTable([t('Mjesto','Rank'),t('Ime i prezime','Rider'),t('Ukupno breveta','Total brevets')],rows):
       '<p>'+t('Nema evidentiranih breveta za ovaj odabir.','No recorded brevets for this selection.')+'</p>')+

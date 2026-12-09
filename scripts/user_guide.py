@@ -12,8 +12,8 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen.canvas import Canvas
 from reportlab.platypus import Paragraph
 
-EDITION = 'v4.13.26'
-REVISION = date(2026, 12, 8)
+EDITION = 'v4.13.27'
+REVISION = date(2026, 12, 9)
 BASE = 'https://brm-kalendar.github.io/brm-kalendar-2027/'
 PDF = Path(__file__).resolve().parents[1] / 'docs' / 'BRM_2027_Korisnicke_upute.pdf'
 WIDTH, HEIGHT = A4
@@ -108,7 +108,7 @@ CHAPTERS = [
         ('2. Provjeri uvjete i prijavi se', 'Na kartici rute otvori <b>Detalji i trasa</b>. Odaberi datum vožnje pa na vrhu odjeljka dodirni <a href="https://randonneurscroatie.hr/o-nama/prijavi-permanent-brevet/" color="#006B68"><b>Prijavi se za vožnju</b></a> i ispuni službeni obrazac. Za pitanja odaberi <a href="mailto:permanent@randonneurscroatie.hr?subject=Upit%20o%20permanent%20brevetu" color="#006B68"><b>Pošalji upit</b></a>. Otvorit će se e-poruka organizatoru.'),
         ('3. Dodaj u osobni plan', 'Vrati se na karticu i pritisni <b>Dodaj u moj plan</b>. U osobnom zapisu postavi dogovoreni datum, provjeri vrstu i duljinu, odaberi <b>Planiran</b> ili <b>Prijavljen</b> pa spremi. Otvori <b>Moj plan</b> i provjeri datum uz Kondrić.'),
         ('4. Spremi rezultat', 'Nakon cilja odaberi <b>Uredi moj zapis → Odvožen</b>. Upiši trajanje, a stvarnu duljinu i uspon prema svojoj vožnji. Kada organizator potvrdi završetak, upiši njegovu oznaku u polje homologacije. Za priznavanje u RC12 slijedi iduće poglavlje.'),
-        ('Posebna vožnja od 600 km', '<b>Croatian Super Randonnée</b> posebno je označena u katalogu. Za nju provjeri objavljene uvjete organizatora. Ako tražiš radne prijedloge medalja, oni se otvaraju pod <b>Priznanja i rekordi → Permanent medalje!!</b>.'),
+        ('Posebna vožnja od 600 km', '<b>Croatian Super Randonnée</b> posebno je označena u katalogu. Za nju provjeri objavljene uvjete organizatora.'),
     ]),
     ('RC12 kroz 12 uzastopnih mjeseci', 'Priznanja i rekordi  /  Moj napredak', [
         ('intro', 'RC12 prati po jednu priznatu vožnju u svakome od 12 uzastopnih mjeseci. Seriju možeš početi bilo kojeg mjeseca od siječnja 2024. Primjerice, niz od studenoga 2025. završava u listopadu 2026.'),
@@ -188,7 +188,7 @@ CHAPTERS = [
         ('intro', 'Za pregled dodijeljenih titula otvori <b>Priznanja i rekordi → Titule</b>. Svaka titula prvo prikazuje <b>Sve godine</b>. Za uži pregled odaberi godinu.'),
         ('Pronađi objavljenu titulu', 'Odaberi <b>Super Randonneur</b>, <b>RC12</b>, <b>Randonneur 5000</b> ili <b>Randonneur 10000</b>. Za Super Randonneur i RC12 odaberi <b>Službeni dobitnici</b>. Prikaz navodi godinu i ime dobitnika prema objavljenom popisu RC-a.'),
         ('Tko je dobio RC12 u 2025.?', 'U <b>Službenim dobitnicima</b> odaberi RC12 i 2025. godinu. Ako imaš odobreni zahtjev, uz vozača odaberi njegovih 12 mjeseci. Podatak se sprema na uređaj, a na drugi uređaj možeš ga prenijeti sigurnosnom kopijom s postavkama.'),
-        ('Pripremi zahtjev za Super Randonneur', 'U prikazu <b>Tko je ispunio uvjete?</b> pronađi vozača, odaberi <b>Ispuni zahtjev za medalju</b> i provjeri vožnje za 200, 300, 400 i 600 km. Provjeri brojeve homologacija i podatke koji će ući u zahtjev.'),
+        ('Pripremi zahtjev za Super Randonneur', 'U prikazu <b>Tko je ispunio uvjete?</b> pronađi vozača, odaberi <b>Ispuni zahtjev za medalju</b> i provjeri vožnje za 200, 300, 400 i 600 km. U <b>Obrascima</b> potvrdi svoje ime. Za svaku duljinu odaberi željeni brevet. Njegov broj homologacije automatski se upisuje u zahtjev.'),
         ('Popuni obrazac RC12', 'U prikazu <b>Provjeri razdoblje</b> odaberi godinu početka i početni mjesec. Otvori vozača za pregled 12 mjeseci. Ranije iskorišteni mjeseci izuzeti su iz zbroja. Oznaka <b>Potrebna provjera</b> znači da nedostaje razdoblje ranijeg priznanja. Nakon provjere odaberi <b>Popuni obrazac RC12</b>.'),
         ('Pošalji zahtjev', 'Preuzmi popunjeni Word obrazac i otvori pripremljenu poruku. Provjeri primatelja i privitak pa pošalji iz svog programa za e-poštu. Ako privitak nedostaje, priloži preuzeti obrazac.'),
         ('link', 'Otvori titule', '?priznanja=titule'),
@@ -210,7 +210,7 @@ CHAPTERS = [
         ('2. Provjeri godinu i udaljenosti', 'U <b>Super Randonneur (RC)</b> odaberi kalendarsku godinu. Traže se točno 200, 300, 400 i 600 km između 1. siječnja i 31. prosinca. Ako uz tri duljine vidiš kvačicu, uz četvrtu potraži <b>Pronađi · 400 km</b>.'),
         ('3. Odaberi budući brevet', 'U prozoru <b>Pronađi brevet koji mi nedostaje</b> usporedi datum, državu i stanje prijava. Ako postoji više država, možeš izabrati <b>Država organizatora</b>. Za duži popis odaberi <b>Prikaži još termina</b>. U popisu se nude datirani, odgovarajući termini. Ako ih nema, provjeri ponovo nakon dopune kalendara.'),
         ('4. Provjeri plan, a nakon cilja i napredak', 'Pritisni <b>Dodaj u Moj plan</b> pa otvori plan za odabranu godinu. Status je <b>Planiran</b>. Pošalji prijavu organizatoru. Nakon cilja spremi završetak i homologaciju ili pričekaj objavu rezultata, ovisno o odabranom izvoru.'),
-        ('5. Otvori zahtjev', 'Kad vidiš <b>4 / 4</b>, odaberi <b>Ispuni zahtjev za medalju</b>. Provjeri podatke vozača, kluba i sve četiri vožnje. Za službeno dodijeljene titule otvori <b>Titule → Službeni dobitnici</b>.'),
+        ('5. Otvori zahtjev', 'Kad vidiš <b>4 / 4</b>, odaberi <b>Ispuni zahtjev za medalju</b>. Provjeri podatke vozača, kluba i sve četiri vožnje. Za ručni unos otvori <b>Obrasci → Super Randonneur</b>, odaberi zemlju predstavnika i upiši četiri breveta. Predstavnik naručuje medalju od ACP-a.'),
         ('link', 'Otvori Moj napredak za Super Randonneur', '?priznanja=napredak#sr'),
     ]),
     ('Randonneur 5000 i Randonneur 10000', 'Priznanja i rekordi  /  Moj napredak', [
@@ -219,18 +219,19 @@ CHAPTERS = [
         ('2. Provjeri obvezne vožnje', 'Za 5000 provjeri po jedan BRM od 200, 300, 400, 600 i 1.000 km, PBP i ekipni Flèche. Za 10000 potrebne su dvije takve BRM serije, PBP, Flèche, zaseban LRM od najmanje 1.200 km i dodatni BRM od 600 km s najmanje 8.000 m uspona.'),
         ('3. Otvori Uračunate vožnje', 'Pregledaj datum, naziv, kilometre i stupac <b>Broj / dokaz</b>. Poveznica uz vožnju otvara izvor ako je dostupan. U objavljenom PBP rezultatu završna lista može potvrđivati završetak i kad uz startnu oznaku nema posebnog homologacijskog broja.'),
         ('4. Utvrdi što treba dopuniti', '<b>Što još nedostaje</b> navodi preostale kilometre i vožnje. U <b>Za provjeru</b> možeš vidjeti, primjerice, završetak s poznatom godinom bez točnog datuma. U vlastitoj evidenciji dopuni zapis. Za pogrešku u objavljenom rezultatu prijavi ispravak s izvorom.'),
-        ('5. Pregledaj obrazac', 'Na kartici odaberi <b>Ispuni zahtjev za medalju</b>. U sljedećem poglavlju opisani su pregled popisa, preuzimanje Word obrasca i slanje hrvatskom predstavniku ACP-a.'),
+        ('5. Pregledaj obrazac', 'Na kartici odaberi <b>Ispuni zahtjev za medalju</b>. U sljedećem poglavlju opisani su pregled popisa, preuzimanje Word obrasca i izbor predstavnika ACP-a.'),
         ('link', 'Otvori karticu Randonneur 5000', '?priznanja=napredak#r5000'),
         ('link', 'Otvori karticu Randonneur 10000', '?priznanja=napredak#r10000'),
     ]),
     ('Zahtjev za medalju R5000 ili R10000', 'Priznanja i rekordi  /  Moj napredak', [
-        ('intro', 'Otvori <b>Moj napredak</b>, odaberi <b>Objavljeni rezultati</b> i potom svoje ime. Možeš koristiti i vožnje iz <b>Moje evidencije</b>.'),
+        ('intro', 'Odaberi svoje ime u <b>Statistici</b> ili u <b>Mojim rezultatima</b>. Otvori <b>Priznanja i rekordi → Obrasci</b> i potvrdi <b>Ovo su moji podaci</b>. Obrazac preuzima ime i odgovarajuće vožnje. Nedostajuće podatke možeš upisati ručno.'),
         ('Odaberi titulu i razdoblje', 'Na kartici <b>Randonneur 5000</b> ili <b>Randonneur 10000</b> provjeri datum početka razdoblja. Odaberi <b>Ispuni zahtjev za medalju</b>.'),
         ('Provjeri popis za zahtjev', 'Otvori <b>Vožnje za zahtjev</b>. Obrazac prvo popunjava obvezne vožnje, a zatim dodaje duže vožnje do potrebne kilometraže. Provjeri datume i brojeve. Broj koji nedostaje možeš dopisati prema potvrdi organizatora.'),
-        ('Dopuni osobne i klupske podatke', 'Upiši datum rođenja, adresu i podatke kluba. Ako nastupaš za RC, gumb <b>Upiši Randonneurs Croatie</b> upisat će naziv i ACP broj kluba. <b>Preuzmi Word</b> dostupan je i za nacrt.'),
-        ('Pošalji hrvatskom ACP predstavniku', 'Kad su uvjeti ispunjeni i podaci potpuni, odaberi <b>Pošalji ACP predstavniku</b>. Otvori preuzetu poruku s priloženim Word obrascem, provjeri je i potvrdi slanje. Na telefonu možeš odabrati i <b>Otvori u mojoj pošti</b> te ručno priložiti Word.'),
-        ('Službena prijava R5000', 'Od 2026. ACP službenu prijavu prima na svojem portalu. Poveznica <b>Otvori prijavu ACP-a</b> nalazi se u obrascu R5000.'),
+        ('Dopuni osobne i klupske podatke', 'Upiši datum rođenja, adresu i podatke kluba. Odabirom zemlje upisuju se naziv i ACP broj predloženoga kluba. Ako nastupaš za drugi klub, možeš ih promijeniti. <b>Preuzmi Word</b> dostupan je i za nacrt.'),
+        ('Pošalji svojem predstavniku', 'Odaberi zemlju i provjeri primatelja. Kad popuniš obrazac, odaberi <b>Pripremi poruku za predstavnika</b>. Otvori preuzetu poruku s priloženim Word obrascem, provjeri je i potvrdi slanje. Na telefonu možeš odabrati i <b>Otvori u mojoj pošti</b> te ručno priložiti Word.'),
+        ('Izravna prijava za R5000 i R10000', 'Odaberi <b>Podnesi zahtjev na portalu ACP-a</b>. Prijavi se, otvori <b>Registrations</b>, izaberi priznanje i dovrši prijavu na portalu.'),
         ('link', 'Otvori Moj napredak', '?priznanja=napredak'),
+        ('link', 'Otvori obrasce za priznanja', '?priznanja=obrasci'),
     ]),
     ('Paris–Brest–Paris 2027', 'Priznanja i rekordi  /  Moj napredak', [
         ('intro', 'Pretprijava određuje od kada možeš izabrati startni val. Kvalifikacija za start provjerava četiri zasebna završetka. U aplikaciji svaka ima svoje razdoblje i svoj rezultat.'),
@@ -257,16 +258,6 @@ CHAPTERS = [
         ('Od medalje do svojih vožnji', 'Odaberi <b>Provjeri moj napredak</b> uz željenu titulu. Za provjeru iz objavljenih rezultata odaberi vozača. Uz medalju RC12 odaberi <b>Pogledaj priznanje</b> za uvećani primjerak priznanja.'),
         ('Medalje za PBP i LRM', 'Uz <b>Paris–Brest–Paris</b> prikazana je medalja za završetak vožnje. Uz <b>Les Randonneurs Mondiaux</b> vidiš medalju za homologirane brevete od najmanje 1.200 km. Dodirni sliku za povećanje.'),
         ('link', 'Otvori galeriju medalja', '?priznanja=medalje'),
-    ]),
-    ('Permanent medalje!!', 'Priznanja i rekordi  /  Permanent medalje!!', [
-        ('intro', '<b>Ovo su radni prijedlozi medalja za hrvatske permanent brevete. Nijedan prijedlog još nije poslan na odobrenje niti je odobren.</b>'),
-        ('Kako ih pogledati?', 'Otvori <b>Priznanja i rekordi → Permanent medalje!!</b>. Odaberi sliku za jednu udaljenost i povećaj je. Za svaku udaljenost prikazano je 11 rješenja. Usporedi jednostavan reljef, prizor krajolika i izvedbe sa znakom RC-a.'),
-        ('200 km · Slavonija', 'Dva zlatna klasa predstavljaju žitna polja slavonske ravnice. U prizoru s krajolikom poljski put vodi kroz žito do crkvenih tornjeva na obzoru.'),
-        ('300 km · Međimurje', 'Drveni mlin i mlinsko kolo podsjećaju na mlinarsku tradiciju uz Muru. U krajoliku grane vrbe nadvijaju se nad mlin i njegov odraz u vodi.'),
-        ('400 km · Lika', 'Stjenoviti greben predstavlja lički krš. U prikazu krajolika zavojita cesta prolazi uz bor i stijene, kao u pogledu biciklista koji se približava planini.'),
-        ('600 km · Dalmacija', 'Jedrilica iznad vala predstavlja pomorsku tradiciju Dalmacije. U krajoliku plovi uz kamenu obalu, zvonik i crvene krovove primorskog mjesta.'),
-        ('draft_image',),
-        ('link', 'Otvori sve četiri slike radnih prijedloga', '?priznanja=permanent-medalje'),
     ]),
     ('Sigurnosna kopija i rad na telefonu', 'Postavke', [
         ('intro', 'Plan i osobni zapisi spremaju se u ovom pregledniku. Za prijenos na drugi uređaj koristi <b>Postavke → Prijenos osobnog plana i postavki</b>.'),
@@ -387,19 +378,15 @@ def generate():
                     right(y - 5, str(target))
                     pdf.linkRect('', 'page' + str(target), (MARGIN, y - 9, WIDTH - MARGIN, y + 5), thickness=0)
                     y -= 16
-            elif kind in ('mobile_image', 'region_image', 'draft_image'):
+            elif kind in ('mobile_image', 'region_image'):
                 if kind == 'mobile_image':
                     source = Path(__file__).parent / 'guide-images' / 'pocetni-zaslon.png'
                     max_width, max_height = 239, 118
                     caption = 'Na telefonu odjeljak biraš iz izbornika iznad kalendara.'
-                elif kind == 'region_image':
+                else:
                     source = Path(__file__).parent / 'guide-images' / 'regija-poredak.png'
                     max_width, max_height = LINE, 78
                     caption = 'Primjer iz prikaza Sve godine. Jednak broj završetaka donosi isto mjesto.'
-                else:
-                    source = PDF.parent / 'medalje' / 'permanent-prijedlog-200.webp'
-                    max_width, max_height = LINE, 155
-                    caption = 'Radni prijedlozi za 200 km. Dodirni poveznicu ispod za prikaz u punoj veličini.'
                 with Image.open(source) as original:
                     original.thumbnail((1000, 620), Image.Resampling.LANCZOS)
                     picture = ImageReader(original.convert('RGB'))

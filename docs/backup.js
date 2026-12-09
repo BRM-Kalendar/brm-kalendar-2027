@@ -45,6 +45,7 @@ function prepareBackupImport(backup, restorePrefs) {
   }
   const checks = {
     lang: value => ['hr','en'].includes(value), dark: value => typeof value === 'boolean',
+    awardCandidate: value => typeof value === 'string', confirmedAwardRider: value => typeof value === 'string',
     statisticsRider: value => typeof value === 'string', seasonSource: value => ['log','published'].includes(value),
     srYear: value => /^\d{4}$/.test(String(value)) && ['string','number'].includes(typeof value),
     rcStart: value => typeof value === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(value),

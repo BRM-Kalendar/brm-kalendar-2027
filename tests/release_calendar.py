@@ -419,6 +419,160 @@ def check_long_award_evidence(page):
     assert result == [2800,3000,6,1,None,1,1], result
 
 
+def check_applicant_from_statistics(browser,url):
+    context=browser.new_context(viewport={'width':390,'height':844},service_workers='block')
+    context.route('https://**/*',lambda route:route.abort())
+    page=context.new_page()
+    page.goto(url+'?statistika=osobna&odabir=vozac')
+    page.locator('#personal-rider-search').fill('Ivan Galović')
+    page.locator('button[data-personal-rider="ivan galović"]').click()
+    page.locator('a[data-award-candidate]').click()
+    chooser=page.locator('.regional-forms')
+    expect(chooser).to_contain_text('Ivan Galović')
+    expect(chooser.locator('[name=useApplicant]')).not_to_be_checked()
+    chooser.locator('[name=useApplicant]').check()
+    page.wait_for_function('hrStats.feed && !hrStats.loading')
+    chooser.locator('[name=repCountry]').select_option('HR')
+    for target in ['sr','5000','10000']:
+        chooser.locator('[name=award]').select_option(target)
+        if target=='sr': chooser.locator('[name=awardYear]').fill('2026')
+        else: chooser.locator('[name=awardStart]').fill('2024-01-01')
+        chooser.locator('[type=submit]').click()
+        dialog=page.locator('dialog[open]')
+        expect(dialog.locator('[name=first]')).to_have_value('Ivan')
+        expect(dialog.locator('[name=last]')).to_have_value('Galović')
+        expect(dialog.locator('[name=club]')).to_have_value('Randonneurs Croatie')
+        expect(dialog.locator('[name=code]')).to_have_value('230000')
+        if target=='sr':
+            # Compare the selected brevet with the source record for this rider.
+            records=page.evaluate("""personalPublishedDirectory().riders.get('ivan galović').rides
+                .filter(r=>r.kind==='brm' && r.date.startsWith('2026')).map(r=>[fullDate(r.date)+' · '+r.title,srCertificate(r)])""")
+            selected=[]
+            for index in range(4):
+                picker=dialog.locator(f'[name=ride{index}]')
+                cert=dialog.locator(f'[name=cert{index}]')
+                options=picker.locator('option')
+                assert options.count()>=1 and 'manual' not in options.evaluate_all('(opts)=>opts.map(o=>o.value)')
+                for option in options.all():
+                    picker.select_option(option.get_attribute('value'))
+                    title=option.text_content()
+                    expected=next(number for name,number in records if name==title)
+                    expect(cert).to_have_value(expected)
+                    assert expected.isdigit() and cert.get_attribute('readonly') is not None
+                if index==1: assert options.count()>=2
+                selected.append(cert.input_value())
+            with page.expect_download() as downloaded:
+                dialog.locator('[data-download]').click()
+            with ZipFile(downloaded.value.path()) as document:
+                xml=document.read('word/document.xml').decode()
+                assert all(number in xml for number in selected)
+            result=page.evaluate("""() => {
+              const rides=['111','222','333'].map((hom,i)=>({kind:'brm',date:'2026-04-0'+(i+1),km:300,title:'Test '+i,hom}));
+              return [...srApplicationSeries({name:'Test',rides},'2026','HR').alternatives.get(300).values()].map(row=>row.result.hom);
+            }""")
+            assert result==['111','222','333']
+            dialog.locator('[name=city]').fill('Testno mjesto')
+            dialog.locator('[name=remember]').check()
+        else:
+            assert '(0)' not in dialog.locator('[data-total]').inner_text()
+            expect(dialog.locator('[name=city]')).to_have_value('Testno mjesto')
+        dialog.locator('[name=repCountry]').select_option('SI')
+        expect(dialog.locator('[name=code]')).to_have_value('225001')
+        dialog.locator('[name=repCountry]').select_option('HR')
+        expect(dialog.locator('[name=code]')).to_have_value('230000')
+        dialog.locator('[data-close]').click()
+
+    page.goto(url+'?statistika=vozac&godina=sve')
+    page.locator('#rider-choice').select_option('vjekoslav ditrih')
+    page.goto(url+'?priznanja=obrasci')
+    expect(chooser).to_contain_text('Vjekoslav Ditrih')
+    expect(chooser.locator('[name=useApplicant]')).not_to_be_checked()
+    chooser.locator('[name=useApplicant]').check()
+    chooser.locator('[type=submit]').click()
+    dialog=page.locator('dialog[open]')
+    expect(dialog.locator('[name=first]')).to_have_value('Vjekoslav')
+    expect(dialog.locator('[name=city]')).to_have_value('')
+    dialog.locator('[name=code]').fill('000123')
+    dialog.locator('[name=club]').fill('Moj klub')
+    dialog.locator('[name=repCountry]').select_option('SI')
+    expect(dialog.locator('[name=code]')).to_have_value('000123')
+    expect(dialog.locator('[name=club]')).to_have_value('Moj klub')
+    context.close()
+
+
+def check_regional_forms(browser, url):
+    context = browser.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True, service_workers='block')
+    page = context.new_page()
+    page.goto(url+'?priznanja=obrasci')
+    chooser = page.locator('.regional-forms')
+    cases = {'HR': 'acp-predstavnik@randonneurscroatie.hr', 'BA': 'dr.jovan.epi@gmail.com',
+             'SI': 'randonneurs.slovenija@gmail.com', 'RS': 'zahirovic.amir@gmail.com', 'MK': 'cyclinginceleste@gmail.com'}
+    for award in ['sr','5000','10000']:
+        chooser.locator('[name=award]').select_option(award)
+        portal = chooser.locator('[data-direct] a')
+        if award=='sr':
+            expect(portal).to_have_count(0)
+        else:
+            expect(portal).to_have_attribute('href','https://myaccount.audax-club-parisien.com/')
+        for country, address in cases.items():
+            chooser.locator('[name=repCountry]').select_option(country)
+            if country=='BA':
+                page.evaluate('render()')  # Background calendar refresh while choosing a representative.
+                expect(chooser.locator('[name=award]')).to_have_value(award)
+                expect(chooser.locator('[name=repCountry]')).to_have_value(country)
+            chooser.locator('[type=submit]').click()
+            dialog = page.locator('dialog[open]')
+            expect(dialog.locator('[data-contact]')).to_contain_text(address)
+            expect(dialog.locator('[name=repCountry]')).to_have_value(country)
+            if award!='sr':
+                expect(dialog.locator('[data-mailto]')).to_have_attribute('href',re.compile('^mailto:'+re.escape(address)))
+            assert dialog.evaluate('d => d.scrollWidth <= d.clientWidth + 1')
+            dialog.locator('[data-close]').click()
+
+    chooser.locator('[name=award]').select_option('sr')
+    chooser.locator('[name=awardYear]').fill('2025')
+    chooser.locator('[name=repCountry]').select_option('RS')
+    chooser.locator('[type=submit]').click()
+    dialog = page.locator('dialog[open]')
+    person = dict(first='Ana', last='Test', birth='1985-01-03', address='Test 1', postal='10000', city='Test', country='Srbija')
+    for key, value in person.items():
+        dialog.locator(f'[name={key}]').fill(value)
+    for i, km in enumerate((200,300,400,600)):
+        dialog.locator(f'[name=date{i}]').fill(f'2025-0{i+2}-15')
+        dialog.locator(f'[name=title{i}]').fill(f'BRM test {km}')
+        dialog.locator(f'[name=hom{i}]').fill('9000'+str(i))
+    dialog.locator('[name=repCountry]').select_option('other')
+    expect(dialog.locator('[data-send]')).to_be_disabled()
+    dialog.locator('[name=repEmail]').fill('test@example.org')
+    expect(dialog.locator('[data-send]')).to_be_enabled()
+    dialog.locator('[name=repCountry]').select_option('MK')
+    with page.expect_download() as downloaded:
+        dialog.locator('[data-send]').click()
+    message = BytesParser(policy=policy.default).parsebytes(Path(downloaded.value.path()).read_bytes())
+    assert message['To']==cases['MK']
+    from io import BytesIO
+    with ZipFile(BytesIO(next(message.iter_attachments()).get_payload(decode=True))) as doc:
+        xml = doc.read('word/document.xml').decode()
+        assert all('9000'+str(i) in xml for i in range(4))
+    dialog.locator('[data-close]').click()
+    chooser.locator('[name=award]').select_option('10000')
+    chooser.locator('[name=awardStart]').fill('2023-01-01')
+    chooser.locator('[type=submit]').click()
+    dialog=page.locator('dialog[open]')
+    dialog.locator('[data-manual-rides] summary').click()
+    for key,value in dict(rideDate='2025-05-01',rideTitle='Test 600',rideHom='TEST-600',rideKm='600',rideElev='8100').items():
+        dialog.locator(f'[name={key}]').fill(value)
+    dialog.locator('[data-add]').click()
+    expect(dialog.locator('[data-total]')).to_contain_text('600 km')
+    with page.expect_download() as downloaded:
+        dialog.locator('[data-download]').click()
+    with ZipFile(downloaded.value.path()) as doc:
+        assert 'TEST-600' in doc.read('word/document.xml').decode()
+    dialog.locator('[data-remove]').click()
+    expect(dialog.locator('[data-total]')).to_contain_text('(0)')
+    context.close()
+
+
 def check_long_medal_documents(browser, url, work):
     context = browser.new_context(viewport={'width':390,'height':844},locale='hr-HR',service_workers='block')
     install_feeds(context)
@@ -442,7 +596,7 @@ def check_long_medal_documents(browser, url, work):
         expect(dialog.get_by_text('Izvorni prazan obrazac ACP-a (.doc)')).to_have_attribute('href',f'obrasci/R{target}_formulaire_EN.doc')
         for key,value in dict(first='Ivo',last='Žić',birth='1980-03-04',address='Test 1',zip='10000',city='Zagreb',country='HR').items():
             dialog.locator(f'[name={key}]').fill(value)
-        dialog.locator('[data-club]').click()
+        dialog.locator('[name=repCountry]').select_option('HR')
         expect(dialog.locator('[data-send]')).to_be_enabled()
         with page.expect_download() as downloaded:
             dialog.locator('[data-download]').click()
@@ -752,7 +906,7 @@ def check_offline_build(browser, url):
         return new TextDecoder('latin1').decode(await response.arrayBuffer());
     }""")
     assert pdf.startswith('%PDF-')
-    for section in ('titule', 'rekordi', 'napredak', 'medalje', 'permanent-medalje'):
+    for section in ('titule', 'rekordi', 'napredak', 'medalje', 'obrasci'):
         assert '?priznanja=' + section in pdf, ('Missing guide link', section)
     for query, scope in [('vozac&godina=sve', 'combined'), ('osobna', 'personal'), ('inozemstvo', 'abroad')]:
         assert '?statistika=' + query in pdf, ('Missing guide link', query)
@@ -762,7 +916,7 @@ def check_offline_build(browser, url):
     expect(page.locator('[data-hr-scope="titles"]')).to_have_count(0)
     navigate(page,'awards')
     expect(page.locator('#nav [data-tab="awards"]')).to_have_text('Priznanja i rekordi')
-    expect(page.locator('[data-awards-view]')).to_have_text(['Titule','Rekordi','Moj napredak','Medalje','Permanent medalje!!'])
+    expect(page.locator('[data-awards-view]')).to_have_text(['Titule','Rekordi','Moj napredak','Medalje','Obrasci'])
     page.locator('[data-awards-view="medals"]').click()
     expect(page.locator('.medals > section > h3')).to_have_text([
         'Medalje po udaljenosti','Medalje za titule i priznanja','Medalje za PBP i LRM'])
@@ -784,31 +938,10 @@ def check_offline_build(browser, url):
         page.keyboard.press('Escape')
     page.goto(url+'?priznanja=medalje')
     expect(page.locator('[data-awards-view="medals"]')).to_have_attribute('aria-pressed','true')
-    badge = page.get_by_role('button', name='Permanent medalje!!', exact=True)
-    expect(badge).to_have_css('color','rgb(173, 20, 43)')
-    badge.click()
-    expect(badge).to_have_attribute('aria-pressed','true')
     page.goto(url+'?priznanja=permanent-medalje')
-    expect(badge).to_have_attribute('aria-pressed','true')
-    expect(page.locator('.permanent-medals')).to_contain_text('Zasad je to samo moje glasno razmišljanje.')
-    expect(page.locator('.permanent-medals h3')).to_have_css('color','rgb(173, 20, 43)')
-    notice = 'Nijedan prijedlog još nije poslan na odobrenje niti je odobren.'
-    expect(page.locator('.medals .medal-draft-notice')).to_contain_text(notice)
-    expect(page.locator('.medal-drafts figcaption strong')).to_have_text([
-        '200 km · Slavonija','300 km · Međimurje','400 km · Lika','600 km · Dalmacija'])
-    for km, motif in [(200,'Zlatno klasje'),(300,'Drveni mlin'),(400,'Stjenoviti vrhovi'),(600,'Jedrilica')]:
-        file = f'permanent-prijedlog-{km}'
-        expect(page.locator('.medal-drafts figure').filter(has_text=f'{km} km')).to_contain_text(motif)
-        page.locator(f'[data-medal-photo="{file}"]').click()
-        dialog = page.locator('.medal-draft-dialog[open]')
-        expect(dialog.locator('h2')).to_contain_text(f'Radni prijedlozi · {km} km')
-        expect(dialog).to_contain_text(notice)
-        expect(dialog).to_contain_text(motif)
-        expect(dialog).to_contain_text('U donjem su redu tri izvedbe')
-        assert dialog.locator('img').evaluate('img=>img.decode().then(()=>img.naturalWidth>=1500)')
-        expect(dialog.get_by_role('link')).to_have_attribute('href',f'medalje/{file}.webp')
-        page.keyboard.press('Escape')
-    page.locator('[data-awards-view="medals"]').click()
+    expect(page.locator('[data-awards-view="medals"]')).to_have_attribute('aria-pressed','true')
+    expect(page.locator('[data-awards-view="permanent"], [data-medal-photo^="permanent-prijedlog"]')).to_have_count(0)
+    assert '?priznanja=permanent-medalje' not in pdf
     page.locator('.medal-description a[href$="#r10000"]').click()
     expect(page.locator('#r10000')).to_be_in_viewport()
     page.locator('#r10000 [data-medal-photo]').click()
@@ -1022,6 +1155,8 @@ if __name__ == '__main__':
                 check_bih_personal_results(browser,'http://127.0.0.1:'+str(site.server_port)+'/')
                 check_pbp_card(browser,'http://127.0.0.1:'+str(site.server_port)+'/')
                 check_long_medal_documents(browser,'http://127.0.0.1:'+str(site.server_port)+'/',work)
+                check_applicant_from_statistics(browser,'http://127.0.0.1:'+str(site.server_port)+'/')
+                check_regional_forms(browser,'http://127.0.0.1:'+str(site.server_port)+'/')
                 browser.close()
         finally:
             site.shutdown()

@@ -127,5 +127,83 @@ const awardForms=(()=>{
 function crc32(b){let c=~0;for(let x of b){c^=x;for(let i=0;i<8;i++)c=(c>>>1)^((c&1)?0xedb88320:0)}return (~c)>>>0}
 function zip(entries){let local=[],central=[],off=0,cdSize=0;for(let [name,data] of entries){let n=encoder.encode(name),crc=crc32(data),h=new Uint8Array(30),v=new DataView(h.buffer);v.setUint32(0,0x04034b50,true);v.setUint16(4,20,true);v.setUint16(6,0x800,true);v.setUint16(12,33,true);v.setUint32(14,crc,true);v.setUint32(18,data.length,true);v.setUint32(22,data.length,true);v.setUint16(26,n.length,true);let c=new Uint8Array(46),w=new DataView(c.buffer);w.setUint32(0,0x02014b50,true);w.setUint16(4,20,true);w.setUint16(6,20,true);w.setUint16(8,0x800,true);w.setUint16(14,33,true);w.setUint32(16,crc,true);w.setUint32(20,data.length,true);w.setUint32(24,data.length,true);w.setUint16(28,n.length,true);w.setUint32(42,off,true);local.push(h,n,data);central.push(c,n);off+=h.length+n.length+data.length;cdSize+=c.length+n.length}let end=new Uint8Array(22),e=new DataView(end.buffer);e.setUint32(0,0x06054b50,true);e.setUint16(8,entries.length,true);e.setUint16(10,entries.length,true);e.setUint32(12,cdSize,true);e.setUint32(16,off,true);return new Blob([...local,...central,end],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'})}
   const acpRecipient='acp-predstavnik@randonneurscroatie.hr';
-  return {zip,acpRecipient,rcClub,load,get,stage,list,remember,fullName,canShare,download,send,sendMessage};
+  // National contacts from ACP's BRM directory and the Macedonian ACP calendar listing.
+  const contacts={
+    HR:['Hrvatska','Croatia','Siniša Babić',acpRecipient],
+    BA:['Bosna i Hercegovina','Bosnia and Herzegovina','Jovan Živković','dr.jovan.epi@gmail.com'],
+    SI:['Slovenija','Slovenia','Andrej Zaman','randonneurs.slovenija@gmail.com'],
+    RS:['Srbija','Serbia','Amir Zahirović','zahirovic.amir@gmail.com'],
+    MK:['Sjeverna Makedonija','North Macedonia','Igor Talevski','cyclinginceleste@gmail.com']
+  };
+  // Numeric club codes used on the award forms. MK is also printed on its homologation lists.
+  const clubs={HR:rcClub,BA:{club:'Randonneurs Srpska',code:'223001'},SI:{club:'Randonneurs Slovenija',code:'225001'},
+    RS:{club:'Randonneurs Serbia',code:'222001'},MK:{club:'Randonneurs Macedonia',code:'652001'}};
+  function candidate(){return state.prefs.awardCandidate ?? state.prefs.statisticsRider ?? '';}
+  function selectCandidate(name){
+    if(name===candidate())return;
+    state.prefs.awardCandidate=name;
+    delete state.prefs.confirmedAwardRider;
+    save();
+  }
+  function confirmCandidate(confirmed){
+    state.prefs.confirmedAwardRider=confirmed?candidate():'';
+    save();
+  }
+  function routeFields(){
+    const choices=Object.entries(contacts).map(([code,[hr,en]])=>
+      '<option value="'+code+'">'+t(hr,en)+'</option>').join('');
+    return '<fieldset class="rc12-month award-route"><legend>'+t('Predstavnik ACP-a','ACP representative')+'</legend>'+
+      '<label>'+t('Zemlja predstavnika','Country of representative')+'<select name="repCountry">'+
+      '<option value="">'+t('Odaberi zemlju','Choose a country')+'</option>'+choices+
+      '<option value="other">'+t('Druga zemlja','Other country')+'</option></select></label>'+
+      '<p data-contact aria-live="polite"></p><p data-club-hint class="muted" hidden></p><label data-custom hidden>'+t('E-mail predstavnika','Representative’s email')+
+      '<input type="email" name="repEmail" autocomplete="off"></label></fieldset>';
+  }
+  function bindRoute(form,initial={}){
+    const select=form.elements.repCountry, email=form.elements.repEmail;
+    const club=form.elements.club, code=form.elements.code;
+    let previousCountry,automaticClub=!(club?.value || code?.value) ||
+      Object.values(clubs).some(entry=>entry.club===club?.value && entry.code===code?.value);
+    // Keep an explicitly edited club together with its code when the recipient changes.
+    for(const input of [club,code])input?.addEventListener('input',()=>{automaticClub=false;});
+    function show(){
+      const entry=contacts[select.value],custom=select.value==='other';
+      const text=form.querySelector('[data-contact]');
+      text.textContent=entry ? entry[2]+' · '+entry[3] : '';
+      text.hidden=!entry;
+      const proposed=clubs[select.value],hint=form.querySelector('[data-club-hint]');
+      if(!club && proposed)hint.textContent=t('Klub za obrazac','Club for the form')+' · '+proposed.club+' · ACP '+proposed.code;
+      hint.hidden=!!club || !proposed;
+      if(club && previousCountry!==select.value){
+        if(automaticClub && (previousCountry!==undefined || proposed)){
+          club.value=proposed?.club || '';
+          code.value=proposed?.code || '';
+        }
+      }
+      previousCountry=select.value;
+      form.querySelector('[data-custom]').hidden=!custom;
+      email.disabled=!custom;
+    }
+    function choose(code){
+      select.value=Object.hasOwn(contacts,code)||code==='other'?code:'';
+      show();
+    }
+    choose(initial.country);
+    email.value=initial.country==='other' ? initial.email||'' : '';
+    select.addEventListener('change',show);
+    select.addEventListener('input',show);
+    function address(){
+      if(select.value!=='other')return contacts[select.value]?.[3] || '';
+      const value=email.value.trim();
+      return email.validity.valid && /^[a-zA-Z0-9._+%-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(value) ? value : '';
+    }
+    return {choose,address,selection:()=>({country:select.value,email:address()})};
+  }
+  function portalLink(target){
+    return '<a class="source" href="https://myaccount.audax-club-parisien.com/" target="_blank" rel="noopener">'+
+      t('Podnesi zahtjev na portalu ACP-a','Apply on the ACP portal')+'</a><p class="muted">'+
+      t('Prijavi se i odaberi','Sign in and select')+' <strong>Registrations → Randonneur '+target+'</strong>. '+
+      t('Podatke unosiš i slanje potvrđuješ na portalu.','Enter your details and confirm submission on the portal.')+'</p>';
+  }
+  return {candidate,selectCandidate,confirmCandidate,routeFields,bindRoute,portalLink,zip,acpRecipient,rcClub,load,get,stage,list,remember,fullName,canShare,download,send,sendMessage};
 })();
