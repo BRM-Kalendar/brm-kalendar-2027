@@ -6,11 +6,15 @@ Pregledaj termine breveta, mjesta starta, udaljenosti i prijave organizatora. U 
 
 Osobni plan i ručno upisane vožnje spremaju se u preglednik. Za prijenos na drugi uređaj koristi **Postavke → Sigurnosna kopija**.
 
-[Korisničke upute v4.13.3 (PDF)](https://brm-kalendar.github.io/brm-kalendar-2027/BRM_2027_Korisnicke_upute.pdf)
+[Korisničke upute v4.13.27 (PDF)](https://brm-kalendar.github.io/brm-kalendar-2027/BRM_2027_Korisnicke_upute.pdf)
 
 Upute vode od prve prijave na brevet do evidencije završetka, provjere homologacije i zahtjeva za medalju. U sadržaju odaberi i poglavlja o permanentima, međunarodnim priznanjima, sigurnosnoj kopiji ili radu bez interneta.
 
-## Aktualna verzija · v4.13.3
+## Aktualna verzija · v4.13.27
+
+U odjeljku **Priznanja i rekordi → Obrasci** odaberi SR, Randonneur 5000 ili Randonneur 10000 i zemlju predstavnika. Za SR potvrdi odabranog vozača iz Statistike. Za svaku od četiri duljine možeš odabrati brevet, a obrazac preuzima njegov evidentirani homologacijski broj. [Otvori obrasce](https://brm-kalendar.github.io/brm-kalendar-2027/?priznanja=obrasci)
+
+## v4.13.3
 
 U Kalendaru se uz odabranu sezonu ACP-a prikazuju njezini datumi i razdoblje za Super Randonneur. Pod **Titule → RC12 → Provjeri razdoblje** odaberi godinu početka i mjesec. U **Službenim dobitnicima** možeš prema odobrenom zahtjevu na svom uređaju zabilježiti razdoblje ranijeg priznanja. Aplikacija označava iskorištene mjesece i dobitnike čije razdoblje još treba provjeriti.
 
@@ -19,8 +23,6 @@ U Kalendaru se uz odabranu sezonu ACP-a prikazuju njezini datumi i razdoblje za 
 Provjera regionalnih kalendara ACP-a i LRM-a zakazana je svakoga dana u 07:15 po zagrebačkom vremenu. Ako GitHub kasni, provjera se obavlja pri pokretanju. U 14:45 robot ponovno pokušava očitati samo izvore za koje još nema uspješne provjere toga dana. Na dnu kalendara za svaki izvor vidiš ishod usporedbe i vrijeme posljednje uspješne provjere.
 
 U odjeljku **Priznanja i rekordi → Medalje** prvo možeš pregledati pet BRM medalja po udaljenosti iz ciklusa 2024.–2027. Slijede medalje za Super Randonneur, RC12, Randonneur 5000 i Randonneur 10000. Uz svaku titulu možeš otvoriti svoj napredak. Slijede medalje za Paris–Brest–Paris i vožnje Les Randonneurs Mondiaux od 1.200 km ili više. [Galerija medalja](https://brm-kalendar.github.io/brm-kalendar-2027/?priznanja=medalje)
-
-Pod **Priznanja i rekordi → Permanent medalje!!** nalaze se po 11 radnih prijedloga za 200, 300, 400 i 600 km. Nijedan prijedlog još nije poslan na odobrenje niti je odobren. [Pogledaj prijedloge](https://brm-kalendar.github.io/brm-kalendar-2027/?priznanja=permanent-medalje)
 
 U prikazu **Moj napredak** dodirni medalju uz naslov **Paris–Brest–Paris 2027** za povećanje. [Otvori karticu PBP-a](https://brm-kalendar.github.io/brm-kalendar-2027/?priznanja=napredak#pbp)
 
