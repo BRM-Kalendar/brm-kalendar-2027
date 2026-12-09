@@ -132,7 +132,7 @@ function period(start,years){let d=new Date(start+'T12:00:00');d.setFullYear(d.g
 const progress=(n,total)=>`<div class="progress"><i style="width:${Math.min(100,n/total*100)}%"></i></div>`, check=(label,n,need)=>`<div class="checkline"><span>${esc(label)}</span><b class="${n>=need?'oktext':''}">${n>=need?'✓ ':''}${Math.min(n,need)} / ${need}</b></div>`;
 function periodMonths(start){let [y,m]=start.split('-').map(Number);return Array.from({length:12},(_,i)=>{let d=new Date(y,m-1+i,1);return iso(d).slice(0,7)})}
 const permanentCatalog=[
- {t:'Antivalentinovo',k:200,actual:221.29,elev:1800,limit:'13:30',fee:'10 €',place:'Požega – Birc, Osječka 19',page:'https://randonneurscroatie.hr/brm/permanent-200-km-antivalentinovo/',type:'perm',noteHR:'Autor trase: Petar Gerstman. BrevetCard. Prijava najmanje pet dana prije starta.',noteEN:'Route author: Petar Gerstman. BrevetCard. Register at least five days before the start.'},
+ {t:'Antivalentinovo',k:200,actual:221.29,elev:1800,limit:'13:30',fee:'10 €',place:'Požega – Birc, Osječka 19',page:'https://randonneurscroatie.hr/brm/permanent-200-km-antivalentinovo/',type:'perm'},
  {t:'Kondrić',k:200,actual:203.91,elev:1453,limit:'13:30',fee:'10 €',place:'Kondrić',page:'https://randonneurscroatie.hr/brm/permanent-200-km-kondric/',type:'perm'},
  {t:'Senjski Uskoci',k:300,place:'Pisarovina – Duga Resa – Senj',page:'https://randonneurscroatie.hr/brm/permanent-300-km-senjski-uskoci/',type:'perm'},
  {t:'Saborski Medo',k:400,place:'Pisarovina – Senj – Selište Drežničko',fee:'10 €',page:'https://randonneurscroatie.hr/brm/permanent-400-km-saborski-medo/',type:'perm'},
