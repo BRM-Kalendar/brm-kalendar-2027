@@ -93,11 +93,14 @@ function hrRedraw() {
   }
   if ((tab==='awards' && awardResultsNeeded()) || tab==='results') {
     const active=document.activeElement, inputId=active?.id;
-    const search=['series-search','personal-rider-search'].includes(inputId);
+    const search=['series-search','rc12-overview-search','personal-rider-search'].includes(inputId);
     const caret=search?[active.selectionStart,active.selectionEnd]:null;
     const expanded=new Set([...document.querySelectorAll('[data-series-rider][open]')].map(el=>el.dataset.seriesRider));
+    const rc12Key=el=>el.dataset.rc12Qualified+'|'+el.dataset.rc12Period;
+    const expandedRC12=new Set([...document.querySelectorAll('[data-rc12-qualified][open]')].map(rc12Key));
     redrawPersonalView();
     for (const el of document.querySelectorAll('[data-series-rider]')) el.open=expanded.has(el.dataset.seriesRider);
+    for (const el of document.querySelectorAll('[data-rc12-qualified]')) el.open=expandedRC12.has(rc12Key(el));
     if (search && $(inputId)) {
       $(inputId).focus({preventScroll:true}); $(inputId).setSelectionRange(...caret);
     }

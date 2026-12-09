@@ -325,7 +325,7 @@ function publishedRequest(name,month,seed=[]) {
 }
 window.openPublicRC12=function(series){
   const seed=series.rides.filter(Boolean).map(({event:e,result:r})=>
-    ({date:e.date,original:e.originalDate||'',rc12Month:e.rc12Month||'',km:r.km,name:(e.countryLabel||'Hrvatska')+' – '+e.title,hom:String(r.hom),kind:e.kind,permanent:false}));
+    ({date:e.date,original:e.originalDate||'',rc12Month:e.rc12Month||'',km:r.km,name:(e.countryLabel||'Hrvatska')+' – '+e.title,hom:String(r.hom),kind:e.kind,permanent:r.rcConfirmed===true}));
   publishedRequest(series.name,series.slots[0],seed);
 };
 let templatePromise;function template(){if(window.RC12_TEMPLATE)return Promise.resolve(window.RC12_TEMPLATE);return templatePromise||=(new Promise((ok,no)=>{let s=document.createElement('script');s.src='rc12-template.js';s.onload=()=>ok(window.RC12_TEMPLATE);s.onerror=()=>{templatePromise=null;no(Error('Predložak nije učitan.'))};document.head.append(s)}))}
