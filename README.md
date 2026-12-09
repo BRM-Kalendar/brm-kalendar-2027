@@ -6,11 +6,23 @@ Pregledaj termine breveta, mjesta starta, udaljenosti i prijave organizatora. U 
 
 Osobni plan i ručno upisane vožnje spremaju se u preglednik. Za prijenos na drugi uređaj koristi **Postavke → Prijenos osobnog plana i postavki**.
 
-[Korisničke upute v4.13.31 (PDF)](https://brm-kalendar.github.io/brm-kalendar-2027/BRM_2027_Korisnicke_upute.pdf)
+[Korisničke upute v4.13.34 (PDF)](https://brm-kalendar.github.io/brm-kalendar-2027/BRM_2027_Korisnicke_upute.pdf)
 
 Upute vode od prve prijave na brevet do evidencije završetka, provjere homologacije i zahtjeva za medalju. U sadržaju odaberi i poglavlja o permanentima, međunarodnim priznanjima, sigurnosnoj kopiji ili radu bez interneta.
 
-## Aktualna verzija · v4.13.31
+## Aktualna verzija · v4.13.34
+
+U rezultatima i statistici objedinjene su 263 potvrđene skupine inačica imena. Pretraga prihvaća ranije zapise imena, a isti se završetak u ukupnom poretku broji jednom. [Otvori Regiju](https://brm-kalendar.github.io/brm-kalendar-2027/?statistika=regija)
+
+## v4.13.33
+
+U prikazu **RC12 → Službeni dobitnici** uz dobitnike su vidljiva evidentirana razdoblja priznanja. Ti se mjeseci izuzimaju pri provjeri nove serije. Uz svaki je redak gumb **Pošalji ispravak**. [Otvori službene dobitnike](https://brm-kalendar.github.io/brm-kalendar-2027/?priznanja=titule&titula=rc12)
+
+## v4.13.32
+
+U rezultatima iz Srbije ispravljena su hrvatska i srpska latinična slova u starijim završnim listama. Potvrđene inačice imena vode do istog vozača. [Otvori Regiju](https://brm-kalendar.github.io/brm-kalendar-2027/?statistika=regija)
+
+## v4.13.31
 
 U **Novostima** odaberi državu organizatora. Otvaranje prijava, završetak breveta i objava rezultata prikazuju se kao zasebne vijesti. Naslov otvara detalje u Novostima, a poveznica na završnu listu otvara se u novoj kartici. [Otvori Novosti](https://brm-kalendar.github.io/brm-kalendar-2027/?odjeljak=novosti)
 
