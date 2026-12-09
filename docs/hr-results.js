@@ -493,7 +493,7 @@ function renderPublicStatistics() {
   target.insertAdjacentHTML('afterbegin',hrSwitcher());
   const publishedPersonal = hrStats.scope === 'personal' && personalSource() === 'published';
   if (hrStats.scope !== 'personal' || publishedPersonal) {
-    target.insertAdjacentHTML('beforeend', resultContactPanel(publishedPersonal ? state.prefs.statisticsRider : hrStats.scope === 'combined' ? riderChoices().find(r=>r.key===riderView.key)?.name : ''));
+    target.insertAdjacentHTML('beforeend', resultContactPanel(publishedPersonal ? hrRiderName(state.prefs.statisticsRider || '') : hrStats.scope === 'combined' ? riderChoices().find(r=>r.key===riderView.key)?.name : ''));
   }
   if ((['combined','certificates','regija'].includes(hrStats.scope) || Object.hasOwn(regionalScopes,hrStats.scope)) || publishedPersonal) void hrLoad();
   if(hrStats.scope==='hr') {

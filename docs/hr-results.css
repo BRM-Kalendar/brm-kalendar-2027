@@ -186,6 +186,7 @@
 .hr-event .hr-table th:first-child, #abroad-list > .hr-table th:first-child { width: 3.2rem; white-space: nowrap; }
 
 .rc-records .hr-rank-filters label { min-width: 0; }
+.rc12-award-period { display: grid; justify-items: start; gap: .3rem; }
 @media (max-width: 600px) {
   .rc-records .hr-rank-filters { grid-template-columns: minmax(0, 1fr); }
   .rc-records .hr-table :is(th, td) { white-space: normal; padding: .4rem .3rem; }

@@ -1,3 +1,15 @@
+// The awards list gives the recipients. The calendar editor supplied their recorded start months.
+// Keys are award year, canonical rider name and occurrence within the award year.
+const rc12RecordedStarts = Object.freeze({
+  '2024|dalibor mikulić|1': '2024-01',
+  '2024|dean josip pende|1': '2024-01',
+  '2024|eleonore gardlo|1': '2024-01',
+  '2024|hrvoje pezelj|1': '2024-01',
+  '2024|tomislav stojanović|1': '2024-01',
+  '2025|vjekoslav ditrih|1': '2024-02',
+  '2025|zlatko adžijević|1': '2024-09'
+});
+
 // RC publishes title holders at /titule/. The 2025 statistical report adds the SR class of 2025.
 const rcPublishedTitles = {
   sr: [...RC_AWARDED.sr, ...[

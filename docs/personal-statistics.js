@@ -4,7 +4,8 @@ const personalView={source:'',year:'',editing:false,query:'',index:null,report:n
 let resultsYear='';
 
 function renderMyResults() {
-  $('other').innerHTML='<h2>'+t('Moji rezultati','My results')+'</h2>'+publishedPersonalStats(resultsYear)+resultContactPanel(state.prefs.statisticsRider);
+  $('other').innerHTML='<h2>'+t('Moji rezultati','My results')+'</h2>'+publishedPersonalStats(resultsYear)+
+    resultContactPanel(hrRiderName(state.prefs.statisticsRider || ''));
   void hrLoad();
 }
 
