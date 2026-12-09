@@ -6,7 +6,7 @@ import re
 from unicodedata import normalize
 from zoneinfo import ZoneInfo
 
-from result_sources import NON_FINISH, RS_SITE, Waiting, same_place
+from result_sources import NON_FINISH, RS_SITE, Waiting, repair_serbian_name, same_place
 
 RESULTS_URL = RS_SITE + "?goto=rezultati"
 
@@ -43,13 +43,15 @@ def rider_outcome(values, curated):
     return "Bez potvrde"
 
 
-def public_sheets(groups, archive):
+def public_sheets(groups, archive, aliases=None):
     if not groups:
         raise Waiting("Srpski registar trenutačno je prazan")
+    aliases = aliases or {}
     spellings = {}
     curated = {}
     for sheet in archive:
         for name, result, *_ in sheet["riders"]:
+            name = aliases.get(name.lower(), name)
             spellings[name.casefold()] = name
             curated[sheet["date"], sheet["km"], sheet["town"], name] = result
 
@@ -70,12 +72,12 @@ def public_sheets(groups, archive):
         town = event["naziv"].strip()
         riders = defaultdict(set)
         for row in group["rezultati"]:
-            name = normalize("NFC", " ".join(row["full_name"].split()))
+            name = normalize("NFC", " ".join(repair_serbian_name(row["full_name"]).split()))
             if not name or not town:
                 raise ValueError("Nedostaje ime vozača ili naziv breveta")
-            name = spellings.get(name.casefold(), " ".join(
+            name = aliases.get(name.lower()) or spellings.get(name.casefold()) or " ".join(
                 word.capitalize() if word.isupper() or word.islower() else word for word in name.split()
-            ))
+            )
             riders[name].add(outcome(row))
         entries = [[name, rider_outcome(values, curated.get((date, km, town, name)))]
                    for name, values in riders.items()]

@@ -74,12 +74,13 @@ def foreign_status(event, source, snapshot, day, entered_list):
 def update(feed, calendar, source, snapshot, day, config):
     statuses = feed.setdefault("eventResults", {})
     try:
-        sheets = public_sheets(source.rs_groups(), bundled_sheets(ROOT / "docs/regional-archive.js"))
+        sheets = public_sheets(source.rs_groups(), bundled_sheets(ROOT / "docs/regional-archive.js"),
+                               snapshot.get("aliases"))
     except (Waiting, BrowserError, ValueError, TypeError, KeyError, AttributeError) as error:
         print(f"Srpski registar nije osvježen ({type(error).__name__}).")
         sheets = None
     else:
-        feed["serbia"] = dict(checkedAt=feed.get("checkedAt") or day, events=sheets)
+        feed["serbia"] = dict(checkedAt=feed.get("checkedAt") or day, namesRepaired=True, events=sheets)
     events = calendar["events"]
     slots = Counter((e["date"], e["c"], e["k"], e.get("type", "brm")) for e in events)
     for event in events:

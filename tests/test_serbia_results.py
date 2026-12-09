@@ -7,7 +7,7 @@ from unittest.mock import Mock, patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from event_results import update
 from hr_results import merge_seed
-from result_sources import Waiting
+from result_sources import Waiting, repair_serbian_name
 from serbia_results import public_sheets, sheet_status
 
 
@@ -40,6 +40,7 @@ class SerbiaResultsTest(unittest.TestCase):
         self.group["rezultati"][0]["elapsed_time_formatted"] = "10:30"
         self.assertEqual(self.refresh()["finishers"], 1)
         self.assertEqual(self.feed["serbia"]["events"][0]["riders"], [["Vozač Test", "10:30"]])
+        self.assertTrue(self.feed["serbia"]["namesRepaired"])
         self.assertNotIn("private", str(self.feed))
         self.assertNotIn("@", str(self.feed))
         saved = copy.deepcopy(self.feed)
@@ -70,3 +71,21 @@ class SerbiaResultsTest(unittest.TestCase):
         self.assertIsNone(sheet_status(event, sheets, self.day))
         self.day = self.event["date"]
         self.assertEqual(self.refresh()["finishers"], 1)
+
+    def test_historical_name_encoding_and_aliases_count_one_finish(self):
+        self.assertEqual(repair_serbian_name("Ä\x90uriÄ‡ MILOÅ"), "Miloš Đurić")
+        self.assertEqual(repair_serbian_name("MiloŠ Trajković"), "MiloŠ Trajković")
+        self.assertEqual(repair_serbian_name("ÄŒUBRILO MILOÅ\xa0"), "ČUBRILO MILOŠ")
+        self.group["rezultati"] = [
+            self.row("Jovan Å½IVKOVIÄ†", "finisher", "9:45"),
+            self.row("Živković Jovan", "finisher", "9:45"),
+            self.row("Jovan ŽIVKOVIĆ", "finisher", "9:45"),
+            self.row("Ivan Matić", "finisher", "9:40"),
+            self.row("Ivan Malić", "finisher", "10:00"),
+        ]
+        aliases = {"živković jovan": "Jovan Živković"}
+        sheets = public_sheets([self.group], [], aliases)
+        self.assertEqual(sheets[0]["riders"], [
+            ["Jovan Živković", "9:45"], ["Ivan Matić", "9:40"], ["Ivan Malić", "10:00"]
+        ])
+        self.assertEqual(sheet_status(self.event, sheets, self.day)["finishers"], 3)

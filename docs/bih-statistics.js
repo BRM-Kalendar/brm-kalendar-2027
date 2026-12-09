@@ -10,7 +10,8 @@ function regionalCountries(){
   return hrStats.scope==='bih'?bihRiderCountries:regionalCountrySources[regionalScopes[hrStats.scope]];
 }
 function countrySheets(country){
-  if(country==='RS' && hrStats.feed?.serbia?.events?.length) return hrStats.feed.serbia.events;
+  const serbia=hrStats.feed?.serbia;
+  if(country==='RS' && serbia?.namesRepaired===true && serbia.events?.length) return serbia.events;
   return regionalArchive.events[country];
 }
 function regionalEvents(){
@@ -64,7 +65,7 @@ function bihPage(){
 function bihResults(permanents=regionalPermanents()){
   const bihView=regionalView();
   const isSlovenia=bihView.country==='SI';
-  const query=norm(bihView.search.trim()),words=query.split(/\s+/).filter(Boolean);
+  const query=norm(hrRiderName(bihView.search)),words=query.split(/\s+/).filter(Boolean);
   const hits=str=>words.every(w=>norm(str).includes(w));
   let listed=0,finished=0,km=0;
   const standings=new Map();
@@ -163,7 +164,7 @@ function bihCroatianFinishes(name,directory){
   const matches=ride=>(!bihView.year || String(ride.year)===bihView.year)
     && (!bihView.km || ride.km===Number(bihView.km));
   const rides=(rider?.rides||[]).filter(ride=>ride.country==='HR' && ['brm','lrm'].includes(ride.kind) && matches(ride));
-  for(const ride of regionalCroatianStarts.get(name.normalize('NFC').trim().toLocaleLowerCase('hr'))||[]){
+  for(const ride of regionalCroatianStarts.get(hrRiderName(name).toLocaleLowerCase('hr'))||[]){
     if(matches(ride) && !rides.some(entry=>entry.date===ride.date && entry.km===ride.km)) rides.push(ride);
   }
   return rides.sort((a,b)=>(b.date||'').localeCompare(a.date||''));
@@ -323,7 +324,7 @@ const regionalCroatianStarts=new Map();
 for(const event of regionalArchive.croatianStarts){
   for(const [name,outcome] of event.riders){
     if(!bihIsFinish(outcome)) continue;
-    const key=name.normalize('NFC').trim().toLocaleLowerCase('hr');
+    const key=hrRiderName(name).toLocaleLowerCase('hr');
     if(!regionalCroatianStarts.has(key)) regionalCroatianStarts.set(key,[]);
     regionalCroatianStarts.get(key).push({date:event.date,year:event.date.slice(0,4),km:event.km,title:event.town});
   }
@@ -401,7 +402,7 @@ function regionPage(){
     bihOptions([...years].sort().reverse(),regionView.year,t('Sve godine','All years'))+'</select></label><label>'+
     t('Vozač','Rider')+'<input id="region-search" type="search" value="'+esc(regionView.query)+'"></label></div><div id="region-ranking"></div>';
   function show(){
-    const terms=hrSearchText(regionView.query).split(' ').filter(Boolean);
+    const terms=hrSearchText(hrRiderName(regionView.query)).split(' ').filter(Boolean);
     const matches=board.filter(r=>terms.every(term=>hrSearchText(r.name).includes(term)));
     const rows=matches.slice(0,regionView.limit).map(r=>[r.rank+'.',
       '<details><summary data-award-candidate="'+esc(r.name)+'">'+riderNameWithCountry(r.name)+'</summary>'+[...r.counts].sort((a,b)=>b[1].count-a[1].count).map(([country,{count,permanents}])=>

@@ -62,11 +62,10 @@ function rc12AwardEntries() {
     const number = (occurrences.get(base) || 0) + 1;
     occurrences.set(base, number);
     const id = base+'|'+number;
-    // RC12 began in January 2024, the only possible start for an award in 2024.
-    // Ditrih's 2025 award period was provided by the calendar editor.
-    const knownStart=year==='2024'?'2024-01':year==='2025' && name==='Vjekoslav Ditrih'?'2024-02':'';
-    const start=publishedStart || state.prefs.rc12AwardStarts?.[id] || knownStart;
-    return {id, year, name, start, end:start ? seriesMonth(start,11) : '', publishedStart};
+    const recordedStart=publishedStart || rc12RecordedStarts[id];
+    const localStart=state.prefs.rc12AwardStarts?.[id];
+    const start=recordedStart || localStart || (year==='2024'?'2024-01':'');
+    return {year, name, start, end:start ? seriesMonth(start,11) : '', local:!recordedStart && !!localStart};
   });
 }
 function rc12AwardHistory(name, entries = rc12AwardEntries()) {
@@ -81,8 +80,8 @@ function rc12AwardHistory(name, entries = rc12AwardEntries()) {
 function rc12HistoryNotice(history) {
   if (!history.unknown.length) return '';
   const years = [...new Set(history.unknown)].join(', ');
-  return t('Potrebna provjera · u prikazu Službeni dobitnici provjeri razdoblje priznanja za '+years+'.',
-    'Review needed · check the award period for '+years+' under Official recipients.');
+  return t('Potrebna provjera · u prikazu Službeni dobitnici pošalji dopunu razdoblja priznanja za '+years+'.',
+    'Review needed · use Official recipients to send the missing award period for '+years+'.');
 }
 function rc12UsedLabel() {
   return t('Mjesec iskorišten za ranije priznanje','Month used for a previous award');
@@ -156,7 +155,7 @@ function seriesCandidates(events, kind, yr, start, asOf) {
     for(const r of e.riders) {
       const slot=r.km;
       if(!r.hom || !seriesDistances.includes(slot)) continue;
-      const raw=r.name.normalize('NFC').trim().replace(/\s+/g,' '), name=hrNameSpellings.get(raw.toLocaleLowerCase('hr'))||raw;
+      const name=hrRiderName(r.name);
       const key=name.toLocaleLowerCase('hr');
       if(!riders.has(key)) riders.set(key,{name,slots:new Map(),alternatives:new Map()});
       const rider=riders.get(key), prior=rider.slots.get(slot);
@@ -201,7 +200,7 @@ function rc12OverviewPanel(year) {
 function renderRC12Overview() {
   const target=$('rc12-overview');
   if(!target) return;
-  const query=hrSearchText(rc12OverviewSearch);
+  const query=hrSearchText(hrRiderName(rc12OverviewSearch));
   const rows=completedRC12Series.map((series,index)=>{
     if(!hrSearchText(series.name).includes(query))return '';
     const period=seriesLabel(series.slots[0])+' – '+seriesLabel(series.period);
@@ -242,7 +241,7 @@ function seriesRenderList() {
   const start=seriesYear()+'-'+e.startMonth;
   const events=[...hrPublicEvents(),...rcAbroadAwardEvents()];
   visibleSeries=seriesCandidates(events,kind,seriesYear(),start,clock);
-  const full=kind==='sr'?4:12, q=hrSearchText(e.search);
+  const full=kind==='sr'?4:12, q=hrSearchText(hrRiderName(e.search));
   const count=visibleSeries.filter(s=>s.count===full).length;
   const matches=s=>(e.progress || (kind==='rc12'?s.rides.every(Boolean):s.count===full)) && hrSearchText(s.name).includes(q);
   const heading=kind==='sr' ? '<b>'+fmt(count)+'</b> '+t('vozača s potpunom serijom u dostupnoj evidenciji.','riders with a complete series in the available records.') :
