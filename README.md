@@ -6,11 +6,17 @@ Pregledaj termine breveta, mjesta starta, udaljenosti i prijave organizatora. U 
 
 Osobni plan i ručno upisane vožnje spremaju se u preglednik. Za prijenos na drugi uređaj koristi **Postavke → Prijenos osobnog plana i postavki**.
 
-[Korisničke upute v4.13.28 (PDF)](https://brm-kalendar.github.io/brm-kalendar-2027/BRM_2027_Korisnicke_upute.pdf)
+[Korisničke upute v4.13.29 (PDF)](https://brm-kalendar.github.io/brm-kalendar-2027/BRM_2027_Korisnicke_upute.pdf)
 
 Upute vode od prve prijave na brevet do evidencije završetka, provjere homologacije i zahtjeva za medalju. U sadržaju odaberi i poglavlja o permanentima, međunarodnim priznanjima, sigurnosnoj kopiji ili radu bez interneta.
 
-## Aktualna verzija · v4.13.28
+## Aktualna verzija · v4.13.29
+
+Pod **Statistika → Po državama** odaberi državu i željeni pregled. U **Priznanjima i rekordima** možeš odabrati državu organizatora. U **Permanentima → Slovenija** nalaze se rute od 200 km naviše, s potvrđenim završecima prema listama organizatora.
+
+Slovenski pregled prikazuje permanente zasebno i u ukupnom zbroju. Usklađeni su pojedinačni rezultati i „RC u inozemstvu”, a u slovensku evidenciju uvršten je i Flèche Slovenija 2026.
+
+## v4.13.28
 
 Glavne radnje u odjeljcima **Moj plan**, **Rezultati**, **Statistika**, **Priznanja i rekordi** i **Permanenti** imaju ujednačene gumbe i ikone. U **Postavkama** se upute za instalaciju prikazuju odmah ispod verzije aplikacije.
 
