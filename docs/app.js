@@ -365,7 +365,24 @@ $('importFile').addEventListener('change', async event => {
 });
 let intYear='all',intQuery='',intCountry='all',intPast=false,intDistance='all',intReg='all';
 const majorKind=e=>e.major||(/paris.?brest.?paris|\bpbp\b/i.test(e.t+' '+(e.lrmName||''))?'pbp':/1001\s*miglia/i.test(e.t+' '+(e.lrmName||''))?'miglia':/london.?edinburgh.?london|\blel\b/i.test(e.t+' '+(e.lrmName||''))?'lel':'');
-const registrationMarkup=(e,showDeadline=true)=>{let info=e.registrationInfo?link(e.registrationInfo,t('Informacije o prijavama','Registration information')):'';let dates=[e.preOpen&&t('Pretprijave / rane prijave: ','Pre/early entry: ')+e.preOpen,e.regOpen&&t('Otvaranje: ','Opening: ')+e.regOpen,showDeadline&&e.regClose&&t('Rok: ','Deadline: ')+deadlineLabel(e)].filter(Boolean);let st=registrationState(e),label=({open:t('PRIJAVE OTVORENE','ENTRIES OPEN'),closed:t('PRIJAVE ZATVORENE','ENTRIES CLOSED'),full:t('POPUNJENO','FULL'),announced:t('NAJAVLJENE PRIJAVE','ENTRY ANNOUNCED'),deadline:t('OBJAVLJENI ROK PROŠAO','PUBLISHED DEADLINE PASSED'),link:t('IZRAVNA POVEZNICA','DIRECT LINK'),shared:t('ZAJEDNIČKI OBRAZAC','SHARED FORM'),unknown:''})[st];return info+(label&&st!=='open'?`<span class="registration-state">${esc(label)}</span>`:'')+(dates.length?`<span class="subtle">${esc(dates.join(' · '))}</span>`:'')+(e.regCheckedAt?`<span class="subtle">${t('Posljednji pregled prijave','Last entry check')}: ${formatSync(e.regCheckedAt)}</span>`:'')};
+function registrationMarkup(e, showDeadline=true) {
+  const close=showDeadline && e.regClose ? '<span class="subtle">'+esc(entryDeadlineText(e))+'</span>' : '';
+  if(brevetStarted(e)) return close;
+  const info=e.registrationInfo?link(e.registrationInfo,t('Informacije o prijavama','Registration information')):'';
+  const dates=[e.preOpen&&t('Pretprijave / rane prijave: ','Pre/early entry: ')+e.preOpen,
+    e.regOpen&&t('Otvaranje: ','Opening: ')+e.regOpen].filter(Boolean);
+  const label={
+    closed:t('Prijave zatvorene','Entries closed'),
+    full:t('Popunjeno','Full'),
+    announced:t('Najavljene prijave','Entry announced'),
+    deadline:t('Rok prijave istekao','Entry deadline passed'),
+    link:t('Izravna poveznica','Direct link'),
+    shared:t('Zajednički obrazac','Shared form')
+  }[registrationState(e)];
+  return info+(label?'<span class="registration-state">'+esc(label)+'</span>':'')+close+
+    (dates.length?'<span class="subtle">'+esc(dates.join(' · '))+'</span>':'')+
+    (e.regCheckedAt?'<span class="subtle">'+t('Prijava provjerena','Registration checked')+' · '+formatSync(e.regCheckedAt)+'</span>':'');
+}
 // Calendar country codes refer to the displayed start town.
 function calendarStartCountry(e) {
   if (e.startCountry) return e.startCountry;
@@ -382,7 +399,7 @@ function startCountryLabel(e) {
 }
 
 function calendarEntryAction(e, open) {
-  const close = e.regClose ? t('Rok prijave', 'Entry deadline')+' · '+deadlineLabel(e) :
+  const close = e.regClose ? entryDeadlineText(e) :
     open ? t('Rok prijave nije objavljen', 'No deadline published') : '';
   if (!close && !open) return '';
   const label = registrationKind(e)==='shared'
@@ -457,7 +474,7 @@ const formatSync=v=>{let d=new Date(v);return v&&Number.isFinite(+d)?d.toLocaleS
 function validSnapshots(z){const out=Object.create(null);for(const [id,e] of Object.entries(z||{}))if(e&&e.id===id&&typeof e.t==='string'&&typeof e.p==='string'&&ISO_COUNTRIES[e.c]&&/^\d{4}-\d{2}-\d{2}$/.test(e.date)&&Number.isFinite(e.k)&&e.k>0&&['brm','lrm','pbp','fleche','perm','br','ultra','other'].includes(e.type)&&id!=='__proto__')out[id]={...e};return out}
 const freshCheck=v=>!!v&&Number.isFinite(Date.parse(v))&&Date.now()-Date.parse(v)<=7*86400000&&Date.now()-Date.parse(v)>=-3600000;
 function registrationKind(e){if(e.regKind)return e.regKind;try{let u=new URL(e.reg),h=u.hostname.replace(/^www\./,'');if(h==='randonneurs-austria.at'&&u.pathname.replace(/\/$/,'')==='/anmeldung'||h==='my.bhardultrarace.com'||h==='randonneurs-serbia.rs')return 'shared'}catch{}return 'unknown'}
-function usableRegistration(e){return !isCancelled43(e)&&e.note!=='full'&&e.regState!=='closed'&&!registrationDeadlinePassed(e)&&safe(e.reg)}
+function usableRegistration(e){return !isCancelled43(e)&&!brevetStarted(e)&&e.note!=='full'&&e.regState!=='closed'&&!registrationDeadlinePassed(e)&&safe(e.reg)}
 function directRegistration(e){return usableRegistration(e)&&registrationKind(e)==='direct'&&e.regVerified&&freshCheck(e.regVerifiedAt||e.regCheckedAt)?e.reg:''}
 function sharedRegistration(e){return usableRegistration(e)&&registrationKind(e)==='shared'&&e.regState!=='unconfirmed'?e.reg:''}
 function eventDetails(e){if(!safe(e.page))return '';let u=new URL(e.page),h=u.hostname.replace(/^www\./,''),p=u.pathname.replace(/^\/|\/$/g,'');if(e.pageVerified||e.major)return e.page;if(h==='randonneurscroatie.hr'&&/^brm\/[^/]+$/.test(p)||h==='randonneurs.si'&&p==='brevet-detail'&&u.searchParams.get('slug')||h==='brmhungary.hu'&&/^rendezvenyek\/[^/]+$/.test(p)||h==='bhardultrarace.com'&&p==='cp/about-bhard'||h==='randonneurs-austria.at'&&/^(?:brevet-\d|\d{3,4}-?km)/.test(p)||h==='randonneurs-srpska-bih.com'&&/^najava[-/]/.test(p))return e.page;return ''}
@@ -478,9 +495,9 @@ if(z.serbiaId&&e.c==='RS'){
     Object.assign(e,e.serbiaMeasureBase);delete e.serbiaMeasureBase;
   }
 }
-let old=e.reg;if(safe(z.page)){if(z.page!==e.page)e.pageVerified=false;if(z.pageVerified)e.pageVerified=true;e.page=z.page;}if(z.checkedAt)e.regCheckedAt=z.checkedAt;for(const k of ['registrationInfo','regSource','regOpenTime','regOpenTimezone','regCloseTime','regCloseTimezone','regOpen','regClose','time','timeLimit','fee','endDate','actual','elev','elevSource','route','routeKind','detailSource'])if(z[k]!==undefined&&z[k]!==null)e[k]=z[k];if(z.regState==='closed'){delete e.reg;e.regVerified=false;e.regState='closed';}else if(safe(z.reg)){e.reg=z.reg;e.regKind=z.regKind||registrationKind(e);e.regState=['missing','ambiguous','unconfirmed'].includes(z.regState)?'unconfirmed':(z.regState||'link');e.regVerifiedAt=z.regVerifiedAt||((!['missing','ambiguous','unconfirmed'].includes(z.regState))?z.checkedAt:null);e.regVerified=!!e.regVerifiedAt&&e.regState!=='unconfirmed';}else if(['missing','ambiguous','unconfirmed'].includes(z.regState)){e.regState='unconfirmed';e.regVerified=false;if(!old&&safe(z.previousReg))e.reg=z.previousReg;}else if(z.regState)e.regState=z.regState;if(z.cancelled===true)e.cancelled=true;return e;}
-function registrationState(e){if(isCancelled43(e))return 'closed';if(e.note==='full')return 'full';if(e.regState==='closed')return 'closed';if(registrationDeadlinePassed(e))return 'deadline';if(e.regOpen&&registrationMoment(e,'regOpen')>zonedNow(e.regOpenTimezone||zoneFor(e)))return 'announced';if(e.date>=iso(new Date())&&e.regState==='open'&&(directRegistration(e)||sharedRegistration(e)&&e.regVerified&&freshCheck(e.regVerifiedAt||e.regCheckedAt)))return 'open';return directRegistration(e)?'link':sharedRegistration(e)?'shared':'unknown';}
-function registrationLinks(e){let r=directRegistration(e),s=sharedRegistration(e);if(r)return link(r,t('Izravna prijava','Direct registration'));if(s)return link(s,t('Zajednički prijavni obrazac (odaberi brevet)','Shared entry form (select brevet)'));if(usableRegistration(e))return link(e.reg,t('Ranije objavljena prijava (provjeriti)','Previously published entry link (verify)'));return `<span class="subtle">${t('Izravna prijava nije potvrđena','Direct registration not confirmed')}</span>`;}
+let old=e.reg;if(safe(z.page)){if(z.page!==e.page)e.pageVerified=false;if(z.pageVerified)e.pageVerified=true;e.page=z.page;}if(z.checkedAt)e.regCheckedAt=z.checkedAt;for(const k of ['registrationInfo','regSource','regOpenedAt','regOpenTime','regOpenTimezone','regCloseTime','regCloseTimezone','regOpen','regClose','time','timeLimit','fee','endDate','actual','elev','elevSource','route','routeKind','detailSource'])if(z[k]!==undefined&&z[k]!==null)e[k]=z[k];if(z.regState==='closed'){delete e.reg;e.regVerified=false;e.regState='closed';}else if(safe(z.reg)){e.reg=z.reg;e.regKind=z.regKind||registrationKind(e);e.regState=['missing','ambiguous','unconfirmed'].includes(z.regState)?'unconfirmed':(z.regState||'link');e.regVerifiedAt=z.regVerifiedAt||((!['missing','ambiguous','unconfirmed'].includes(z.regState))?z.checkedAt:null);e.regVerified=!!e.regVerifiedAt&&e.regState!=='unconfirmed';}else if(['missing','ambiguous','unconfirmed'].includes(z.regState)){e.regState='unconfirmed';e.regVerified=false;if(!old&&safe(z.previousReg))e.reg=z.previousReg;}else if(z.regState)e.regState=z.regState;if(z.cancelled===true)e.cancelled=true;return e;}
+function registrationState(e){if(isCancelled43(e)||brevetStarted(e))return 'closed';if(e.note==='full')return 'full';if(e.regState==='closed')return 'closed';if(registrationDeadlinePassed(e))return 'deadline';if(e.regOpen&&registrationMoment(e,'regOpen')>zonedNow(e.regOpenTimezone||zoneFor(e)))return 'announced';if(e.date>=iso(new Date())&&e.regState==='open'&&(directRegistration(e)||sharedRegistration(e)&&e.regVerified&&freshCheck(e.regVerifiedAt||e.regCheckedAt)))return 'open';return directRegistration(e)?'link':sharedRegistration(e)?'shared':'unknown';}
+function registrationLinks(e){if(brevetStarted(e))return '';let r=directRegistration(e),s=sharedRegistration(e);if(r)return link(r,t('Izravna prijava','Direct registration'));if(s)return link(s,t('Zajednički prijavni obrazac (odaberi brevet)','Shared entry form (select brevet)'));if(usableRegistration(e))return link(e.reg,t('Ranije objavljena prijava (provjeriti)','Previously published entry link (verify)'));return `<span class="subtle">${t('Izravna prijava nije potvrđena','Direct registration not confirmed')}</span>`;}
 function staleExtras(){let a=[['LRM '+t('svijet','world'),extraStatus.world],[t('Robot prijava','Registration robot'),extraStatus.reg]].filter(([n,d])=>!freshCheck(d)).map(([n])=>n);return a.length?`<p class="notice">${t('Nema potvrđenog osvježenja u posljednjih 7 dana: ','No confirmed refresh in the last 7 days: ')}${esc(a.join(' · '))}</p>`:''}
 function timeSeconds(v){let m=/^(\d{1,4}):([0-5]\d)(?::([0-5]\d))?$/.exec(String(v||'').trim());return m?+m[1]*3600+ +m[2]*60+ +(m[3]||0):null}
 function timeLabel(s){if(s===null||!Number.isFinite(s))return '—';s=Math.round(s);return `${Math.floor(s/3600)}:${String(Math.floor(s/60)%60).padStart(2,'0')}${s%60?':'+String(s%60).padStart(2,'0'):''} h`}
