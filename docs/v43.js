@@ -235,7 +235,7 @@ function renderNews() {
   'Entry opening, finish and results appear as separate news items for brevets from 7 November 2026 onward. Sorted by brevet date or original publication date, newest first.')}</p>
  <div class="news-controls">
  <label class="field" for="news-country">${t('Država organizatora','Organising country')}</label>
- <div class="row news-actions">${sel('news-country',countries,newsCountry)}
+ <div class="news-actions">${sel('news-country',countries,newsCountry)}
  ${btn('newsRead',t('Označi sve pročitanim','Mark all as read'))}<span class="muted">${n} ${t('nepročitanih obavijesti','unread updates')}</span></div>
  </div>
  ${newsCountry==='SI'?link('https://www.randonneurs.si/news/',t('Novosti organizatora','Organiser news')):
