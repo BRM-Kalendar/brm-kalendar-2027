@@ -49,6 +49,36 @@ BA_RESULTS = "https://www.randonneurs-srpska-bih.com/rezultati"
 RS_SITE = "https://www.randonneurs-serbia.rs/"
 RS_API = "https://func-randonneurs-serbia-prod.azurewebsites.net/api/v1/results"
 
+# Older Serbian sheets sometimes interpreted UTF-8 bytes as Windows-1252.
+SERBIAN_MISREAD_LETTER = re.compile(
+    r"[ÃÄÅ][\x80-\xbf€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ]"
+)
+SERBIAN_TRUNCATED_NAMES = {
+    "marton maćaå": "Marton Maćaš",
+    "milunović miloå": "Miloš Milunović",
+    "bekrić miloå": "Miloš Bekrić",
+    "laslo boroå": "Laslo Boroš",
+    "pot mikloå": "Mikloš Pot",
+    "čubrilo miloå": "Miloš Čubrilo",
+    "đurić miloå": "Miloš Đurić",
+    "guzijan miloå": "Miloš Guzijan",
+    "bolić miloå": "Miloš Bolić",
+    "starčević miloå": "Miloš Starčević",
+}
+
+
+def repair_serbian_name(name):
+    def decode(match):
+        lead, tail = match[0]
+        # Some sheets kept undefined Windows-1252 bytes as literal C1 controls.
+        following = bytes([ord(tail)]) if "\x80" <= tail <= "\x9f" else tail.encode("cp1252")
+        letter = (lead.encode("cp1252") + following).decode("utf-8")
+        return letter if letter.isalpha() else match[0]
+
+    repaired = SERBIAN_MISREAD_LETTER.sub(decode, name)
+    key = " ".join(repaired.casefold().split())
+    return SERBIAN_TRUNCATED_NAMES.get(key, repaired)
+
 
 def urls_for(event):
     return list(
@@ -257,7 +287,7 @@ class Sources:
                 # Club affiliation alone cannot establish a rider's nationality.
                 result.append(
                     dict(
-                        name=r["full_name"],
+                        name=repair_serbian_name(r["full_name"]),
                         hom=str(r["homologation_number"]),
                         country=r.get("country_code") or "",
                         hrClub=code == "hr",

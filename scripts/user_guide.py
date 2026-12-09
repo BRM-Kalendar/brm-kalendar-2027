@@ -12,7 +12,7 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen.canvas import Canvas
 from reportlab.platypus import Paragraph
 
-EDITION = 'v4.13.31'
+EDITION = 'v4.13.34'
 REVISION = date(2026, 12, 9)
 BASE = 'https://brm-kalendar.github.io/brm-kalendar-2027/'
 PDF = Path(__file__).resolve().parents[1] / 'docs' / 'BRM_2027_Korisnicke_upute.pdf'
@@ -123,7 +123,7 @@ CHAPTERS = [
     ]),
     ('Moji rezultati po imenu', 'Rezultati  /  Moji rezultati', [
         ('intro', 'Svoje objavljene rezultate možeš otvoriti i na novom telefonu. Dovoljno je odabrati ime iz evidencije.'),
-        ('1. Pronađi svoje vožnje', 'Otvori <b>Rezultati</b>. U polje <b>Upiši svoje ime ili prezime</b> unesi prezime i dodirni svoje puno ime među ponuđenima. Ako je već odabran drugi vozač, dodirni <b>Promijeni vozača</b>. Preglednik pamti odabir na tom uređaju.'),
+        ('1. Pronađi svoje vožnje', 'Otvori <b>Rezultati</b>. Upiši ime ili prezime i odaberi vozača. Raniji zapisi imena koje je urednik potvrdio vode na isti profil. Za drugi profil dodirni <b>Promijeni vozača</b>. Preglednik pamti odabir na tom uređaju.'),
         ('2. Odaberi godinu i pronađi vrijeme', 'U polju <b>Kalendarska godina</b> odaberi godinu ili <b>Sve godine</b>. Pod <b>Pojedinačno evidentirane vožnje</b> pronađi brevet po nazivu i datumu. Uz njega pročitaj <b>Vrijeme vožnje</b>. Ako vrijeme nedostaje ili odstupa, otvori poveznicu na rezultat i usporedi sa završnom listom.'),
         ('3. Pročitaj stupac Homologacija', '<b>DA</b> označava potvrđenu homologaciju. <b>Str. br.</b> označava da je zabilježen startni broj. <b>NE</b> znači da za tu vožnju u evidenciji nema potvrde homologacije ni startnog broja. Ishodi DNS i DNF prikazani su zasebno.'),
         ('4. Preuzmi ili predloži dopunu', 'Za ispis ili dijeljenje odaberi <b>Izvezi izvješće PDF</b>. Za rad s pojedinačnim redcima odaberi <b>Izvezi objavljene rezultate CSV</b>. Ispod popisa nalazi se <b>Predloži promjene</b>. U poruci možeš navesti više vožnji i priložiti završnu listu.'),
@@ -189,7 +189,7 @@ CHAPTERS = [
     ('Titule po godinama', 'Priznanja i rekordi  /  Titule', [
         ('intro', 'Za pregled dodijeljenih titula otvori <b>Priznanja i rekordi → Titule</b>. Svaka titula prvo prikazuje <b>Sve godine</b>. Za uži pregled odaberi godinu.'),
         ('Pronađi objavljenu titulu', 'Odaberi <b>Super Randonneur</b>, <b>RC12</b>, <b>Randonneur 5000</b> ili <b>Randonneur 10000</b>. Za Super Randonneur i RC12 odaberi <b>Službeni dobitnici</b>. Prikaz navodi godinu i ime dobitnika prema objavljenom popisu RC-a.'),
-        ('Tko je dobio RC12 u 2025.?', 'U <b>Službenim dobitnicima</b> odaberi RC12 i 2025. godinu. Ako imaš odobreni zahtjev, uz vozača odaberi njegovih 12 mjeseci. Podatak se sprema na uređaj, a na drugi uređaj možeš ga prenijeti sigurnosnom kopijom s postavkama.'),
+        ('Provjeri razdoblje dodijeljenog RC12', 'U <b>Službenim dobitnicima</b> odaberi RC12. Uz ime dobitnika prikazano je evidentirano razdoblje. Ti se mjeseci izuzimaju iz sljedeće serije. Ako nedostaje podatak ili je razdoblje pogrešno, odaberi <b>Pošalji ispravak</b> uz ime i dopuni pripremljenu poruku.'),
         ('Tko je ispunio uvjete za RC12?', 'Uz RC12 odaberi <b>Tko je ispunio uvjete?</b> i filtriraj po <b>Godini završetka</b> ili imenu vozača. Prikaz iz objavljenih rezultata navodi dovršena razdoblja. Za dodijeljena priznanja otvori <b>Službeni dobitnici</b>.'),
         ('Pripremi zahtjev za Super Randonneur', 'U prikazu <b>Tko je ispunio uvjete?</b> pronađi vozača, odaberi <b>Ispuni zahtjev za medalju</b> i provjeri vožnje za 200, 300, 400 i 600 km. U <b>Obrascima</b> potvrdi svoje ime. Za svaku duljinu odaberi željeni brevet. Njegov broj homologacije automatski se upisuje u zahtjev.'),
         ('Popuni obrazac RC12', 'U prikazu <b>Provjeri razdoblje</b> odaberi godinu početka i početni mjesec. Otvori vozača za pregled 12 mjeseci. Ranije iskorišteni mjeseci izuzeti su iz zbroja. Oznaka <b>Potrebna provjera</b> znači da nedostaje razdoblje ranijeg priznanja. Nakon provjere odaberi <b>Popuni obrazac RC12</b>.'),
@@ -301,7 +301,7 @@ CHAPTERS = [
         ('Keep a plan', 'Set your status to <b>Planned</b> or <b>Registered</b>. In <b>My plan</b>, choose a year before exporting a CSV or ICS. In <b>News</b>, filter by organising country and select a headline to see the details. Entry openings, finishes and results appear as separate updates.'),
         ('Check a result', 'Open <b>Results</b>, enter a surname and select a rider. Check ride dates and times, then use <b>Suggest changes</b> below the list to send updates. Under <b>Statistics</b> you can also search by a full homologation number or open <b>Region</b> to compare riders across countries.'),
         ('Export your results', 'Under <b>Personal statistics → Published results</b>, select a rider and year for a PDF or CSV. <b>My log</b> uses locally recorded rides. Use <b>Settings</b> to export a JSON backup for transfer to another browser or device.'),
-        ('Find an award or a record', 'In <b>Titles</b>, choose the award and year. For SR and RC12, <b>Official recipients</b> lists published titles. For SR, select <b>Who has qualified?</b>. For RC12, choose <b>Check a period</b>, the starting year and month. Review previous award periods before applying. For club rankings, choose <b>Records</b>. To see what you still need, choose <b>My progress</b>.'),
+        ('Find an award or a record', 'In <b>Titles</b>, choose the award and year. For SR and RC12, <b>Official recipients</b> lists published titles. Under RC12, review recorded award periods and choose <b>Send correction</b> if a period needs updating. To check a new series choose <b>Check a period</b>. For club rankings choose <b>Records</b>.'),
         ('link', 'Titles', '?priznanja=titule'),
         ('link', 'Records', '?priznanja=rekordi'),
         ('link', 'My progress', '?priznanja=napredak'),
