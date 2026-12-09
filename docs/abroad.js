@@ -74,8 +74,26 @@ function rcAbroadAwardEvents(){
     date:r.date,originalDate:r.originalDate,rc12Month:r.rc12Month,kind:r.kind,km:r.km,title:r.title,countryLabel:rcCountry(r.country),url:rcRideSource(r).url,
     riders:[{name:hrRiderName(r.name),km:r.km,time:r.time||'',hom:r.hom}]}));
 }
+function rcAbroadFinishes() {
+  const {foreign,riders}=personalPublishedDirectory();
+  const existing=new Set(RC_ABROAD);
+  const confirmedSeasons=new Set(RC_ABROAD.filter(ride=>rcMembership(ride)==='season')
+    .map(ride=>JSON.stringify([hrRiderName(ride.name),String(ride.year)])));
+  const fromSlovenia=[];
+  for(const ride of foreign){
+    if(existing.has(ride) || ride.country!=='SI' || !isForeignBrevet(ride)) continue;
+    const name=hrRiderName(ride.name);
+    const rider=riders.get(name.toLocaleLowerCase('hr'));
+    if(!rider) continue;
+    const {code,status}=riderCountryDecision(rider);
+    if(code==='HR' && status==='confirmed') {
+      fromSlovenia.push({...ride,name,clubUnverified:!confirmedSeasons.has(JSON.stringify([name,String(ride.year)]))});
+    }
+  }
+  return RC_ABROAD.concat(fromSlovenia);
+}
 function rcAbroadPage() {
-  const all=RC_ABROAD, f=rcForeign;
+  const all=rcAbroadFinishes(), f=rcForeign;
   const choices=(id,caption,opts,current)=>'<label>'+caption+'<select id="'+id+'">'+opts.map(([key,label])=>'<option value="'+esc(key)+'" '+(key===current?'selected':'')+'>'+esc(label)+'</option>').join('')+'</select></label>';
   const allYears=[...new Set(all.map(r=>String(r.year)))].sort().reverse();
   $('other').innerHTML='<h2>'+t('RC u inozemstvu','RC abroad')+'</h2><p class="hr-scope-note">'+t('Prikaz obuhvaća klupsku evidenciju RC-a i potvrđene inozemne završetke vozača iz Hrvatske. U tablici je prikazana država starta. Kod Flèchea navedena je i država organizatora ako je poznata. Herceg Novi i Šćepan Polje možeš pronaći pod Crnom Gorom ili pod državom organizatora, Bosnom i Hercegovinom. Za zajednički prikaz breveta i ultra vožnji odaberi „Sve vožnje”.','Includes RC club records and verified foreign finishes by Croatian riders. The table shows the start country. For a Flèche it also identifies the organising country when known. Find Herceg Novi and Šćepan Polje under Montenegro or under the organiser’s country, Bosnia and Herzegovina. Select “All rides” to view brevets and ultra finishes together.')+'</p><div class="hr-filters">'+
@@ -88,7 +106,7 @@ function rcAbroadPage() {
       ['prior',t('RC evidentiran u ranijoj sezoni','RC documented in an earlier season')],
       ['unknown',t('Potvrđena RH, bez potvrde kluba RC','Croatian rider, RC affiliation unconfirmed')]],f.membership)+
     '<label>'+t('Vozač ili vožnja','Rider or ride')+'<input type="search" id="abroad-rider" value="'+esc(f.rider)+'"></label></div><div id="abroad-list"></div>';
-  rcAbroadRows();
+  rcAbroadRows(all);
 }
 function rcRideTitle(ride) {
   const p=ride.placing;
@@ -122,9 +140,9 @@ function rcRideSourceCell(ride) {
   const label = reference || t('Godišnjak RC-a','RC yearbook');
   return (url && link(url,label)) || esc(reference || '—');
 }
-function rcAbroadRows(){
+function rcAbroadRows(all=rcAbroadFinishes()){
   const f=rcForeign,q=hrSearchText(hrRiderName(f.rider));
-  const a=RC_ABROAD.map(ride=>{
+  const a=all.map(ride=>{
     const name=hrRiderName(ride.name);
     return name===ride.name ? ride : {...ride,name};
   }).filter(r=>(f.membership==='all'||rcMembership(r)===f.membership)&&(!f.year||String(r.year)===f.year)&&(!f.country||r.country===f.country||brevetStatisticsCountry(r)===f.country||r.organizerCountry===f.country||r.startCountry===f.country)&&
@@ -141,6 +159,12 @@ function rcAbroadRows(){
     totals.push(t('Breveti','Brevets'),fmt(a.length-ultra),t('Ultra vožnje','Ultra rides'),fmt(ultra));
   } else if (f.kind!=='ultra') {
     totals.push(t('S datumom i brojem homologacije','With date and homologation number'),fmt(a.filter(r=>r.date&&r.hom).length));
+  }
+  if (f.kind==='sve' || f.kind==='brevets') {
+    const permanents=a.filter(r=>r.kind==='perm').length;
+    if(permanents) totals.push(
+      t('Breveti bez permanenata','Brevets excluding permanents'),fmt(a.filter(r=>r.kind!=='perm'&&r.kind!=='ultra').length),
+      t('Permanenti','Permanents'),fmt(permanents));
   }
   totals.push(fmt(a.reduce((n,r)=>n+(r.km ?? 0),0))+' km');
   const showBihCoverage=(!f.year||f.year==='2026')&&(!f.country||f.country==='BA');

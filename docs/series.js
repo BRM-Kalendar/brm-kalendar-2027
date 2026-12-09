@@ -38,6 +38,7 @@ function renderAwardsSection() {
 
 function awardResultsNeeded() {
   return (awardsView==='titles' && recordView.qualified) ||
+    (awardsView==='records' && recordView.country==='RS') ||
     (awardsView==='progress' && state.prefs.seasonSource==='published');
 }
 

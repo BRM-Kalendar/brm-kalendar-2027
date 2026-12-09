@@ -41,7 +41,7 @@ function riderSeason(events, foreign, year, unlocated = RC_LOCATION_PENDING) {
   for (const ride of entries) {
     const name=hrRiderName(ride.name), key=name.toLocaleLowerCase('hr');
     const event=JSON.stringify([key, String(ride.year), ride.country, ride.kind, ride.km,
-      ride.date || '', ride.title.normalize('NFC').trim().toLocaleLowerCase('hr')]);
+      ride.date || '', ride.title.normalize('NFC').trim().toLocaleLowerCase('hr'),ride.finishRef||'']);
     if (ride.hom) {
       const cert=certificate(key,ride);
       if (certificates.has(cert)) continue;
@@ -134,18 +134,25 @@ function riderCountryTable(rides,open) {
   const totals=new Map();
   for (const ride of rides) {
     const country=brevetStatisticsCountry(ride)||'';
-    const row=totals.get(country)||{count:0,km:0};
+    const row=totals.get(country)||{count:0,permanents:0,km:0};
     row.count++;
+    if(ride.kind==='perm') row.permanents++;
     row.km=(row.km==null || ride.km==null)?null:row.km+ride.km;
     totals.set(country,row);
   }
   if (!totals.size) return '';
   const rows=[...totals].map(([country,row])=>[
-    country?rcCountry(country):t('Država nepotvrđena','Country unconfirmed'),row.count,row.km
+    country?rcCountry(country):t('Država nepotvrđena','Country unconfirmed'),row.count,row.km,row.permanents
   ]).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],state.prefs.lang));
+  const hasPermanents=rides.some(ride=>ride.kind==='perm');
+  const headers=[t('Država','Country'),t('Ukupno breveta','Total brevets'),'km'];
+  if(hasPermanents) headers.push(t('Bez permanenata','Excluding permanents'),t('Permanenti','Permanents'));
   return '<details class="rider-countries"'+(open?' open':'')+'><summary>'+t('Breveti po državi','Brevets by country')+'</summary>'+
-    hrTable([t('Država','Country'),t('Broj breveta','Brevets'),'km'],
-      rows.map(([country,count,km])=>[esc(country),fmt(count),km==null?'—':fmt(km)]))+'</details>';
+    hrTable(headers,rows.map(([country,count,km,permanents])=>{
+      const row=[esc(country),fmt(count),km==null?'—':fmt(km)];
+      if(hasPermanents) row.push(fmt(count-permanents),fmt(permanents));
+      return row;
+    }))+'</details>';
 }
 
 function riderReport(rider,year,personal=false) {
