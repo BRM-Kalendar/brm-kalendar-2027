@@ -411,7 +411,16 @@ function registrationMarkup(e, showDeadline=true) {
   }[registrationState(e)];
   return info+(label?'<span class="registration-state">'+esc(label)+'</span>':'')+close+
     (dates.length?'<span class="subtle">'+esc(dates.join(' · '))+'</span>':'')+
-    (e.regCheckedAt?'<span class="subtle">'+t('Prijava provjerena','Registration checked')+' · '+formatSync(e.regCheckedAt)+'</span>':'');
+    (!e.registrationList&&e.regCheckedAt?'<span class="subtle">'+t('Prijava provjerena','Registration checked')+' · '+formatSync(e.regCheckedAt)+'</span>':'')+
+    (showDeadline?registrationListMarkup(e):'');
+}
+
+function registrationListMarkup(e) {
+  const list=e.registrationList;
+  if (!list) return '';
+  return '<div class="calendar-registration-list"><strong>'+t('Prijavljenih','Registered riders')+' · '+fmt(list.count)+'</strong>'+
+    '<span class="subtle">'+t('Provjereno','Checked')+' · <time datetime="'+esc(list.checkedAt)+'">'+esc(formatSync(list.checkedAt))+'</time></span>'+
+    link(list.source,t('Popis prijavljenih','Registration list'))+'</div>';
 }
 // Calendar country codes refer to the displayed start town.
 function calendarStartCountry(e) {
@@ -431,12 +440,13 @@ function startCountryLabel(e) {
 function calendarEntryAction(e, open) {
   const close = e.regClose ? entryDeadlineText(e) :
     open ? t('Rok prijave nije objavljen', 'No deadline published') : '';
-  if (!close && !open) return '';
+  const list=registrationListMarkup(e);
+  if (!close && !open && !list) return '';
   const label = registrationKind(e)==='shared'
     ? t('Prijavi se · odaberi brevet', 'Register · select brevet') : t('Prijavi se', 'Register');
   const button = open ? '<a class="calendar-register" data-register-id="'+esc(e.id)+'" href="'+esc(safe(e.reg))+'" target="_blank" rel="noopener noreferrer" aria-label="'+
     esc(label+' · '+displayTown(e)+' · '+fullDate(e.date))+'">'+esc(label)+'</a>' : '';
-  return '<div class="calendar-entry">'+(close ? '<span>'+esc(close)+'</span>' : '')+button+'</div>';
+  return '<div class="calendar-entry">'+(close ? '<span>'+esc(close)+'</span>' : '')+button+list+'</div>';
 }
 
 function annualEventRow(e) {
@@ -486,8 +496,63 @@ function renderInternational() {
     ${staleExtras()}${eventList(rides.sort((a,b)=>a.date.localeCompare(b.date)))}`;
 }
 const extraStatus={};
-async function extraFeed(name,fallback){let cache='randonneur.v4.'+name;let valid=z=>z&&z.schema===1&&(name==='international'?Array.isArray(z.events)&&z.events.every(e=>typeof e.id==='string'&&/^20\d\d-\d\d-\d\d$/.test(e.date)&&typeof e.t==='string'&&typeof e.p==='string'&&ISO_COUNTRIES[e.c]&&Number.isFinite(e.k)):z.entries&&typeof z.entries==='object');try{let r=await fetch(window.BRM_FEED_URL.replace(/calendar\.json$/,name+'.json'),{cache:'no-cache',signal:AbortSignal.timeout(10000)});if(!r.ok)throw Error();let z=await r.json();if(!valid(z))throw Error();try{localStorage.setItem(cache,JSON.stringify(z))}catch{}return z}catch{let cached=null;try{let z=JSON.parse(localStorage.getItem(cache));if(valid(z))cached=z}catch{}if(fallback){try{let r=await fetch(fallback);let z=await r.json();if(valid(z)&&(!cached||(Date.parse(z.checkedAt)||0)>(Date.parse(cached.checkedAt)||0)))return z}catch{}}return cached}}
-async function loadExtras(){let [w,g]=await Promise.all([extraFeed('international','international-fallback.json'),extraFeed('registrations','registrations-fallback.json')]);{if(w)extraStatus.world=w.checkedAt;const entries=new Map(FEATURED_ULTRAS.map(e=>[e.id,e]));for(const e of (w?.events||[]))entries.set(e.id,e);for(let e of entries.values()){if(e.changedAt&&window.BRM_SYNC.data){let ch=window.BRM_SYNC.data.changes||(window.BRM_SYNC.data.changes={});ch[e.id]={kind:'changed',at:e.changedAt,fields:['date'],before:{date:e.previousDate||null},after:{date:e.date}}}let existing=official.find(x=>x.id===e.id);if(!existing&&e.major)existing=official.find(x=>majorKind(x)===e.major&&x.date.slice(0,4)===e.date.slice(0,4));if(!existing){let matches=official.filter(x=>x.c===e.c&&x.date===e.date&&x.type==='lrm'&&(x.k===e.k||x.actual===e.k||e.actual===x.k)&&(norm(x.lrmName||x.t)===norm(e.lrmName||e.t)||norm(x.t)===norm(e.t)));if(matches.length===1)existing=matches[0];}if(existing){let id=existing.id;if(e.id!==id&&state.records[e.id]){if(!state.records[id]||state.records[e.id].status==='done'&&state.records[id].status!=='done'){if(state.records[id])(state.aliasArchive??={})[id]=state.records[id];state.records[id]=state.records[e.id];if(state.eventSnapshots[e.id])state.eventSnapshots[id]={...state.eventSnapshots[e.id],id};}else (state.aliasArchive??={})[e.id]=state.records[e.id];delete state.records[e.id];delete state.eventSnapshots[e.id];}Object.assign(existing,{...e,...existing,id,lrmConfirmed:e.lrmConfirmed||existing.lrmConfirmed,lrmSource:e.lrmSource||existing.lrmSource});}else official.push(e);}}if(g){extraStatus.reg=g.checkedAt;extraStatus.monitor={scanned:g.scanned||0,review:(g.review||[]).length,changed:g.changed||0,found:g.found||0,shared:g.shared||0,status:g.status};for(let e of (g.events||[])){if(e.organizerAnnounced&&ISO_COUNTRIES[e.c]&&typeof e.id==='string'&&typeof e.t==='string'&&typeof e.p==='string'&&/^20\d\d-\d\d-\d\d$/.test(e.date)&&Number.isFinite(e.k)&&!official.some(x=>x.id===e.id||x.c===e.c&&x.date===e.date&&x.k===e.k&&norm(x.t)===norm(e.t))){official.push(e);if(window.BRM_SYNC.data){let ch=window.BRM_SYNC.data.changes||(window.BRM_SYNC.data.changes={});ch[e.id]={kind:e.cancelled?'cancelled':'new',at:e.announcedAt,fields:[]}}}}for(let e of official){delete e.organizerChange;applyOrganizerCorrection(e);let z=g.entries[e.id];if(!z||!acceptRegistrationObservation(e,z))continue;applyRegistration(e,z);if(z.changedAt)e.regChangedAt=z.changedAt;const news=registrationNews43(z);if(news.at&&news.fields.length)e.organizerChange={kind:'changed',at:news.at,fields:news.fields,before:z.newsBefore,after:z.newsAfter};}}if(!g)official.forEach(applyOrganizerCorrection);normalizeTowns();official.sort((a,b)=>a.date.localeCompare(b.date)||a.k-b.k);save();render()}
+function verifiedRegistrationList(list) {
+  if (!Number.isSafeInteger(list?.count) || list.count<0 || typeof list.checkedAt!=='string' ||
+      !Number.isFinite(Date.parse(list.checkedAt))) return null;
+  const source=safe(list.source);
+  return source ? {count:list.count,checkedAt:list.checkedAt,source} : null;
+}
+
+function mergeRegistrationLists(feed, bundled) {
+  if (!feed || !bundled || feed===bundled) return feed;
+  const entries={...feed.entries};
+  for (const [id,entry] of Object.entries(bundled.entries)) {
+    const list=verifiedRegistrationList(entry?.registrationList);
+    const current=verifiedRegistrationList(entries[id]?.registrationList);
+    if (list && (!current || Date.parse(list.checkedAt)>Date.parse(current.checkedAt))) {
+      entries[id]={...entries[id],registrationList:list};
+    }
+  }
+  return {...feed,entries};
+}
+
+async function extraFeed(name,fallback) {
+  const cache='randonneur.v4.'+name;
+  const valid=z=>z&&z.schema===1&&(name==='international'
+    ? Array.isArray(z.events)&&z.events.every(e=>typeof e.id==='string'&&/^20\d\d-\d\d-\d\d$/.test(e.date)&&
+      typeof e.t==='string'&&typeof e.p==='string'&&ISO_COUNTRIES[e.c]&&Number.isFinite(e.k))
+    : z.entries&&typeof z.entries==='object');
+  const readBundled=async()=>{
+    if (!fallback) return null;
+    try {
+      const response=await fetch(fallback);
+      const data=response.ok ? await response.json() : null;
+      return valid(data) ? data : null;
+    } catch { return null; }
+  };
+  const registrations=name==='registrations' ? readBundled() : null;
+  try {
+    const url=window.BRM_FEED_URL.replace(/calendar\.json$/,name+'.json');
+    const response=await fetch(url,{cache:'no-cache',signal:AbortSignal.timeout(10000)});
+    if (!response.ok) throw Error();
+    const data=await response.json();
+    if (!valid(data)) throw Error();
+    try { localStorage.setItem(cache,JSON.stringify(data)); } catch {}
+    return registrations ? mergeRegistrationLists(data,await registrations) : data;
+  } catch {
+    let cached=null;
+    try {
+      const data=JSON.parse(localStorage.getItem(cache));
+      if (valid(data)) cached=data;
+    } catch {}
+    const bundled=await (registrations || readBundled());
+    if (bundled && (!cached || (Date.parse(bundled.checkedAt)||0)>(Date.parse(cached.checkedAt)||0))) {
+      return registrations ? mergeRegistrationLists(bundled,cached) : bundled;
+    }
+    return registrations ? mergeRegistrationLists(cached,bundled) : cached;
+  }
+}
+async function loadExtras(){let [w,g]=await Promise.all([extraFeed('international','international-fallback.json'),extraFeed('registrations','registrations-fallback.json')]);{if(w)extraStatus.world=w.checkedAt;const entries=new Map(FEATURED_ULTRAS.map(e=>[e.id,e]));for(const e of (w?.events||[]))entries.set(e.id,e);for(let e of entries.values()){if(e.changedAt&&window.BRM_SYNC.data){let ch=window.BRM_SYNC.data.changes||(window.BRM_SYNC.data.changes={});ch[e.id]={kind:'changed',at:e.changedAt,fields:['date'],before:{date:e.previousDate||null},after:{date:e.date}}}let existing=official.find(x=>x.id===e.id);if(!existing&&e.major)existing=official.find(x=>majorKind(x)===e.major&&x.date.slice(0,4)===e.date.slice(0,4));if(!existing){let matches=official.filter(x=>x.c===e.c&&x.date===e.date&&x.type==='lrm'&&(x.k===e.k||x.actual===e.k||e.actual===x.k)&&(norm(x.lrmName||x.t)===norm(e.lrmName||e.t)||norm(x.t)===norm(e.t)));if(matches.length===1)existing=matches[0];}if(existing){let id=existing.id;if(e.id!==id&&state.records[e.id]){if(!state.records[id]||state.records[e.id].status==='done'&&state.records[id].status!=='done'){if(state.records[id])(state.aliasArchive??={})[id]=state.records[id];state.records[id]=state.records[e.id];if(state.eventSnapshots[e.id])state.eventSnapshots[id]={...state.eventSnapshots[e.id],id};}else (state.aliasArchive??={})[e.id]=state.records[e.id];delete state.records[e.id];delete state.eventSnapshots[e.id];}Object.assign(existing,{...e,...existing,id,lrmConfirmed:e.lrmConfirmed||existing.lrmConfirmed,lrmSource:e.lrmSource||existing.lrmSource});}else official.push(e);}}if(g){extraStatus.reg=g.checkedAt;extraStatus.monitor={scanned:g.scanned||0,review:(g.review||[]).length,changed:g.changed||0,found:g.found||0,shared:g.shared||0,status:g.status};for(let e of (g.events||[])){if(e.organizerAnnounced&&ISO_COUNTRIES[e.c]&&typeof e.id==='string'&&typeof e.t==='string'&&typeof e.p==='string'&&/^20\d\d-\d\d-\d\d$/.test(e.date)&&Number.isFinite(e.k)&&!official.some(x=>x.id===e.id||x.c===e.c&&x.date===e.date&&x.k===e.k&&norm(x.t)===norm(e.t))){official.push(e);if(window.BRM_SYNC.data){let ch=window.BRM_SYNC.data.changes||(window.BRM_SYNC.data.changes={});ch[e.id]={kind:e.cancelled?'cancelled':'new',at:e.announcedAt,fields:[]}}}}for(let e of official){delete e.organizerChange;applyOrganizerCorrection(e);let z=g.entries[e.id];const list=verifiedRegistrationList(z?.registrationList);if(list&&stamp43(list.checkedAt)>=stamp43(e.registrationList?.checkedAt))e.registrationList=list;if(!z||!acceptRegistrationObservation(e,z))continue;applyRegistration(e,z);if(z.changedAt)e.regChangedAt=z.changedAt;const news=registrationNews43(z);if(news.at&&news.fields.length)e.organizerChange={kind:'changed',at:news.at,fields:news.fields,before:z.newsBefore,after:z.newsAfter};}}if(!g)official.forEach(applyOrganizerCorrection);normalizeTowns();official.sort((a,b)=>a.date.localeCompare(b.date)||a.k-b.k);save();render()}
 function statsKm(e){return Number(rec(e).actual||e.k)||0}function statsElev(e){let v=rec(e).elev;return v!==null&&v!==undefined&&v!==''&&Number.isFinite(+v)?+v:null}
 function bars4(items,unit){let max=Math.max(1,...items.map(x=>x[1]));return items.map(([name,value])=>`<div class="statbar"><span>${esc(name)}</span><div><i style="width:${value/max*100}%"></i></div><b>${fmt(value)} ${esc(unit)}</b></div>`).join('')||'<p>—</p>'}
 function renderStatistics(){renderPublicStatistics()}

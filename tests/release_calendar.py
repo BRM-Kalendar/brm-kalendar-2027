@@ -562,6 +562,48 @@ def check_applicant_from_statistics(browser,url):
     context.close()
 
 
+def check_sr_regional_lookup(browser,url):
+    context=browser.new_context(service_workers='block',viewport={'width':390,'height':844})
+    install_feeds(context)
+    distances=[200,300,400,600,300]
+    options=[{'ride':format(i+1,'024x'),'date':f'2026-03-{i+1:02d}','km':km,
+              'title':f'Test BRM {i+1}','country':country,'organizerCountry':country,
+              'sourceSlug':None,'numberReview':False}
+             for i,(km,country) in enumerate(zip(distances,['HR','BA','SI','RS','MK']))]
+    requests=[]
+    def lookup(route):
+        path=urlparse(route.request.url).path
+        query=route.request.post_data_json
+        assert query['rider']=='Andrej Zaman' and query['year']=='2026' and query['confirmed'] is True
+        requests.append(path)
+        if path=='/sr/voznje': data={'rides':options}
+        else:
+            assert path=='/sr/broj'
+            match=next(i for i,row in enumerate(options) if row['ride']==query['ride'])
+            data={'number':str(50000+match)}
+        route.fulfill(json=data,headers={'Access-Control-Allow-Origin':'*'})
+    context.route('https://brm-sr-homologacije.successfuldogwood1.chatgpt.site/sr/*',lookup)
+    page=context.new_page()
+    page.goto(url+'?statistika=osobna&odabir=vozac')
+    page.locator('#personal-rider-search').fill('Andrej Zaman')
+    page.get_by_role('button',name='Andrej Zaman',exact=True).click()
+    page.locator('a[data-award-candidate]').click()
+    assert not requests
+    form=page.locator('.regional-forms')
+    form.locator('[name=useApplicant]').check()
+    form.locator('[name=awardYear]').fill('2026')
+    form.locator('[type=submit]').click()
+    dialog=page.locator('dialog[open]')
+    for i,km in enumerate(distances):
+        index=[200,300,400,600].index(km)
+        select=dialog.locator(f'[name=ride{index}]')
+        option=select.locator('option').filter(has_text=options[i]['title'])
+        select.select_option(value=option.get_attribute('value'))
+        expect(dialog.locator(f'[name=cert{index}]')).to_have_value(str(50000+i))
+    assert requests.count('/sr/voznje')==1
+    context.close()
+
+
 def check_award_actions(page, dialog):
     viewport = page.viewport_size
     actions = dialog.locator('.rc12-submit').locator('a, button')
@@ -1000,7 +1042,7 @@ def check_event_results(browser, url):
     expect(page.locator('.news-line')).to_have_count(1)
     slo=page.locator('.news-line')
     expect(slo).to_contain_text('Nova Gorica')
-    expect(slo).to_contain_text('28. 10. 2026. · 19:00')
+    expect(slo).to_contain_text('Datum otvaranja · 28. 10. 2026. u 19:00')
     slo.locator('summary').click()
     expect(slo.get_by_role('link',name='Objava o otvaranju prijava')).to_be_visible()
     country_filter.select_option('MK')
@@ -1282,6 +1324,10 @@ def check_offline_build(browser, url):
     page.locator('#srYear').select_option('2025')
     request = page.locator('#sr-progress-request')
     request.click()
+    chooser=page.locator('.regional-forms')
+    expect(chooser.locator('[name=awardYear]')).to_have_value('2025')
+    chooser.locator('[name=useApplicant]').check()
+    chooser.locator('[type=submit]').click()
     dialog = page.get_by_role('dialog',name='Zahtjev za medalju Super Randonneur · 2025')
     expect(dialog.locator('[name=first]')).to_have_value('Igor')
     expect(dialog.locator('[name=last]')).to_have_value('Filla')
@@ -1289,8 +1335,11 @@ def check_offline_build(browser, url):
     numbers = ['994744','349126','224737','175170']
     for i, number in enumerate(numbers):
         rides = dialog.locator(f'[name=ride{i}]')
-        option = rides.locator('option').filter(has_text=number)
-        rides.select_option(label=option.text_content())
+        for option in rides.locator('option').all():
+            rides.select_option(value=option.get_attribute('value'))
+            if dialog.locator(f'[name=cert{i}]').input_value()==number:
+                break
+        expect(dialog.locator(f'[name=cert{i}]')).to_have_value(number)
     with page.expect_download() as downloaded:
         dialog.get_by_role('link',name='Preuzmi obrazac').click()
     assert downloaded.value.suggested_filename == 'Super-Randonneur-2025-Igor-Filla.docx'
@@ -1298,6 +1347,7 @@ def check_offline_build(browser, url):
         xml = document.read('word/document.xml').decode()
         assert all(text in xml for text in ['IGOR','FILLA',*numbers])
     dialog.get_by_role('button',name='Zatvori').click()
+    page.get_by_role('button',name='Moj napredak',exact=True).click()
     page.locator('#srYear').select_option('2000')
     expect(request).to_have_count(0)
     page.locator('#srYear').select_option('2025')
@@ -1646,6 +1696,7 @@ if __name__ == '__main__':
                 check_long_medal_documents(browser,'http://127.0.0.1:'+str(site.server_port)+'/',work)
                 check_applicant_from_statistics(browser,'http://127.0.0.1:'+str(site.server_port)+'/')
                 check_regional_forms(browser,'http://127.0.0.1:'+str(site.server_port)+'/')
+                check_sr_regional_lookup(browser,'http://127.0.0.1:'+str(site.server_port)+'/')
                 check_country_sections(browser,'http://127.0.0.1:'+str(site.server_port)+'/')
                 browser.close()
         finally:

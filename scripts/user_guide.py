@@ -12,8 +12,8 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen.canvas import Canvas
 from reportlab.platypus import Paragraph
 
-EDITION = 'v4.14'
-REVISION = date(2026, 12, 9)
+EDITION = 'v4.14.1'
+REVISION = date(2026, 12, 10)
 BASE = 'https://brm-kalendar.github.io/brm-kalendar-2027/'
 PDF = Path(__file__).resolve().parents[1] / 'docs' / 'BRM_2027_Korisnicke_upute.pdf'
 WIDTH, HEIGHT = A4
@@ -72,7 +72,7 @@ CHAPTERS = [
     ('Prijavi se i spremi vožnju u plan', 'Kalendar  /  Moj plan  /  Novosti', [
         ('intro', 'Prijavu zaprima organizator breveta. Oznake Planiran i Prijavljen služe tebi za praćenje vožnji koje si odabrao. Nakon slanja obrasca pričekaj potvrdu prema uputi organizatora.'),
         ('1. Spremi vožnju koja te zanima', 'Na kartici breveta otvori <b>Pojedinosti i moj zapis</b> ako je odjeljak zatvoren. Pod <b>Moj status</b> odaberi <b>Planiran</b>. Otvori <b>Moj plan</b> i odaberi godinu vožnje kako bi je pronašao na popisu.'),
-        ('2. Pošalji prijavu organizatoru', 'U <b>Kalendaru</b> uključi <b>Prijave otvorene</b>. Provjeri mjesto starta, datum, udaljenost i objavljeni rok. Odaberi <b>Prijavi se</b>, ispuni obrazac i pošalji ga. Ako je obrazac zajednički za više vožnji, u njemu odaberi svoj brevet.'),
+        ('2. Pošalji prijavu organizatoru', 'U <b>Kalendaru</b> uključi <b>Prijave otvorene</b>. Uz javno dostupan popis vidiš broj prijavljenih i vrijeme zadnje provjere. Odaberi <b>Prijavi se</b> i pošalji obrazac organizatoru. Ako je obrazac zajednički za više vožnji, odaberi svoj brevet.'),
         ('3. Označi da si se prijavio', 'Vrati se u <b>Moj plan</b> i na toj vožnji promijeni <b>Moj status</b> u <b>Prijavljen</b>. Ako u kalendaru postoji samo datum održavanja, otvori najavu organizatora i ondje provjeri kada se otvaraju prijave.'),
         ('Provjeri promjene prije polaska', 'U <b>Mojem planu</b> pogledaj <b>Obavijesti za moj plan</b> ako ih ima. U <b>Novostima</b> možeš izdvojiti državu organizatora. Ako je start pomaknut i poznata su oba vremena, prikazuju se prethodno i novo vrijeme.'),
         ('Prenesi termine u osobni kalendar', 'U <b>Mojem planu</b> odaberi godinu pa <b>Izvoz plana .ics</b> za kalendarsku aplikaciju ili <b>Izvoz plana CSV</b> za tablicu. U glavnom Kalendaru isti formati obuhvaćaju filtrirani prikaz događaja.'),
@@ -213,7 +213,7 @@ CHAPTERS = [
         ('2. Provjeri godinu i udaljenosti', 'U <b>Super Randonneur (RC)</b> odaberi kalendarsku godinu. Traže se točno 200, 300, 400 i 600 km između 1. siječnja i 31. prosinca. Ako uz tri duljine vidiš kvačicu, uz četvrtu potraži <b>Pronađi · 400 km</b>.'),
         ('3. Odaberi budući brevet', 'U prozoru <b>Pronađi brevet koji mi nedostaje</b> usporedi datum, državu i stanje prijava. Ako postoji više država, možeš izabrati <b>Država organizatora</b>. Za duži popis odaberi <b>Prikaži još termina</b>. U popisu se nude datirani, odgovarajući termini. Ako ih nema, provjeri ponovo nakon dopune kalendara.'),
         ('4. Provjeri plan, a nakon cilja i napredak', 'Pritisni <b>Dodaj u Moj plan</b> pa otvori plan za odabranu godinu. Status je <b>Planiran</b>. Pošalji prijavu organizatoru. Nakon cilja spremi završetak i homologaciju ili pričekaj objavu rezultata, ovisno o odabranom izvoru.'),
-        ('5. Otvori zahtjev', 'Kad vidiš <b>4 / 4</b>, odaberi <b>Ispuni zahtjev za medalju</b>. Provjeri podatke vozača, kluba i sve četiri vožnje. Za ručni unos otvori <b>Obrasci → Super Randonneur</b>, odaberi zemlju predstavnika i upiši četiri breveta. Predstavnik naručuje medalju od ACP-a.'),
+        ('5. Otvori zahtjev', 'U <b>Obrasci → Super Randonneur</b> potvrdi <b>Ovo su moji podaci</b>. Odaberi kalendarsku godinu i zemlju predstavnika. Za svaku duljinu izaberi jednu vožnju. Uz odabranu vožnju automatski se učitava broj homologacije iz regionalne evidencije.'),
         ('link', 'Otvori Moj napredak za Super Randonneur', '?priznanja=napredak#sr'),
     ]),
     ('Randonneur 5000 i Randonneur 10000', 'Priznanja i rekordi  /  Moj napredak', [
@@ -297,7 +297,7 @@ CHAPTERS = [
     ('English quick guide', 'Calendar  /  Statistics  /  Awards and records', [
         ('intro', 'Open Randonneur Calendar in your browser. The first screen lists upcoming regional rides. No account is required. Select <b>EN</b> at the top for English. On a phone, use <b>Section</b> to switch views.'),
         ('link', 'Open Randonneur Calendar', ''),
-        ('Find a brevet and register', 'Select <b>Entries open</b> in the regional calendar. Open the ride, check the date, country and deadline, then choose <b>Register</b> to open the organiser’s form. In the annual calendar, selecting the event opens its public details.'),
+        ('Find a brevet and register', 'Select <b>Entries open</b> in the regional calendar. Open the ride, check the date, country and deadline, then choose <b>Register</b> to open the organiser’s form. The event shows a registration count and a check time when a list is available.'),
         ('Keep a plan', 'Set your status to <b>Planned</b> or <b>Registered</b>. In <b>My plan</b>, choose a year before exporting a CSV or ICS. In <b>News</b>, filter by organising country and select a headline to see the details. Entry openings, finishes and results appear as separate updates.'),
         ('Check a result', 'Open <b>Results</b>, enter a surname and select a rider. Check ride dates and times, then use <b>Suggest changes</b> below the list to send updates. Under <b>Statistics</b> you can also search by a full homologation number or open <b>Region</b> to compare riders across countries.'),
         ('Export your results', 'Under <b>Personal statistics → Published results</b>, select a rider and year for a PDF or CSV. <b>My log</b> uses locally recorded rides. Use <b>Settings</b> to export a JSON backup for transfer to another browser or device.'),

@@ -188,6 +188,15 @@ function seenNews(){const s=state.newsSeen;return s&&typeof s==='object'&&!Array
 function unreadCount(items=regionalNewsItems()){const s=seenNews();return items.reduce((n,i)=>n+Number(i.signals.some(x=>!s[x.key])),0)}
 function newsNavLabel(){let n=unreadCount();return t('Novosti','News')+(n?' ('+n+')':'')}
 function markNewsRead(){let s=seenNews(),now=Date.now();s=Object.fromEntries(Object.entries(s).filter(([,v])=>typeof v==='number'&&v>now-400*86400000));for(const i of regionalNewsItems())for(const x of i.signals)s[x.key]=now;state.newsSeen=s;save();render()}
+function openingNewsDescription(i) {
+ const e=i.e, date=fullDate(i.at.slice(0,10));
+ const when=i.openingDatePublished
+  ? t('Datum otvaranja','Opening date')+' · '+date+(e.regOpenTime?t(' u ',' at ')+e.regOpenTime:'')
+  : t('Provjereno','Checked on')+' '+date;
+ const deadline=e.regClose && t('Rok za prijavu','Entry deadline')+' · '+fullDate(e.regClose)+
+  (e.regCloseTime?t(' u ',' at ')+e.regCloseTime:'');
+ return [when,deadline].filter(Boolean).join(' · ');
+}
 function newsLine(i, expanded=new Set()) {
  const key=i.signals[0].key, unread=!seenNews()[key], e=i.e;
  const countryLabel=newsCountryLabels[e.c]||e.c;
@@ -209,10 +218,10 @@ function newsLine(i, expanded=new Set()) {
  const details=i.facebookUrl?link(i.facebookUrl,t('Otvori izvornu objavu','Open original post')):
   link(eventDetails(e),t('Stranica organizatora','Organiser event page'));
  const checked=i.result?.checked?' · '+t('Provjereno','Checked')+' '+fullDate(i.result.checked):'';
- const observed=i.dateKnown?(i.type==='opened'?(i.openingDatePublished?t('Otvaranje prijava','Entries opened'):
-  t('Prijave potvrđene','Entries confirmed')):t('Evidentirano','Recorded'))+
-  ' · '+fullDate(i.at.slice(0,10))+(i.type==='opened' && e.regOpenTime?' · '+e.regOpenTime:''):'';
- const facts=[e.time && t('Start','Start')+' · '+e.time,e.regClose && entryDeadlineText(e)].filter(Boolean);
+ const observed=i.dateKnown?t('Evidentirano','Recorded')+' · '+fullDate(i.at.slice(0,10))+' · ':'';
+ const description=i.type==='opened'?openingNewsDescription(i):observed+
+  (i.result?.status==='not_held'?t('Prema završnoj listi nitko nije startao (DNS).','The final list records all riders as DNS.'):i.signals[0].label)+checked;
+ const facts=[e.time && t('Start','Start')+' · '+e.time,i.type!=='opened' && e.regClose && entryDeadlineText(e)].filter(Boolean);
  const listed=i.archive?hrTable([t('Vozač','Rider'),t('Vrijeme vožnje / ishod','Ride time / outcome')],
   i.archive.riders.map(([name,time])=>[esc(name),esc(bihCondition(time))])):'';
  const history=i.type==='finished' && i.hasResults?
@@ -220,9 +229,7 @@ function newsLine(i, expanded=new Set()) {
  return '<details class="news-line" data-news-key="'+esc(key)+'"'+(expanded.has(key)?' open':'')+'><summary><strong>'+
   esc(title)+'</strong> <span class="news-kind">'+esc(kind)+'</span>'+
   (unread?' <span class="pill">'+t('Nepročitano','Unread')+'</span>':'')+
-  '<span class="news-description">'+esc((observed?observed+' · ':'')+
-    (i.result?.status==='not_held'?t('Prema završnoj listi nitko nije startao (DNS).','The final list records all riders as DNS.'):i.signals[0].label)+
-    checked)+'</span></summary><div class="news-details">'+
+  '<span class="news-description">'+esc(description)+'</span></summary><div class="news-details">'+
   (facts.length?'<p>'+esc(facts.join(' / '))+'</p>':'')+
   history+listed+sources+' '+original+' '+details+'</div></details>';
 }

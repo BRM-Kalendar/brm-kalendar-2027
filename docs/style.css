@@ -83,6 +83,9 @@ body.dark #author-bike-slot img {
 .open-filter[aria-pressed="true"] { background: #d7f0df; color: #143f2b; }
 .open-filter[aria-pressed="true"]::before { content: "✓ "; }
 .calendar-entry { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; margin: .4rem 0 .7rem; font-size: .9rem; }
+.calendar-registration-list { display: flex; flex-wrap: wrap; align-items: baseline; gap: .15rem .65rem; }
+.calendar-entry .calendar-registration-list { flex-basis: 100%; }
+.calendar-registration-list .link { margin: 0; }
 .calendar-register { display: inline-flex; align-items: center; min-height: 44px; padding: .45rem .9rem;
   background: #22623f; color: white; border-radius: .35rem; font-weight: 700; text-decoration: none; }
 .calendar-register:hover { background: #15482d; }

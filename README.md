@@ -6,11 +6,15 @@ Pregledaj termine breveta, mjesta starta, udaljenosti i prijave organizatora. U 
 
 Osobni plan i ručno upisane vožnje spremaju se u preglednik. Za prijenos na drugi uređaj koristi **Postavke → Prijenos osobnog plana i postavki**.
 
-[Korisničke upute v4.14 (PDF)](https://brm-kalendar.github.io/brm-kalendar-2027/BRM_2027_Korisnicke_upute.pdf)
+[Korisničke upute v4.14.1 (PDF)](https://brm-kalendar.github.io/brm-kalendar-2027/BRM_2027_Korisnicke_upute.pdf)
 
 Upute vode od prve prijave na brevet do evidencije završetka, provjere homologacije i zahtjeva za medalju. U sadržaju odaberi i poglavlja o permanentima, međunarodnim priznanjima, sigurnosnoj kopiji ili radu bez interneta.
 
-## Aktualna verzija · v4.14
+## Aktualna verzija · v4.14.1
+
+U SR obrascu potvrdi svoje ime, odaberi kalendarsku godinu i zemlju predstavnika. Za svaku duljinu odaberi jednu završenu vožnju. Obrazac dohvaća njezin homologacijski broj. Uključene su evidentirane vožnje organizatora iz Hrvatske, BiH, Slovenije, Srbije i Sjeverne Makedonije. [Otvori SR obrazac](https://brm-kalendar.github.io/brm-kalendar-2027/?priznanja=obrasci)
+
+## v4.14
 
 U podnožju su međunarodni kalendari ACP i LRM označeni globusom i kraticama, a ispod njih su poveznice na nacionalne organizatore. [Otvori podnožje](https://brm-kalendar.github.io/brm-kalendar-2027/?priznanja=obrasci#footer)
 
