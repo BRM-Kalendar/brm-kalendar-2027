@@ -12,7 +12,7 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen.canvas import Canvas
 from reportlab.platypus import Paragraph
 
-EDITION = 'v4.14.2'
+EDITION = 'v4.14.3'
 REVISION = date(2026, 12, 10)
 BASE = 'https://brm-kalendar.github.io/brm-kalendar-2027/'
 PDF = Path(__file__).resolve().parents[1] / 'docs' / 'BRM_2027_Korisnicke_upute.pdf'
@@ -227,9 +227,9 @@ CHAPTERS = [
         ('link', 'Otvori karticu Randonneur 10000', '?priznanja=napredak#r10000'),
     ]),
     ('Zahtjev za medalju R5000 ili R10000', 'Priznanja i rekordi  /  Moj napredak', [
-        ('intro', 'Odaberi svoje ime u <b>Statistici</b> ili u <b>Mojim rezultatima</b>. Otvori <b>Priznanja i rekordi → Obrasci</b> i potvrdi <b>Ovo su moji podaci</b>. Obrazac preuzima ime i odgovarajuće vožnje. Nedostajuće podatke možeš upisati ručno.'),
+        ('intro', 'Odaberi svoje ime u <b>Statistici</b> ili u <b>Mojim rezultatima</b>. Otvori <b>Priznanja i rekordi → Obrasci</b> i potvrdi <b>Ovo su moji podaci</b>. Obrazac učitava tvoje vožnje u odabranom razdoblju, uključujući evidentirane vožnje u inozemstvu.'),
         ('Odaberi titulu i razdoblje', 'Na kartici <b>Randonneur 5000</b> ili <b>Randonneur 10000</b> provjeri datum početka razdoblja. Odaberi <b>Ispuni zahtjev za medalju</b>.'),
-        ('Provjeri popis za zahtjev', 'Otvori <b>Vožnje za zahtjev</b>. Obrazac prvo popunjava obvezne vožnje, a zatim dodaje duže vožnje do potrebne kilometraže. Provjeri datume i brojeve. Broj koji nedostaje možeš dopisati prema potvrdi organizatora.'),
+        ('Provjeri popis za zahtjev', 'Otvori <b>Vožnje za zahtjev</b>. Obrazac prvo popunjava obvezne vožnje, a zatim dodaje duže vožnje do potrebne kilometraže. Svaki redak ima polja za vožnju i broj homologacije. Kad ima više mogućnosti, možeš promijeniti i obveznu i dodatnu vožnju. Jedina dostupna vožnja već je odabrana. Evidentirani broj učitava se automatski. Ako dohvat ne uspije, odaberi <b>Ponovno učitaj brojeve</b>.'),
         ('Dopuni osobne i klupske podatke', 'Upiši datum rođenja, adresu i podatke kluba. Odabirom zemlje upisuju se naziv i ACP broj predloženoga kluba. Ako nastupaš za drugi klub, možeš ih promijeniti. <b>Preuzmi Word</b> dostupan je i za nacrt.'),
         ('Pošalji svojem predstavniku', 'Odaberi zemlju i otvori obrazac. Ime i adresu primatelja provjeri uz zemlju predstavnika u obrascu. Kad ga popuniš, odaberi <b>Pripremi poruku za predstavnika</b>. Otvori preuzetu poruku s priloženim Word obrascem, provjeri je i potvrdi slanje. Na telefonu možeš odabrati i <b>Otvori u mojoj pošti</b> te ručno priložiti Word.'),
         ('Izravna prijava za R5000 i R10000', 'Odaberi <b>Podnesi zahtjev na portalu ACP-a</b>. Prijavi se, otvori <b>Registrations</b>, izaberi priznanje i dovrši prijavu na portalu.'),
