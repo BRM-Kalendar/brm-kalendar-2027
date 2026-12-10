@@ -99,7 +99,14 @@ def check_country_sections(browser, url):
     assert page.evaluate("""() => riderCountryDecision(personalPublishedDirectory().riders.get('đuro benković'))""")=={
         'code':'BA','status':'confirmed'
     }
-    expect(page.locator('#bih-events')).to_contain_text('Čeka se objava rezultata')
+    oras=page.locator('#bih-events details').filter(has_text='05. 12. 2026. · Orašje')
+    expect(oras.locator('summary')).to_contain_text('Završili 5')
+    oras.locator('summary').click()
+    source=oras.get_by_role('link',name='Izvor',exact=True)
+    expect(source).to_have_attribute('class',re.compile(r'\bui-action-primary\b'))
+    expect(source.locator('svg')).to_be_visible()
+    expect(source).to_have_attribute('href',re.compile(r'randonneurs-srpska-bih.com/rezultati'))
+    assert source.evaluate("a=>getComputedStyle(a).textDecorationLine")== 'none'
     page.locator('#stats-country').select_option('mkd')
     mail=page.get_by_role('link',name='Pošalji podatke',exact=True)
     expect(mail.locator('svg')).to_be_visible()
@@ -912,15 +919,15 @@ def check_bih_personal_results(browser, url):
     ]
     page.locator('#region-search').fill('Tunjo Dominković')
     row = page.locator('#region-ranking tbody tr')
-    expect(row.locator('td').last).to_have_text('69')
+    expect(row.locator('td').last).to_have_text('70')
     row.locator('summary').click()
-    expect(row).to_contain_text('Bosna i Hercegovina · 54')
+    expect(row).to_contain_text('Bosna i Hercegovina · 55')
     expect(row).not_to_contain_text('Crna Gora')
     rank = row.locator('td').first.inner_text()
     page.locator('#region-search').fill('Tunjo')
     expect(page.locator('#region-ranking tr').filter(has_text='Tunjo Dominković').locator('td').first).to_have_text(rank)
     page.locator('#region-year').select_option('2026')
-    assert int(page.locator('#region-ranking tr').filter(has_text='Tunjo Dominković').locator('td').last.inner_text()) < 69
+    assert int(page.locator('#region-ranking tr').filter(has_text='Tunjo Dominković').locator('td').last.inner_text()) < 70
     page.locator('#region-year').select_option('')
     page.locator('#region-search').fill('Zivkovic Jovan')
     expect(row).to_have_count(1)
@@ -1083,6 +1090,11 @@ def check_event_results(browser, url):
     page.clock.set_fixed_time(datetime(2026, 12, 8, 12))
     eid = 'BA|2026-12-05|200|Šamac|Zivkovic Jovan'
     page.goto(url + '?' + urlencode({'event': eid}))
+    page.wait_for_function('hrStats.feed && !hrStats.loading')
+    published = page.locator('#other [data-result-for]')
+    expect(published).to_contain_text('Broj završetaka 5')
+    expect(published.get_by_role('link')).to_have_attribute('href',re.compile('randonneurs-srpska-bih.com/rezultati'))
+    page.evaluate("id=>{hrStats.feed.eventResults[id]={status:'waiting',checked:'2026-12-08',changedOn:'2026-12-06'};hrRedraw()}",eid)
     status = page.locator('#other [data-result-for]')
     expect(status).to_contain_text('Čeka se završna lista')
     expect(status).to_contain_text('8. 12. 2026.')
