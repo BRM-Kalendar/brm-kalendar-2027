@@ -924,6 +924,7 @@ def check_serbia_sync(browser, url):
     expect(page.locator("#bih-totals")).to_contain_text("Završene vožnje 0")
     expect(page.locator("#bih-ranking")).to_have_count(0)
     sheet["riders"] = [["Test Vozač","9:11"],["Drugi Vozač","DNF"]]
+    sheet.update(homologationsChecked=True, homologatedRiders=["Test Vozač"])
     result["finishers"] = 1
     feed["serbia"]["checkedAt"] = "2026-12-08T12:41:00Z"
     page.evaluate("hrLoad(true)")
@@ -931,6 +932,11 @@ def check_serbia_sync(browser, url):
     expect(page.locator("#bih-ranking")).to_contain_text("Test Vozač")
     expect(page.locator("#bih-ranking")).not_to_contain_text("Drugi Vozač")
     expect(page.locator("#bih-events")).to_contain_text("9:11")
+    assert page.evaluate("""() => {
+      const rider = personalPublishedDirectory().riders.get('test vozač');
+      const ride = rider.rides.find(r => r.country === 'RS');
+      return homologationConfirmed(ride) && ride.homologationsChecked === true && !ride.hom;
+    }""")
     page.goto(url + "?" + urlencode({"event":ride["id"]}))
     expect(status).to_contain_text("Broj završetaka 1")
     context.close()
@@ -1122,6 +1128,11 @@ def check_offline_build(browser, url):
     navigate(page,'settings')
     expect(page.locator('#release-version')).to_have_text(expected['version'])
     expect(page.locator('#release-build')).to_have_text(expected['build'])
+    worldwide = page.get_by_role('group', name='Međunarodni kalendari')
+    expect(page.locator('#footer-international-label svg')).to_be_visible()
+    expect(worldwide.get_by_role('link')).to_have_text(['ACP', 'LRM'])
+    expect(worldwide.get_by_role('link', name='LRM · Les Randonneurs Mondiaux')).to_have_attribute(
+        'href', 'https://www.randonneursmondiaux.org/')
     organisers = page.get_by_role('group', name='Nacionalni organizatori')
     links = organisers.get_by_role('link')
     expect(links).to_have_text(['HR', 'SLO', 'BiH', 'SRB', 'MKD', 'HU', 'AT'])

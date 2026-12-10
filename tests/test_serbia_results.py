@@ -72,6 +72,25 @@ class SerbiaResultsTest(unittest.TestCase):
         self.day = self.event["date"]
         self.assertEqual(self.refresh()["finishers"], 1)
 
+    def test_import_keeps_confirmation_without_publishing_certificate(self):
+        self.group["rezultati"] = [
+            dict(self.row("Ivo Ivić", "finisher", "08:45"), homologation_number="301234567"),
+            dict(self.row("Jana Test", "finisher", "09:00"), homologation_number=None),
+            dict(self.row("Oto Test", "dns"), homologation_number="308765432"),
+        ]
+        sheet, = public_sheets([self.group], [])
+        self.assertTrue(sheet["homologationsChecked"])
+        self.assertEqual(sheet["homologatedRiders"], ["Ivo Ivić"])
+        self.assertEqual(sheet["riders"], [["Ivo Ivić", "8:45"], ["Jana Test", "9:00"], ["Oto Test", "DNS"]])
+        self.assertNotIn("301234567", str(sheet))
+        self.assertNotIn("308765432", str(sheet))
+        self.assertNotIn("@", str(sheet))
+
+        del self.group["rezultati"][1]["homologation_number"]
+        legacy, = public_sheets([self.group], [])
+        self.assertFalse(legacy["homologationsChecked"])
+        self.assertEqual(legacy["homologatedRiders"], ["Ivo Ivić"])
+
     def test_historical_name_encoding_and_aliases_count_one_finish(self):
         self.assertEqual(repair_serbian_name("Ä\x90uriÄ‡ MILOÅ"), "Miloš Đurić")
         self.assertEqual(repair_serbian_name("MiloŠ Trajković"), "MiloŠ Trajković")
