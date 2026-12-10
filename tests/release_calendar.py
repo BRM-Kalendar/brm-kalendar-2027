@@ -490,6 +490,45 @@ def check_long_award_evidence(page):
     assert result == [2800,3000,6,1,None,1,1], result
 
 
+def check_rider_standings_links(browser, url):
+    context = browser.new_context(viewport={'width': 390, 'height': 844}, service_workers='block')
+    install_feeds(context)
+    page = context.new_page()
+    for country in ('bih', 'srb', 'slo', 'mkd'):
+        page.goto(url + '?statistika=' + country + '&godina=sve')
+        page.wait_for_function('hrStats.feed && !hrStats.loading')
+        ranking = page.locator('#bih-ranking')
+        ranking.locator('summary').first.click()
+        for year, distance in [('', ''), ('2026', '200')]:
+            page.locator('#bih-year').select_option(year)
+            page.locator('#bih-km').select_option(distance)
+            name = ranking.locator('button[data-regional-rider]').first
+            if name.get_attribute('aria-expanded') != 'true':
+                name.click()
+            row = name.locator('xpath=ancestor::tr')
+            count_column = 4 if country == 'slo' else 2
+            count = int(row.locator('td').nth(count_column).inner_text())
+            km = int(row.locator('td').nth(count_column + 1).inner_text().replace('.', ''))
+            log = ranking.locator('.hr-rider-log')
+            rides = log.locator('tbody > tr')
+            expect(rides).to_have_count(count)
+            distances = [int(value.replace('.', '')) for value in rides.locator('td:nth-child(4)').all_text_contents()]
+            assert sum(distances) == km
+            if distance:
+                assert set(distances) == {int(distance)}
+            assert name.evaluate("(el) => getComputedStyle(el).textDecorationLine === 'none'")
+        forms = log.get_by_role('link', name='Obrasci za priznanja')
+        expect(forms.locator('svg')).to_have_count(1)
+        rider = name.inner_text()
+        forms.click()
+        expect(page.locator('.award-applicant')).to_contain_text(rider)
+        choose = page.get_by_role('link', name='Promijeni vozača')
+        expect(choose.locator('svg')).to_have_count(1)
+        choose.click()
+        expect(page.locator('#personal-rider-search')).to_be_visible()
+    context.close()
+
+
 def check_applicant_from_statistics(browser,url):
     context=browser.new_context(viewport={'width':390,'height':844},service_workers='block')
     context.route('https://**/*',lambda route:route.abort())
@@ -1707,6 +1746,7 @@ if __name__ == '__main__':
                 check_slovenian_rider_counts(browser,'http://127.0.0.1:'+str(site.server_port)+'/')
                 check_pbp_card(browser,'http://127.0.0.1:'+str(site.server_port)+'/')
                 check_long_medal_documents(browser,'http://127.0.0.1:'+str(site.server_port)+'/',work)
+                check_rider_standings_links(browser,'http://127.0.0.1:'+str(site.server_port)+'/')
                 check_applicant_from_statistics(browser,'http://127.0.0.1:'+str(site.server_port)+'/')
                 check_regional_forms(browser,'http://127.0.0.1:'+str(site.server_port)+'/')
                 check_sr_regional_lookup(browser,'http://127.0.0.1:'+str(site.server_port)+'/')

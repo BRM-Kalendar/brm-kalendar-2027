@@ -57,7 +57,7 @@
 @media(max-width:540px){.rider-filters label:last-child{grid-column:1/-1}}
 
 /* Leave the combined five-column standings enough space for full rider names. */
-.rider-overall{grid-template-columns:1fr}
+.rider-overall{grid-template-columns:minmax(0,1fr)}
 .rider-overall .hr-table table{table-layout:auto}
 .rider-overall .hr-table th:first-child,.rider-overall .hr-table th:last-child{width:auto}
 .rider-overall .hr-table :is(th,td):nth-child(2){white-space:normal;min-width:8rem}

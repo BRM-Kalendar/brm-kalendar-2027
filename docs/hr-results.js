@@ -192,7 +192,7 @@ function hrSwitcher() {
   const subviews=[
     ['hr',t('Hrvatski breveti','Croatian brevets')],
     ['abroad',t('RC u inozemstvu','RC abroad')],
-    ['combined',t('Vozači · M/Ž','Riders · M/W')]
+    ['combined',t('Poredak · Hrvatska i inozemstvo','Standings · Croatia and abroad')]
   ];
   return tabs+'<div class="stats-country-controls">'+
     field(t('Država','Country'),sel('stats-country',countries.map(([key,code])=>[key,rcCountry(code)]),croatian?'hr':scope))+
@@ -386,7 +386,8 @@ function hrCertificateList() {
   const matches = hrCertificateResults(hrCertificateQuery);
   if (!matches.length) {
     const message = hrStats.loading ? t('Učitavanje rezultata…','Loading results…') :
-      t('Nema podudaranja u učitanim rezultatima.','No match in the loaded results.');
+      t('U evidenciji kalendara nema zapisa s tim brojem ili oznakom. Provjeri unos i pokušaj ponovno.',
+        'The calendar has no record with that number or code. Check your entry and try again.');
     return '<p role="status">'+message+'</p>';
   }
   const headers = [t('Vozač','Rider'),t('Datum ili godina','Date or year'),t('Država','Country'),
@@ -397,10 +398,12 @@ function hrCertificateList() {
 }
 
 function hrCertificatePage() {
-  $('other').innerHTML = '<div class="panel"><h2>'+t('Broj homologacije','Homologation number')+'</h2>'+
-    '<p>'+t('Upiši cijeli broj homologacije ili potpunu oznaku. Pretraga obuhvaća sve države i godine za koje u bazi imamo evidentirane brojeve ili oznake.',
-    'Enter the complete homologation number or code. Search covers all countries and years with a recorded number or code in the archive.')+'</p>'+
-    '<div class="hr-filters"><label>'+t('Broj homologacije','Homologation number')+
+  $('other').innerHTML = '<div class="panel"><h2>'+t('Provjeri homologaciju','Check a homologation')+'</h2>'+
+    '<p>'+t('Upiši cijeli broj homologacije ili potpunu oznaku s brevet kartona ili završne liste. Tako možeš provjeriti kojem vozaču i kojem brevetu pripada taj broj. Pretraga obuhvaća sve države i godine u evidenciji kalendara.',
+      'Enter the full homologation number or code from a brevet card or results sheet to see which rider and brevet it belongs to. The search covers all countries and years in the calendar records.')+'</p>'+
+    '<p>'+t('Ako pronađemo zapis, vidjet ćeš ime vozača, naziv breveta, datum ili godinu, državu, kilometražu i status homologacije. Kad je izvor dostupan, možeš otvoriti i izvornu objavu rezultata.',
+      'If a record is found, you’ll see the rider’s name, brevet name, date or year, country, distance and homologation status. When a source is available, you can also open the original results.')+'</p>'+
+    '<div class="hr-filters"><label>'+t('Broj ili oznaka homologacije','Homologation number or code')+
     '<input type="search" id="hr-certificate" value="'+esc(hrCertificateQuery)+'"></label></div>'+
     '<div id="hr-certificates">'+hrCertificateList()+'</div></div>';
 }
@@ -466,7 +469,7 @@ function hrPage() {
   other.innerHTML=heading+auditPanel()+hrHistory()+
     '<div class="panel"><h3>'+t('Objavljeni rezultati po vozačima','Published rider results')+'</h3>'+
     '<p class="muted">'+esc(source)+(stamp?' '+t('Zadnja provjera objava','Publication list checked')+' · '+esc(stamp)+' (Zagreb).':'')+
-    ' '+t('Zbroj obuhvaća dosad učitane rezultate. U starijoj arhivi crtica u stupcu homologacije znači da izvor potvrđuje završetak, ali ne navodi broj.','Totals cover the results loaded so far. A dash in the homologation column means the source confirms the finish without giving a number.')+'</p>'+
+    ' '+t('Zbroj obuhvaća dosad učitane rezultate.','Totals cover the results loaded so far.')+'</p>'+
     '<div class="hr-filters">'+yearSelect+
     '<label>'+t('Brevet, vozač ili homologacija','Brevet, rider or homologation')+'<input type="search" id="hr-query" value="'+esc(hrStats.query)+'"></label>'+
     '<button type="button" id="hr-refresh" '+(hrStats.loading?'disabled':'')+'>'+t(hrStats.loading?'Učitavanje…':'Osvježi rezultate',hrStats.loading?'Loading…':'Refresh results')+'</button></div>'+

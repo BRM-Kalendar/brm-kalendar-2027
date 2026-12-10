@@ -165,7 +165,7 @@ function personalRiderPicker(rider) {
       html+=actionButton('personal-cancel',t('Odustani od promjene','Cancel change'),'switch');
     if (rider && !editing) {
       html+=actionButton('personal-change',t('Promijeni vozača','Change rider'),'switch')+
-        '<a class="ui-action" data-award-candidate="'+esc(rider.name)+'" href="?priznanja=obrasci">'+
+        '<a class="ui-action ui-action-primary" data-award-candidate="'+esc(rider.name)+'" href="?priznanja=obrasci">'+
         actionLabel('form',t('Obrasci za priznanja','Award applications'))+'</a>';
     }
     html+=actionButton('personal-clear',t('Ukloni odabir','Clear selection'),'close')+'</div>';

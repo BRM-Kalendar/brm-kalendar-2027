@@ -203,7 +203,7 @@ function renderRegionalTitleRecords(titles) {
         'Official award lists for this country have not been added yet.')+'</p>';
     content=official+'<div class="row">'+
       actionLink(regionalAwardSources[country],t('Stranica organizatora','Organiser website'),'external')+
-      '<a class="ui-action" href="?priznanja=obrasci">'+actionLabel('form',t('Obrasci za priznanja','Award applications'))+'</a></div>';
+      '<a class="ui-action ui-action-primary" href="?priznanja=obrasci">'+actionLabel('form',t('Obrasci za priznanja','Award applications'))+'</a></div>';
   } else {
     const archive=countrySheets(country);
     const years=regionalYears(archive);

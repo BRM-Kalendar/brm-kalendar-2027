@@ -127,7 +127,7 @@ function riderYearTable(rides) {
 function riderSummary() {
   const rider=riderView.season.get(riderView.key);
   if (!rider || !hrInCategory(rider)) return '';
-  return '<a class="link" data-award-candidate="'+esc(rider.name)+'" href="?priznanja=obrasci">'+t('Obrasci za priznanja','Award applications')+'</a>'+riderReport(rider,riderView.year);
+  return '<a class="ui-action ui-action-primary" data-award-candidate="'+esc(rider.name)+'" href="?priznanja=obrasci">'+actionLabel('form',t('Obrasci za priznanja','Award applications'))+'</a>'+riderReport(rider,riderView.year);
 }
 
 function riderCountryTable(rides,open) {

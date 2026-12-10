@@ -465,7 +465,7 @@ function hrRankBoard(totals, metric) {
   const term=hrSearchText(hrRiderName(hrRank.search));
   const matches=term?ranked.filter(r=>hrSearchText(r.name).includes(term)):ranked;
   const byKm=metric==='km';
-  const heading=byKm?t('Najviše kilometara','Most kilometres'):t('Najviše završenih breveta','Most brevet finishes');
+  const heading=byKm?t('Najviše kilometara u hrvatskoj evidenciji','Most kilometres in Croatian records'):t('Najviše završenih breveta u hrvatskoj evidenciji','Most brevet finishes in Croatian records');
   const headingId='hr-board-'+metric;
   const start='<section class="hr-board" aria-labelledby="'+headingId+'"><h4 id="'+headingId+'">'+heading+'</h4>';
   if (!matches.length) return start+'<p role="status">'+t('Nema vozača za odabrane uvjete.','No riders match these filters.')+'</p></section>';

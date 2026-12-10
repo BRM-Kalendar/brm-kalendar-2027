@@ -73,18 +73,19 @@ function bihResults(permanents=regionalPermanents()){
   const html=[];
   const matchesFilters=ride=>(!bihView.year || ride.date.startsWith(bihView.year)) &&
     (!bihView.km || ride.km===Number(bihView.km));
-  function recordFinish(name,distance,permanent=false){
-    const rider=standings.get(name)||{name,count:0,permanentCount:0,km:0};
-    rider.count++;
-    if(permanent) rider.permanentCount++;
-    rider.km+=distance;
+  function recordFinish(name,ride,time){
+    const rider=standings.get(name)||{name,finishes:[],count:0,permanentCount:0,km:0};
+    rider.finishes.push({ride,time});
+    rider.count=rider.finishes.length;
+    if(ride.kind==='perm') rider.permanentCount++;
+    rider.km+=ride.km;
     standings.set(name,rider);
   }
   for(const event of regionalEvents()){
     if(!matchesFilters(event))continue;
     const entries=event.riders.map(([name,...rest])=>[hrRiderName(name),...rest]);
     for(const [name,time] of entries){
-      if(bihIsFinish(time)) recordFinish(name,event.km);
+      if(bihIsFinish(time)) recordFinish(name,event,time);
     }
     const riders=entries.filter(r=>hits(event.town+' '+r[0]));
     if(!riders.length && (event.riders.length || !hits(event.town)))continue;
@@ -103,7 +104,7 @@ function bihResults(permanents=regionalPermanents()){
   const permanentRows=[];
   for(const ride of permanents){
     if(!matchesFilters(ride))continue;
-    recordFinish(ride.name,ride.km,true);
+    recordFinish(ride.name,ride,ride.time);
     if(!hits(ride.title+' '+ride.name))continue;
     visibleNames.add(ride.name);
     permanentRows.push(ride);
@@ -119,13 +120,14 @@ function bihResults(permanents=regionalPermanents()){
     for(const name of regionalCountries().keys()){
       if(standings.has(name) || !hits(name)) continue;
       if(bihCroatianFinishes(name,directory).length){
-        standings.set(name,{name,count:0,permanentCount:0,km:0});
+        standings.set(name,{name,finishes:[],count:0,permanentCount:0,km:0});
         visibleNames.add(name);
       }
     }
   }
   const board=hrRankedRiders([...standings.values()],'count').filter(r=>visibleNames.has(r.name));
   const area=$('bih-events');
+  const selected=area.querySelector('[data-regional-rider][aria-expanded="true"]')?.dataset.regionalRider;
   const expanded=new Set([...area.querySelectorAll('details[open] > summary')].map(el=>el.getAttribute('aria-label')||el.textContent));
   const permanentTable=permanentRows.length?'<details class="hr-event"><summary><strong>'+
     t('Završeni permanenti','Permanent finishes')+'</strong> · '+fmt(permanentRows.length)+'</summary>'+
@@ -137,6 +139,28 @@ function bihResults(permanents=regionalPermanents()){
     (html.join('')+permanentTable||'<p>'+t('Nema rezultata za ovaj odabir.','No results match your filters.')+'</p>');
   for(const el of area.querySelectorAll('details > summary')){
     if(expanded.has(el.getAttribute('aria-label')||el.textContent)) el.parentElement.open=true;
+  }
+  function toggleRider(button){
+    const previous=area.querySelector('[data-regional-rider][aria-expanded="true"]');
+    if(previous){
+      previous.setAttribute('aria-expanded','false');
+      previous.closest('tr').nextElementSibling.remove();
+      if(previous===button) return;
+    }
+    const row=button.closest('tr');
+    const rider=standings.get(button.dataset.regionalRider);
+    const detail=row.parentElement.insertRow(row.sectionRowIndex+1).insertCell();
+    detail.colSpan=row.cells.length;
+    detail.innerHTML=regionalRiderResults(rider);
+    button.setAttribute('aria-expanded','true');
+  }
+  area.onclick=event=>{
+    const button=event.target.closest('button[data-regional-rider]');
+    if(button) toggleRider(button);
+  };
+  if(selected){
+    const button=area.querySelector('[data-regional-rider="'+CSS.escape(selected)+'"]');
+    if(button) toggleRider(button);
   }
 }
 // Published rider country, independent of start country or club.
@@ -175,6 +199,20 @@ function bihAwayCell(name,rides){
   const items=rides.map(r=>'<li>'+esc([r.date?fullDate(r.date):r.year,r.title,r.km+' km'].join(' · '))+'</li>').join('');
   return '<details><summary aria-label="'+esc(t('Završeci u Hrvatskoj','Finishes in Croatia')+' · '+name+' · '+rides.length)+'">'+rides.length+'</summary><ul>'+items+'</ul><a href="'+esc(regionalCountries().get(name))+'" target="_blank" rel="noopener noreferrer">'+t('Izvor za državu vozača','Rider country source')+' ↗</a></details>';
 }
+function regionalRiderResults(rider){
+  const rows=[...rider.finishes].sort((a,b)=>b.ride.date.localeCompare(a.ride.date)).map(({ride,time})=>{
+    const permanent=ride.kind==='perm';
+    const place=ride.country==='ME'?' ('+rcCountry('ME')+')':'';
+    const title=(ride.title || ride.town)+place+(permanent?' · Permanent':'');
+    const source=ride.source && !permanent && URL.canParse(ride.source,document.baseURI)
+      ? link(new URL(ride.source,document.baseURI).href,t('Izvor','Source')) : rcRideSourceCell(ride);
+    return [esc(fullDate(ride.date)),esc(title),fmt(ride.km),esc(time?bihCondition(time):resultElapsedTime(ride)),source || '—'];
+  });
+  const results=rows.length?hrTable([t('Datum','Date'),t('Brevet','Brevet'),'km',t('Vrijeme vožnje','Ride time'),t('Izvor','Source')],rows,{numbered:true}):
+    '<p>'+t('Nema završenih breveta u evidenciji ove države za odabranu godinu i duljinu.','No finishes in this country’s records match the selected year and distance.')+'</p>';
+  return '<div class="hr-rider-log"><strong>'+esc(rider.name)+'</strong>'+results+
+    '<a class="ui-action ui-action-primary" href="?priznanja=obrasci" data-award-candidate="'+esc(rider.name)+'">'+actionLabel('form',t('Obrasci za priznanja','Award applications'))+'</a></div>';
+}
 function bihRanking(board,directory){
   const bihView=regionalView();
   const local={BA:'BiH',RS:'SRB',SI:'SLO',MK:'MKD'}[bihView.country];
@@ -188,7 +226,8 @@ function bihRanking(board,directory){
     const rides=includeHR?bihCroatianFinishes(r.name,directory):null;
     const away=includeHR?'<td>'+bihAwayCell(r.name,rides)+'</td><td>'+(rides?r.count+rides.length:'—')+'</td>':'';
     const types=isSlovenia?'<td>'+fmt(r.count-r.permanentCount)+'</td><td>'+fmt(r.permanentCount)+'</td>':'';
-    return '<tr><td>'+(r.count?r.rank+'.':'—')+'</td><td><a href="?priznanja=obrasci" data-award-candidate="'+esc(r.name)+'">'+esc(r.name)+'</a></td>'+types+'<td>'+fmt(r.count)+'</td><td>'+fmt(r.km)+'</td>'+away+'</tr>';
+    const name='<button type="button" class="hr-rider" data-regional-rider="'+esc(r.name)+'" aria-expanded="false">'+esc(r.name)+'</button>';
+    return '<tr><td>'+(r.count?r.rank+'.':'—')+'</td><td>'+name+'</td>'+types+'<td>'+fmt(r.count)+'</td><td>'+fmt(r.km)+'</td>'+away+'</tr>';
   });
   const note=includeHR?t(' Za vozače s potvrđenom pripadnošću odabranoj državi stupac „Inozemstvo (HR)” broji hrvatske brevete. Odaberi broj za popis vožnji. Crtica označava da nema potvrđene poveznice.',' For verified riders from the selected country, the abroad column counts Croatian brevets. Select a count to see the rides. A dash means no verified link.'):'';
 
