@@ -242,7 +242,15 @@ def release_check(browser, url, directory):
     page.locator('#search').fill('Rajsavac')
     card = page.locator('#events article').first
     expect(card.locator('.brm-change.reg-open')).to_be_visible()
-    expect(card.locator('h3')).to_contain_text('Rajsavac (HR)')
+    expect(card.locator('h3')).to_have_text('Rajsavac · 200 km')
+    expect(card.locator('.tag.country')).to_have_text('Hrvatska')
+    expect(card.locator('.ride-more summary')).to_have_text('Pojedinosti')
+    remove_open = page.get_by_role('button', name='Ukloni filtar Prijave otvorene')
+    expect(remove_open).to_be_visible()
+    remove_open.click()
+    expect(page.locator('#openFilter')).to_have_attribute('aria-pressed','false')
+    expect(page.locator('#activeFilters')).to_be_hidden()
+    page.locator('#openFilter').click()
     expect(card.locator('.calendar-entry')).to_contain_text('23:59')
     expect(card.locator('.calendar-register')).to_have_attribute('href',FORM)
     with page.expect_popup() as popup:
@@ -1009,6 +1017,8 @@ def check_event_results(browser, url):
     page.locator('#homeFilters > summary').click()
     page.locator('#past').check()
     card = page.locator('#events [data-result-for]').filter(has_text='Čeka se završna lista')
+    result_details = page.locator('#events details.ride-more').filter(has=page.locator('[data-result-for="' + eid + '"]'))
+    result_details.locator('summary').click()
     expect(card).to_be_visible()
     assert card.get_attribute('data-result-for') == eid
     expect(page.locator('#events [data-result-for="' + RIDE + '"]')).to_have_count(0)
