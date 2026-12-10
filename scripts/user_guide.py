@@ -145,7 +145,7 @@ CHAPTERS = [
         ('Je li završna lista već obrađena?', 'U istom prikazu proširi <b>Provjera homologacija po brevetu</b> ako je dostupna. Uz mjesto i datum vidiš stanje, kada je brevet provjeren te sljedeći predviđeni pregled. Oznaka <b>Čeka se lista</b> objašnjava zašto još nema poimeničnih rezultata.'),
         ('Završeci izvan Hrvatske', 'Otvori <b>RC u inozemstvu</b>. Odaberi godinu, državu, vrstu vožnje i filtar <b>Evidencija RC-a</b>. Za pregled koji obuhvaća i vozače iz Hrvatske bez potvrđenog kluba odaberi <b>Svi evidentirani</b>. Za PBP upiši prezime ili startnu oznaku. Za LRM postoji poveznica na međunarodni registar, a za BiH 2026. pogledaj <b>Obuhvat sezone BiH 2026.</b> kad je ponuđen.'),
         ('Gdje piše odakle potječe rezultat?', 'U stupcu <b>Izvor</b> otvori <b>Rezultat ↗</b> za završnu listu. Kada je godišnjak jedini izvor za vožnju, prikazan je njegov navod. Ako vrijeme nedostaje, uredniku možeš poslati dopunu preko gumba <b>Predloži promjene</b> u Mojim rezultatima.'),
-        ('Kako usporediti javne zbrojeve?', 'Za hrvatski brevet kreni od njegove završne liste. Za inozemne vožnje pogledaj ljestvice <b>Po kilometrima</b> i po broju vožnji za iste filtre. Za ukupnu evidenciju osobe u više država otvori <b>Pregled po vozaču · M/Ž</b>.'),
+        ('Kako usporediti javne zbrojeve?', 'Za hrvatski brevet kreni od njegove završne liste. Za inozemne vožnje pogledaj ljestvice <b>Po kilometrima</b> i po broju vožnji za iste filtre. Za ukupnu evidenciju osobe u više država otvori <b>Poredak · Hrvatska i inozemstvo</b>.'),
         ('link', 'Otvori rezultate iz inozemstva', '?statistika=inozemstvo'),
     ]),
     ('Poredak vozača i provjera zbroja', 'Statistika  /  Hrvatski breveti', [
@@ -153,7 +153,7 @@ CHAPTERS = [
         ('1. Otvori odgovarajući poredak', 'Odaberi <b>Statistika → Po državama → Hrvatska → Hrvatski breveti → Poredak vozača</b>. Izaberi godinu, kategoriju i po želji <b>Distanca</b>. Uz sve distance vidiš završetke različitih duljina. Za primjer odaberi samo 200 km i pogledaj kako se oba poretka mijenjaju.'),
         ('2. Pročitaj dvije ljestvice', '<b>Najviše kilometara</b> poredava vozače po zbroju homologiranih kilometara. <b>Najviše završenih breveta</b> poredava ih po broju završetaka. Vozači s jednakim rezultatom dijele mjesto. Upiši prezime u <b>Pronađi vozača</b> ili odaberi <b>Prikaži još vozača</b>.'),
         ('3. Otvori ime i provjeri retke', 'Odabirom imena dobivaš datume, brevete, duljine, vremena i homologacije na kojima se temelji zbroj. Ako su tri navedena završetka po 200 km, zajedno daju 600 homologiranih kilometara. Za usporedbu gledaj istu godinu i iste filtre u oba prikaza.'),
-        ('4. Gdje su inozemni završeci?', 'U <b>Pregled po vozaču · M/Ž</b> odaberi godinu i vozača za objedinjeni pregled. Ondje odvojeno pročitaj hrvatske i inozemne brevete. U <b>RC u inozemstvu</b> možeš pregledati vožnje prema državi. Kod arhivskog zapisa crtica može značiti da izvor potvrđuje završetak bez objavljenog broja.'),
+        ('4. Gdje su inozemni završeci?', 'U prikazu <b>Poredak · Hrvatska i inozemstvo</b> odaberi godinu i vozača za objedinjeni pregled. Ondje odvojeno pročitaj hrvatske i inozemne brevete. U <b>RC u inozemstvu</b> možeš pregledati vožnje prema državi.'),
         ('5. Kako javiti da zapis nedostaje?', 'Otvori <b>Rezultati</b> i odaberi vozača. Ispod popisa dodirni <b>Predloži promjene</b>. U jednoj poruci navedi sve vožnje koje treba dopuniti, svaku u svojem retku. Priloži službenu završnu listu ili poveznicu.'),
         ('link', 'Otvori pregled po vozaču za sve godine', '?statistika=vozac&godina=sve'),
     ]),
@@ -168,9 +168,9 @@ CHAPTERS = [
         ('link', 'Otvori poredak vozača Regije', '?statistika=regija'),
         ('link', 'Otvori završne liste za Sjevernu Makedoniju', '?statistika=mkd'),
     ]),
-    ('Kartica vozača i značenje ukupnih brojeva', 'Statistika  /  Pregled po vozaču · M/Ž', [
+    ('Kartica vozača i značenje ukupnih brojeva', 'Statistika  /  Poredak · Hrvatska i inozemstvo', [
         ('intro', 'Kada želiš saznati koliko je jedna osoba vozila u Hrvatskoj i koliko u inozemstvu, kreni od kartice vozača. Isti prikaz daje godišnji i višegodišnji pregled.'),
-        ('1. Odaberi godinu, kategoriju i osobu', 'Otvori <b>Statistika → Po državama → Hrvatska → Vozači · M/Ž</b>. Odaberi godinu ili <b>Sve godine</b>. Možeš prikazati sve, muškarce ili žene. Pod <b>Pronađi vozača</b> upiši prezime i odaberi puno ime. Ako osobu ne vidiš u kategoriji, pokušaj pod <b>Svi</b>.'),
+        ('1. Odaberi godinu, kategoriju i osobu', 'Otvori <b>Statistika → Po državama → Hrvatska → Poredak · Hrvatska i inozemstvo</b>. Odaberi godinu ili <b>Sve godine</b>. Možeš prikazati sve, muškarce ili žene. Pod <b>Pronađi vozača</b> upiši prezime i odaberi puno ime. Ako osobu ne vidiš u kategoriji, pokušaj pod <b>Svi</b>.'),
         ('2. Prati podzbrojeve', 'Otvori odabranog vozača pa pročitaj broj vožnji i kilometre u Hrvatskoj i inozemstvu. Ako država nije utvrđena, takvi zapisi imaju svoju skupinu. Retci <b>Od toga</b> pokazuju koliko već uračunatih vožnji čine domaći Flèche ili permanenti.'),
         ('3. Kako čitati ukupan broj za sve godine?', 'Ako službena statistika RC-a do kraja 2025. ima više završetaka od broja pronađenih pojedinačnih zapisa, prikaz može sadržavati <b>Dopuna RC-a do 2025.</b> U tom slučaju zbroj uključuje i tu razliku. Zato broj redaka s nazivom i datumom može biti manji od ukupnog broja breveta.'),
         ('4. Pregledaj vožnje i izvore', 'U tablici <b>Pojedinačno evidentirane vožnje</b> svaki redak ima svoj redni broj. Usporedi datum, državu, naslov, kilometre i izvor. Ako je poznata samo godina, u stupcu <b>Start / godina</b> piše godina.'),
