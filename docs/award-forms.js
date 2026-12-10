@@ -138,8 +138,9 @@ function zip(entries){let local=[],central=[],off=0,cdSize=0;for(let [name,data]
   // Numeric club codes used on the award forms. MK is also printed on its homologation lists.
   const clubs={HR:rcClub,BA:{club:'Randonneurs Srpska',code:'223001'},SI:{club:'Randonneurs Slovenija',code:'225001'},
     RS:{club:'Randonneurs Serbia',code:'222001'},MK:{club:'Randonneurs Macedonia',code:'652001'}};
-  function candidate(){return state.prefs.awardCandidate ?? state.prefs.statisticsRider ?? '';}
+  function candidate(){return hrRiderName(state.prefs.awardCandidate ?? state.prefs.statisticsRider ?? '');}
   function selectCandidate(name){
+    name=hrRiderName(name || '');
     if(name===candidate())return;
     state.prefs.awardCandidate=name;
     delete state.prefs.confirmedAwardRider;

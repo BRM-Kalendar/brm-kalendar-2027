@@ -6,33 +6,123 @@ const longMedal = (() => {
     .find(value => value && !/^[-–—]+$/.test(value) && value !== ride.pbpPlate) || '';
   const formDate = date => date ? date.split('-').reverse().join('/') : '';
 
-  function selectRides(assessment, target) {
+  function mergeRegistered(local, registered) {
+    const groups = new Map();
+    const key = r => JSON.stringify([r.date, Number(r.km), r.country]);
+    for (const ride of local.filter(r=>longAwardKind(r)==='brm')) {
+      const k = key(ride);
+      if (!groups.has(k)) groups.set(k, {local:[], registered:[]});
+      groups.get(k).local.push(ride);
+    }
+    const used = new Set(), uncertain = new Set(), joined = [];
+    for (const entry of new Map(registered.map(row=>[row.ride,row])).values()) {
+      const k = key(entry);
+      if (!groups.has(k)) groups.set(k,{local:[], registered:[]});
+      groups.get(k).registered.push(entry);
+    }
+    for (const group of groups.values()) {
+      // Match source slugs and full event names first. A town-only match is safe
+      // when just one compatible finish remains on both sides.
+      const matched = new Map();
+      for (const method of ['slug','title','single']) {
+        for (const remote of group.registered.filter(r=>!matched.has(r))) {
+          function compatible(place, row) {
+            if (place.organizerCountry && place.organizerCountry!==row.organizerCountry) return false;
+            const slug = srSlovenianSlug(place.resultSource);
+            if (slug && row.sourceSlug && slug!==row.sourceSlug) return false;
+            if (method==='slug') return slug && slug===row.sourceSlug;
+            if (method==='title') return norm(place.title)===norm(row.title);
+            return true;
+          }
+          const places = group.local.filter(place=>!used.has(place) && compatible(place,remote));
+          if (places.length!==1) continue;
+          const alternatives = group.registered.filter(r=>!matched.has(r) && compatible(places[0],r));
+          if (alternatives.length!==1) continue;
+          matched.set(remote,places[0]);
+          used.add(places[0]);
+        }
+      }
+      // Two lists can label the same simultaneous starts differently. Do not
+      // count an unmatched archive row twice until the event can be identified.
+      const unmatched=group.registered.filter(row=>!matched.has(row));
+      for(const localRide of group.local.filter(r=>!used.has(r))){
+        const slug=srSlovenianSlug(localRide.resultSource);
+        if(unmatched.some(r=>(!localRide.organizerCountry || localRide.organizerCountry===r.organizerCountry) &&
+          (!slug || !r.sourceSlug || slug===r.sourceSlug)))uncertain.add(localRide);
+      }
+      for (const row of group.registered) {
+        const original = matched.get(row);
+        joined.push({...original,...row,kind:'brm',publishedFinishProof:!row.numberReview,
+          hom:row.numberReview?'':original?.hom,acpHom:row.numberReview?'':original?.acpHom});
+      }
+    }
+    return [...local.filter(r=>!used.has(r) && !uncertain.has(r)),...joined];
+  }
+
+  async function applicant(name, target, start) {
+    if (!hrStats.feed) await hrLoad();
+    const person = publishedPersonalRider(name);
+    const local = (person?.rides || []).filter(r=>!!longAwardKind(r)).map(r=>({...r,
+      publishedFinishProof:homologationConfirmed(r) || longAwardEvidence(r)}));
+    const rider = {name:person?.name || hrRiderName(name),rides:local};
+    const end = longAwardAssessment(local,target,start,target===5000?4:6).end;
+    const query = {rider:rider.name,confirmed:true,award:target,from:start,to:end<today?end:today};
+    if (query.to<start) return rider;
+    try {
+      const data = await srRegisterRequest('razdoblje',query);
+      if (!Array.isArray(data.rides) || !data.rides.every(r=>r.date>=start && r.date<=query.to &&
+          [200,300,400,600,1000].includes(r.km) && r.country && r.organizerCountry && typeof r.title==='string' &&
+          typeof r.numberReview==='boolean' && /^[a-f0-9]{24}$/.test(r.ride))) throw Error('Invalid medal register');
+      rider.rides = mergeRegistered(local,data.rides);
+      rider.loadNumber = async ride => {
+        const result = await srRegisterRequest('broj-priznanja',{...query,ride:ride.ride});
+        if (typeof result.number!=='string' || !/^\d+$/.test(result.number)) throw Error('No certificate');
+        return result.number;
+      };
+    } catch { rider.unavailable=true; }
+    return rider;
+  }
+
+  function requiredSlots(target) {
+    const slots = [];
+    for (const km of [200,300,400,600,1000]) {
+      for (let i=0;i<(target===5000?1:2);i++)
+        slots.push({label:'BRM '+km+' km',matches:row=>row.kind==='brm' && row.km===km});
+    }
+    slots.push({label:'Paris–Brest–Paris',matches:row=>row.kind==='pbp'});
+    if (target===10000) slots.push({label:'LRM 1200+ km',matches:row=>row.kind==='lrm'});
+    slots.push({label:'Flèche',matches:row=>row.kind==='fleche'});
+    if (target===10000) slots.push({label:'BRM 600 km / 8000 m+',matches:row=>row.kind==='brm' && row.km===600 && Number(row.ride.elev)>=8000});
+    return slots;
+  }
+
+  function selectRides(assessment, target, slots, choices, preferredBalance=[]) {
+    const verified = row=>!!(certificate(row.ride) || (row.ride.ride && !row.ride.numberReview));
     const pool = [...assessment.included].sort((a,b) =>
-      Number(!!b.km) - Number(!!a.km) || Number(!!certificate(b.ride)) - Number(!!certificate(a.ride)) || (b.km || 0) - (a.km || 0) ||
-      a.ride.date.localeCompare(b.ride.date));
-    function take(matches) {
-      const index = pool.findIndex(matches);
-      return index < 0 ? null : pool.splice(index, 1)[0];
+      Number(!!b.km)-Number(!!a.km) || Number(verified(b))-Number(verified(a)) ||
+      (b.km||0)-(a.km||0) || a.ride.date.localeCompare(b.ride.date));
+    const required = Array(slots.length).fill(null);
+    const take = test => {
+      const index = pool.findIndex(test);
+      return index<0 ? null : pool.splice(index,1)[0];
+    };
+    for (const [i,selected] of choices)
+      required[i] = take(row=>row.ride===selected && slots[i].matches(row));
+    // Reserve the additional climbing brevet before filling ordinary 600 km slots.
+    const order=slots.map((_,i)=>i);
+    if(target===10000) order.unshift(order.pop());
+    for (const i of order) if (!required[i]) required[i]=take(slots[i].matches);
+    const balance=[];
+    for (const ride of preferredBalance){
+      const chosen=take(row=>row.ride===ride && row.km>0);
+      if(chosen)balance.push(chosen);
     }
-    const mountain = target===10000 ? take(row => row.kind==='brm' && row.km===600 && Number(row.ride.elev)>=8000) : null;
-    const required = [];
-    for (const distance of [200,300,400,600,1000]) {
-      for (let n=0; n<(target===5000 ? 1 : 2); n++)
-        required.push(take(row => row.kind==='brm' && row.km===distance));
-    }
-    required.push(take(row => row.kind==='pbp'));
-    if (target===10000) required.push(take(row => row.kind==='lrm'));
-    required.push(take(row => row.kind==='fleche'));
-    if (target===10000) required.push(mountain);
-    const balance = [];
-    let km = required.reduce((sum,row) => sum+(row?.km || 0),0);
+    let km=[...required,...balance].reduce((sum,row)=>sum+(row?.km||0),0);
     for (const row of pool) {
-      if (km>=target) break;
-      if (!row.km) continue;
-      balance.push(row);
-      km += row.km;
+      if(km>=target) break;
+      if(row.km){balance.push(row);km+=row.km;}
     }
-    return {required, balance, km:Math.round(km*100)/100};
+    return {required,balance,km:Math.round(km*100)/100};
   }
 
   async function loadTemplate(target) {
@@ -109,15 +199,16 @@ const longMedal = (() => {
   function open(target, start, initialRoute, applicantRider) {
     const published = !initialRoute && seasonUsingPublic();
     const rider = applicantRider?.name || (published ? hrRiderName(state.prefs.statisticsRider) : '');
-    const rides=initialRoute ? [...(applicantRider?.rides || [])] : [...longAwardSource()];
+    const rides=(initialRoute || applicantRider) ? [...(applicantRider?.rides || [])] : [...longAwardSource()];
     const manual=new Set(),numbers=new Map(), years=target===5000 ? 4 : 6;
-    let assessment,selection,selected,complete;
+    const slots=requiredSlots(target), choices=new Map(), failures=new Set(), pending=new Set();
+    let assessment,selection,selected,complete,preferredBalance=[];
     function assess(){
       assessment=longAwardAssessment(rides,target,start,years);
-      selection=selectRides(assessment,target);
+      selection=selectRides(assessment,target,slots,choices,preferredBalance);
       selected=[...selection.required,...selection.balance].filter(Boolean);
       complete=selection.required.every(Boolean) && selection.km>=target && selected.every(row=>row.km>0);
-      for(const row of selected)if(!numbers.has(row.ride))numbers.set(row.ride,certificate(row.ride));
+      for(const row of selected)if(!numbers.has(row.ride))numbers.set(row.ride,row.ride.ride && applicantRider?.loadNumber?'':certificate(row.ride));
     }
     assess();
     const [first,...last] = rider.split(/\s+/);
@@ -134,19 +225,39 @@ const longMedal = (() => {
     const personalFields = Object.entries(labels).map(([key,label]) =>
       '<label>'+label+'<input name="'+key+'" '+(key==='birth'?'type="date" max="'+today+'"':'type="text"')+
       ' value="'+esc(values[key] || '')+'"></label>').join('');
-    function rideList(){
-      return selected.map((row,index)=>{
-        const label=fullDate(row.ride.date)+' · '+row.ride.title+' · '+fmt(row.km)+' km';
-        return '<li>'+esc(label)+(certificate(row.ride)?' · '+esc(certificate(row.ride)):
-          '<label>'+t('Broj homologacije','Homologation number')+'<input data-number="'+index+'" value="'+esc(numbers.get(row.ride)||'')+'"></label>')+'</li>';
-      }).join('');
+    const describeRide=ride=>[fullDate(ride.date),ride.country && country(ride.country),ride.title].filter(Boolean).join(' · ');
+    function rideField(row,position,extra){
+      const slot=extra?null:slots[position];
+      const label=extra?t('Dodatna vožnja','Additional ride')+' '+(position+1):slot.label;
+      const options=assessment.included.filter(option=>{
+        const occupied=selection.required.indexOf(option);
+        if(extra)return option.km>0 && occupied<0;
+        return slot.matches(option) && (occupied<0 || occupied===position || (row && slots[occupied].matches(row)));
+      });
+      const attribute=extra?'data-balance':'data-slot';
+      const picker='<label class="medal-ride-choice"><span>'+esc(label)+'</span><select '+attribute+'="'+position+'"'+
+        (options.length<2?' disabled':'')+'>'+
+        (row?'':'<option value="">'+t('Nema evidentirane vožnje','No recorded ride')+'</option>')+
+        options.map(option=>opt(rides.indexOf(option.ride),describeRide(option.ride)+(extra?' · '+fmt(option.km)+' km':''),
+          row?rides.indexOf(row.ride):-1)).join('')+'</select></label>';
+      const index=row?selected.indexOf(row):-1;
+      const number=row?numbers.get(row.ride)||'':'';
+      const registered=!!(row?.ride.ride && applicantRider?.loadNumber);
+      const automatic=registered || !row || !!certificate(row.ride);
+      const placeholder=!row?'—':row.ride.numberReview?t('Broj je na provjeri','Number under review'):registered?(failures.has(row.ride)?t('Dohvat nije uspio','Could not load'):
+        t('Učitavanje…','Loading…')):t('Upiši broj','Enter number');
+      const proof='<label class="medal-ride-proof"><span>'+t('Broj homologacije','Homologation number')+'</span>'+
+        '<input type="text" autocomplete="off" '+(automatic?'readonly':'data-number="'+index+'"')+
+        (registered?' data-proof="'+index+'"':'')+' value="'+esc(number)+'" placeholder="'+esc(placeholder)+'"></label>';
+      return '<li class="medal-ride-row">'+picker+proof+'</li>';
     }
     dlg.innerHTML = '<form><div class="rc12-head"><h2 id="long-medal-title">'+t('Zahtjev za medalju','Medal application')+' · '+title+'</h2></div>'+
       awardForms.routeFields()+'<p>'+t('Razdoblje','Period')+' · '+esc(fullDate(start))+' – '+'<span data-end>'+esc(fullDate(assessment.end))+'</span></p>'+
       '<fieldset class="rc12-month"><legend>'+t('Podaci podnositelja','Applicant details')+'</legend><div class="rc12-grid">'+personalFields+'</div>'+
       (rider?'<label class="rc12-check"><input name="remember" type="checkbox"'+(awardForms.load(rider)?' checked':'')+'>'+
         t('Spremi osobne podatke na ovom uređaju.','Remember my personal details on this device.')+'</label>':'')+'</fieldset>'+
-      '<details><summary>'+t('Vožnje za zahtjev','Rides in the application')+' <span data-total></span></summary><ol data-rides></ol></details>'+
+      (applicantRider?.unavailable?'<p role="status">'+t('Registar trenutačno nije dostupan. Učitane su vožnje iz profila. Za ponovni dohvat ponovno otvori obrazac.','The register is unavailable. Profile rides have been loaded. Reopen the form to retry.')+'</p>':'')+
+      '<details><summary>'+t('Vožnje za zahtjev','Rides in the application')+' <span data-total></span></summary><div class="medal-rides" data-rides><h3>'+t('Obvezne vožnje','Required rides')+'</h3><ol data-required></ol><section data-extra><h3>'+t('Dodatne vožnje za kilometražu','Additional rides for distance')+'</h3><ol data-balance-list></ol></section></div><button type="button" data-retry hidden>'+t('Ponovno učitaj brojeve','Retry loading numbers')+'</button></details>'+
       '<details data-manual-rides><summary>'+t('Dodaj vožnju koja nedostaje','Add a missing ride')+'</summary><div class="rc12-grid">'+
       '<label>'+t('Datum vožnje','Ride date')+'<input name="rideDate" type="date" min="'+start+'" max="'+today+'"></label>'+
       '<label>'+t('Naziv','Ride name')+'<input name="rideTitle"></label><label>'+t('Vrsta','Type')+
@@ -172,7 +283,9 @@ const longMedal = (() => {
     function showRides(){
       form.querySelector('[data-end]').textContent=fullDate(assessment.end);
       form.querySelector('[data-total]').textContent='('+selected.length+') · '+fmt(selection.km)+' km';
-      form.querySelector('[data-rides]').innerHTML=rideList();
+      form.querySelector('[data-required]').innerHTML=selection.required.map((row,i)=>rideField(row,i,false)).join('');
+      form.querySelector('[data-extra]').hidden=!selection.balance.length;
+      form.querySelector('[data-balance-list]').innerHTML=selection.balance.map((row,i)=>rideField(row,i,true)).join('');
       form.querySelector('[data-added]').innerHTML=[...manual].map((r,i)=>'<li>'+esc(fullDate(r.date)+' · '+r.title)+
         ' <button type="button" data-remove="'+i+'">'+t('Ukloni','Remove')+'</button></li>').join('');
     }
@@ -183,7 +296,10 @@ const longMedal = (() => {
       const person = applicant();
       const missing = Object.keys(labels).filter(key => !person[key]);
       if (person.birth && !form.elements.birth.validity.valid) missing.push('birth');
+      const loading=selected.some(row=>pending.has(row.ride));
       const needNumbers = selected.some(row=>!numbers.get(row.ride));
+      download.disabled=loading;
+      form.querySelector('[data-retry]').hidden=!selected.some(row=>failures.has(row.ride));
       const recipient=route.address();
       send.disabled = !recipient || !complete || missing.length>0 || needNumbers;
       const mailto=form.querySelector('[data-mailto]');
@@ -196,7 +312,9 @@ const longMedal = (() => {
       if (!complete) notes.push(t('Možeš preuzeti nacrt. Za slanje još nedostaju vožnje ili kilometri.',
         'You can download a draft. Rides or distance are still missing.'));
       if (missing.length) notes.push(t('Dopuni podatke','Complete the fields')+' ('+missing.map(key=>labels[key]).join(', ')+').');
-      if (needNumbers) notes.push(t('U odjeljku „Vožnje za zahtjev” dopuni brojeve koji nedostaju.',
+      if(loading) notes.push(t('Učitavanje homologacija odabranih vožnji…','Loading homologations for the selected rides…'));
+      else if(selected.some(row=>failures.has(row.ride))) notes.push(t('Otvori vožnje za zahtjev i odaberi „Ponovno učitaj brojeve”.','Open the rides list and retry loading numbers.'));
+      else if (needNumbers) notes.push(t('U odjeljku „Vožnje za zahtjev” dopuni brojeve koji nedostaju.',
         'Add the missing certification numbers under “Rides in the application”.'));
       form.querySelector('[data-ready]').textContent = notes.join(' ') || t('Zahtjev je spreman za slanje.','The application is ready to send.');
       return !send.disabled;
@@ -215,7 +333,51 @@ const longMedal = (() => {
       }
       update();
     };
-    form.addEventListener('change',update);
+    async function loadCertificates(){
+      if(!applicantRider?.loadNumber)return;
+      const queue=selected.map(row=>row.ride).filter(r=>r.ride && !r.numberReview && !numbers.get(r) && !pending.has(r) && !failures.has(r));
+      queue.forEach(r=>pending.add(r));
+      update();
+      async function loadNext(){
+        while(queue.length && dlg.isConnected){
+          const ride=queue.shift();
+          try{numbers.set(ride,await applicantRider.loadNumber(ride));}
+          catch{failures.add(ride);}
+          finally{pending.delete(ride);}
+          if(!dlg.isConnected)return;
+          const i=selected.findIndex(row=>row.ride===ride);
+          const field=form.querySelector('[data-proof="'+i+'"]');
+          if(field){
+            field.value=numbers.get(ride)||'';
+            if(!field.value)field.placeholder=t('Dohvat nije uspio','Could not load');
+          }
+          update();
+        }
+      }
+      await Promise.all(Array.from({length:Math.min(4,queue.length)},loadNext));
+    }
+    form.querySelector('[data-retry]').onclick=()=>{failures.clear();void loadCertificates();};
+    form.addEventListener('change',event=>{
+      const picker=event.target;
+      if(picker.matches('[data-slot],[data-balance]')){
+        const required=picker.hasAttribute('data-slot');
+        const attr=required?'data-slot':'data-balance';
+        const i=Number(picker.getAttribute(attr)), chosen=rides[Number(picker.value)];
+        if(required){
+          const other=selection.required.findIndex(row=>row?.ride===chosen);
+          if(other>=0 && other!==i && selection.required[i])choices.set(other,selection.required[i].ride);
+          choices.set(i,chosen);
+        }else{
+          preferredBalance=selection.balance.map(row=>row.ride);
+          const other=preferredBalance.indexOf(chosen);
+          if(other>=0)preferredBalance[other]=preferredBalance[i];
+          preferredBalance[i]=chosen;
+        }
+        assess();showRides();void loadCertificates();
+        form.querySelector('['+attr+'="'+i+'"]')?.focus({preventScroll:true});
+      }
+      update();
+    });
     const addStatus=form.querySelector('[data-add-status]');
     form.querySelector('[data-add]').onclick=()=>{
       const f=form.elements,kind=f.rideKind.value;
@@ -227,14 +389,14 @@ const longMedal = (() => {
         addStatus.textContent=t('Provjeri datum, naziv, duljinu i broj homologacije.','Check the date, name, distance and homologation number.');
         return;
       }
-      if(rides.some(r=>r.date===ride.date && Number(r.km)===ride.km && (certificate(r)===ride.hom || norm(r.title)===norm(ride.title)))){
+      if(rides.some(r=>r.date===ride.date && Number(r.km)===ride.km && (numbers.get(r)===ride.hom || certificate(r)===ride.hom || norm(r.title)===norm(ride.title)))){
         addStatus.textContent=t('Ta je vožnja već unesena.','This ride is already listed.');return;
       }
       const check=longAwardAssessment([...rides,ride],target,start,years);
       if(!check.included.some(row=>row.ride===ride)){
         addStatus.textContent=t('Provjeri razdoblje zahtjeva i vrstu vožnje.','Check the application period and ride type.');return;
       }
-      rides.push(ride);manual.add(ride);assess();showRides();update();
+      rides.push(ride);manual.add(ride);assess();showRides();void loadCertificates();update();
       for(const name of ['rideDate','rideTitle','rideKm','rideElev','rideHom'])f[name].value='';
       addStatus.textContent=t('Dodana vožnja','Ride added')+' · '+ride.title;
     };
@@ -242,7 +404,7 @@ const longMedal = (() => {
       const button=e.target.closest('[data-remove]');if(!button)return;
       const ride=[...manual][Number(button.dataset.remove)];
       rides.splice(rides.indexOf(ride),1);manual.delete(ride);numbers.delete(ride);
-      assess();showRides();update();addStatus.textContent='';
+      assess();showRides();void loadCertificates();update();addStatus.textContent='';
     };
     showRides();
     async function prepare(email) {
@@ -284,15 +446,39 @@ const longMedal = (() => {
     dlg.addEventListener('close',()=>dlg.remove(),{once:true});
     update();
     dlg.showModal();
+    void loadCertificates();
   }
 
-  return {open};
+  return {open,applicant};
 })();
 
-document.addEventListener('click', event => {
+document.addEventListener('click', async event => {
   const button = event.target.closest('[data-medal-request]');
   if (!button) return;
   const target = Number(button.dataset.medalRequest);
   const card = button.closest('[data-long-award]');
-  longMedal.open(target,card.querySelector('input[type=date]').value);
+  const start=card.querySelector('input[type=date]').value;
+  if(seasonUsingPublic()){
+    const name=hrRiderName(state.prefs.statisticsRider);
+    awardForms.selectCandidate(name);
+    if(name && hrRiderName(state.prefs.confirmedAwardRider || '')===name){
+      button.disabled=true;
+      try{
+        const rider=await longMedal.applicant(name,target,start);
+        if(button.isConnected && card.querySelector('input[type=date]').value===start)
+          longMedal.open(target,start,undefined,rider);
+        return;
+      }catch{
+        // If the profile could not load, show the regular form to retry.
+        if(!button.isConnected)return;
+      }finally{button.disabled=false;}
+    }
+    tab='awards';awardsView='forms';render();
+    const chooser=$('other').querySelector('.regional-forms');
+    chooser.elements.award.value=String(target);
+    chooser.elements.award.onchange();
+    chooser.elements.awardStart.value=start;
+    if(chooser.elements.useApplicant?.checked)chooser.requestSubmit();
+    else chooser.elements.useApplicant?.focus();
+  }else longMedal.open(target,start);
 });
