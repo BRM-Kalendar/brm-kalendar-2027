@@ -452,7 +452,7 @@ const longMedal = (() => {
   return {open,applicant};
 })();
 
-document.addEventListener('click', event => {
+document.addEventListener('click', async event => {
   const button = event.target.closest('[data-medal-request]');
   if (!button) return;
   const target = Number(button.dataset.medalRequest);
@@ -461,6 +461,18 @@ document.addEventListener('click', event => {
   if(seasonUsingPublic()){
     const name=hrRiderName(state.prefs.statisticsRider);
     awardForms.selectCandidate(name);
+    if(name && hrRiderName(state.prefs.confirmedAwardRider || '')===name){
+      button.disabled=true;
+      try{
+        const rider=await longMedal.applicant(name,target,start);
+        if(button.isConnected && card.querySelector('input[type=date]').value===start)
+          longMedal.open(target,start,undefined,rider);
+        return;
+      }catch{
+        // If the profile could not load, show the regular form to retry.
+        if(!button.isConnected)return;
+      }finally{button.disabled=false;}
+    }
     tab='awards';awardsView='forms';render();
     const chooser=$('other').querySelector('.regional-forms');
     chooser.elements.award.value=String(target);
