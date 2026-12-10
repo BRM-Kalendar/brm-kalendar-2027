@@ -148,36 +148,18 @@ function awardKm(e){return e.type==='pbp'?1200:e.type==='fleche'?Number(rec(e).a
 function period(start,years){let d=new Date(start+'T12:00:00');d.setFullYear(d.getFullYear()+years);return iso(d)}
 const progress=(n,total)=>`<div class="progress"><i style="width:${Math.min(100,n/total*100)}%"></i></div>`, check=(label,n,need)=>`<div class="checkline"><span>${esc(label)}</span><b class="${n>=need?'oktext':''}">${n>=need?'✓ ':''}${Math.min(n,need)} / ${need}</b></div>`;
 function periodMonths(start){let [y,m]=start.split('-').map(Number);return Array.from({length:12},(_,i)=>{let d=new Date(y,m-1+i,1);return iso(d).slice(0,7)})}
-const permanentCatalog=[
- {t:'Antivalentinovo',k:200,actual:221.29,elev:1800,limit:'13:30',fee:'10 €',place:'Požega – Birc, Osječka 19',page:'https://randonneurscroatie.hr/brm/permanent-200-km-antivalentinovo/',type:'perm'},
- {t:'Kondrić',k:200,actual:203.91,elev:1453,limit:'13:30',fee:'10 €',place:'Kondrić',page:'https://randonneurscroatie.hr/brm/permanent-200-km-kondric/',type:'perm'},
- {t:'Senjski Uskoci',k:300,place:'Pisarovina – Duga Resa – Senj',page:'https://randonneurscroatie.hr/brm/permanent-300-km-senjski-uskoci/',type:'perm'},
- {t:'Saborski Medo',k:400,place:'Pisarovina – Senj – Selište Drežničko',fee:'10 €',page:'https://randonneurscroatie.hr/brm/permanent-400-km-saborski-medo/',type:'perm'},
- {t:'Croatian Super Randonnée',k:600,place:'Karlovac',fee:'15 €',limit:'60:00',page:'https://randonneurscroatie.hr/brm/croatian-super-randonnee/',type:'other',special:true}
-];
-// Route details and registration on the organiser's catalogue (randonneurs.si/permanent-brevets/).
-const slovenianPermanents=[
-  ["Karavanke",200.3,"Ljubljana, Šk. Loka, Tržič, Kamnik na KT","per_200_karavanke"],
-  ["Sprostitvena",200.4,"Nova Gorica","per_200_sprostitvena"],
-  ["Otok ljubezni",200.5,"Otok ljubezni (Ižakovci)","per_200_otok_ljubezni"],
-  ["Jezersko z okolico",202.1,"Škofja Loka (športna dvorana Poden)","per_200_jezersko_z_okolico"],
-  ["Kras in Brkini",202.7,"Prvačina","per_200_kras_in_brkini"],
-  ["Gibanica",205.4,"Murska Sobota","per_200_gibanica"],
-  ["Črnjanka",206.3,"Domžale","per_200_crnjanka"],
-  ["Vroče-hladno",208.7,"Vrhnika, Nova vas, Stari trg, Rakek, Vipava, Idrija","per_200_vroce_hladno"],
-  ["Ob Meži, Dravi in Muri",214,"Ravne na Koroškem","per_200_ob_mezi_dravi_in_muri"],
-  ["Zimska klasika za kadarkoli",300,"Ajdovščina","per_300_zimska_klasika_za_kadarkoli"],
-  ["Triperesna deteljica",300.7,"Vrhnika, Žlebič, Postojna, Sežana, Dornberk, Cerkno","per_300_triperesna_deteljica"],
-  ["Mad_One Tour",305,"Ljubljana, Idrija, Tolmin, Bovec, Gozd Martuljek, Tržič, Dolsko na KT","per_300_mad_one_tour"],
-  ["Po Dolenjski in Beli krajini",307.3,"Novo mesto","per_300_po_dolenjski_in_beli_krajini"],
-  ["Bratislava",401.3,"Hodoš","per_400_goricko_bratislava_goricko"],
-  ["Super Randonnée Slovenia",602.5,"Ljubljana","per_600_super_randonnee_slovenia"],
-  ["Dolomiti",602.6,"Nova Gorica (Bordo bar - železniška postaja)","per_600_dolomiti"],
-  ["Gremo na Pag",607.8,"Divača, Kolodvorska ulica 1, BS OMV","per_600_gremo_na_pag"],
-  ["1000km.si",1012.8,"Prvačina","per_1000_1000km_si"],
-  ["Praga",1223.7,"Dom Peterloug Markovci","per_1200_praga"],
-  ["PAP 2200",2240.5,"Prvačina (Dom krajevne skupnosti)","per_2200_pap_2200"]
-];
+// Optional route details from the organiser which are absent from the catalogue cards.
+const hrPermanentDetails={
+  'permanent-200-km-antivalentinovo':{actual:221.29,elev:1800,limit:'13:30',fee:'10 €',place:'Požega – Birc, Osječka 19'},
+  'permanent-200-km-kondric':{actual:203.91,elev:1453,limit:'13:30',fee:'10 €'},
+  'permanent-200-km-osijek_baranjski_zmaj':{actual:203.7,elev:807,limit:'13:30'},
+  'permanent-400-km-saborski-medo':{fee:'10 €'},
+  'croatian-super-randonnee':{fee:'15 €',limit:'60:00',special:true}
+};
+function croatianPermanent(route) {
+  const details=hrPermanentDetails[new URL(route.url).pathname.split('/').filter(Boolean).pop()]||{};
+  return {...route,t:route.title,k:route.km,page:route.url,type:details.special?'other':'perm',...details};
+}
 function rc12PreviousMonth(date) {
   return /^\d{4}-(0[1-9]|1[0-2])-\d{2}$/.test(date || '') ? seriesMonth(date.slice(0,7),-1) : '';
 }
@@ -231,34 +213,51 @@ function monthAward(title,start) {
     ${btn('goPerm',t('Pogledaj permanente','Browse permanents'))}${link('https://randonneurscroatie.hr/titule/',t('Službena pravila','Official rules'))}</div>`;
 }
 let permanentCountry=sectionParams.get('drzava')?.toUpperCase()==='SI'?'SI':'HR';
+let renderedPermanentGroup;
+function permanentResults(route) {
+  const rows=route.results;
+  const empty=t('Organizator na stranici ove rute još nije objavio potvrđene završetke.',
+    'The organiser has not yet published confirmed finishes on this route page.');
+  return '<details class="permanent-results" data-results-url="'+esc(route.url)+'"><summary>'+t('Potvrđeni završeci','Confirmed finishes')+
+    ' · '+fmt(rows.length)+'</summary>'+(rows.length?
+      hrTable([t('Datum','Date'),t('Vozač','Rider'),t('Vrijeme vožnje','Ride time')],
+        [...rows].reverse().map(([day,name,time])=>[esc(fullDate(day)),esc(name),esc(time||'—')])):
+      '<p>'+empty+'</p>')+'</details>';
+}
 function renderPermanents(){
   const heading='<h2>'+t('Permanent breveti','Permanent rides')+'</h2>'+
     '<div class="hr-switch" role="group" aria-label="'+t('Država organizatora','Organiser country')+'">'+
     ['HR','SI'].map(code=>'<button class="ui-action" type="button" data-permanent-country="'+code+'" aria-pressed="'+
       (code===permanentCountry)+'">'+actionLabel('route',rcCountry(code))+'</button>').join('')+'</div>';
+  const group=hrStats.feed?.permanents?.[permanentCountry];
+  renderedPermanentGroup=group;
+  void hrLoad();
+  if (!group) {
+    $('other').innerHTML=heading+'<p>'+t('Učitavanje kataloga permanenata…','Loading permanent rides…')+'</p>';
+    return;
+  }
+  const when=new Intl.DateTimeFormat(state.prefs.lang==='en'?'en-GB':'hr-HR',{
+    timeZone:'Europe/Zagreb',dateStyle:'medium',timeStyle:'short'}).format(new Date(group.checkedAt));
+  const cadence='<p class="subtle">'+t('Posljednja uspješna provjera','Last successful check')+' · '+esc(when)+' ('+
+    t('vrijeme u Zagrebu','Zagreb time')+'). '+t('Provjera svakih šest sati.','Checked every six hours.')+
+    (group.failedAt?' '+t('Posljednji pokušaj nije uspio. Prikazani su posljednji provjereni podaci.',
+    'The latest attempt failed. Showing the last verified data.'):'')+'</p>';
   if (permanentCountry==='SI') {
     const catalogue='https://www.randonneurs.si/permanent-brevets/';
-    const cards=slovenianPermanents.map(([title,km,start,slug])=>{
-      const results=siPermanentSheets[slug]?.results||[];
-      const finishTable=results.length?'<details class="permanent-results"><summary>'+
-        t('Potvrđeni završeci','Confirmed finishes')+' · '+fmt(results.length)+'</summary>'+
-        hrTable([t('Datum','Date'), t('Vozač','Rider'),t('Vrijeme vožnje','Ride time')],
-          [...results].reverse().map(([date,name,,time])=>[esc(fullDate(date)),esc(name),esc(time||'—')]))+'</details>':'';
-      return '<article class="panel"><h3>'+esc(title)+' · '+fmt(km)+' km</h3>'+(start?'<p>'+esc(start)+'</p>':'')+
-        actionLink('https://www.randonneurs.si/permanent-brevet-detail/?slug='+encodeURIComponent(slug),
-          t('Detalji i prijava','Details and registration'),'external')+finishTable+'</article>';
-    }).join('');
+    const cards=group.routes.map(route=>'<article class="panel"><h3>'+esc(route.title)+' · '+fmt(route.actual)+' km</h3>'+
+      (route.place?'<p>'+esc(route.place)+'</p>':'')+actionLink(route.url,
+          t('Detalji i prijava','Details and registration'),'external')+permanentResults(route)+'</article>').join('');
     $('other').innerHTML=heading+
-      '<p>'+t('Rute od 200 km naviše iz kataloga Randonneurs Slovenija. Na stranici rute provjeri uvjete i način prijave.',
-        'Routes of at least 200 km from the Randonneurs Slovenija catalogue. Check the route page for its entry instructions.')+'</p>'+
+      '<p>'+t('Rute svih duljina iz kataloga Randonneurs Slovenija. Na stranici rute provjeri uvjete i način prijave.',
+        'Routes of all distances from the Randonneurs Slovenija catalogue. Check the route page for its entry instructions.')+'</p>'+
       '<div class="row">'+actionLink(catalogue,t('Službeni katalog permanenata','Official permanent rides catalogue'),'external')+
       '<a class="ui-action" href="mailto:randonneurs.slovenija@gmail.com">'+actionLabel('mail',t('Pošalji upit','Email the organiser'))+'</a></div>'+
-      '<div class="awardgrid">'+cards+'</div>';
+      cadence+'<div class="awardgrid">'+cards+'</div>';
     return;
   }
   const form='https://randonneurscroatie.hr/o-nama/prijavi-permanent-brevet/';
   const subject=t('Upit o permanent brevetu','Permanent brevet enquiry');
-  const cards=permanentCatalog.map((p,i)=>`<div class="panel">
+  const cards=group.routes.map(croatianPermanent).map(p=>`<div class="panel">
     <h3>${esc(p.t)} · ${p.k} km</h3><p>${esc(p.place)}</p>
     ${p.actual?`<p>${t('Stvarna duljina','Actual distance')}: ${fmt(p.actual)} km</p>`:''}
     ${p.elev?`<p>↑ ${fmt(p.elev)} m</p>`:''}
@@ -267,15 +266,15 @@ function renderPermanents(){
     ${p.noteHR?`<p>${esc(t(p.noteHR,p.noteEN))}</p>`:''}
     <p class="subtle">${p.special?t('Posebna permanentna vožnja, nije BRM; ne ulazi automatski u RC12.','Special permanent ride, not a BRM; not automatically eligible for RC12.'):t('Moguće za RC12 uz ispunjene uvjete.','Potential RC12 eligibility subject to rules.')}</p>
     <div class="actions">${actionLink(p.page,t('Detalji i trasa','Details and route'),'external')}
-      <button type="button" class="ui-action ui-action-primary" data-perm="${i}">${actionLabel('plus',t('Dodaj u moj plan','Add to my plan'))}</button>
-    </div></div>`).join('');
+      <button type="button" class="ui-action ui-action-primary" data-perm="${esc(p.page)}">${actionLabel('plus',t('Dodaj u moj plan','Add to my plan'))}</button>
+    </div>${permanentResults(p)}</div>`).join('');
   $('other').innerHTML=`${heading}
     <p>${t('Odaberi rutu i datum vožnje, a zatim ispuni službeni obrazac Randonneurs Croatie. Ako imaš pitanje o hrvatskim permanentima, pošalji upit organizatoru.','Choose a route and a date, then register using the official Randonneurs Croatie form. If you have a question about Croatian permanents, email the organiser.')}</p>
     <div class="row permanent-actions">
       <a class="ui-action ui-action-primary" href="${form}" target="_blank" rel="noopener noreferrer">${actionLabel('external',t('Prijavi se za vožnju','Register for a ride'))}</a>
       <a class="ui-action" href="mailto:permanent@randonneurscroatie.hr?subject=${encodeURIComponent(subject)}">${actionLabel('mail',t('Pošalji upit','Email the organiser'))}</a>
     </div>
-    <div class="awardgrid">${cards}</div>
+    ${cadence}<div class="awardgrid">${cards}</div>
     <p>${actionLink('https://randonneurscroatie.hr/permanent-breveti/',t('Službeni popis permanenata','Official permanent list'),'external')}</p>`;
 }
 document.addEventListener('click',event=>{
@@ -369,7 +368,7 @@ function ics(a){let stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/
 function google(e){let p=new URLSearchParams({action:'TEMPLATE',text:titleEvent(e),dates:compact(e.date)+'/'+compact(calendarEnd(e)),details:desc(e),location:e.t});window.open('https://calendar.google.com/calendar/render?'+p,'_blank','noopener,noreferrer')}
 function reset(){countries.clear();distances.clear();month='';query='';maxElev='';surface='';sort='date';past=false;onlyChanges=false;onlyOpen=false;render()}
 function toggle(set,k){if(k==='all')set.clear();else if(set.has(k))set.delete(k);else set.add(k)}
-document.addEventListener('click',ev=>{let b=ev.target.closest('button');if(!b||b.closest('#editor'))return;let d=b.dataset;if(d.perm!==undefined){let p=permanentCatalog[+d.perm];if(p)edit({...p,id:'own:'+crypto.randomUUID(),c:'HR',date:today,p:'',clubName:'Randonneurs Croatie',surface:'unknown'});return}if(d.tab){if(d.tab!=='shared')clearSharedEvent();tab=d.tab;render();window.scrollTo(0,0);return}if(d.c){toggle(countries,d.c);renderCalendar();return}if(d.d){toggle(distances,d.d);renderCalendar();return}if(d.jumpmonth){month=d.jumpmonth;calendarMode='list';renderCalendar();return}if(d.m){month=month===d.m?'':d.m;renderCalendar();$('bars').querySelector('[data-m="'+d.m+'"]')?.focus({preventScroll:true});return}
+document.addEventListener('click',ev=>{let b=ev.target.closest('button');if(!b||b.closest('#editor'))return;let d=b.dataset;if(d.perm!==undefined){let p=hrStats.feed?.permanents?.HR?.routes.find(route=>route.url===d.perm);if(p)edit({...croatianPermanent(p),id:'own:'+crypto.randomUUID(),c:'HR',date:today,p:'',clubName:'Randonneurs Croatie',surface:'unknown'});return}if(d.tab){if(d.tab!=='shared')clearSharedEvent();tab=d.tab;render();window.scrollTo(0,0);return}if(d.c){toggle(countries,d.c);renderCalendar();return}if(d.d){toggle(distances,d.d);renderCalendar();return}if(d.jumpmonth){month=d.jumpmonth;calendarMode='list';renderCalendar();return}if(d.m){month=month===d.m?'':d.m;renderCalendar();$('bars').querySelector('[data-m="'+d.m+'"]')?.focus({preventScroll:true});return}
 if(d.homePlan){
   const e=official.find(ride=>ride.id===d.homePlan);
   if(!e || ['planned','registered','done'].includes(status(e)))return;

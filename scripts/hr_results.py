@@ -257,7 +257,7 @@ def merge_seed(seed, live):
     for eid, result in live.get('eventResults', {}).items():
         if result['checked'] >= statuses.get(eid, {}).get('checked', ''):
             statuses[eid] = result
-    sources = {key: live[key] for key in ('serbia', 'macedoniaFacebook') if key in live}
+    sources = {key: live[key] for key in ('serbia', 'macedoniaFacebook', 'permanents') if key in live}
     return dict(schema=1,checkedAt=live.get('checkedAt'),posts=list(posts.values()),eventResults=statuses,
                 **sources)
 
@@ -377,6 +377,10 @@ if __name__ == '__main__':
         context = browser.new_context(locale='hr-HR')
         result = sync(feed, context, datetime.now(timezone.utc).isoformat(timespec='seconds'))
         browser.close()
+    from permanents import update as update_permanents
+    seed_permanents = json.loads(seed.read_text()).get('permanents', {})
+    result['permanents'] = update_permanents(seed_permanents, feed.get('permanents', {}),
+                                             datetime.now(timezone.utc).isoformat(timespec='seconds'))
     out = args.output.with_suffix('.tmp')
     out.write_text(json.dumps(result,ensure_ascii=False,separators=(',',':'))+'\n')
     out.replace(args.output)

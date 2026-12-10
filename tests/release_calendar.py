@@ -121,8 +121,10 @@ def check_country_sections(browser, url):
     expect(page.locator('#records-board')).to_be_visible()
     page.goto(url+'?odjeljak=permanenti&drzava=SI')
     expect(page.locator('[data-permanent-country="SI"]')).to_have_attribute('aria-pressed','true')
-    expect(page.locator('.awardgrid a')).to_have_count(20)
-    assert page.evaluate('slovenianPermanents.every(([,km])=>km>=200)')
+    expect(page.locator('.awardgrid a')).to_have_count(38)
+    short=page.locator('.awardgrid article').filter(has_text='Okoli Košenjaka')
+    short.locator('summary').click()
+    expect(short.locator('tbody tr')).to_have_count(2)
     crnjanka=page.locator('.awardgrid article').filter(has_text='Črnjanka')
     crnjanka.locator('summary').click()
     expect(crnjanka.locator('tbody tr')).to_have_count(24)
@@ -131,9 +133,24 @@ def check_country_sections(browser, url):
             .filter(r=>r.country==='SI' && r.kind==='perm');
         return [rides.length, rides.filter(r=>r.finishRef && r.homologated && !r.hom).length,
             Math.min(...rides.map(r=>r.km))];
-    }""")==[353,242,200]
+    }""")==[761,650,100]
     page.locator('[data-permanent-country="HR"]').click()
-    expect(page.locator('[data-perm]')).to_have_count(5)
+    expect(page.locator('[data-perm]')).to_have_count(7)
+    novi=page.locator('.awardgrid .panel').filter(has_text='Novi Zagreb')
+    novi.locator('summary').click()
+    expect(novi).to_contain_text('Organizator na stranici ove rute još nije objavio')
+    expect(novi.locator('tbody tr')).to_have_count(0)
+    expect(page.locator('.awardgrid')).to_contain_text('Osijek – Baranjski zmaj')
+    # Exercise the first official result without adding a sample rider to published data.
+    page.evaluate("""() => {
+        const route=hrStats.feed.permanents.HR.routes.find(r=>r.title==='Novi Zagreb');
+        route.results=[['2026-12-10','Probni Vozač','9:14']];
+        renderPermanents();
+    }""")
+    novi.locator('summary').click()
+    expect(novi.locator('tbody tr')).to_contain_text('Probni Vozač')
+    assert page.evaluate("""() => hrPublicEvents().filter(e=>e.kind==='perm').flatMap(e=>e.riders)
+        .filter(r=>r.name==='Probni Vozač' && r.km===200 && r.homologated).length""")==1
     context.close()
 
 
@@ -912,8 +929,8 @@ def check_bih_personal_results(browser, url):
     row.locator('summary').click()
     expect(row).to_contain_text('Bosna i Hercegovina · 123')
     expect(row).to_contain_text('Srbija · 11')
-    for query, name, count in [('Bojan Trajkovic', 'Bojan Trajković', 35),
-                               ('David Černetić', 'David Černetič', 88)]:
+    for query, name, count in [('Bojan Trajkovic', 'Bojan Trajković', 36),
+                               ('David Černetić', 'David Černetič', 89)]:
         page.locator('#region-search').fill(query)
         expect(row).to_have_count(1)
         expect(row.locator('summary')).to_have_text(name + ' SLO')
@@ -961,8 +978,19 @@ def check_slovenian_rider_counts(browser, url):
     expect(page.locator('#bih-totals')).to_contain_text('Breveti bez permanenata 1 · Permanenti 0 · Ukupno 1 · 600 km')
     page.locator('#bih-km').select_option('')
     page.locator('#bih-search').fill('Srečko Likar')
-    expect(page.locator('#bih-totals')).to_contain_text('Breveti bez permanenata 9 · Permanenti 4 · Ukupno 13')
+    expect(page.locator('#bih-totals')).to_contain_text('Breveti bez permanenata 9 · Permanenti 7 · Ukupno 16')
     expect(page.locator('#bih-events summary').filter(has_text='Flèche Slovenija')).to_have_count(1)
+
+    for distance, count in [('100',2),('150',1)]:
+        page.locator('#bih-km').select_option(distance)
+        expect(page.locator('#bih-totals')).to_contain_text(f'Permanenti {count} · Ukupno {count} · {count*int(distance)} km')
+        ranking=page.locator('#bih-ranking')
+        if not ranking.locator('tbody').first.is_visible():
+            ranking.locator('summary').first.click()
+        rider=ranking.get_by_role('button',name='Srečko Likar',exact=True)
+        if rider.get_attribute('aria-expanded')!='true':
+            rider.click()
+        expect(ranking.locator('.hr-rider-log tbody tr')).to_have_count(count)
 
     page.goto(url + '?statistika=inozemstvo&drzava=SI&vrsta=brevets' + query)
     summary = page.locator('#abroad-list > p').first

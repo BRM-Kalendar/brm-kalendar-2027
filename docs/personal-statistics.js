@@ -61,12 +61,7 @@ function personalDirectory() {
       km:r.km, kind:r.kind, time:r.time, homologated:Boolean(r.hom),
       sourceReference:'Randonneurs Srpska / BiH'});
   }
-  const slovenianPermanents=Object.entries(siPermanentSheets).flatMap(([slug,{title,results}])=>results
-    .map(([date,name,km,time,recorded],index)=>recorded?null:{
-      name,year:Number(date.slice(0,4)),date,country:'SI',kind:'perm',km,title,time,homologated:true,
-      resultSource:'https://www.randonneurs.si/permanent-brevet-detail/?slug='+encodeURIComponent(slug),
-      finishRef:slug+'-'+index
-    }).filter(Boolean));
+  const slovenianPermanents=slovenianPermanentFinishes(hrStats.feed?.permanents?.SI?.routes||[]);
   const foreign=RC_ABROAD.concat(regional,slovenianPermanents);
   personalView.index=makePersonalIndex(events,foreign,attempts);
   return personalView.index;
