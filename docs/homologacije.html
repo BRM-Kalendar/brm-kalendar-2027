@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="hr">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#183c57">
+  <title>Homologacije po brevetu · Randonneur Kalendar</title>
+  <link rel="stylesheet" href="homologacije.css"><script defer src="homologacije.js"></script>
+</head>
+<body>
+  <header><nav><a href="./" id="home">← Randonneur Kalendar</a><div aria-label="Language"><a href="?lang=hr" lang="hr" hreflang="hr">HR</a><a href="?lang=en" lang="en" hreflang="en">EN</a></div></nav></header>
+  <main>
+    <h1 id="heading">Homologacije po brevetu</h1>
+    <p id="description">Za svaki brevet možeš provjeriti koliko je vozača završilo, koliko je homologacija evidentirano i koliko ih se učitava u obrazac Super Randonneur (SR).</p>
+    <p id="as-of"></p>
+    <form id="filters">
+      <label><span id="country-label">Država organizatora</span><select id="organizer"></select></label>
+      <label><span id="year-label">Kalendarska godina</span><select id="year"></select></label>
+      <label><span id="search-label">Naziv ili mjesto breveta</span><input type="search" id="search"></label>
+      <label class="check"><input type="checkbox" id="review"><span id="review-label">Samo za provjeru</span></label>
+    </form>
+    <p id="summary" role="status"></p><ul id="results"></ul>
+    <button id="more" type="button" hidden>Prikaži još</button>
+    <footer><a id="editor" href="https://brm-probna-4-14.successfuldogwood1.chatgpt.site/urednistvo/homologacije.html">Urednički pregled uz prijavu ↗</a></footer>
+  </main>
+</body></html>

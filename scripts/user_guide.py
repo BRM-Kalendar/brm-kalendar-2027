@@ -12,7 +12,7 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen.canvas import Canvas
 from reportlab.platypus import Paragraph
 
-EDITION = 'v4.14.1'
+EDITION = 'v4.14.2'
 REVISION = date(2026, 12, 10)
 BASE = 'https://brm-kalendar.github.io/brm-kalendar-2027/'
 PDF = Path(__file__).resolve().parents[1] / 'docs' / 'BRM_2027_Korisnicke_upute.pdf'
@@ -276,6 +276,7 @@ CHAPTERS = [
         ('2. Što možeš koristiti na putu?', 'Uz poruku <b>Izvan mreže · posljednja spremljena baza</b> možeš otvoriti spremljeni plan, osnovnu kartu i ove upute. Prije puta zasebno spremi trasu ako ti treba u navigaciji. Za vanjske stranice organizatora, nove podatke, detaljnu mrežnu kartu i slanje prijave potrebna je veza.'),
         ('3. Provjeri koliko je podataka poznato', 'U <b>Postavke → Podaci i potpunost</b> pročitaj zasebne brojke za regionalni i međunarodni kalendar. Razlikuju poznate uspone, izravne trase, pojedinosti i poveznice za prijave. <b>Osvježi kalendar</b> učitava posljednju objavljenu bazu.'),
         ('4. Protumači provjeru ACP-a i LRM-a', 'Na dnu kalendara izvori imaju zasebna vremena. <b>Bez promjena od prethodne provjere</b> znači da u uspoređenim regionalnim podacima tog izvora nema razlike od prethodnog očitanja. <b>Prvo očitanje spremljeno za sljedeću usporedbu</b> znači da usporedba tek slijedi. Ako provjera nije uspjela, pročitaj vrijeme posljednje uspješne provjere.'),
+        ('Homologacije po brevetu', 'U Postavkama odaberi <b>Pregled po brevetu</b>, državu organizatora i godinu. Filtar <b>Samo za provjeru</b> izdvaja nepotpune zapise. Urednik nakon prijave može otvoriti pojedinačne zapise i izvore.'),
         ('5. Prilagodi prikaz i osvježi izdanje', 'Oznake <b>HR / EN</b> mijenjaju jezik, a tipka sa suncem ili mjesecom temu. Gumb <b>Dostupna nova verzija · osvježi</b> pojavljuje se nakon provjere svih datoteka. Dodirni ga pa u <b>Postavkama</b> provjeri verziju i oznaku izdanja.'),
     ]),
     ('Kad nešto ne možeš pronaći', 'Pomoć pri svakodnevnom korištenju', [
