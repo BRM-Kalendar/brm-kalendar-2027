@@ -108,8 +108,9 @@ function personalPublishedDirectory() {
   const events=[...base.events], foreign=[...base.foreign];
   const sheets=[...bihArchiveEvents,...Object.keys(regionalArchive.events).flatMap(countrySheets),...regionalArchive.croatianStarts];
   for (const sheet of sheets) {
-    const {date,country,km,town,source,sourceReference,homologated,originalDate,rc12Month}=sheet;
+    const {date,country,km,town,source,sourceReference,originalDate,rc12Month,homologationsChecked}=sheet;
     const kind=sheet.kind||(km>=1200?'lrm':'brm');
+    const verified=new Set((sheet.homologatedRiders||[]).map(hrRiderName));
     const domestic=[];
     for (const [rawName,time] of sheet.riders) {
       if (!bihIsFinish(time)) continue;
@@ -121,8 +122,9 @@ function personalPublishedDirectory() {
       const key=personalFinishKey(name,country,date,kind==='fleche'?'fleche':km,town);
       if (seen.has(key)) continue;
       seen.add(key);
+      const homologated=sheet.homologated || verified.has(name);
       if (country==='HR') domestic.push({name,km,time,homologated});
-      else foreign.push({name,year:Number(date.slice(0,4)),date,originalDate,rc12Month,country,km,kind,title:town,time:time==='FIN'?'':time,homologated,
+      else foreign.push({name,year:Number(date.slice(0,4)),date,originalDate,rc12Month,country,km,kind,title:town,time:time==='FIN'?'':time,homologated,homologationsChecked,
         resultSource:source,sourceReference:sourceReference||(source?'':'Zbirna statistika Randonneurs Srpska/BiH')});
     }
     if (domestic.length) events.push({date,originalDate,rc12Month,title:town,url:source,kind,km,riders:domestic});

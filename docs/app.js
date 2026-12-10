@@ -311,7 +311,13 @@ if ('ResizeObserver' in window) {
 
 function renderFooter(){
   $('footer').innerHTML=`<div><b>${t('Izvori i napomene','Sources and notes')}</b>
-  <p>${t('Međunarodni kalendari','International calendars')}: ${link('https://www.audax-club-parisien.com/en/our-organizations/brm-world/','ACP')} · ${link('https://www.randonneursmondiaux.org/','LRM')}.</p>
+  <div class="footer-organisers footer-international">
+    <span class="footer-international-label" id="footer-international-label">${actionLabel('globe',t('Međunarodni kalendari','International calendars'))}</span>
+    <div class="footer-organiser-links" role="group" aria-labelledby="footer-international-label">
+      <a class="link" href="https://www.audax-club-parisien.com/en/our-organizations/brm-world/" target="_blank" rel="noopener noreferrer" title="Audax Club Parisien" aria-label="ACP · Audax Club Parisien">ACP</a>
+      <a class="link" href="https://www.randonneursmondiaux.org/" target="_blank" rel="noopener noreferrer" title="Les Randonneurs Mondiaux" aria-label="LRM · Les Randonneurs Mondiaux">LRM</a>
+    </div>
+  </div>
   <div class="footer-organisers"><span id="footer-organiser-label">${t('Nacionalni organizatori','National organisers')}</span>
     <div class="footer-organiser-links" id="footer-organisers" role="group" aria-labelledby="footer-organiser-label"></div></div>
   <p>${t('Podaci se mogu promijeniti. Provjeri kod organizatora prije prijave i putovanja. Osobna evidencija nije javna; pohranjena je lokalno u pregledniku.','Dates and details may change. Verify with the organiser before registration and travel. Personal records are not public; stored locally in your browser.')}</p></div><div class="sync-meta"><strong id="syncHeading"></strong><div id="syncACP"></div><div id="syncLRM"></div><details class="sync-checks"><summary>${t('Posljednja uspješna provjera','Last successful check')}</summary><div id="checkedACP"></div><div id="checkedLRM"></div></details><div id="syncDetail"></div><div class="author-signature">
