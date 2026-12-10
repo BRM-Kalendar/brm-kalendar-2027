@@ -1,0 +1,46 @@
+/* Text links use the same colours as the primary contact button. Existing
+   navigation, map controls, image links and buttons have their own presentation. */
+:is(a[href], button.hr-rider, button.result-fix-link):not(:where(
+  [hidden], .ui-action, .link, .year-event, .calendar-register, .sr-download, .primary,
+  .edition-switch a, .leaflet-container a, .town-map a, a:has(img, svg, picture)
+)) {
+  display: inline-block;
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 2.75rem;
+  padding: .6rem .8rem;
+  border: 1px solid transparent;
+  border-radius: .65rem;
+  background: #183e5f;
+  color: #fff;
+  font: 650 .9375rem/1.35 system-ui, sans-serif;
+  text-align: start;
+  text-decoration: none;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  vertical-align: middle;
+  cursor: pointer;
+
+  &::before {
+    content: "";
+    display: inline-block;
+    width: 1.05em;
+    height: 1.05em;
+    margin-inline-end: .45em;
+    vertical-align: -.13em;
+    background: currentColor;
+    mask: var(--link-icon, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m10 13 4-4M8 16l-1 1a3.5 3.5 0 0 1-5-5l4-4a3.5 3.5 0 0 1 5 0m2 8a3.5 3.5 0 0 0 5 0l4-4a3.5 3.5 0 0 0-5-5l-1 1'/%3E%3C/svg%3E")) center / contain no-repeat;
+  }
+  &:hover { background: #214f75; color: #fff; }
+  &:focus-visible { outline: 3px solid #e6a530; outline-offset: 2px; }
+  &:is(td *, th *) { min-height: 2rem; padding: .3rem .5rem; font-size: .875rem; }
+}
+button.hr-rider {
+  --link-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='12' cy='8' r='3.5'/%3E%3Cpath d='M4.5 21v-2a5 5 0 0 1 5-5h5a5 5 0 0 1 5 5v2'/%3E%3C/svg%3E");
+}
+a[href^="mailto:"] {
+  --link-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8'%3E%3Crect x='3' y='5' width='18' height='14' rx='2'/%3E%3Cpath d='m3 7 9 6 9-6'/%3E%3C/svg%3E");
+}
+.hr-rider-log > a.ui-action { justify-self: start; margin-top: .35rem; }
+.award-applicant a.ui-action { display: inline-flex; }

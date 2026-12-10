@@ -496,7 +496,7 @@ function renderRegionalForms(){
   root.innerHTML='<form class="panel regional-forms"><h3>'+t('Obrasci za priznanja','Award applications')+'</h3>'+
     '<section class="award-applicant">'+(candidate?'<strong>'+esc(candidate)+'</strong><label class="award-self"><input type="checkbox" name="useApplicant"'+
       ((hrRiderName(state.prefs.confirmedAwardRider || '')===candidate)?' checked':'')+'>'+t('Ovo su moji podaci','These are my details')+'</label>':'')+
-    '<a href="?statistika=osobna&amp;odabir=vozac" data-pick-rider>'+ (candidate?t('Promijeni vozača','Change rider'):t('Odaberi vozača iz statistike','Choose a rider from statistics'))+'</a></section>'+
+    '<a class="ui-action ui-action-primary" href="?statistika=osobna&amp;odabir=vozac" data-pick-rider>'+actionLabel('switch',candidate?t('Promijeni vozača','Change rider'):t('Odaberi vozača iz statistike','Choose a rider from statistics'))+'</a></section>'+
     '<label>'+t('Priznanje','Award')+'<select name="award"><option value="sr">Super Randonneur (SR)</option>'+
     '<option value="5000">Randonneur 5000</option><option value="10000">Randonneur 10000</option></select></label>'+
     '<section data-direct hidden><h4>'+t('Izravno ACP-u','Apply directly to ACP')+'</h4><div></div></section>'+
