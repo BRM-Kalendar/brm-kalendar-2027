@@ -151,8 +151,9 @@ function periodMonths(start){let [y,m]=start.split('-').map(Number);return Array
 // Optional route details from the organiser which are absent from the catalogue cards.
 const hrPermanentDetails={
   'permanent-200-km-antivalentinovo':{actual:221.29,elev:1800,limit:'13:30',fee:'10 €',place:'Požega – Birc, Osječka 19'},
-  'permanent-200-km-kondric':{actual:203.91,elev:1453,limit:'13:30',fee:'10 €'},
-  'permanent-200-km-osijek_baranjski_zmaj':{actual:203.7,elev:807,limit:'13:30'},
+  'permanent-200-km-kondric':{actual:203.91,elev:1453,limit:'13:30',fee:'10 €',place:'Caffe bar Breza, Kardinala Alojzija Stepinca 11, Kondrić'},
+  'permanent-200-km-novi-zagreb':{actual:206,elev:1600,limit:'13:30',fee:'10 €',place:'Dugave, pivnica „Kaj god”, Hribarov prilaz 6'},
+  'permanent-200-km-osijek_baranjski_zmaj':{actual:203.7,elev:807,limit:'13:30',fee:'10 €',place:'Trg bana Josipa Jelačića 8, Donji grad, Osijek'},
   'permanent-400-km-saborski-medo':{fee:'10 €'},
   'croatian-super-randonnee':{fee:'15 €',limit:'60:00',special:true}
 };
