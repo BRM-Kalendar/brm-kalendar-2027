@@ -252,6 +252,7 @@ def release_check(browser, url, directory):
     card.locator('.ride-more summary').click()
     card.locator('select.status').select_option('planned')
 
+    page.locator('#homeFilters > summary').click()
     page.locator('#annualMode').check()
     page.locator('#events a.year-event').first.click()
     expect(page.locator('#other h2')).to_have_text('Podaci o brevetu')
@@ -1005,6 +1006,7 @@ def check_event_results(browser, url):
     expect(orasje).not_to_contain_text('Prijava provjerena')
     expect(orasje).not_to_contain_text('OBJAVLJENI ROK PROŠAO')
     navigate(page, 'calendar')
+    page.locator('#homeFilters > summary').click()
     page.locator('#past').check()
     card = page.locator('#events [data-result-for]').filter(has_text='Čeka se završna lista')
     expect(card).to_be_visible()
@@ -1505,6 +1507,7 @@ def check_offline_build(browser, url):
     page.locator('#records-year').select_option('2024')
     expect(page.locator('[data-series-rider]')).to_have_count(0)
     navigate(page,'calendar')
+    page.locator('#homeFilters > summary').click()
     page.locator('#seasonYear').select_option('2027')
     expect(page.locator('#season-dates')).to_contain_text('1. studenoga 2026. do 31. listopada 2027.')
     page.locator('#seasonYear').select_option('2026')
