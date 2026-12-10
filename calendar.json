@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "season": "2027",
-  "checkedAt": "2026-12-09T07:55:14.340866+00:00",
+  "checkedAt": "2026-12-10T14:17:05.085539+00:00",
   "source": "ACP + existing organizer/LRM entries",
   "events": [
     {
@@ -3903,5 +3903,5 @@
       ]
     }
   },
-  "acpStatus": "failed"
+  "acpStatus": "success"
 }
