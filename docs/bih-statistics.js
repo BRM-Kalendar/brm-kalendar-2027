@@ -96,7 +96,7 @@ function bihResults(permanents=regionalPermanents()){
     const date=event.date.split('-').reverse().join('. ')+'.';
     const title=esc(date+' · '+event.town+(event.country==='ME'?' ('+rcCountry('ME')+')':'')+' · '+event.km+' km');
     const status=event.partial?t('Pojedinačno potvrđeno','Individually verified')+' · '+number:event.condition?bihCondition(event.condition):t('Završili','Finishers')+' '+number;
-    const source=event.source?'<p><a href="'+esc(event.source)+'" target="_blank" rel="noopener noreferrer">'+t('Izvor','Source')+' ↗</a></p>':
+    const source=event.source?'<p><a class="ui-action ui-action-primary" href="'+esc(event.source)+'" target="_blank" rel="noopener noreferrer">'+actionLabel('external',t('Izvor','Source'))+'</a></p>':
       '<p class="muted">'+t('Izvor','Source')+' · '+esc(event.sourceReference||t('Zbirna statistika Randonneurs Srpska/BiH','Randonneurs Srpska/BiH register'))+'</p>';
     const table=riders.length?'<div class="hr-table"><table><thead><tr><th>'+t('Vozač','Rider')+'</th><th>'+t('Vrijeme vožnje / ishod','Ride time / outcome')+'</th></tr></thead><tbody>'+riders.map(([n,v,observed])=>'<tr><td>'+esc(n)+'</td><td>'+esc(bihCondition(v)+(observed?' · '+observed:''))+'</td></tr>').join('')+'</tbody></table></div>':'';
     html.push('<details class="hr-event"><summary><strong>'+title+'</strong> <span>'+esc(status)+'</span></summary>'+table+source+'</details>');

@@ -6,6 +6,7 @@ on:
       - '.github/workflows/hr-results.yml'
       - 'scripts/hr_results.py'
       - 'scripts/event_results.py'
+      - 'data/result-sources.json'
       - 'scripts/result_sources.py'
       - 'scripts/serbia_results.py'
       - 'scripts/macedonia_facebook.py'

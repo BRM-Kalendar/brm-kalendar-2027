@@ -30,8 +30,8 @@ def audit(page):
         problems.append(f"{name} · {day} · {km} km · zapisa: {counts[k]} · {hint} · {r['source']}")
     tunjo = [r for r in actual if r[0] == 'Tunjo Dominković']
     tunjo = [r for r in tunjo if r[1] and r[1] <= '2026-12-08']
-    if len(tunjo) != 52 or sum(int(r[3]) for r in tunjo) != 11600:
-        problems.append('Provjeri 52 završetka i 11.600 km Tunje Dominkovića u BiH u ovom izdanju.')
+    if len(tunjo) != 53 or sum(int(r[3]) for r in tunjo) != 11800:
+        problems.append('Provjeri 53 završetka i 11.800 km Tunje Dominkovića u BiH u ovom izdanju.')
     roster = page.evaluate("""() => {
       const index = personalDirectory();
       const names = new Set();

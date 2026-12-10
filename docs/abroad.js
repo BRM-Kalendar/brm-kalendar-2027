@@ -191,7 +191,8 @@ document.addEventListener('input',ev=>{if(ev.target.id==='abroad-rider'){rcForei
 
 // Regional result sheets. Times are confirmed finishes; DNS/DNF are roster entries only.
 const BIH_RESULT_SHEETS = [
-  {"date":"2026-10-23","km":600,"place":"Banja Luka","country":"BA","anchor":"h.60j6chn5mclt_l","results":[["Živko Savić","36:04"]]},
+  {"date":"2026-12-05","km":200,"place":"Orašje","country":"BA","anchor":":~:text=5.%20decembar%202026","results":[["Đuro Benković","DNS"],["Tunjo Dominković","10:45"],["Petar Gerstman","DNS"],["Josip Lešić","DNS"],["Mario Maršić","12:05"],["Igor Prevendar","9:45"],["Tomislav Stojanović","10:45"],["Siniša Vojtulek","11:35"]]},
+  {"date":"2026-10-23","km":600,"place":"Banja Luka","country":"BA","anchor":":~:text=23.%20oktobar%202026","results":[["Živko Savić","36:04"]]},
   {"date":"2026-10-10","km":200,"place":"Laktaši","country":"BA","anchor":"h.fcgs74h0j07_l","results":[["Mladen Ilišević","DNF"],["Nemanja Keser","9:30"],["Stevan Medić","9:30"],["Srđan Milaković","DNF"],["Zoran Nježić","DNF"]]},
   {"date":"2026-09-19","km":200,"place":"Banja Luka","country":"BA","anchor":"h.qf09cpebc11z_l","results":[["Darko Kos","13:05"],["Blaž Skender","13:05"],["Željko Vrbovčan","DNS"],["Jovan Živković","13:05"]]},
   {"date":"2026-09-12","km":400,"place":"Brčko","country":"BA","anchor":"h.rpiah4ossmpz_l","results":[["Nedeljko Joveljić","22:38"],["Mario Maršić","19:28"],["Siniša Vojtulek","19:28"],["Jovan Živković","19:56"]]},

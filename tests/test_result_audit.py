@@ -63,6 +63,26 @@ class AuditTest(unittest.TestCase):
         snapshot["publicFinishes"].append(dict(snapshot["publicFinishes"][0]))
         self.assertEqual(status(image, confirmation)["status"], "published")
 
+    def test_new_bosnian_sheet_after_the_first_check_of_the_day(self):
+        from bs4 import BeautifulSoup
+        from event_results import update
+        from result_sources import BA_RESULTS, Sources, Waiting
+        cfg = json.loads((ROOT / "data/result-sources.json").read_text())
+        eid = 'BA|2026-12-05|200|Šamac|Zivkovic Jovan'
+        event = dict(id=eid, date="2026-12-05", k=200, c="BA", type="brm", t="Orašje", clubWeb=BA_RESULTS)
+        day = "2026-12-10"
+        feed = {"posts": [], "eventResults": {eid: {"checked": day, "status": "waiting"}}}
+        html = '<section><h1 id="reused"><a aria-label="Copy heading link"></a>2 00K , 5. decembar 2026</h1><img src="official.png"></section>'
+        source = Sources(None, {})
+        snapshot = json.loads(subprocess.check_output(["node", ROOT / "scripts/audit_snapshot.mjs",
+                              ROOT / "docs/hr-results-fallback.json", "--profiles"]))
+        with patch.object(source, "rs_groups", side_effect=Waiting), patch.object(
+                source, "bosnia_index", return_value=BeautifulSoup(html, "html.parser")):
+            update(feed, {"events": [event]}, source, snapshot, day, cfg)
+        result = feed["eventResults"][eid]
+        self.assertEqual((result["status"], result["finishers"], result["publishedOn"]), ("entered", 5, day))
+        self.assertEqual(result["url"], cfg[eid]["enteredList"]["url"])
+
     def test_slovenian_result_publication_date_is_preserved(self):
         from event_results import update
         from result_sources import NoFinalList, Sources, Waiting
