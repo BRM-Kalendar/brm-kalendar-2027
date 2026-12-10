@@ -2,7 +2,7 @@
 Publishes sidecar snapshots, never replaces ACP data. Only a unique date/town/distance
 match on a trusted organizer page can attach a registration link automatically.
 """
-import argparse,csv,datetime as dt,hashlib,io,json,re,unicodedata,time,urllib.robotparser
+import argparse,base64,binascii,csv,datetime as dt,hashlib,io,json,re,unicodedata,time,urllib.robotparser
 from pathlib import Path
 from zoneinfo import ZoneInfo
 from urllib.parse import urlparse,urljoin,urldefrag,parse_qs,unquote
@@ -73,6 +73,58 @@ def robots_allow(u):
   except requests.RequestException:ROBOTS[host(u)]=False
  rp=ROBOTS[host(u)]
  return rp is not False and rp.can_fetch(UA,u)
+
+def croatian_list_count(soup, page):
+ if host(page)!='randonneurscroatie.hr':return None
+ tables=[]
+ for heading in soup.select('.et_pb_toggle_title'):
+  if norm(heading.get_text(' ',strip=True))=='popis prijavljenih':
+   tables.extend(heading.parent.select('table.ninja_footable[data-footable_id][data-ninja_table_instance]'))
+ if len(tables)!=1:return None
+ table=tables[0];table_id=table['data-footable_id'];instance=table['data-ninja_table_instance']
+ if not table_id.isdigit() or not re.fullmatch(r'ninja_table_instance_\d+',instance):return None
+ for script in soup.find_all('script'):
+  raw=script.string or ''
+  src=script.get('src','')
+  if src.startswith('data:text/javascript;base64,'):
+   try:raw=base64.b64decode(src.split(',',1)[1],validate=True).decode('utf-8')
+   except (ValueError,binascii.Error):continue
+  block=re.search(r'window\.'+re.escape(instance)+r'\s*=\s*(\{[^;]*?)(?:;|$)',raw)
+  if not block:continue
+  match=re.search(r'"data_request_url"\s*:\s*("(?:[^"\\]|\\.)*")',block[1])
+  if not match:continue
+  try:url=json.loads(match[1])
+  except ValueError:continue
+  parsed=urlparse(url);query=parse_qs(parsed.query)
+  if not safe(url) or parsed.netloc!=urlparse(page).netloc or parsed.path!='/wp-admin/admin-ajax.php':continue
+  if any(query.get(k)!=[v] for k,v in {'action':'wp_ajax_ninja_tables_public_action','target_action':'get-all-data',
+                                          'table_id':table_id,'skip_rows':'0','limit_rows':'0'}.items()):continue
+  if not robots_allow(url):
+   # WordPress permits this specific public AJAX URL inside its disallowed admin directory.
+   # urllib.robotparser uses the first match; respect the most specific applicable rule here.
+   rp=ROBOTS.get(host(url))
+   if not rp:return None
+   group=next((x for x in rp.entries if x.applies_to(UA)),rp.default_entry)
+   rules=[r for r in group.rulelines if r.applies_to(parsed.path+'?'+parsed.query)] if group else []
+   if not rules or not max(rules,key=lambda r:(len(r.path),r.allowance)).allowance:return None
+  try:
+   with S.get(url,timeout=12,allow_redirects=False,stream=True) as response:
+    if response.status_code!=200:return None
+    content=bytearray()
+    for chunk in response.iter_content(65536):
+     content.extend(chunk)
+     if len(content)>2_000_000:return None
+    rows=json.loads(content)
+  except (requests.RequestException,ValueError):return None
+  if not isinstance(rows,list):return None
+  numbers=set()
+  for row in rows:
+   if not isinstance(row,dict):return None
+   marker=str(row.get('rbr','')).strip()
+   if not marker.isdigit() or not row.get('ime') or not row.get('prezime') or marker in numbers:return None
+   numbers.add(marker)
+  return len(numbers)
+ return None
 
 def fetch(u,allowed):
  if not safe(u) or host(u) not in allowed or not robots_allow(u):return None
@@ -632,6 +684,9 @@ def main():
      new.update(regSource=reg_source,registrationInfo=reg_source)
      for f in ('regClose','regCloseTime','regCloseTimezone'):
       if e.get(f):new[f]=e[f]
+    if c=='HR':
+     count=croatian_list_count(soup,u)
+     if count is not None:new['registrationList']={'count':count,'checkedAt':stamp,'source':u}
     if c=='SI':new.update(slovenia_fields(soup,u,e))
     if r:confirmed.add(eid)
    entries[eid]=new
