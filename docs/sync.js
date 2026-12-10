@@ -31,7 +31,8 @@ window.renderBRMSync=function(en=false){
    else if(!history?.comparison && !failed) message=dated;
    else message+=' · '+dated;
   }
-  set('sync'+name,name+': '+message);
+  const title=name==='ACP'?(en?'ACP · Regional brevets':'ACP · Regionalni breveti'):(en?'LRM · Ultra-distance brevets (1,200 km and longer)':'LRM · Ultradugi breveti (1.200 km i više)');
+  set('sync'+name,title+' · '+message);
   set('checked'+name,name+': '+format(checked));
  }
  set('syncDetail',x.status==='snapshot'?(en?'Publication snapshot · live source unavailable':'Arhivski podaci iz objave · mrežni izvor nedostupan'):x.status==='cached'?(en?'Saved data · online source unavailable':'Spremljeni podaci · mrežni izvor nedostupan'):x.status==='failed'?(en?'Initial data · online source unavailable':'Početni podaci · mrežni izvor nedostupan'):!d?.checkedAt?(en?'Awaiting first successful check':'Čeka se prva uspješna provjera'):'');
