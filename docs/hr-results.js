@@ -40,6 +40,8 @@ function hrMerge(base, incoming) {
     for (const [id,result] of Object.entries(source.eventResults||{})) {
       const old=eventResults[id];
       if (old?.registryCheckedAt && (!result?.registryCheckedAt || old.registryCheckedAt>result.registryCheckedAt)) continue;
+      if (id.startsWith('BA|') && old?.url && (result?.status==='waiting' ||
+          (old.status==='entered' && result?.status==='published' && old.url===result.url && old.checked===result.checked))) continue;
       if (result?.checked && result.checked >= (old?.checked||'')) eventResults[id]=result;
     }
   }
