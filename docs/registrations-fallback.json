@@ -54,7 +54,12 @@
       "regKind": "direct",
       "changedAt": "2026-11-29T10:53:14.355376+00:00",
       "pageVerified": true,
-      "regVerifiedAt": "2026-11-29T13:39:34.516574+00:00"
+      "regVerifiedAt": "2026-11-29T13:39:34.516574+00:00",
+      "registrationList": {
+        "count": 13,
+        "checkedAt": "2026-12-10T00:22:18.029643+00:00",
+        "source": "https://randonneurscroatie.hr/brm/brm-200-km-pozega-najduza-noc-2026/"
+      }
     },
     "SI|2026-12-19|200|Nova Gorica|Andrej Zaman": {
       "page": "https://www.randonneurs.si/brevet-detail/?slug=nocna-za-najdaljso-noc-2026",

@@ -306,10 +306,7 @@ function seriesPanel(kind, year) {
 }
 function renderQualifications() {
   seriesRenderList();
-  if(pendingSRRequest && !hrStats.loading && hrStats.tried){
-    const match=visibleSeries.find(s=>s.kind==='sr' && s.period===pendingSRRequest.year && s.name===pendingSRRequest.name && s.count===4);
-    if(match){pendingSRRequest=null;openSRRequest(match);}
-  }
+
 }
 document.addEventListener('change',ev=>{
   const id=ev.target.id,e=seriesState;
@@ -340,24 +337,59 @@ document.addEventListener('click',ev=>{
     return;
   }
   if (ev.target.closest('#sr-progress-request') && seasonUsingPublic()) {
-    const name = hrRiderName(state.prefs.statisticsRider);
-    const year = String(state.prefs.srYear);
-    const events = seasonAwardResults().filter(r => r.type==='brm' && r.date.startsWith(year))
-      .map(r => ({
-        date:r.date, kind:r.type, title:r.title,
-        riders:[{name, km:r.k, hom:r.hom}]
-      }));
-    const [series] = seriesCandidates(events, 'sr', year, '', today);
-    if (series) openSRRequest(series);
+    openPublishedSRForm(hrRiderName(state.prefs.statisticsRider),String(state.prefs.srYear));
     return;
   }
   const button=ev.target.closest('[data-series-form]');if(!button)return;
   const s=visibleSeries[Number(button.dataset.seriesForm)];if(!s)return;
-  if(s.kind==='rc12')window.openPublicRC12(s);else openSRRequest(s);
+  if(s.kind==='rc12')window.openPublicRC12(s);else openPublishedSRForm(s.name,s.period);
 });
 function srCertificate(ride){
   if(ride.kind!=='brm' || ride.nonAcpSource)return '';
   return [ride.acpHom,ride.hom].map(value=>String(value??'').trim()).find(value=>/^\d+$/.test(value)) || '';
+}
+function srSerbianSheet(ride,sheets){
+  if(ride.kind!=='brm' || (ride.organizerCountry||ride.country)!=='RS')return null;
+  const dated=sheets.filter(sheet=>sheet.date===ride.date && sheet.km===ride.km);
+  if(dated.length===1)return dated[0];
+  const named=dated.filter(sheet=>sheet.town===ride.title);
+  return named.length===1?named[0]:null;
+}
+// Scope the source lookup to one confirmed applicant and the lifetime of their form.
+function srSerbianNumberLookup(name){
+  const seasons=new Map(), riderKey=hrRiderName(name).toLocaleLowerCase('hr');
+  async function load(season){
+    const url='https://func-randonneurs-serbia-prod.azurewebsites.net/api/v1/results?season='+season;
+    const response=await fetch(url,{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(30000)});
+    if(response.status===404)return new Map();
+    if(!response.ok)throw Error('Serbian results unavailable');
+    const data=await response.json(), records=new Map();
+    if(!Array.isArray(data.grupe) || data.grupe.reduce((n,g)=>n+g.rezultati.length,0)!==data.ukupno)
+      throw Error('Incomplete Serbian results');
+    for(const {brevet,rezultati} of data.grupe){
+      const numbers=new Set();
+      for(const row of rezultati){
+        if(row.status!=='finisher' || !row.full_name || hrRiderName(row.full_name).toLocaleLowerCase('hr')!==riderKey)continue;
+        const number=String(row.homologation_number??'').trim();
+        if(/^\d+$/.test(number) && /[1-9]/.test(number))numbers.add(number);
+      }
+      const date=zonedNow('Europe/Belgrade',new Date(brevet.datum)).slice(0,10);
+      records.set(brevet.id,{date,km:brevet.distanca_km,number:numbers.size===1?[...numbers][0]:''});
+    }
+    return records;
+  }
+  function records(season){
+    if(!seasons.has(season))seasons.set(season,load(season).catch(err=>{seasons.delete(season);throw err;}));
+    return seasons.get(season);
+  }
+  return async function lookup({event,result}){
+    const year=Number(event.date.slice(0,4)),fall=event.date.slice(5,7)>='11';
+    for(const season of fall?[year,year+1]:[year]){
+      const record=(await records(season)).get(event.serbiaId);
+      if(record?.date===event.date && record.km===result.km)return record.number;
+    }
+    return '';
+  };
 }
 function publishedAwardRider(name,includeNumbers=false){
   if(!name)return null;
@@ -373,28 +405,91 @@ function publishedAwardRider(name,includeNumbers=false){
     const numbers=new Set(matching.map(srCertificate));
     return numbers.size===1?[...numbers][0]:'';
   }
-  const rides=rider.rides.filter(r=>r.date && r.date<=today && longAwardKind(r)).map(r=>({
+  const sheets=includeNumbers?countrySheets('RS').filter(sheet=>sheet.riders.some(([n,time])=>
+    bihIsFinish(time) && hrRiderName(n).toLocaleLowerCase('hr')===rider.key)):[];
+  const serbianNumber=includeNumbers?srSerbianNumberLookup(rider.name):null;
+
+  const rides=rider.rides.filter(r=>r.date && r.date<=today && longAwardKind(r)).map(r=>{
+
+    return {
     date:r.date,km:r.km,title:r.title,kind:r.kind,country:r.country,organizerCountry:r.organizerCountry,
-    ...(includeNumbers?{hom:numberFor(r)}:{}),elev:r.elev,publishedFinishProof:homologationConfirmed(r) || longAwardEvidence(r)
-  })).filter(r=>r.publishedFinishProof);
-  return {name:rider.name,country:affiliation.status==='confirmed'?affiliation.code:'',rides};
+    ...(includeNumbers?{sourceSlug:srSlovenianSlug(r.resultSource),recordedFinish:r.kind==='brm' && (bihIsFinish(r.time || '') || !!r.resultSource),hom:numberFor(r),serbiaId:srSerbianSheet(r,sheets)?.id}:{}),elev:r.elev,publishedFinishProof:homologationConfirmed(r) || longAwardEvidence(r)
+    };
+  }).filter(r=>r.publishedFinishProof || r.recordedFinish || r.serbiaId);
+  return {name:rider.name,country:affiliation.status==='confirmed'?affiliation.code:'',rides,
+    lookupNumber:serbianNumber};
 }
-async function srRiderForForm(name){
+function srSlovenianSlug(source){
+  if(!source)return '';
+  try{
+    const url=new URL(source);
+    if(url.hostname.replace(/^www\./,'')==='randonneurs.si' && url.pathname.replace(/\/$/,'')==='/brevet-detail')
+      return url.searchParams.get('slug') || '';
+  }catch{}
+  return '';
+}
+function srMergeRegisteredRides(local, verified){
+  const eventKey=r=>JSON.stringify([r.date,r.km,r.country]);
+  const byEvent=new Map();
+  for(const entry of verified){
+    const key=eventKey(entry);
+    if(!byEvent.has(key))byEvent.set(key,[]);
+    const rows=byEvent.get(key);
+    if(!rows.some(row=>row.ride===entry.ride))rows.push(entry);
+  }
+  const remaining=local.filter(ride=>{
+    if(ride.kind!=='brm')return true;
+    const matches=byEvent.get(eventKey(ride));
+    if(!matches)return true;
+    if(ride.sourceSlug && matches.every(row=>row.sourceSlug))return !matches.some(row=>row.sourceSlug===ride.sourceSlug);
+    if(matches.some(row=>row.title===ride.title))return false;
+    // The public archive often uses only the town for a numbered event.
+    // Keep an independently numbered finish when several events share this date.
+    return matches.length>1 && !!srCertificate(ride);
+  });
+  return remaining.concat([...byEvent.values()].flat().map(row=>({...row,kind:'brm',
+    publishedFinishProof:!row.numberReview})));
+}
+const srService='https://brm-sr-homologacije.successfuldogwood1.chatgpt.site/sr/';
+async function srRegisterRequest(path,args){
+  const res=await fetch(srService+path,{method:'POST',headers:{'Content-Type':'application/json'},
+    credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(15000),
+    body:JSON.stringify(args)});
+  if(!res.ok)throw Error('SR register unavailable');
+  return res.json();
+}
+async function srRiderForForm(name,year){
   if(!hrStats.feed)await hrLoad();
-  return publishedAwardRider(name,true);
+  const person=publishedAwardRider(name,true) || {name:hrRiderName(name),rides:[]};
+  const query={rider:person.name,year:String(year),confirmed:true};
+  try{
+    const data=await srRegisterRequest('voznje',query);
+    if(!Array.isArray(data.rides) || !data.rides.every(r=>inSRYear(r.date,year) &&
+      seriesDistances.includes(r.km) && r.country && typeof r.title==='string' && /^[a-f0-9]{24}$/.test(r.ride)))throw Error('Invalid SR register');
+    person.rides=srMergeRegisteredRides(person.rides,data.rides.filter(r=>r.date<=today));
+  }catch{person.registryUnavailable=true;}
+  const fallback=person.lookupNumber;
+  person.lookupNumber=async row=>{
+    if(!row.event.registryRide)return fallback?fallback(row):'';
+    const {number}=await srRegisterRequest('broj',{...query,ride:row.event.registryRide});
+    if(typeof number!=='string' || !/^\d+$/.test(number))throw Error('Invalid SR certificate');
+    return number;
+  };
+  return person;
 }
-function srApplicationSeries(person,year,representative){
+function inSRYear(date,year){
+  return typeof date==='string' && date.startsWith(year+'-');
+}
+function srApplicationSeries(person,year){
   const alternatives=new Map();
   for(const ride of person?.rides || []){
-    const sameYear=ride.date.slice(0,4)===String(year);
-    const sameSeason=ride.date>=String(Number(year)-1)+'-11-01' && ride.date<=year+'-10-31';
-    if(ride.kind!=='brm' || !seriesDistances.includes(ride.km) || !(sameYear || representative!=='HR' && sameSeason))continue;
+    if(ride.kind!=='brm' || !seriesDistances.includes(ride.km) || !inSRYear(ride.date,year))continue;
     if(!alternatives.has(ride.km))alternatives.set(ride.km,new Map());
     const options=alternatives.get(ride.km),hom=srCertificate(ride);
     const key=JSON.stringify([ride.date,ride.title,ride.country,hom]);
-    options.set(key,{event:{date:ride.date,title:ride.title,country:ride.country},result:{km:ride.km,hom}});
+    options.set(key,{event:{date:ride.date,title:ride.title,country:ride.country,serbiaId:ride.serbiaId,registryRide:ride.numberReview?null:ride.ride},result:{km:ride.km,hom,numberReview:ride.numberReview}});
   }
-  return {name:person?.name||'',statistics:!!person,kind:'sr',period:year,alternatives,resolveNumbers:person?.resolveNumbers};
+  return {name:person?.name||'',statistics:!!person,registryUnavailable:!!person?.registryUnavailable,kind:'sr',period:year,alternatives,lookupNumber:person?.lookupNumber};
 }
 function renderRegionalForms(){
   const root=$('other'),candidate=awardForms.candidate();
@@ -430,13 +525,13 @@ function renderRegionalForms(){
     const award=form.elements.award.value, sr=award==='sr';
     form.querySelector('[data-direct]').hidden=sr;
     form.querySelector('[data-direct] div').innerHTML=sr?'':awardForms.portalLink(Number(award));
-    form.querySelector('[data-period]').innerHTML=sr?'<label>'+t('Sezona','Season')+
+    form.querySelector('[data-period]').innerHTML=sr?'<label>'+t('Kalendarska godina za SR','Calendar year for SR')+
       '<input name="awardYear" type="number" min="1921" max="'+(Number(today.slice(0,4))+1)+'" value="'+today.slice(0,4)+'" required></label>':
       '<label>'+t('Početak razdoblja','Period start')+'<input type="date" name="awardStart" value="'+
       suggestedLongStart(selectedPerson()?.rides || [],award==='5000'?4:6)+'" max="'+today+'" required></label>';
     form.querySelector('[data-how]').textContent=sr?
-      t('Za SR odaberi po jednu vožnju od 200, 300, 400 i 600 km. Obrazac preuzima broj homologacije za svaku odabranu vožnju.',
-        'Choose one ride at each SR distance. The form fills in the homologation number for each selected ride.'):
+      t('Odaberi po jedan BRM od 200, 300, 400 i 600 km odvožen od 1. siječnja do 31. prosinca odabrane godine. Obrazac preuzima broj homologacije za svaku odabranu vožnju.',
+        'Select one BRM of 200, 300, 400 and 600 km ridden between 1 January and 31 December of the selected year. The form fills in the homologation number for each selected ride.'):
       t('Za provjeru kod predstavnika pripremi Word obrazac s vožnjama.','Prepare a Word application with your rides for your representative to review.');
   }
   form.elements.award.onchange=showAward;
@@ -454,8 +549,8 @@ function renderRegionalForms(){
            (person?.name||'')!==(selectedPerson()?.name||'') || selection.country!==route.selection().country){message.hidden=true;return;}
         if(person && !rider)throw Error('Missing rider');
         message.hidden=true;
-        openSRRequest(srApplicationSeries(rider,year,selection.country),selection);
-      }catch{message.textContent=t('Učitavanje vožnji nije uspjelo. Pokušaj ponovno.','Could not load the rides. Please try again.');}
+        openSRRequest(srApplicationSeries(rider,year),selection);
+      }catch{message.textContent=t('Registar homologacija trenutačno nije dostupan. Pokušaj ponovno otvoriti obrazac.','The homologation register is temporarily unavailable. Please open the form again.');}
       finally{button.disabled=false;}
 
     }else longMedal.open(Number(award),form.elements.awardStart.value,route.selection(),person);
@@ -478,8 +573,10 @@ function openSRRequest(s,initialRoute={}) {
     return '<label>'+label+'<input name="'+key+'" type="'+type+'" value="'+esc(value)+'"'+
       (required?' required':'')+'></label>';
   }
+  const firstDate=s.period+'-01-01', lastDate=s.period+'-12-31';
   const choices = seriesDistances.map(distance => [...(s.alternatives.get(distance)?.values() || [])]
-    .sort((a,b) => Number(!!b.result.hom)-Number(!!a.result.hom) || a.event.date.localeCompare(b.event.date)));
+    .filter(row=>inSRYear(row.event.date,s.period))
+    .sort((a,b) => Number(!!(b.result.hom||b.event.registryRide))-Number(!!(a.result.hom||a.event.registryRide)) || a.event.date.localeCompare(b.event.date)));
   const pickers = choices.map((options,i) => {
     const optionTags = options.map(({event,result},index) =>
       '<option value="'+index+'">'+esc(fullDate(event.date)+' · '+event.title+(!s.statistics && result.hom?' · '+result.hom:''))+'</option>');
@@ -490,15 +587,19 @@ function openSRRequest(s,initialRoute={}) {
       '<label data-cert="'+i+'" hidden>'+t('Broj homologacije','Homologation number')+
       '<input name="cert'+i+'" readonly></label><p data-no-cert="'+i+'" role="status" hidden></p>'+
       '<div data-manual="'+i+'"'+(options.length?' hidden':'')+'><label>'+t('Datum vožnje','Ride date')+
-      '<input type="date" max="'+today+'" name="date'+i+'"></label><label>'+t('Naziv breveta','Brevet name')+
+      '<input type="date" min="'+firstDate+'" max="'+(lastDate<today?lastDate:today)+'" name="date'+i+'"></label><label>'+t('Naziv breveta','Brevet name')+
       '<input name="title'+i+'"></label><label>'+t('Broj homologacije','Homologation number')+
       '<input name="hom'+i+'" inputmode="numeric" autocomplete="off"></label></div></fieldset>';
   });
   dlg.innerHTML = '<form autocomplete="off"><div class="rc12-head"><h2 id="sr-request-title">'+
     t('Zahtjev za medalju Super Randonneur','Super Randonneur medal request')+' · '+esc(s.period)+'</h2></div>'+
-    '<p>'+t('Za svaku duljinu odaberi vožnju ili upiši datum, naziv i broj homologacije.',
-    'For each distance select a ride or enter its date, name and homologation number.')+'</p>'+
-    awardForms.routeFields()+'<details data-profile'+(s.name && !initialRoute.country && !s.statistics?'':' open')+'><summary>'+t('Osobni podaci za zahtjev','Personal details for the request')+'</summary>'+
+    '<p>'+(s.statistics?t('Odaberi po jednu završenu vožnju za svaku duljinu. Broj homologacije popunjava se automatski.','Choose one completed ride at each distance. Its homologation number is filled in automatically.'):t('Za svaku duljinu odaberi vožnju ili upiši datum, naziv i broj homologacije.',
+    'For each distance select a ride or enter its date, name and homologation number.'))+'</p>'+
+    (s.registryUnavailable?'<p role="status">'+t('Registar homologacija trenutačno nije dostupan. Prikazane su vožnje iz učitane evidencije. Za provjeru ostalih brojeva ponovno otvori obrazac.','The homologation register is temporarily unavailable. Showing rides from the loaded records. Reopen this form to check the remaining numbers.')+'</p>':'')+
+    awardForms.routeFields()+'<p data-hr-medal-deadline class="muted" hidden>'+t(
+      'Randonneurs Croatie prima zahtjeve za medalju do 1. prosinca. Ako seriju dovršiš poslije tog roka, provjeri s predstavnikom kada poslati zahtjev.',
+      'Randonneurs Croatie lists 1 December as its medal request deadline. If you complete the series after that date, ask the representative when to submit your request.')+' '+link(seriesRules,t('Pravila RC-a','RC rules'))+'</p>'+
+    '<details data-profile'+(s.name && !initialRoute.country && !s.statistics?'':' open')+'><summary>'+t('Osobni podaci za zahtjev','Personal details for the request')+'</summary>'+
     (saved?'<p class="rc12-muted">'+t('Preuzeti podaci za ','Details restored for ')+esc(s.name)+'. '+t('Sva polja možeš urediti.','You can edit every field.')+'</p>':'')+'<div class="rc12-grid">'+
       field('first',t('Ime','Given name'),first,'text',true)+field('last',t('Prezime','Surname'),last.join(' '),'text',true)+
       field('birth',t('Datum rođenja','Date of birth'),'','date')+field('address',t('Ulica i kućni broj','Street address'))+
@@ -552,20 +653,18 @@ function openSRRequest(s,initialRoute={}) {
     return choices.map((options,i)=>options[inputs.namedItem('ride'+i).value]).filter(Boolean);
   }
   async function refreshNumbers(){
-    if(!s.resolveNumbers)return;
-    const rows=selectedRows().filter(row=>!row.result.hom && !numberStatus.has(row));
+    if(!s.lookupNumber)return;
+    const rows=selectedRows().filter(row=>(row.event.registryRide || row.event.serbiaId) && !row.result.hom && !numberStatus.has(row));
     if(!rows.length)return;
     rows.forEach(row=>numberStatus.set(row,'loading'));
     prepare();
-    try{
-      const numbers=await s.resolveNumbers(rows);
-      if(numbers.length!==rows.length)throw Error('Missing response');
-      rows.forEach((row,i)=>{
-        row.result.hom=/^\d+$/.test(numbers[i])?numbers[i]:'';
+    await Promise.all(rows.map(async row=>{
+      try{
+        row.result.hom=await s.lookupNumber(row);
         numberStatus.set(row,'done');
-      });
-    }catch{rows.forEach(row=>numberStatus.set(row,'error'));}
-    if(dlg.isConnected)prepare();
+      }catch{numberStatus.set(row,'error');}
+      if(dlg.isConnected)prepare();
+    }));
   }
   retryNumbers.onclick=()=>{
     selectedRows().filter(row=>numberStatus.get(row)==='error').forEach(row=>numberStatus.delete(row));
@@ -584,6 +683,7 @@ function openSRRequest(s,initialRoute={}) {
     if(applicant.birth && !inputs.birth.validity.valid)missing.push(labels.birth);
     send.disabled=true;options.hidden=true;mailto.removeAttribute('href');
     const recipient=route.address();
+    form.querySelector('[data-hr-medal-deadline]').hidden=inputs.repCountry.value!=='HR';
     retryNumbers.hidden=true;
     const selected=choices.map((list,i)=>{
       const value=inputs.namedItem('ride'+i).value, manual=value==='manual';
@@ -597,7 +697,9 @@ function openSRRequest(s,initialRoute={}) {
       if(!notice.hidden){
         notice.textContent=row?t('Broj homologacije još nije evidentiran za ovu vožnju.','No homologation number has been recorded for this ride yet.'):
           t('Nema evidentirane vožnje ove duljine.','No recorded ride at this distance.');
+        if(row?.result.numberReview)notice.textContent=t('Na završnoj listi uz ovo ime stoji više brojeva. Potrebna je provjera.','The result sheet lists more than one number for this name. Verification is needed.');
         if(numberStatus.get(row)==='loading')notice.textContent=t('Učitavanje broja…','Loading number…');
+        if(numberStatus.get(row)==='done')notice.textContent=t('Na službenoj završnoj listi nije moguće potvrditi broj za ovu vožnju.','The number could not be verified on the official result sheet.');
         if(numberStatus.get(row)==='error'){
           notice.textContent=t('Broj se trenutačno ne može učitati.','The number could not be loaded.');retryNumbers.hidden=false;
         }
@@ -609,16 +711,12 @@ function openSRRequest(s,initialRoute={}) {
       if(!date.value || !date.validity.valid || !title || !/^\d+$/.test(hom))missing.push(seriesDistances[i]+' km');
       return {event:{date:date.value,title},result:{km:seriesDistances[i],hom}};
     });
-    if(selected.every(row=>row.event.date)){
-      const dates=selected.map(row=>row.event.date);
-      const year=Number(s.period),inCalendar=dates.every(date=>date.slice(0,4)===String(year));
-      const inSeason=dates.every(date=>date>=String(year-1)+'-11-01' && date<=String(year)+'-10-31');
-      if(!inCalendar && (inputs.repCountry.value==='HR' || !inSeason))missing.push(t('datumi u odabranoj sezoni','dates in the selected season'));
-    }
+    const wrongYear=selected.some(row=>row.event.date && !inSRYear(row.event.date,s.period));
+    if(wrongYear)missing.push(t('datumi vožnji moraju biti u godini ','ride dates must be in ')+s.period);
     if(!recipient)missing.push(t('zemlja i e-mail predstavnika','representative’s country and email'));
     ready.textContent=missing.length?t('Za slanje dopuni','To send, complete')+' · '+missing.join(', ')+'.':
       t('Otvori pripremljenu poruku s privitkom i potvrdi slanje u svojoj pošti.','Open the prepared email with its attachment and confirm sending in your email app.');
-    if (!applicant.first || !applicant.last || !inputs.birth.validity.valid ||
+    if (!applicant.first || !applicant.last || !inputs.birth.validity.valid || wrongYear ||
         (s.statistics && selected.some(row=>!row.result.hom))) return;
     try {
       file=window.makeSRDocument(applicant,selected);
@@ -680,11 +778,19 @@ function openSRRequest(s,initialRoute={}) {
   dlg.addEventListener('close',()=>{if(objectUrl)URL.revokeObjectURL(objectUrl);dlg.remove();},{once:true});
   prepare();dlg.showModal();void refreshNumbers();
 }
-let pendingSRRequest=null;
+function openPublishedSRForm(name,year){
+  awardForms.selectCandidate(hrRiderName(name));
+  tab='awards';awardsView='forms';render();
+  const form=$('other').querySelector('.regional-forms');
+  form.elements.award.value='sr';
+  form.elements.award.onchange();
+  form.elements.awardYear.value=year;
+  if(form.elements.useApplicant?.checked)form.requestSubmit();
+  else form.elements.useApplicant?.focus();
+}
 function openSRFromLink(){
   const params=new URLSearchParams(location.hash.slice(1)), year=params.get('sr'), name=params.get('rider');
   if(!/^\d{4}$/.test(year||'')||!name)return;
-  tab='awards';awardsView='titles';recordView.title='sr';recordView.year=year;recordView.qualified=true;
-  pendingSRRequest={year,name};render();
+  openPublishedSRForm(name,year);
 }
 window.addEventListener('load',openSRFromLink,{once:true});
