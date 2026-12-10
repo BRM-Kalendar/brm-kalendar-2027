@@ -495,7 +495,7 @@ function renderRegionalForms(){
   const root=$('other'),candidate=awardForms.candidate();
   root.innerHTML='<form class="panel regional-forms"><h3>'+t('Obrasci za priznanja','Award applications')+'</h3>'+
     '<section class="award-applicant">'+(candidate?'<strong>'+esc(candidate)+'</strong><label class="award-self"><input type="checkbox" name="useApplicant"'+
-      (state.prefs.confirmedAwardRider===candidate?' checked':'')+'>'+t('Ovo su moji podaci','These are my details')+'</label>':'')+
+      ((hrRiderName(state.prefs.confirmedAwardRider || '')===candidate)?' checked':'')+'>'+t('Ovo su moji podaci','These are my details')+'</label>':'')+
     '<a href="?statistika=osobna&amp;odabir=vozac" data-pick-rider>'+ (candidate?t('Promijeni vozača','Change rider'):t('Odaberi vozača iz statistike','Choose a rider from statistics'))+'</a></section>'+
     '<label>'+t('Priznanje','Award')+'<select name="award"><option value="sr">Super Randonneur (SR)</option>'+
     '<option value="5000">Randonneur 5000</option><option value="10000">Randonneur 10000</option></select></label>'+
@@ -532,28 +532,28 @@ function renderRegionalForms(){
     form.querySelector('[data-how]').textContent=sr?
       t('Odaberi po jedan BRM od 200, 300, 400 i 600 km odvožen od 1. siječnja do 31. prosinca odabrane godine. Obrazac preuzima broj homologacije za svaku odabranu vožnju.',
         'Select one BRM of 200, 300, 400 and 600 km ridden between 1 January and 31 December of the selected year. The form fills in the homologation number for each selected ride.'):
-      t('Za provjeru kod predstavnika pripremi Word obrazac s vožnjama.','Prepare a Word application with your rides for your representative to review.');
+      t('Potvrdi svoje ime i odaberi početak razdoblja. U obrascu možeš promijeniti vožnju za obveznu udaljenost. Za odabrane brevete učitavaju se evidentirani brojevi homologacija.','Confirm your name and choose the start of the period. You can change the ride for a required distance. Recorded homologation numbers load for the selected brevets.');
   }
   form.elements.award.onchange=showAward;
   form.onsubmit=async event=>{
     event.preventDefault();
     const award=form.elements.award.value,person=selectedPerson();
-    if(award==='sr'){
-      const year=form.elements.awardYear.value,selection=route.selection(),button=form.querySelector('[type=submit]');
-      const message=form.querySelector('[data-load-status]');
-      if(button.disabled)return;
-      try{
-        button.disabled=true;message.hidden=false;message.textContent=t('Učitavanje vožnji…','Loading rides…');
-        const rider=person?await srRiderForForm(person.name,year):null;
-        if(!form.isConnected || award!==form.elements.award.value || year!==form.elements.awardYear.value ||
-           (person?.name||'')!==(selectedPerson()?.name||'') || selection.country!==route.selection().country){message.hidden=true;return;}
-        if(person && !rider)throw Error('Missing rider');
-        message.hidden=true;
-        openSRRequest(srApplicationSeries(rider,year),selection);
-      }catch{message.textContent=t('Registar homologacija trenutačno nije dostupan. Pokušaj ponovno otvoriti obrazac.','The homologation register is temporarily unavailable. Please open the form again.');}
-      finally{button.disabled=false;}
-
-    }else longMedal.open(Number(award),form.elements.awardStart.value,route.selection(),person);
+    const isSR=award==='sr', periodInput=isSR?'awardYear':'awardStart';
+    const periodValue=form.elements[periodInput].value,selection=route.selection(),button=form.querySelector('[type=submit]');
+    const message=form.querySelector('[data-load-status]');
+    if(button.disabled)return;
+    try{
+      button.disabled=true;message.hidden=false;message.textContent=t('Učitavanje vožnji…','Loading rides…');
+      const rider=!person?null:isSR?await srRiderForForm(person.name,periodValue):
+        await longMedal.applicant(person.name,Number(award),periodValue);
+      if(!form.isConnected || award!==form.elements.award.value || periodValue!==form.elements[periodInput]?.value ||
+         (person?.name||'')!==(selectedPerson()?.name||'') || selection.country!==route.selection().country){message.hidden=true;return;}
+      if(person && !rider)throw Error('Missing rider');
+      message.hidden=true;
+      if(isSR)openSRRequest(srApplicationSeries(rider,periodValue),selection);
+      else longMedal.open(Number(award),periodValue,selection,rider);
+    }catch{message.textContent=t('Učitavanje vožnji nije uspjelo. Pokušaj ponovno otvoriti obrazac.','Could not load the rides. Please open the form again.');}
+    finally{button.disabled=false;}
   };
   showAward();
 }
