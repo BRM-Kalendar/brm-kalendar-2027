@@ -516,7 +516,9 @@ def check_rider_standings_links(browser, url):
             assert sum(distances) == km
             if distance:
                 assert set(distances) == {int(distance)}
-            assert name.evaluate("(el) => getComputedStyle(el).textDecorationLine === 'none'")
+            assert name.evaluate("""el => getComputedStyle(el).textDecorationLine.includes('underline')
+                && getComputedStyle(el).backgroundColor === 'rgba(0, 0, 0, 0)'
+                && getComputedStyle(el, '::before').content === 'none'""")
         forms = log.get_by_role('link', name='Obrasci za priznanja')
         expect(forms.locator('svg')).to_have_count(1)
         rider = name.inner_text()
@@ -536,6 +538,17 @@ def check_applicant_from_statistics(browser,url):
     page.goto(url+'?statistika=osobna&odabir=vozac')
     page.locator('#personal-rider-search').fill('Ivan Galović')
     page.locator('button[data-personal-rider="ivan galović"]').click()
+    page.locator('#personal-change').click()
+    search = page.locator('#personal-rider-search')
+    search.click()
+    assert search.evaluate("""el => {
+        const style = getComputedStyle(el);
+        const ring = parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset);
+        const actions = document.querySelector('.personal-profile .profile-actions');
+        return el.matches(':focus-visible') && ring > 0 &&
+            actions.getBoundingClientRect().top - el.getBoundingClientRect().bottom >= ring;
+    }""")
+    page.locator('#personal-cancel').click()
     page.locator('a[data-award-candidate]').click()
     chooser=page.locator('.regional-forms')
     expect(chooser).to_contain_text('Ivan Galović')
