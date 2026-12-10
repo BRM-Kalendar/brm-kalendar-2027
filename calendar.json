@@ -3858,7 +3858,7 @@
       "comparison": "unchanged"
     }
   },
-  "lrmCheckedAt": "2026-12-09T07:55:16.169415+00:00",
+  "lrmCheckedAt": "2026-12-10T08:02:06.047208+00:00",
   "lrmReview": [],
   "lrmAdded": 0,
   "lrmStatus": "success",
@@ -3903,5 +3903,5 @@
       ]
     }
   },
-  "acpStatus": "success"
+  "acpStatus": "failed"
 }
