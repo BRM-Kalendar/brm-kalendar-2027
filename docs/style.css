@@ -57,6 +57,9 @@ body.dark #author-bike-slot img {
 #footer { scroll-margin-top: 5rem; }
 .footer-organisers, .footer-organiser-links { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
 .footer-organisers { column-gap: .7rem; }
+.footer-international { margin: .45rem 0; }
+.footer-international-label { display: inline-flex; align-items: center; gap: .38rem; }
+.footer-international-label .ui-action-icon { width: 1.15rem; height: 1.15rem; }
 .footer-organiser-links > .link { display: inline-flex; align-items: center; min-height: 44px; margin: 0; gap: .45rem; }
 .footer-organiser-links img { display: block; border-radius: 2px; box-shadow: 0 0 0 1px var(--border); }
 .contact-dialog { width: min(27rem, calc(100% - 2rem)); padding: clamp(1rem, 3.5vw, 1.6rem); }
