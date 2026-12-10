@@ -1042,7 +1042,7 @@ def check_event_results(browser, url):
     expect(page.locator('.news-line')).to_have_count(1)
     slo=page.locator('.news-line')
     expect(slo).to_contain_text('Nova Gorica')
-    expect(slo).to_contain_text('28. 10. 2026. · 19:00')
+    expect(slo).to_contain_text('Datum otvaranja · 28. 10. 2026. u 19:00')
     slo.locator('summary').click()
     expect(slo.get_by_role('link',name='Objava o otvaranju prijava')).to_be_visible()
     country_filter.select_option('MK')
