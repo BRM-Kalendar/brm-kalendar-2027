@@ -12,7 +12,7 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen.canvas import Canvas
 from reportlab.platypus import Paragraph
 
-EDITION = 'v4.14.5'
+EDITION = 'v4.15.0'
 REVISION = date(2026, 12, 10)
 BASE = 'https://brm-kalendar.github.io/brm-kalendar-2027/'
 PDF = Path(__file__).resolve().parents[1] / 'docs' / 'BRM_2027_Korisnicke_upute.pdf'
@@ -294,6 +294,14 @@ CHAPTERS = [
         ('Permanent, SR i RC12', '<b>Permanent</b> je vožnja utvrđenom trasom na dogovoreni datum. <b>RCP</b> je oznaka koju susrećeš uz hrvatske permanente. Za hrvatski <b>Super Randonneur (SR)</b> prate se četiri duljine u kalendarskoj godini, a za <b>RC12</b> najmanje jedna prihvatljiva vožnja mjesečno kroz 12 uzastopnih mjeseci.'),
         ('Koju godinu ili duljinu gledam?', '<b>Sezona ACP-a</b> traje od 1. studenoga do 31. listopada sljedeće godine. <b>Kalendarska godina</b> za Super Randonneur traje od 1. siječnja do 31. prosinca. <b>Nazivna duljina</b> označava razred breveta, primjerice 200 km. <b>Stvarna duljina</b> udaljenost je koju upisuješ za odvoženu trasu.'),
         ('CSV, ICS, JSON i PDF', '<b>CSV</b> prenosi retke u tablični program. <b>ICS</b> prenosi termine u osobni kalendar. <b>JSON</b> služi za sigurnosnu kopiju i prijenos osobnih podataka između uređaja. <b>PDF</b> je oblik ovih uputa i izvješća pogodnih za čitanje ili ispis.'),
+    ]),
+    ('Urednički pregled i uvoz završnih lista', 'Postavke  /  Homologacije po brevetu', [
+        ('Provjeri vozača', 'Odaberi <b>Provjera po vozaču</b>. Upiši ime, godinu i priznanje. Za svaku vožnju vidiš izvor, unos u osobnoj statistici i razlog uključivanja ili izostanka u obrascu.'),
+        ('Odaberi brevet', 'U uredničkom pregledu otvori <b>Uvoz završne liste</b>. Odaberi zemlju organizatora, godinu i postojeći brevet ili dodaj novi. Navedi poveznicu ili naziv službenog dokumenta.'),
+        ('Učitaj listu', 'Odaberi Excel (.xlsx), CSV ili TSV datoteku ili zalijepi tablicu sa zaglavljima. U Excelu s više listova odaberi odgovarajući list. Vrijeme može biti dulje od 24 sata. Za DNS i DNF upiši status.'),
+        ('Pregledaj promjene', 'Pregled prikazuje nove zapise, dopune, već evidentirane retke i sukobe. Ispravi sukob pa ponovi pregled. Nakon <b>Potvrdi uvoz</b> promjene se spremaju na poslužitelju. Višestruki uvoz iste liste zadržava svaki završetak jednom.'),
+        ('Prati odgovor organizatora', 'U uredničkom pregledu označi <b>Primljen odgovor</b> ili <b>Dopuna unesena</b>. Uredničke bilješke spremaju se u ovom pregledniku i prenose se izvozom odluka.'),
+        ('link', 'Otvori pregled homologacija', 'homologacije.html'),
     ]),
     ('English quick guide', 'Calendar  /  Statistics  /  Awards and records', [
         ('intro', 'Open Randonneur Calendar in your browser. The first screen lists upcoming regional rides. No account is required. Select <b>EN</b> at the top for English. On a phone, use <b>Section</b> to switch views.'),
