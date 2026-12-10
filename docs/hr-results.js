@@ -48,7 +48,19 @@ function hrMerge(base, incoming) {
   const macedoniaFacebook=[incoming.macedoniaFacebook,base.macedoniaFacebook]
     .filter(data=>Array.isArray(data?.posts) && Number.isFinite(Date.parse(data.checkedAt)))
     .sort((a,b)=>Date.parse(b.checkedAt)-Date.parse(a.checkedAt))[0];
-  return {schema:1,checkedAt,audit,eventResults,serbia,macedoniaFacebook,posts:[...byUrl.values()]};
+  const permanents={};
+  for (const code of ['HR','SI']) {
+    const host=code==='HR'?'randonneurscroatie.hr':'www.randonneurs.si';
+    const sections=[incoming.permanents?.[code],base.permanents?.[code]].filter(group=>
+      group?.routes?.length && Number.isFinite(Date.parse(group.checkedAt)) && group.routes.every(route=>
+        hrTrusted(route.url,[host]) && typeof route.title==='string' && Number.isInteger(route.km) && route.km>0 &&
+        Array.isArray(route.results) && route.results.every(row=>Array.isArray(row) && row.length===3 &&
+          row.every(v=>typeof v==='string') && /^\d{4}-\d{2}-\d{2}$/.test(row[0]))));
+    sections.sort((a,b)=>Date.parse(b.checkedAt)-Date.parse(a.checkedAt) ||
+      Date.parse(b.failedAt||b.checkedAt)-Date.parse(a.failedAt||a.checkedAt));
+    if (sections.length) permanents[code]=sections[0];
+  }
+  return {schema:1,checkedAt,audit,eventResults,serbia,macedoniaFacebook,permanents,posts:[...byUrl.values()]};
 }
 function eventResultLabel(status, finishers) {
   const labels={
@@ -108,6 +120,11 @@ function hrRedraw() {
     if (el.textContent!==label) el.textContent=label;
   }
   if (tab==='news') renderNews();
+  if (tab==='permanents' && renderedPermanentGroup!==hrStats.feed?.permanents?.[permanentCountry]) {
+    const expanded=new Set([...document.querySelectorAll('.permanent-results[open]')].map(el=>el.dataset.resultsUrl));
+    renderPermanents();
+    for (const el of document.querySelectorAll('.permanent-results')) el.open=expanded.has(el.dataset.resultsUrl);
+  }
   if (tab==='plan') renderOther();
   if (tab==='calendar' || tab==='shared') {
     for (const el of document.querySelectorAll('[data-result-for]')) {
@@ -131,8 +148,8 @@ function hrRedraw() {
     }
   }
   if (tab==='statistics' && Object.hasOwn(regionalScopes,hrStats.scope) && $('bih-events')) {
-    if(hrStats.scope==='srb') {
-      const archive=regionalEvents(), view=regionalView();
+    if(['srb','slo'].includes(hrStats.scope)) {
+      const archive=regionalEvents().concat(regionalPermanents()), view=regionalView();
       $('bih-year').innerHTML=bihOptions(regionalYears(archive),view.year,t('Sve godine','All years'));
       $('bih-km').innerHTML=bihOptions(regionalDistances(archive),view.km,t('Sve duljine','All distances'));
     }
@@ -274,7 +291,15 @@ function hrEventAsRidden(event) {
 function hrPublicEvents() {
   const seen=new Set(), finishesByDay=new Set(), events=[];
   const posts=[...(hrStats.feed?.posts||[])].sort((a,b)=>(b.verifiedAt||'').localeCompare(a.verifiedAt||'') || a.url.localeCompare(b.url));
-  for (const p of [...posts,...RC_ARCHIVE]) for (const raw of p.events) {
+  const permanents=(hrStats.feed?.permanents?.HR?.routes||[]).map(route=>{
+    const groups=new Map();
+    for (const [date,name,time] of route.results) {
+      if (!groups.has(date)) groups.set(date,{date,place:route.place,km:route.km,kind:'perm',finishSheet:true,riders:[]});
+      groups.get(date).riders.push({name,time,km:route.km,hom:'',homologated:true});
+    }
+    return {url:route.url,title:route.title,events:[...groups.values()]};
+  });
+  for (const p of [...posts,...RC_ARCHIVE,...permanents]) for (const raw of p.events) {
     const e=hrEventAsRidden(raw);
     const sheet=e.kind==='fleche' && hrFlecheSheets.get(e.date);
     const entries=sheet?e.riders.map(row=>{

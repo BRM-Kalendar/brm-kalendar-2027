@@ -35,7 +35,7 @@ function regionalDistances(archive){
 function regionalPermanents(){
   if(regionalView().country!=='SI') return [];
   return [...personalDirectory().riders.values()].flatMap(rider=>rider.rides
-    .filter(ride=>ride.country==='SI' && ride.kind==='perm' && ride.km>=200)
+    .filter(ride=>ride.country==='SI' && ride.kind==='perm')
     .map(ride=>({...ride,name:rider.name})));
 }
 function bihPage(){
@@ -44,8 +44,8 @@ function bihPage(){
   const permanents=regionalPermanents();
   const descriptions={
     srb:t('Završne liste Randonneurs Serbia provjeravaju se svakih šest sati. Poredak uključuje završene brevete od 200 km i više.','Randonneurs Serbia finish sheets are checked every six hours. The ranking includes finishes on brevets of 200 km or more.'),
-    slo:t('Poredak u Sloveniji zbraja redovite i ekipne brevete te permanente od 200 km naviše. Izvor je Randonneurs Slovenija.',
-          'The Slovenian ranking counts regular and team brevets as well as permanents of at least 200 km. Results are from Randonneurs Slovenija.'),
+    slo:t('Poredak u Sloveniji zbraja redovite i ekipne brevete te potvrđene permanente svih duljina, uključujući 100 i 150 km. Izvor je Randonneurs Slovenija.',
+          'The Slovenian ranking counts regular and team brevets and confirmed permanents at all distances, including 100 and 150 km. Results are from Randonneurs Slovenija.'),
     mkd:t('Sjeverna Makedonija · rezultati prema službenim homologacijskim listama organizatora Randonneurs Macedonia.','North Macedonia · results from the official homologation lists supplied by Randonneurs Macedonia.')
   };
   const rides=archive.concat(permanents);
