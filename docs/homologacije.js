@@ -17,6 +17,7 @@ const statuses = {
   cancelled:t('Nije održan','Event did not take place')
 };
 const labels = {
+  'rider-audit':t('Provjera po vozaču ↗','Review by rider ↗'),
   home: t('← Randonneur Kalendar','← Randonneur Calendar'),
   heading: t('Homologacije po brevetu','Homologations by brevet'),
   description: t('Za svaki brevet možeš provjeriti koliko je vozača završilo, koliko je homologacija evidentirano i koliko ih se učitava u obrazac Super Randonneur (SR).','See how many riders finished each brevet, how many homologations are recorded and how many load into the Super Randonneur (SR) form.'),

@@ -502,16 +502,32 @@ function renderRegionalForms(){
     '<section data-direct hidden><h4>'+t('Izravno ACP-u','Apply directly to ACP')+'</h4><div></div></section>'+
     awardForms.routeFields({showRecipient:false})+'<div data-period></div>'+
     '<p data-how></p><p data-load-status role="status" hidden></p><button class="ui-action ui-action-primary" type="submit">'+
-    actionLabel('form',t('Popuni obrazac za predstavnika','Fill in the form for the representative'))+'</button></form>';
+    actionLabel('form',t('Popuni obrazac za predstavnika','Fill in the form for the representative'))+'</button> <button type="button" data-resume hidden></button></form>';
   const form=root.querySelector('form'),route=awardForms.bindRoute(form);
   form.lang=state.prefs.lang;
   form.dataset.candidate=candidate;
   function selectedPerson(){return form.elements.useApplicant?.checked ? publishedAwardRider(candidate) || {name:candidate,rides:[]} : null;}
+  let resume=null;
+  const resumeButton=form.querySelector('[data-resume]');
+  function showDraft(){
+    const target=Number(form.elements.award.value);
+    const record=target && form.elements.useApplicant?.checked && longMedal.savedDraft(candidate,target);
+    resumeButton.hidden=!record;
+    if(record)resumeButton.textContent=t('Nastavi spremljeni nacrt','Resume saved draft')+' · '+fullDate(record.start);
+    return record;
+  }
+  resumeButton.onclick=()=>{
+    resume=showDraft();if(!resume)return;
+    form.elements.awardStart.value=resume.start;
+    route.choose(resume.route?.country);form.requestSubmit();resume=null;
+  };
+  form.addEventListener('focusin',showDraft);
+  form.addEventListener('brm-draft-updated',showDraft);
   function suggestCountry(){
     if(!form.elements.repCountry.value && selectedPerson()?.country)route.choose(selectedPerson().country);
   }
   if(form.elements.useApplicant)form.elements.useApplicant.onchange=()=>{
-    awardForms.confirmCandidate(form.elements.useApplicant.checked);
+    awardForms.confirmCandidate(form.elements.useApplicant.checked);showDraft();
     suggestCountry();
     const start=form.elements.awardStart;
     if(start && start.value===start.defaultValue){
@@ -522,7 +538,7 @@ function renderRegionalForms(){
   suggestCountry();
   void hrLoad().then(()=>{if(form.isConnected)suggestCountry();});
   function showAward(){
-    const award=form.elements.award.value, sr=award==='sr';
+    const award=form.elements.award.value, sr=award==='sr';showDraft();
     form.querySelector('[data-direct]').hidden=sr;
     form.querySelector('[data-direct] div').innerHTML=sr?'':awardForms.portalLink(Number(award));
     form.querySelector('[data-period]').innerHTML=sr?'<label>'+t('Kalendarska godina za SR','Calendar year for SR')+
@@ -537,7 +553,7 @@ function renderRegionalForms(){
   form.elements.award.onchange=showAward;
   form.onsubmit=async event=>{
     event.preventDefault();
-    const award=form.elements.award.value,person=selectedPerson();
+    const award=form.elements.award.value,person=selectedPerson(),draft=resume;
     const isSR=award==='sr', periodInput=isSR?'awardYear':'awardStart';
     const periodValue=form.elements[periodInput].value,selection=route.selection(),button=form.querySelector('[type=submit]');
     const message=form.querySelector('[data-load-status]');
@@ -551,7 +567,7 @@ function renderRegionalForms(){
       if(person && !rider)throw Error('Missing rider');
       message.hidden=true;
       if(isSR)openSRRequest(srApplicationSeries(rider,periodValue),selection);
-      else longMedal.open(Number(award),periodValue,selection,rider);
+      else longMedal.open(Number(award),periodValue,selection,rider,draft);
     }catch{message.textContent=t('Učitavanje vožnji nije uspjelo. Pokušaj ponovno otvoriti obrazac.','Could not load the rides. Please open the form again.');}
     finally{button.disabled=false;}
   };

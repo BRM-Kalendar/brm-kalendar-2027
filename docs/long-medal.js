@@ -196,13 +196,39 @@ const longMedal = (() => {
     return awardForms.zip(parts);
   }
 
-  function open(target, start, initialRoute, applicantRider) {
+  const draftKey=(name,target)=>'brm.awardDraft.v1.'+target+'.'+encodeURIComponent(name);
+  function savedDraft(name,target){
+    try{
+      const data=JSON.parse(localStorage.getItem(draftKey(name,target)));
+      return data?.name===name && data.target===target && /^\d{4}-\d{2}-\d{2}$/.test(data.start) &&
+        Array.isArray(data.required) && Array.isArray(data.extra) && Array.isArray(data.manual) ? data : null;
+    }catch{return null;}
+  }
+  function rideKey(r){
+    return r.ride || JSON.stringify([r.date,r.country||'',r.kind,r.km,r.finishRef||'',r.title,r.time||'']);
+  }
+  function open(target, start, initialRoute, applicantRider, draft) {
     const published = !initialRoute && seasonUsingPublic();
     const rider = applicantRider?.name || (published ? hrRiderName(state.prefs.statisticsRider) : '');
     const rides=(initialRoute || applicantRider) ? [...(applicantRider?.rides || [])] : [...longAwardSource()];
     const manual=new Set(),numbers=new Map(), years=target===5000 ? 4 : 6;
     const slots=requiredSlots(target), choices=new Map(), failures=new Set(), pending=new Set();
     let assessment,selection,selected,complete,preferredBalance=[];
+    let missingChoices=0;
+    if(draft && draft.name===rider && draft.start===start && draft.target===target){
+      for(const saved of draft.manual){
+        if(!saved || !saved.date || !saved.title || !saved.hom || !Number.isFinite(saved.km))continue;
+        if(rides.some(r=>r.date===saved.date && Number(r.km)===saved.km && (norm(r.title)===norm(saved.title) || certificate(r)===saved.hom)))continue;
+        if(longAwardAssessment([saved],target,start,years).included.length){rides.push(saved);manual.add(saved);}
+      }
+      const byId=new Map(rides.map(r=>[rideKey(r),r]));
+      const find=id=>{const r=byId.get(id);if(id && !r)missingChoices++;return r;};
+      draft.required.forEach((id,i)=>{const ride=find(id);if(ride && slots[i])choices.set(i,ride);});
+      preferredBalance=draft.extra.map(find).filter(Boolean);
+      for(const [id,value] of Object.entries(draft.entered||{})){
+        const ride=byId.get(id);if(ride && !ride.ride && !certificate(ride) && typeof value==='string')numbers.set(ride,value);
+      }
+    }
     function assess(){
       assessment=longAwardAssessment(rides,target,start,years);
       selection=selectRides(assessment,target,slots,choices,preferredBalance);
@@ -212,7 +238,7 @@ const longMedal = (() => {
     }
     assess();
     const [first,...last] = rider.split(/\s+/);
-    const values = {first,last:last.join(' '),...awardForms.get(rider)};
+    const values = {first,last:last.join(' '),...awardForms.get(rider),...draft?.profile};
     const labels = {first:t('Ime','First name'),last:t('Prezime','Last name'),birth:t('Datum rođenja','Date of birth'),
       address:t('Ulica i kućni broj','Street address'),zip:t('Poštanski broj','Postal code'),city:t('Mjesto','City'),
       country:t('Država','Country'),club:t('Puni naziv kluba','Full club name'),code:t('ACP broj kluba','ACP club code')};
@@ -270,6 +296,7 @@ const longMedal = (() => {
       '<input type="number" min="0" name="rideElev"></label></div>'+
       '<button type="button" data-add>'+t('Dodaj vožnju','Add ride')+'</button><p data-add-status role="status"></p><ul data-added></ul></details>'+
       '<p><a download href="obrasci/R'+target+'_formulaire_EN.doc">'+t('Izvorni prazan obrazac ACP-a (.doc)','Original blank ACP form (.doc)')+'</a></p>'+
+      (rider?'<p><button type="button" class="ui-action" data-save-draft>'+t('Spremi nacrt na ovaj uređaj','Save draft on this device')+'</button> <span data-draft-status role="status"></span></p>':'')+
       awardForms.portalLink(target)+'<p data-ready aria-live="polite"></p>'+
       '<div class="rc12-actions rc12-submit"><button type="button" data-download>'+t('Preuzmi Word','Download Word')+'</button>'+
       '<button type="button" class="rc12-primary" data-send>'+t('Pripremi poruku za predstavnika','Prepare email to representative')+'</button>'+
@@ -279,7 +306,21 @@ const longMedal = (() => {
       '<p data-status role="status"></p></form>';
     document.body.append(dlg);
     const form = dlg.querySelector('form');
-    const route=awardForms.bindRoute(form,initialRoute);
+    const route=awardForms.bindRoute(form,draft?.route || initialRoute);
+    const draftStatus=form.querySelector('[data-draft-status]');
+    if(draftStatus && draft){
+      draftStatus.textContent=missingChoices?t('Neke spremljene vožnje više nisu dostupne. Provjeri odabir.','Some saved rides are unavailable. Review the selection.'):t('Nacrt je učitan.','Draft restored.');
+    }
+    if(rider)form.querySelector('[data-save-draft]').onclick=()=>{
+      const entered=Object.fromEntries([...numbers].filter(([r,n])=>n && !r.ride && !certificate(r)).map(([r,n])=>[rideKey(r),n]));
+      const record={name:rider,target,start,route:route.selection(),profile:applicant(),manual:[...manual],entered,
+        required:selection.required.map(r=>r?rideKey(r.ride):null),extra:selection.balance.map(r=>rideKey(r.ride))};
+      try{
+        localStorage.setItem(draftKey(rider,target),JSON.stringify(record));
+        draftStatus.textContent=t('Nacrt je spremljen.','Draft saved.');
+        document.querySelector('.regional-forms')?.dispatchEvent(new Event('brm-draft-updated'));
+      }catch{draftStatus.textContent=t('Spremanje nije uspjelo.','Could not save the draft.');}
+    };
     function showRides(){
       form.querySelector('[data-end]').textContent=fullDate(assessment.end);
       form.querySelector('[data-total]').textContent='('+selected.length+') · '+fmt(selection.km)+' km';
@@ -449,7 +490,7 @@ const longMedal = (() => {
     void loadCertificates();
   }
 
-  return {open,applicant};
+  return {open,applicant,savedDraft};
 })();
 
 document.addEventListener('click', async event => {
