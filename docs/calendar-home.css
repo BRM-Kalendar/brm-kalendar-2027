@@ -83,3 +83,17 @@
   main.wrap:has(#events:not([hidden])) { padding-top: .55rem; }
   .home-list-title { margin-top: .25rem; }
 }
+
+.active-filters:not([hidden]), .ride-actions {display:flex;flex-wrap:wrap;align-items:center;gap:.45rem}
+.active-filters:not([hidden]) {margin-top:.55rem}
+.active-filters button {display:inline-flex;align-items:center;gap:.6rem;min-height:44px;padding:.35rem .85rem;
+  color:var(--txt);background:var(--soft);border:1px solid var(--border);border-radius:1.5rem;font:inherit;cursor:pointer}
+.active-filters button:first-letter {text-transform:uppercase}
+.active-filters button span {font-size:1.2em}
+.home-cards .event h3 {font-size:clamp(1.15rem,2.4vw,1.45rem);line-height:1.25;color:var(--txt);margin:.35rem 0 .45rem}
+.home-cards .calendar-entry {display:contents}
+.home-cards .calendar-entry > span {flex-basis:100%}
+.home-cards .ride-actions :is(a,button) {min-height:44px;display:inline-flex;align-items:center}
+.home-cards .in-plan {font-weight:700}
+.home-cards .ride-more {margin-top:.35rem;border-top:1px solid var(--border)}
+.home-cards .ride-more summary {width:fit-content;cursor:pointer}

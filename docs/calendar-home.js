@@ -73,3 +73,40 @@ function homeCalendarHeader() {
   $('homeMonthLabel').textContent=t('Mjesec','Month');
   $('homeSearchLabel').textContent=t('Pretraži vožnje','Search rides');
 }
+
+function renderActiveFilters() {
+  const box = $('activeFilters');
+  const filters = [];
+  if (month) filters.push(['month', '', monthName(month)]);
+  for (const c of countries) filters.push(['country', c, country(c)]);
+  for (const d of distances) filters.push(['distance', d, d === 'lrm' ? 'LRM 1200+' : d === 'fleche' ? 'Flèche' : d+' km']);
+  if (onlyOpen) filters.push(['open', '', t('Prijave otvorene','Entries open')]);
+  if (onlyChanges) filters.push(['changes', '', t('Novi, izmijenjeni i otkazani','New, changed and cancelled')]);
+  if (surface) filters.push(['surface', '', {road:t('Cesta','Road'),gravel:'Gravel',unknown:t('Nepoznata podloga','Unknown surface')}[surface]]);
+  if (maxElev) filters.push(['elevation', '', t('Uspon do ','Elevation up to ')+fmt(maxElev)+' m']);
+  if (past) filters.push(['past', '', t('Uključene protekle vožnje','Past rides included')]);
+  box.hidden = !filters.length;
+  box.setAttribute('aria-label', t('Aktivni filtri','Active filters'));
+  box.innerHTML = filters.map(([kind,value,label]) =>
+    '<button type="button" data-remove-filter="'+kind+'" data-value="'+esc(value)+'" aria-label="'+
+    esc(t('Ukloni filtar ','Remove filter ')+label)+'">'+esc(label)+' <span aria-hidden="true">×</span></button>').join('');
+}
+
+document.getElementById('activeFilters').addEventListener('click', event => {
+  const button = event.target.closest('[data-remove-filter]');
+  if (!button) return;
+  const index = Array.from(button.parentElement.children).indexOf(button);
+  switch (button.dataset.removeFilter) {
+    case 'month': month=''; break;
+    case 'country': countries.delete(button.dataset.value); break;
+    case 'distance': distances.delete(button.dataset.value); break;
+    case 'open': onlyOpen=false; break;
+    case 'changes': onlyChanges=false; break;
+    case 'surface': surface=''; break;
+    case 'elevation': maxElev=''; break;
+    case 'past': past=false; break;
+  }
+  renderCalendar();
+  const buttons = $('activeFilters').children;
+  (buttons[Math.min(index, buttons.length-1)] || $('search')).focus({preventScroll:true});
+});
