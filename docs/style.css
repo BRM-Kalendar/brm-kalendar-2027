@@ -134,6 +134,7 @@ body.dark #author-bike-slot img {
   border-color: #7394b6;
 }
 .profile-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.personal-profile > .field ~ .profile-actions { margin-block-start: .375rem; }
 .personal-profile:has(> strong) { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem; }
 .personal-profile > strong { overflow-wrap: anywhere; }
 @media (max-width: 540px) {
