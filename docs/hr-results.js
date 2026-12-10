@@ -144,7 +144,7 @@ let hrPending=null;
 function hrLoad(force=false) {
   if(hrPending)return hrPending;
   if(!force && Date.now()-hrStats.tried<300000)return Promise.resolve();
-  hrPending=loadHrResults().finally(()=>{hrPending=null;});
+  hrPending=Promise.all([loadHrResults(),typeof approvedFinishes==='undefined'?null:approvedFinishes.load()]).then(()=>hrRedraw()).finally(()=>{hrPending=null;});
   return hrPending;
 }
 async function loadHrResults() {
@@ -299,7 +299,7 @@ function hrPublicEvents() {
     });
     if(riders.length)events.push({...e,acpSource:e.acpSource || sheet?.acpSource,riders,title:p.title,url:p.url,key:JSON.stringify([p.url,e.date,e.kind,e.km,e.place]),pending:!!p.pending});
   }
-  return events.sort((a,b)=>b.date.localeCompare(a.date)||a.title.localeCompare(b.title));
+  return (typeof approvedFinishes==='undefined'?events:approvedFinishes.domestic(events)).sort((a,b)=>b.date.localeCompare(a.date)||a.title.localeCompare(b.title));
 }
 function hrTable(cols, rows, {mobileLabels = false, layout = '', numbered = false} = {}) {
   if (numbered) {

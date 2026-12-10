@@ -6,11 +6,17 @@ Pregledaj termine breveta, mjesta starta, udaljenosti i prijave organizatora. U 
 
 Osobni plan i ručno upisane vožnje spremaju se u preglednik. Za prijenos na drugi uređaj koristi **Postavke → Prijenos osobnog plana i postavki**.
 
-[Korisničke upute v4.14.3 (PDF)](https://brm-kalendar.github.io/brm-kalendar-2027/BRM_2027_Korisnicke_upute.pdf)
+[Korisničke upute v4.15.0 (PDF)](https://brm-kalendar.github.io/brm-kalendar-2027/BRM_2027_Korisnicke_upute.pdf)
 
 Upute vode od prve prijave na brevet do evidencije završetka, provjere homologacije i zahtjeva za medalju. U sadržaju odaberi i poglavlja o permanentima, međunarodnim priznanjima, sigurnosnoj kopiji ili radu bez interneta.
 
-## Aktualna verzija · v4.14.3
+## Aktualna verzija · v4.15.0
+
+Urednik sada može učitati službenu završnu listu iz Excela, CSV-a ili TSV-a. Pregled razlikuje nove završetke, dopune, jednake retke i sukobe. Potvrđena lista sprema se na poslužitelju i ažurira objavljene rezultate.
+
+U pregledu homologacija otvori **Provjera po vozaču** za usporedbu završnih lista, osobne statistike i vožnji ponuđenih za SR, R5000 ili R10000. Pojedinačni urednički zapisi dostupni su nakon prijave. U obrascima R5000 i R10000 možeš spremiti nacrt na ovaj uređaj i nastaviti s istim vozačem i priznanjem. [Otvori pregled](https://brm-kalendar.github.io/brm-kalendar-2027/homologacije.html)
+
+## v4.14.3
 
 U obrascima Randonneur 5000 i 10000 svaka obvezna i dodatna vožnja ima polje za izbor i broj homologacije. Kad promijeniš vožnju, obrazac dohvaća njezin evidentirani broj i prenosi odabir u Word. Obrasci obuhvaćaju i evidentirane vožnje u inozemstvu. [Otvori obrasce](https://brm-kalendar.github.io/brm-kalendar-2027/?priznanja=obrasci)
 

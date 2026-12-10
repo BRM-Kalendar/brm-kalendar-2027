@@ -205,7 +205,7 @@ function renderRegionalTitleRecords(titles) {
       actionLink(regionalAwardSources[country],t('Stranica organizatora','Organiser website'),'external')+
       '<a class="ui-action" href="?priznanja=obrasci">'+actionLabel('form',t('Obrasci za priznanja','Award applications'))+'</a></div>';
   } else {
-    const archive=country==='BA'?bihArchiveEvents:countrySheets(country);
+    const archive=countrySheets(country);
     const years=regionalYears(archive);
     if (years.length) filters+=recordYearFilter(years,recordView.boardYear).html;
     const totals=new Map();
