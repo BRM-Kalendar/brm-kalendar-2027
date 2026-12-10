@@ -1,16 +1,16 @@
 <!doctype html><html lang="hr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Randonneur Kalendar</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="v4.css"><link rel="stylesheet" href="rc12.css"><link rel="stylesheet" href="hr-results.css"><link rel="stylesheet" href="season.css"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#20354f"><link rel="apple-touch-icon" href="icon-192.png"><link rel="stylesheet" href="pwa.css"><link rel="stylesheet" href="result-correction.css"><link rel="stylesheet" href="calendar-home.css"></head><body><aside class="edition-switch"><div class="edition-switch-inner"><strong id="brand">Randonneur Kalendar</strong><div class="header-tools"><a id="headerGuide" href="BRM_2027_Korisnicke_upute.pdf" target="_blank" rel="noopener">Upute</a><button id="langHR" type="button" aria-label="Hrvatski" aria-pressed="true">HR</button><button id="langEN" type="button" aria-label="English" aria-pressed="false">EN</button><button id="themeToggle" type="button" aria-label="Promijeni temu">☾</button></div></div></aside><div id="syncWarning" class="sync-warning" role="status" hidden></div>
 <nav class="nav"><div class="wrap" id="nav"></div></nav>
 <header class="hero" id="hero"><div class="wrap">
-<p class="eyebrow" id="eyebrow"></p><h1 id="heading"></h1><div id="stats"></div>
-<button type="button" class="open-filter" id="openFilter" aria-pressed="false" aria-controls="events bars legend">Prijave otvorene</button>
+<div class="home-overview"><p class="eyebrow" id="eyebrow"></p><h1 id="heading"></h1><div id="stats"></div>
+<button type="button" class="open-filter" id="openFilter" aria-pressed="false" aria-controls="events bars legend">Prijave otvorene</button></div>
 <details id="homeChart"><summary id="homeChartLabel">Grafikon vožnji po mjesecima i državama</summary><p id="homeChartHint"></p>
 <div id="bars" role="group" aria-labelledby="homeChartLabel"></div><p id="homeBreakdown" aria-live="polite"></p><div id="legend" class="legend"></div></details>
 </div></header>
 <section class="filters" id="filters"><div class="wrap"><label id="homeSearchLabel" for="search">Pretraži vožnje</label>
-<input class="search" id="search" type="search" aria-controls="events bars"><details id="homeFilters"><summary id="homeFiltersLabel">Filtri</summary>
+<div class="home-search-tools"><input class="search" id="search" type="search" aria-controls="events bars"><details id="homeFilters"><summary id="homeFiltersLabel">Filtri</summary>
 <label class="field home-month-field"><span id="homeMonthLabel">Mjesec</span><select id="homeMonth" class="select"></select></label>
 <div class="row" id="countryFilters"></div><div class="row" id="distFilters"></div><div class="formgrid" id="extraFilters"></div>
-<p class="muted" id="season-dates"></p><div class="controls" id="controls"></div><div class="plan-summary" id="planSummary"></div></details>
+<p class="muted" id="season-dates"></p><div class="controls" id="controls"></div><div class="plan-summary" id="planSummary"></div></details></div>
 <div id="count" class="muted" aria-live="polite"></div><div id="homeFeedback" role="status"></div></div></section>
 <!-- Flag artwork adapted from flag-icons v7.5.0 (https://flagicons.lipis.dev/).
 The MIT License (MIT)

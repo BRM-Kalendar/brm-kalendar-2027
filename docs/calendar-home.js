@@ -18,7 +18,10 @@ for (const [c,names] of Object.entries(homeTowns)) {
   }
 }
 let homeLimit=3, homeResultKey='';
-document.getElementById('homeChart').open=matchMedia('(min-width:721px)').matches;
+const homeWideScreen = matchMedia('(min-width: 721px)');
+const homeChartPanel = document.getElementById('homeChart');
+homeChartPanel.open = homeWideScreen.matches;
+homeWideScreen.addEventListener('change', event => { homeChartPanel.open = event.matches; });
 
 function homeChart(baseRides, visibleRides, selected) {
   const months=new Set(baseRides.map(e=>e.date.slice(0,7)));
