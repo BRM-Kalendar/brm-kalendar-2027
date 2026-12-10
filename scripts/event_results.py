@@ -114,7 +114,8 @@ def update(feed, calendar, source, snapshot, day, config):
             new = sheet_status(e, sheets, day)
             if new:
                 new["registryCheckedAt"] = feed["serbia"]["checkedAt"]
-        elif e["c"] != "HR" and supported and previous.get("checked", "") < day:
+        elif e["c"] != "HR" and supported and (previous.get("checked", "") < day or
+                (e["c"] == "BA" and previous.get("status") == "waiting")):
             new = foreign_status(e, source, snapshot, day, config.get(e["id"], {}).get("enteredList", {}))
         else:
             continue

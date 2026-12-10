@@ -3,7 +3,7 @@
 import re
 from datetime import date, timedelta
 from functools import lru_cache
-from urllib.parse import urlsplit
+from urllib.parse import quote, urlsplit
 from urllib.request import urlopen
 from bs4 import BeautifulSoup
 from zoneinfo import ZoneInfo
@@ -329,6 +329,12 @@ class Sources:
             raise Review("Provjeri mjesto starta na listama istoga datuma i duljine", BA_RESULTS)
         anchor = matches[0].get("id")
         url = BA_RESULTS + ("#" + anchor if anchor else "")
+        # Google Sites reuses heading IDs for different result sheets when a new one is inserted.
+        copy_link = matches[0].select_one('a[aria-label="Copy heading link"]')
+        if copy_link:
+            date_text = re.search(r"\d(?:\s?\d)?\.\s+[^,]+?\s+\d{4}$", matches[0].get_text(" ", strip=True))
+            if date_text and sum(date_text[0] in h.get_text(" ", strip=True) for h in headings) == 1:
+                url = BA_RESULTS + "#:~:text=" + quote(date_text[0])
         section = matches[0].find_parent("section")
         if section is None:
             raise Waiting("Format završne liste BiH nije prepoznat")
