@@ -68,7 +68,7 @@ U odjeljku **Priznanja i rekordi → RC12 → Tko je ispunio uvjete?** pregledaj
 
 ## v4.13.29
 
-Pod **Statistika → Po državama** odaberi državu i željeni pregled. U **Priznanjima i rekordima** možeš odabrati državu organizatora. U **Permanentima → Slovenija** nalaze se rute od 200 km naviše, s potvrđenim završecima prema listama organizatora.
+Pod **Statistika → Po državama** odaberi državu i željeni pregled. U **Priznanjima i rekordima** možeš odabrati državu organizatora. Pod **Permanenti → Hrvatska / Slovenija** otvori **Potvrđeni završeci** uz rutu. Hrvatski i slovenski katalog te liste završetaka provjerava postojeće GitHubovo ažuriranje rezultata svakih šest sati (00:41, 06:41, 12:41 i 18:41 UTC). Prikaz navodi vrijeme posljednje uspješne provjere za odabranu državu. Slovenski poredak uključuje i potvrđene permanente kategorija 100 i 150 km. Duljina u poretku je nazivna, a na kartici slovenske rute prikazana je stvarna duljina trase.
 
 Slovenski pregled prikazuje permanente zasebno i u ukupnom zbroju. Usklađeni su pojedinačni rezultati i „RC u inozemstvu”, a u slovensku evidenciju uvršten je i Flèche Slovenija 2026.
 
