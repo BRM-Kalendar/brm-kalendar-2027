@@ -17,6 +17,7 @@ const statuses = {
   cancelled:t('Nije održan','Event did not take place')
 };
 const labels = {
+  'editor-import':t('Uvoz završne liste ↗','Import a finish list ↗'),
   'rider-audit':t('Provjera po vozaču ↗','Review by rider ↗'),
   home: t('← Randonneur Kalendar','← Randonneur Calendar'),
   heading: t('Homologacije po brevetu','Homologations by brevet'),
@@ -79,7 +80,7 @@ byId('more').addEventListener('click',()=>{limit+=30;render();});
     const response = await fetch('homologacije.json');
     if (!response.ok) throw Error();
     const data = await response.json();
-    events = data.events;
+    await approvedFinishes.load();events=approvedFinishes.coverage(data.events,false);
     const years = [...new Set(events.map(e=>e.date.slice(0,4)))].sort().reverse();
     for (const year of years) allYears.add(new Option(year,year));
     allYears.value = years.includes(data.date.slice(0,4)) ? data.date.slice(0,4) : '';

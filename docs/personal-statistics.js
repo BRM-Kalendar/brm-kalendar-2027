@@ -106,7 +106,7 @@ function personalPublishedDirectory() {
     }
   }
   const events=[...base.events], foreign=[...base.foreign];
-  const sheets=[...bihArchiveEvents,...Object.keys(regionalArchive.events).flatMap(countrySheets),...regionalArchive.croatianStarts];
+  const sheets=[...countrySheets('BA'),...Object.keys(regionalArchive.events).flatMap(countrySheets),...regionalArchive.croatianStarts];
   for (const sheet of sheets) {
     const {date,country,km,town,source,sourceReference,originalDate,rc12Month,homologationsChecked}=sheet;
     const kind=sheet.kind||(km>=1200?'lrm':'brm');

@@ -11,14 +11,14 @@ function regionalCountries(){
 }
 function countrySheets(country){
   const serbia=hrStats.feed?.serbia;
-  if(country==='RS' && serbia?.namesRepaired===true && serbia.events?.length) return serbia.events;
-  return regionalArchive.events[country];
+  const original=country==='BA'?bihArchiveEvents:country==='RS' && serbia?.namesRepaired===true && serbia.events?.length?serbia.events:regionalArchive.events[country];
+  return typeof approvedFinishes==='undefined'?original:approvedFinishes.regional(country,original);
 }
 function regionalEvents(){
-  return hrStats.scope==='bih'?bihArchiveEvents:countrySheets(regionalScopes[hrStats.scope]);
+  return countrySheets(regionalScopes[hrStats.scope]);
 }
 
-const bihIsFinish=value=>value==='FIN'||/^\d+:\d\d$/.test(value);
+const bihIsFinish=value=>value==='FIN'||/^\d+:\d\d(?::\d\d)?$/.test(value);
 function bihCondition(value){
   const conditions={FIN:t('Završio bez upisanog vremena','Finished, time unavailable'),'Čeka se lista':t('Čeka se objava rezultata','Awaiting results'),'Bez završitelja':t('Bez završitelja','No finishers'),'Nije održan':t('Nije održan','Cancelled'),'Bez potvrde':t('Bez potvrđenog završetka','Finish unconfirmed')};
   return conditions[value]||value;
