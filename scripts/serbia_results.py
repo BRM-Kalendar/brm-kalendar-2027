@@ -71,6 +71,8 @@ def public_sheets(groups, archive, aliases=None):
         date = datetime.fromisoformat(event["datum"]).astimezone(ZoneInfo("Europe/Belgrade")).date().isoformat()
         town = event["naziv"].strip()
         riders = defaultdict(set)
+        homologated = set()
+        checked = True
         for row in group["rezultati"]:
             name = normalize("NFC", " ".join(repair_serbian_name(row["full_name"]).split()))
             if not name or not town:
@@ -79,10 +81,16 @@ def public_sheets(groups, archive, aliases=None):
                 word.capitalize() if word.isupper() or word.islower() else word for word in name.split()
             )
             riders[name].add(outcome(row))
+            if row["status"].lower() == "finisher":
+                checked = checked and "homologation_number" in row
+                number = str(row.get("homologation_number") or "").strip()
+                if re.fullmatch(r"[0-9]+", number) and number.strip("0"):
+                    homologated.add(name)
         entries = [[name, rider_outcome(values, curated.get((date, km, town, name)))]
                    for name, values in riders.items()]
         sheets.append(dict(id=event_id, date=date, town=town, country="RS", km=km,
-                           source=RESULTS_URL, riders=entries))
+                           source=RESULTS_URL, riders=entries, homologationsChecked=checked,
+                           homologatedRiders=sorted(homologated)))
     if not sheets:
         raise Waiting("U srpskom registru nema završnih lista breveta")
     return sorted(sheets, key=lambda e: (e["date"], e["id"]), reverse=True)
