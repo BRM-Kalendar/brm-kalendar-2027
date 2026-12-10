@@ -110,7 +110,7 @@ CHAPTERS = [
         ('3. Dodaj u osobni plan', 'Vrati se na karticu i pritisni <b>Dodaj u moj plan</b>. U osobnom zapisu postavi dogovoreni datum, provjeri vrstu i duljinu, odaberi <b>Planiran</b> ili <b>Prijavljen</b> pa spremi. Otvori <b>Moj plan</b> i provjeri datum uz Kondrić.'),
         ('4. Spremi rezultat', 'Nakon cilja odaberi <b>Uredi moj zapis → Odvožen</b>. Upiši trajanje, a stvarnu duljinu i uspon prema svojoj vožnji. Kada organizator potvrdi završetak, upiši njegovu oznaku u polje homologacije. Za priznavanje u RC12 slijedi iduće poglavlje.'),
         ('Posebna vožnja od 600 km', '<b>Croatian Super Randonnée</b> posebno je označena u katalogu. Za nju provjeri objavljene uvjete organizatora.'),
-        ('Slovenski permanenti', 'Pod <b>Permanenti → Slovenija</b> prikazane su rute od 200 km naviše. Za prijavu otvori stranicu rute, a za popis vozača odaberi <b>Potvrđeni završeci</b> gdje postoje objavljeni rezultati. Te vožnje možeš pronaći i u <b>Mojim rezultatima</b>.'),
+        ('Slovenski permanenti', 'U Hrvatskoj i Sloveniji uz rutu otvori <b>Potvrđeni završeci</b>. Oba se kataloga i liste provjeravaju svakih šest sati. U slovenskom poretku možeš izdvojiti i permanente od 100 ili 150 km.'),
     ]),
     ('RC12 kroz 12 uzastopnih mjeseci', 'Priznanja i rekordi  /  Moj napredak', [
         ('intro', 'RC12 prati po jednu priznatu vožnju u svakome od 12 uzastopnih mjeseci. Seriju možeš početi bilo kojeg mjeseca od siječnja 2024. Primjerice, niz od studenoga 2025. završava u listopadu 2026.'),
