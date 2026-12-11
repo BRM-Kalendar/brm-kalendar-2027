@@ -29,6 +29,28 @@ class PermanentTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Unrecognised'):
             refresh('HR', live, self.checked, self.fetch('<img src="rezultati.png">'))
 
+    def test_extract_and_retain_route_conditions(self):
+        from bs4 import BeautifulSoup
+        from permanents import route_terms, verified_terms
+        hr = BeautifulSoup('<span class="ecs-location"><span class="ecs-detail-label">Adresa</span>'
+                           'Hribarov prilaz 6</span><span class="ecs-price"><span class="ecs-detail-label">'
+                           'Kotizacija</span>10€</span><p>Vremenski limit: 13:30 h</p>', 'html.parser')
+        si = BeautifulSoup('<div><span class="rando-brevet-meta-label">Časovna omejitev</span>'
+                           '<span class="rando-brevet-meta-value">6h 40m</span></div>'
+                           '<div><span class="rando-brevet-price-label">Cena medalje:</span>'
+                           '<span class="rando-brevet-price-value">15 €</span></div>'
+                           '<div><span class="rando-brevet-price-label">Cena breveta:</span>'
+                           '<span class="rando-brevet-price-value">6 €</span></div>', 'html.parser')
+        self.assertEqual(route_terms('SI', si), {'fee':'6 €', 'limit':'06:40'})
+        terms = route_terms('HR', hr)
+        self.assertEqual(terms, {'startAddress':'Hribarov prilaz 6','fee':'10 €','limit':'13:30'})
+        prev, updated = {}, {}
+        verified_terms(prev, terms, {}, self.checked)
+        verified_terms(updated, {'fee':'12 €'}, prev, '2026-12-11T12:41:00Z')
+        self.assertEqual(updated['startAddress'], prev['startAddress'])
+        self.assertEqual(updated['termsAt']['limit'], self.checked)
+        self.assertEqual(updated['termsAt']['fee'], '2026-12-11T12:41:00Z')
+
     def test_incomplete_slovenian_index(self):
         with self.assertRaisesRegex(ValueError, 'Incomplete Slovenian catalogue'):
             refresh('SI', {}, self.checked, lambda _: 'Najdenih 38 permanentnih brevetov')

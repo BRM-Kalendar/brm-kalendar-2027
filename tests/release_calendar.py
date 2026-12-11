@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 import re
+import subprocess
 from email import policy
 from email.parser import BytesParser
 from xml.etree import ElementTree as ET
@@ -87,6 +88,51 @@ def open_croatian_stats(page, view):
     page.locator('[data-hr-scope="countries"]').click()
     page.locator('#stats-country').select_option('hr')
     page.locator('#stats-hr-view').select_option(view)
+
+
+def check_followed_ride(browser, url):
+    context = browser.new_context(viewport={'width': 390, 'height': 844}, service_workers='block')
+    install_feeds(context)
+    feed = read('hr-results-fallback.json')
+    group = feed['permanents']['HR']
+    route = next(r for r in group['routes'] if r['title'] == 'Novi Zagreb')
+    def publish(day, fee):
+        stamp = f'2028-01-{day:02d}T12:00:00Z'
+        feed['checkedAt'] = group['checkedAt'] = stamp
+        route['fee'] = fee
+        route.setdefault('termsAt', {})['fee'] = stamp
+    publish(1, '10 €')
+    context.route('**/hr-results/hr-results.json', lambda req: req.fulfill(
+        json=feed, headers={'Access-Control-Allow-Origin': '*'}))
+    page = context.new_page()
+    page.goto(url + '?odjeljak=permanenti&drzava=HR')
+    page.wait_for_function("hrStats.source==='live'")
+    card = page.locator('.awardgrid .panel').filter(has=page.get_by_role('heading', name='Novi Zagreb · 200 km'))
+    follow = card.get_by_role('button', name='Prati vožnju', exact=True)
+    expect(follow).to_have_count(0)
+    card.locator('summary').click()
+    follow.click()
+    expect(card.get_by_role('button', name='Prestani pratiti')).to_be_visible()
+    publish(2, '12 €')
+    route['results'].append(['2028-01-02', 'Test Vozač', '10:00'])
+    def open_news():
+        page.reload()
+        page.wait_for_function("hrStats.source==='live' && !hrStats.loading")
+        navigate(page, 'news')
+    entries = page.locator('.followed-news .news-line')
+    for _ in range(2):
+        open_news()
+        expect(entries).to_have_count(1)
+        expect(entries).to_contain_text('Objavljena prva službena završna lista.')
+        expect(entries).to_contain_text('Kotizacija · 10 € → 12 €')
+    page.get_by_text('Vožnje koje pratim (1)', exact=True).click()
+    page.get_by_role('button', name='Prestani pratiti', exact=True).click()
+    expect(page.get_by_text('Vožnje koje pratim (0)', exact=True)).to_be_visible()
+    publish(3, '15 €')
+    open_news()
+    expect(entries).to_have_count(1)
+    expect(entries).not_to_contain_text('15 €')
+    context.close()
 
 
 def check_country_sections(browser, url):
@@ -1788,6 +1834,7 @@ def check_release_update(browser):
 
 
 if __name__ == '__main__':
+    subprocess.run(['node', str(DOCS.parent / 'tests' / 'test-follow-rides.mjs')], check=True)
     with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(DOCS))) as site:
         Thread(target=site.serve_forever,daemon=True).start()
         try:
@@ -1807,6 +1854,7 @@ if __name__ == '__main__':
                 check_applicant_from_statistics(browser,'http://127.0.0.1:'+str(site.server_port)+'/')
                 check_regional_forms(browser,'http://127.0.0.1:'+str(site.server_port)+'/')
                 check_sr_regional_lookup(browser,'http://127.0.0.1:'+str(site.server_port)+'/')
+                check_followed_ride(browser,'http://127.0.0.1:'+str(site.server_port)+'/')
                 check_country_sections(browser,'http://127.0.0.1:'+str(site.server_port)+'/')
                 browser.close()
         finally:
