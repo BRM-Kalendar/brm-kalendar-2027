@@ -1,0 +1,45 @@
+name: CroULTRA 2027 · prijave
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/croultra.yml'
+      - 'scripts/croultra.py'
+  schedule:
+    - cron: '0 7,19 * * *'
+      timezone: Europe/Zagreb
+
+permissions:
+  contents: write
+
+concurrency:
+  group: brm-calendar-sync
+  cancel-in-progress: false
+
+jobs:
+  entries:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Provjeri službenu startnu listu i objavi prijave
+        env:
+          TZ: Europe/Zagreb
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == schedule && "$(date +%F)" > 2027-05-29 ]]; then
+            exit 0
+          fi
+          git fetch origin calendar-data
+          git worktree add --detach /tmp/brm-feed FETCH_HEAD
+          python scripts/croultra.py /tmp/brm-feed/croultra-2027.json
+          cd /tmp/brm-feed
+          git config user.name 'BRM calendar updater'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
+          git add croultra-2027.json
+          git diff --cached --quiet && exit 0
+          git commit -m 'CroULTRA 2027 · provjera prijava'
+          git push origin HEAD:calendar-data
