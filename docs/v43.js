@@ -139,7 +139,7 @@ function addArchiveNews(items, currentDate) {
  }
 }
 
-function newsItems() {
+function newsItems(personalNews=false) {
  const currentDate=zonedNow('Europe/Zagreb').slice(0,10), items=[], clocks=new Map();
  for (const e of official) {
   if (!REGION.has(e.c)) continue;
@@ -165,7 +165,9 @@ function newsItems() {
    continue;
   }
   for (const change of BRMChanges.recent(e)) {
-   const label=change.kind==='changed'?changedLabel43(e,change):
+   const fields=personalNews && change.kind==='changed'?(change.fields||[]).filter(f=>
+    !followedFieldCovered(e,change,f)):change.fields;
+   const label=change.kind==='changed'?changedLabel43(e,{...change,fields}):
      change.kind==='new'?t('Novi brevet','New brevet'):t('Otkazano','Cancelled');
    if (!label || items.some(i=>i.type==='change' && i.e.id===e.id && i.signals[0].label===label))continue;
    items.push({e,type:'change',at:change.at,dateKnown:true,
@@ -180,14 +182,15 @@ function newsItems() {
   items.push(newsMilestone(e,'facebook',post.date,t('Objava na Facebooku.','Facebook post.'),{facebookUrl:post.url}));
  }
  const order={facebook:4,results:3,finished:2,change:1,opened:0};
- return groupZagrebVukovarNews(items).sort((a,b)=>
+ const visible=personalNews?items.filter(i=>i.type!=='results' || !followedResultCovered(i.e.id)):items;
+ return groupZagrebVukovarNews(visible).sort((a,b)=>
   b.e.date.localeCompare(a.e.date)||b.at.localeCompare(a.at)||order[b.type]-order[a.type]||a.e.id.localeCompare(b.e.id));
 }
-function regionalNewsItems(){return newsItems().filter(i=>Object.hasOwn(newsCountryLabels,i.e.c))}
+function regionalNewsItems(){return newsItems(true).filter(i=>Object.hasOwn(newsCountryLabels,i.e.c))}
 function seenNews(){const s=state.newsSeen;return s&&typeof s==='object'&&!Array.isArray(s)?s:{}}
-function unreadCount(items=regionalNewsItems()){const s=seenNews();return items.reduce((n,i)=>n+Number(i.signals.some(x=>!s[x.key])),0)}
+function unreadCount(items=regionalNewsItems()){const s=seenNews();return items.reduce((n,i)=>n+Number(i.signals.some(x=>!s[x.key])),followed.news.filter(n=>!n.read).length)}
 function newsNavLabel(){let n=unreadCount();return t('Novosti','News')+(n?' ('+n+')':'')}
-function markNewsRead(){let s=seenNews(),now=Date.now();s=Object.fromEntries(Object.entries(s).filter(([,v])=>typeof v==='number'&&v>now-400*86400000));for(const i of regionalNewsItems())for(const x of i.signals)s[x.key]=now;state.newsSeen=s;save();render()}
+function markNewsRead(){markFollowedRead();let s=seenNews(),now=Date.now();s=Object.fromEntries(Object.entries(s).filter(([,v])=>typeof v==='number'&&v>now-400*86400000));for(const i of regionalNewsItems())for(const x of i.signals)s[x.key]=now;state.newsSeen=s;save();render()}
 function openingNewsDescription(i) {
  const e=i.e, date=fullDate(i.at.slice(0,10));
  const when=i.openingDatePublished
@@ -236,7 +239,7 @@ function newsLine(i, expanded=new Set()) {
 function renderNews() {
  const expanded=new Set([...document.querySelectorAll('#other details[data-news-key][open]')].map(e=>e.dataset.newsKey));
  const all=regionalNewsItems(), items=newsCountry?all.filter(i=>i.e.c===newsCountry):all, n=unreadCount(all);
- const countries=[['',t('Sve države','All countries')],...Object.entries(newsCountryLabels)];
+ const countries=[['',t('Sve države','All countries')],...Object.entries(newsCountryLabels),...[...new Set([...followed.items,...followed.news].map(x=>x.country))].filter(c=>!Object.hasOwn(newsCountryLabels,c)).map(c=>[c,country(c)])];
  $('other').innerHTML=`<h2>${t('Novosti','News')}</h2><p class="muted">${t(
   'Otvaranje prijava, završetak i rezultati prikazuju se kao zasebne vijesti za brevete od 7. studenoga 2026. Vijesti se redaju od novijih prema starijima po datumu breveta ili izvorne objave.',
   'Entry opening, finish and results appear as separate news items for brevets from 7 November 2026 onward. Sorted by brevet date or original publication date, newest first.')}</p>
@@ -247,6 +250,7 @@ function renderNews() {
  </div>
  ${newsCountry==='SI'?link('https://www.randonneurs.si/news/',t('Novosti organizatora','Organiser news')):
   newsCountry==='MK'?link('https://www.facebook.com/RandonneursMacedonia/',t('Objave organizatora na Facebooku','Organiser updates on Facebook')):''}
+ ${followedNews(newsCountry,expanded)}
  ${items.length?items.map(i=>newsLine(i,expanded)).join(''):`<div class="empty">${t('Nema aktualnih novosti za ovaj odabir.','No current news for this selection.')}</div>`}`;
 }
 document.addEventListener('change',event=>{

@@ -60,7 +60,22 @@ function hrMerge(base, incoming) {
           row.every(v=>typeof v==='string') && /^\d{4}-\d{2}-\d{2}$/.test(row[0]))));
     sections.sort((a,b)=>Date.parse(b.checkedAt)-Date.parse(a.checkedAt) ||
       Date.parse(b.failedAt||b.checkedAt)-Date.parse(a.failedAt||a.checkedAt));
-    if (sections.length) permanents[code]=sections[0];
+    if (sections.length) {
+      const current=sections[0], older=new Map((sections[1]?.routes||[]).map(r=>[r.url,r]));
+      const routes=current.routes.map(route=>{
+        const prior=older.get(route.url), merged={...route,termsAt:{...route.termsAt}};
+        for(const field of ['startAddress','fee','limit']){
+          if(route[field]) merged.termsAt[field] ||= current.checkedAt;
+          if(prior?.[field] && (!route[field] ||
+              Date.parse(prior.termsAt?.[field]||sections[1].checkedAt)>Date.parse(merged.termsAt[field]))){
+            merged[field]=prior[field];
+            merged.termsAt[field]=prior.termsAt?.[field]||sections[1].checkedAt;
+          }
+        }
+        return merged;
+      });
+      permanents[code]={...current,routes};
+    }
   }
   return {schema:1,checkedAt,audit,eventResults,serbia,macedoniaFacebook,permanents,posts:[...byUrl.values()]};
 }
@@ -117,6 +132,7 @@ function eventResultCard(e) {
 }
 
 function hrRedraw() {
+  updateFollowed();
   const label=newsNavLabel();
   for (const el of document.querySelectorAll('#nav [data-tab="news"], #mobileNav option[value="news"]')) {
     if (el.textContent!==label) el.textContent=label;
