@@ -42,7 +42,7 @@ function followObservations(item){
   if(!event) return batches;
   if(followCalendarReady){
     const cal=window.BRM_SYNC?.data;
-    const at=REGION.has(event.c)?cal?.checkedAt:extraStatus.world||cal?.lrmCheckedAt||cal?.checkedAt;
+    const at=REGION.has(event.c) && !event.internationalOnly?cal?.checkedAt:extraStatus.world||cal?.lrmCheckedAt||cal?.checkedAt;
     const url=eventDetails(event)||org(event);
     batches.push({at,values:{date:event.date,town:event.t},url});
     batches.push({at:event.regCheckedAt||extraStatus.reg||at,

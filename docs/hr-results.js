@@ -124,7 +124,7 @@ function resultShownOnEventDate(id) {
 }
 function eventResultCard(e) {
   const end=e.endDate||e.date;
-  if (isOwn(e) || isCancelled43(e) || !REGION.has(e.c) || end>today || (end===today && e.c!=='RS')) return '';
+  if (isOwn(e) || isCancelled43(e) || !isRegionalRide(e) || end>today || (end===today && e.c!=='RS')) return '';
   hrLoad();
   const sameDay=end===today;
   const hidden=sameDay && !resultShownOnEventDate(e.id);
@@ -218,7 +218,8 @@ function hrSwitcher() {
   const views=[
     ['personal',t('Osobna statistika','Personal statistics'),'user'],
     ['countries',t('Po državama','By country'),'chart'],
-    ['regija',t('Regija','Region'),'globe']
+    ['regija',t('Regija','Region'),'globe'],
+    ['croultra','CroULTRA','route']
   ];
   const tabs='<div class="hr-switch" role="group" aria-label="'+esc(t('Pregled statistike','Statistics view'))+'">'+
     views.map(([key,label,icon])=>'<button type="button" class="ui-action" data-hr-scope="'+key+'" aria-pressed="'+
@@ -425,6 +426,19 @@ function hrCertificateResults(query) {
     .sort((a,b) => Number(b.year)-Number(a.year) || String(b.date||'').localeCompare(String(a.date||'')) || a.name.localeCompare(b.name,'hr'));
 }
 
+function hrCertificateSummary(count, selected, owners) {
+  if (!selected) return t('Pronađeni zapisi','Matching records')+' · '+fmt(count);
+  const own=owners.has(selected);
+  if (owners.size>1) {
+    return own
+      ? t('Broj je evidentiran uz više vozača. Tvoje ime je među njima.','This number is recorded for several riders, including you.')
+      : t('Broj je evidentiran uz više vozača. Tvoje ime nije među njima.','This number is recorded for several riders. Your name is not among them.');
+  }
+  return own
+    ? t('Broj je evidentiran na tvoje ime.','This number is recorded under your name.')
+    : t('Broj je evidentiran na drugo ime.','This number is recorded under another name.');
+}
+
 function hrCertificateList() {
   if (!hrCertificateQuery.trim()) return '';
   const matches = hrCertificateResults(hrCertificateQuery);
@@ -434,17 +448,27 @@ function hrCertificateList() {
         'The calendar has no record with that number or code. Check your entry and try again.');
     return '<p role="status">'+message+'</p>';
   }
-  const headers = [t('Vozač','Rider'),t('Datum ili godina','Date or year'),t('Država','Country'),
-    t('Brevet','Brevet'),'km',t('Status','Status'),t('Izvor','Source')];
-  const rows = matches.map(r => [esc(r.name),esc(r.date ? fullDate(r.date) : String(r.year)),esc(rcRideCountry(r)),
-    esc(r.title),r.km == null ? '—' : fmt(r.km),hrHomLink(r),rcRideSourceCell(r)]);
-  return '<p role="status">'+t('Pronađeni zapisi','Matching records')+' · '+fmt(matches.length)+'</p>'+hrTable(headers,rows,{mobileLabels:true,layout:'certificate-cards'});
+  const selected=hrRiderName(state.prefs.statisticsRider || '').toLocaleLowerCase('hr');
+  const riderKeys=matches.map(ride=>hrRiderName(ride.name).toLocaleLowerCase('hr'));
+  const owners=new Set(riderKeys);
+  const headers=[t('Datum ili godina','Date or year'),t('Država','Country'),t('Brevet','Brevet'),
+    'km',t('Status','Status'),t('Izvor','Source')];
+  const rows=matches.map((ride,index)=>{
+    const ownRide=selected && owners.size>1 && riderKeys[index]===selected;
+    const title=esc(ride.title)+(ownRide?' · <strong>'+t('Tvoja vožnja','Your ride')+'</strong>':'');
+    return [esc(ride.date?fullDate(ride.date):String(ride.year)),esc(rcRideCountry(ride)),title,
+      ride.km==null?'—':fmt(ride.km),hrHomLink(ride),rcRideSourceCell(ride)];
+  });
+  return '<p role="status"><strong>'+hrCertificateSummary(matches.length,selected,owners)+'</strong></p>'+
+    hrTable(headers,rows,{mobileLabels:true,layout:'certificate-cards'});
 }
 
 function hrCertificatePanel() {
+  const selected=hrRiderName(state.prefs.statisticsRider || '');
   return '<div class="panel"><h2>'+t('Provjeri homologaciju','Check a homologation')+'</h2>'+
-    '<p>'+t('Upiši cijeli broj ili oznaku s brevet kartona ili završne liste. Provjeri pripada li zapis tebi i odgovarajućem brevetu.',
-      'Enter the full number or code from your brevet card or results sheet. Check that the record matches your name and brevet.')+'</p>'+
+    '<p>'+t('Upiši cijeli broj ili oznaku s brevet kartona ili završne liste.','Enter the full number or code from your brevet card or results sheet.')+' '+
+    (selected?t('Odabrano ime za usporedbu','Selected name for comparison')+' · <strong>'+esc(selected)+'</strong>':
+      t('Za usporedbu sa svojim imenom odaberi vozača u „Mojim rezultatima”.','To compare the result with your name, select a rider in My results.'))+'</p>'+
     '<p>'+t('Broj homologacije koristi se pri popunjavanju obrazaca za priznanja Super Randonneur (SR), RC12, Randonneur 5000 i Randonneur 10000.',
       'The homologation number is used to complete applications for Super Randonneur (SR), RC12, Randonneur 5000 and Randonneur 10000.')+'</p>'+
     '<label class="field hr-certificate-field">'+t('Broj ili oznaka homologacije','Homologation number or code')+
@@ -531,11 +555,10 @@ function renderPublicStatistics() {
   if (hrStats.scope==='personal') renderPersonalStatistics();
   else if(hrStats.scope==='combined')riderPage();
   else if(hrStats.scope==='regija') regionPage();
+  else if(hrStats.scope==='croultra') renderCroUltra();
   else if(Object.hasOwn(regionalScopes,hrStats.scope))bihPage();
   else if(hrStats.scope==='abroad')rcAbroadPage();
   else hrPage();
-  const countryScope=croatianStatsViews.includes(hrStats.scope)?'HR':regionalScopes[hrStats.scope];
-  if (countryScope) target.insertAdjacentHTML('beforeend',acpDataRequest(countryScope));
   target.insertAdjacentHTML('afterbegin',hrSwitcher());
   const publishedPersonal = hrStats.scope === 'personal' && personalSource() === 'published';
   if (hrStats.scope !== 'personal' || publishedPersonal) {
@@ -626,6 +649,11 @@ document.addEventListener('DOMContentLoaded',()=>{
   if (params.get('rezultati')==='homologacija' || scope==='homologacija') {
     resultsView='certificate';
     tab='results';render();return;
+  }
+  if (scope==='croultra') {
+    hrStats.scope=scope;
+    if (croUltraEditions[year]) croUltraView.year=year;
+    tab='statistics';render();return;
   }
   if (scope==='regija') {
     hrStats.scope=scope;

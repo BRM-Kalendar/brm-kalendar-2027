@@ -5,6 +5,32 @@ const EUROPE=new Set("AL AD AT BA BE BG BY CH CY CZ DE DK EE ES FI FR GB GR HR H
 
 const FEATURED_ULTRAS = [
   {
+    "id": "ultra:croultra:2027",
+    "c": "HR",
+    "t": "CroULTRA24 · Oriovac",
+    "p": "CroULTRA24",
+    "clubName": "CroULTRA24",
+    "date": "2027-05-28",
+    "endDate": "2027-05-29",
+    "k": 0,
+    "type": "ultra",
+    "internationalOnly": true,
+    "timedStarts": [
+      {"hours": 24, "date": "2027-05-28", "time": "18:00"},
+      {"hours": 12, "date": "2027-05-29", "time": "06:00"},
+      {"hours": 6, "date": "2027-05-29", "time": "12:00"}
+    ],
+    "startLocation": "Oriovac",
+    "surface": "road",
+    "page": "https://croultra.com/",
+    "pageVerified": true,
+    "registrationInfo": "https://croultra.com/register/",
+    "regClose": "2027-05-27",
+    "route": "https://croultra.com/timetable-pricing/",
+    "routeKind": "page",
+    "source": "organizer"
+  },
+  {
     "id": "ultra:northcape:2027",
     "c": "IT",
     "date": "2027-07-24",

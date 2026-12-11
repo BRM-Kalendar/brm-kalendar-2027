@@ -347,21 +347,6 @@ function riderNameWithCountry(name){
   return esc(name)+' <small class="rider-country" title="'+esc(hint)+'">'+esc(label)+(estimate?'*':'')+'</small>';
 }
 
-function acpDataRequest(code){
-  if(code==='BA')return '';
-  const place={HR:'za Hrvatsku',SI:'za Sloveniju',RS:'za Srbiju',MK:'za Sjevernu Makedoniju'}[code];
-  const subject=t('Dopuna rezultata','Results update')+' – '+(code?rcCountry(code):t('Regija','Region'));
-  const message=code?t(
-    'Molimo predstavnika ACP-a '+place+' da nam pošalje službene završne liste i ispravke podataka o vozačima kako bi evidencija bila što točnija.',
-    'We invite the ACP representative for '+rcCountry(code)+' to send official finish lists and corrections to rider records to help keep the results accurate.'):t(
-    'Molimo predstavnike ACP-a za Hrvatsku, Sloveniju, Srbiju i Sjevernu Makedoniju da nam pošalju službene završne liste i ispravke podataka o vozačima kako bi evidencija bila što točnija.',
-    'We invite the ACP representatives for Croatia, Slovenia, Serbia and North Macedonia to send official finish lists and corrections to rider records to help keep the results accurate.');
-  const body = [t('Država: ', 'Country: ')+(code?rcCountry(code):''), t('Datum, naziv i kilometri breveta: ', 'Date, ride name and distance: '),
-    t('Službena završna lista (poveznica ili privitak): ', 'Official finish list (link or attachment): '),
-    t('Ispravci podataka o vozačima: ', 'Rider record corrections: ')].join('\r\n');
-  return '<div class="acp-request"><p>'+esc(message)+'</p>'+contactEmailLink(t('Pošalji podatke','Send data'),subject,body).outerHTML+'</div>';
-}
-
 const regionalCroatianStarts=new Map();
 for(const event of regionalArchive.croatianStarts){
   for(const [name,outcome] of event.riders){
@@ -437,7 +422,7 @@ function regionPage(){
   }
   board.sort((a,b)=>b.total-a.total || a.name.localeCompare(b.name,'hr'));
   board.forEach((row,i)=>{row.rank=i && row.total===board[i-1].total?board[i-1].rank:i+1;});
-  $('other').innerHTML='<h2>'+t('Regija','Region')+'</h2>'+acpDataRequest()+regionHistory()+'<p>'+t(
+  $('other').innerHTML='<h2>'+t('Regija','Region')+'</h2>'+regionHistory()+'<p>'+t(
     'Poredak vozača iz Hrvatske, BiH, Srbije, Slovenije i Sjeverne Makedonije po broju svih evidentiranih breveta, uključujući permanente, u svim zemljama. Za raspodjelu po državama otvori ime vozača.',
     'Ranking of riders from Croatia, Bosnia and Herzegovina, Serbia, Slovenia and North Macedonia by all recorded brevet finishes, including permanents, worldwide. Select a rider to see the breakdown by country.')+'</p>'+
     '<div class="hr-rank-filters"><label>'+t('Kalendarska godina','Calendar year')+'<select id="region-year">'+
