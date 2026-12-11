@@ -94,12 +94,12 @@ function observeFollowed(item,batches,initial=false){
   return dirty;
 }
 // Apply a refresh, toggle or read acknowledgement to the latest shared state.
-function editFollowed(edit){
+function editFollowed(edit,redraw=true){
   function apply(){
     followed=readFollowed();
     if(!edit())return false;
     const saved=saveFollowed();
-    syncFollowControls();
+    if(redraw)syncFollowControls();
     return saved;
   }
   return navigator.locks?navigator.locks.request(followedStorage,apply):apply();
@@ -131,21 +131,19 @@ function followFieldLabel(key){
   return {date:t('Datum starta','Start date'),time:t('Vrijeme starta','Start time'),town:t('Mjesto starta','Start town'),
     address:t('Lokacija starta','Start location'),limit:t('Vremenski limit','Time limit'),fee:t('Kotizacija','Entry fee')}[key];
 }
+function followedNewsLine(n,expanded){
+  const labels=n.changes.map(c=>c.field==='firstList'?t('Objavljena prva službena završna lista.','First official results published.'):
+    followFieldLabel(c.field)+' · '+(c.field==='date'?fullDate(c.before):c.before)+' → '+(c.field==='date'?fullDate(c.after):c.after));
+  return '<details class="news-line" data-news-key="'+esc(n.key)+'" data-follow-notice'+(expanded.has(n.key)?' open':'')+'><summary>'+
+    newsBadge(!n.read)+'<strong>'+esc(n.title)+'</strong> <span class="news-kind">'+t('Praćena vožnja','Followed ride')+'</span>'+
+    '<span class="news-description">'+labels.map(esc).join('<br>')+'</span></summary>'+
+    '<div class="news-details">'+t('Uočeno','Observed')+' · '+esc(formatSync(n.at))+' '+link(n.url,t('Izvor organizatora','Organiser source'))+'</div></details>';
+}
 function followedNews(countryFilter,expanded){
   const items=followed.items.filter(x=>!countryFilter || x.country===countryFilter);
-  const news=followed.news.filter(x=>!countryFilter || x.country===countryFilter);
-  if(!items.length && !news.length) return '';
-  const list=news.map(n=>{
-    const labels=n.changes.map(c=>c.field==='firstList'?t('Objavljena prva službena završna lista.','First official results published.'):
-      followFieldLabel(c.field)+' · '+(c.field==='date'?fullDate(c.before):c.before)+' → '+(c.field==='date'?fullDate(c.after):c.after));
-    return '<details class="news-line" data-news-key="'+esc(n.key)+'"'+(expanded.has(n.key)?' open':'')+'><summary><strong>'+esc(n.title)+'</strong> '+
-      (n.read?'':'<span class="pill">'+t('Nepročitano','Unread')+'</span>')+'<span class="news-description">'+labels.map(esc).join('<br>')+'</span></summary>'+
-      '<div class="news-details">'+t('Uočeno','Observed')+' · '+esc(formatSync(n.at))+' '+link(n.url,t('Izvor organizatora','Organiser source'))+'</div></details>';
-  }).join('');
-  return '<section class="panel followed-news"><h3>'+t('Praćene vožnje','Followed rides')+'</h3>'+
-    (list||'<p>'+t('Još nema promjena od početka praćenja.','No changes since you started following.')+'</p>')+
-    '<details data-news-key="follow-list"'+(expanded.has('follow-list')?' open':'')+'><summary>'+t('Vožnje koje pratim','My followed rides')+' ('+items.length+')</summary>'+
-    items.map(x=>'<p>'+esc(x.title)+' '+followButton(x.kind,x.id)+'</p>').join('')+'</details></section>';
+  if(!items.length && !followed.news.some(n=>!countryFilter || n.country===countryFilter)) return '';
+  return '<details class="panel" data-news-key="follow-list"'+(expanded.has('follow-list')?' open':'')+'><summary>'+t('Vožnje koje pratim','My followed rides')+' ('+items.length+')</summary>'+
+    items.map(x=>'<p>'+esc(x.title)+' '+followButton(x.kind,x.id)+'</p>').join('')+'</details>';
 }
 function followedResultCovered(id){
   return followed.news.some(n=>n.kind==='event' && n.id===id && n.changes.some(c=>c.field==='firstList'));
@@ -157,12 +155,13 @@ function followedFieldCovered(event,change,key){
   return followed.news.some(n=>n.kind==='event' && n.id===event.id && n.changes.some(c=>
     c.field===field && c.after===followValue(field,after) && (before==null || c.before===followValue(field,before))));
 }
-function markFollowedRead(){
+function markFollowedRead(onlyKey){
   return editFollowed(()=>{
-    if(!followed.news.some(n=>!n.read))return false;
-    for(const n of followed.news)n.read=true;
+    const matches=followed.news.filter(n=>!n.read && (!onlyKey || n.key===onlyKey));
+    if(!matches.length)return false;
+    for(const n of matches)n.read=true;
     return true;
-  });
+  },!onlyKey);
 }
 function syncFollowControls(){
   if(tab==='news')renderNews();

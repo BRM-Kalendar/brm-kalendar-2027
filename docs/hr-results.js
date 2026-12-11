@@ -652,6 +652,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   }
   if (scope==='croultra') {
     hrStats.scope=scope;
+    if (params.get('prijave')==='2027') croUltraView.registrations=true;
     if (croUltraEditions[year]) croUltraView.year=year;
     tab='statistics';render();return;
   }
