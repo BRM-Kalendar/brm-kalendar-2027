@@ -8,13 +8,13 @@ from pathlib import Path
 CONDITIONS = {
     "": "", "Čeka se lista": "awaiting", "Nema podataka o završnoj listi": "unknown",
     "Nitko nije startao": "no_starters", "Bez završitelja": "no_finishers",
-    "Nije održan": "cancelled",
+    "Nije održan": "cancelled", "Djelomična lista": "partial",
 }
 
 
 def public_event(event):
     status = CONDITIONS[event["condition"]]
-    unknown = status in {"awaiting", "unknown"} and not event["finishes"]
+    unknown = status in {"awaiting", "unknown", "partial"} and not event["finishes"]
     if event["organizer"] not in {"HR", "SI", "BA", "RS", "MK"}:
         raise ValueError("Unexpected organizer country")
     return {
