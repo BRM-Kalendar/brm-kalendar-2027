@@ -446,8 +446,8 @@ function hrCertificatePage() {
       'Enter the full homologation number or code from a brevet card or results sheet to see which rider and brevet it belongs to. The search covers all countries and years in the calendar records.')+'</p>'+
     '<p>'+t('Ako pronađemo zapis, vidjet ćeš ime vozača, naziv breveta, datum ili godinu, državu, kilometražu i status homologacije. Kad je izvor dostupan, možeš otvoriti i izvornu objavu rezultata.',
       'If a record is found, you’ll see the rider’s name, brevet name, date or year, country, distance and homologation status. When a source is available, you can also open the original results.')+'</p>'+
-    '<div class="hr-filters"><label>'+t('Broj ili oznaka homologacije','Homologation number or code')+
-    '<input type="search" id="hr-certificate" value="'+esc(hrCertificateQuery)+'"></label></div>'+
+    '<label class="field hr-certificate-field">'+t('Broj ili oznaka homologacije','Homologation number or code')+
+    '<input type="search" id="hr-certificate" spellcheck="false" value="'+esc(hrCertificateQuery)+'"></label>'+
     '<div id="hr-certificates">'+hrCertificateList()+'</div></div>';
 }
 
