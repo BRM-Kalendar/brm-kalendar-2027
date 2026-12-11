@@ -21,14 +21,14 @@ function tab(){
   const env={window:{BRM_SYNC:{data:cal},addEventListener:(type,fn)=>{if(type==='storage')listeners.push(fn);}},
     document:{addEventListener(){},querySelectorAll:()=>[]},navigator,localStorage,crypto:{randomUUID},
     hrStats:{feed},official,today:'2027-08-01',REGION:new Set(['BA','SI','HR','RS','MK']),extraStatus:{},
-    tab:'calendar',permanentCountry:'HR',renderNews(){},newsNavLabel:()=>'Novosti',hrLoad(){},
+    tab:'calendar',permanentCountry:'HR',renderNews(){},newsBadge:unread=>unread?"NOVO":"",newsNavLabel:()=>'Novosti',hrLoad(){},
     displayTown:e=>e.t,dm:e=>e.k+' km',fullDate:x=>x,t:x=>x,esc:String,fmt:String,formatSync:String,
     link:()=>'',safe:x=>typeof x==='string' && x.startsWith('https://')?x:'',
     eventDetails:e=>e.page,org:e=>e.page,isOwn:e=>e.id.startsWith('own:'),countrySheets:()=>sheets,
     bihIsFinish:v=>/^\d+:\d\d$/.test(v),resolvedEventResult:id=>feed.eventResults[id],
     hrPermanentDetails:{},URL, alert:msg=>assert.fail(msg)};
   const api=runInNewContext(code+`\nfollowCalendarReady=true;
-    ({toggleFollow,updateFollowed,markFollowedRead,followButton,followEventButton,followedNews,followedFieldCovered,followedResultCovered})`,env);
+    ({toggleFollow,updateFollowed,markFollowedRead,followButton,followEventButton,followedNews,followedNewsLine,followedFieldCovered,followedResultCovered})`,env);
   return {...api,env};
 }
 function button(kind,id,on=false){return {dataset:{followKind:kind,followId:id},getAttribute:()=>String(on)};}
@@ -49,7 +49,11 @@ await Promise.all([a.updateFollowed(),b.updateFollowed(),a.updateFollowed()]);li
 assert.equal(state().news.length,2);
 assert.deepEqual(state().news.find(n=>n.kind==='event').changes.map(c=>c.field).sort(),['fee','firstList','time']);
 assert.deepEqual(state().news.find(n=>n.kind==='permanent').changes.map(c=>c.field).sort(),['fee','firstList']);
-assert.equal((a.followedNews('BA',new Set()).match(/Objavljena prva službena završna lista/g)||[]).length,1);
+const notice=state().news.find(n=>n.country==='BA');
+assert.equal((a.followedNewsLine(notice,new Set()).match(/Objavljena prva službena završna lista/g)||[]).length,1);
+await a.markFollowedRead(notice.key);
+assert.equal(state().news.filter(n=>!n.read).length,1);
+assert.ok(state().news.find(n=>n.key===notice.key).read);
 assert.ok(a.followedFieldCovered(ride,{before:{fee:'10 €'},after:{fee:'12 €'}},'fee'));
 assert.ok(!a.followedFieldCovered(ride,{after:{route:origin}},'route'));
 assert.ok(a.followedResultCovered(ride.id));

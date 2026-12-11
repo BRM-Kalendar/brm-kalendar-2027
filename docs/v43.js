@@ -72,6 +72,7 @@ function changedLabel43(e,change) {
 const resultNewsStart='2026-11-07';
 const newsCountryLabels={HR:'HR',SI:'SLO',MK:'MKD',BA:'BiH',RS:'SRB'};
 let newsCountry='';
+const newsSession=new Set();
 
 function groupZagrebVukovarNews(items) {
  const distances=[300,600];
@@ -175,6 +176,7 @@ function newsItems(personalNews=false) {
   }
  }
  addArchiveNews(items,currentDate);
+ items.push(...croUltraNews(currentDate));
  for (const post of hrStats.feed?.macedoniaFacebook?.posts||[]) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(post?.date) || post.date<resultNewsStart || post.date>currentDate ||
       !/^\d+_\d+$/.test(post.id) || !hrTrusted(post.url,['www.facebook.com','facebook.com'])) continue;
@@ -188,9 +190,12 @@ function newsItems(personalNews=false) {
 }
 function regionalNewsItems(){return newsItems(true).filter(i=>Object.hasOwn(newsCountryLabels,i.e.c))}
 function seenNews(){const s=state.newsSeen;return s&&typeof s==='object'&&!Array.isArray(s)?s:{}}
+function newsBadge(unread){
+ return unread?'<span class="news-new">'+t('NOVO','NEW')+'</span> ':'';
+}
 function unreadCount(items=regionalNewsItems()){const s=seenNews();return items.reduce((n,i)=>n+Number(i.signals.some(x=>!s[x.key])),followed.news.filter(n=>!n.read).length)}
 function newsNavLabel(){let n=unreadCount();return t('Novosti','News')+(n?' ('+n+')':'')}
-function markNewsRead(){markFollowedRead();let s=seenNews(),now=Date.now();s=Object.fromEntries(Object.entries(s).filter(([,v])=>typeof v==='number'&&v>now-400*86400000));for(const i of regionalNewsItems())for(const x of i.signals)s[x.key]=now;state.newsSeen=s;save();render()}
+function markNewsRead(){newsSession.clear();markFollowedRead();let s=seenNews(),now=Date.now();s=Object.fromEntries(Object.entries(s).filter(([,v])=>typeof v==='number'&&v>now-400*86400000));for(const i of regionalNewsItems())for(const x of i.signals)s[x.key]=now;state.newsSeen=s;save();render()}
 function openingNewsDescription(i) {
  const e=i.e, date=fullDate(i.at.slice(0,10));
  const when=i.openingDatePublished
@@ -201,6 +206,7 @@ function openingNewsDescription(i) {
  return [when,deadline].filter(Boolean).join(' · ');
 }
 function newsLine(i, expanded=new Set()) {
+ if(i.croUltra) return croUltraNewsLine(i,expanded);
  const key=i.signals[0].key, unread=!seenNews()[key], e=i.e;
  const countryLabel=newsCountryLabels[e.c]||e.c;
  const seasonNote=e.id==='BA|2026-12-05|200|Šamac|Zivkovic Jovan'
@@ -229,9 +235,8 @@ function newsLine(i, expanded=new Set()) {
   i.archive.riders.map(([name,time])=>[esc(name),esc(bihCondition(time))])):'';
  const history=i.type==='finished' && i.hasResults?
   '<p>'+t('Završna lista dostupna je u zasebnoj vijesti.','The final results appear in a separate news item.')+'</p>':'';
- return '<details class="news-line" data-news-key="'+esc(key)+'"'+(expanded.has(key)?' open':'')+'><summary><strong>'+
+ return '<details class="news-line" data-news-key="'+esc(key)+'"'+(expanded.has(key)?' open':'')+'><summary>'+newsBadge(unread)+'<strong>'+
   esc(title)+'</strong> <span class="news-kind">'+esc(kind)+'</span>'+
-  (unread?' <span class="pill">'+t('Nepročitano','Unread')+'</span>':'')+
   '<span class="news-description">'+esc(description)+'</span></summary><div class="news-details">'+
   (facts.length?'<p>'+esc(facts.join(' / '))+'</p>':'')+
   history+listed+sources+' '+original+' '+details+'</div></details>';
@@ -239,20 +244,56 @@ function newsLine(i, expanded=new Set()) {
 function renderNews() {
  const expanded=new Set([...document.querySelectorAll('#other details[data-news-key][open]')].map(e=>e.dataset.newsKey));
  const all=regionalNewsItems(), items=newsCountry?all.filter(i=>i.e.c===newsCountry):all, n=unreadCount(all);
+ const entries=[
+  ...items.map(i=>({key:i.signals[0].key,at:i.at,unread:!seenNews()[i.signals[0].key],html:newsLine(i,expanded)})),
+  ...followed.news.filter(n=>!newsCountry || n.country===newsCountry).map(n=>({
+    key:n.key,at:n.at,unread:!n.read,html:followedNewsLine(n,expanded)
+  }))
+ ].sort((a,b)=>b.at.localeCompare(a.at));
+ const recent=[],previous=[];
+ for(const entry of entries){
+  if(entry.unread)newsSession.add(entry.key);
+  (newsSession.has(entry.key)?recent:previous).push(entry.html);
+ }
  const countries=[['',t('Sve države','All countries')],...Object.entries(newsCountryLabels),...[...new Set([...followed.items,...followed.news].map(x=>x.country))].filter(c=>!Object.hasOwn(newsCountryLabels,c)).map(c=>[c,country(c)])];
- $('other').innerHTML=`<h2>${t('Novosti','News')}</h2><p class="muted">${t(
-  'Otvaranje prijava, završetak i rezultati prikazuju se kao zasebne vijesti za brevete od 7. studenoga 2026. Vijesti se redaju od novijih prema starijima po datumu breveta ili izvorne objave.',
-  'Entry opening, finish and results appear as separate news items for brevets from 7 November 2026 onward. Sorted by brevet date or original publication date, newest first.')}</p>
+ $('other').innerHTML=`<h2>${t('Novosti','News')}</h2>
  <div class="news-controls">
  <label class="field" for="news-country">${t('Država organizatora','Organising country')}</label>
  <div class="news-actions">${sel('news-country',countries,newsCountry)}
- ${btn('newsRead',t('Označi sve pročitanim','Mark all as read'))}<span class="muted">${n} ${t('nepročitanih obavijesti','unread updates')}</span></div>
+ ${btn('newsRead',t('Označi sve pročitanim','Mark all as read'))}<span class="muted" id="news-count" role="status">${newsCountText(n)}</span></div>
  </div>
  ${newsCountry==='SI'?link('https://www.randonneurs.si/news/',t('Novosti organizatora','Organiser news')):
   newsCountry==='MK'?link('https://www.facebook.com/RandonneursMacedonia/',t('Objave organizatora na Facebooku','Organiser updates on Facebook')):''}
- ${followedNews(newsCountry,expanded)}
- ${items.length?items.map(i=>newsLine(i,expanded)).join(''):`<div class="empty">${t('Nema aktualnih novosti za ovaj odabir.','No current news for this selection.')}</div>`}`;
+ ${recent.length?'<h3>'+t('Nove obavijesti','New updates')+'</h3>'+recent.join(''):''}
+ ${previous.length?'<h3>'+t('Ranije obavijesti','Earlier updates')+'</h3>'+previous.join(''):''}
+ ${!entries.length?`<div class="empty">${t('Nema aktualnih novosti za ovaj odabir.','No current news for this selection.')}</div>`:''}
+ ${followedNews(newsCountry,expanded)}`;
 }
+function newsCountText(count){
+ return t('Nepročitano','Unread')+' · '+count;
+}
+document.addEventListener('toggle',async event=>{
+ const line=event.target;
+ if(!line.open || !line.matches('details.news-line[data-news-key]'))return;
+ const badge=line.querySelector('.news-new');
+ if(!badge)return;
+ const id=line.dataset.newsKey;
+ if(line.hasAttribute('data-follow-notice')){
+  await markFollowedRead(id);
+  if(followed.news.some(n=>n.key===id && !n.read))return;
+ }else{
+  const seen=seenNews();
+  state.newsSeen={...seen,[id]:Date.now()};
+  if(!save()){state.newsSeen=seen;return;}
+ }
+ badge.remove();
+ const count=unreadCount();
+ if($('news-count'))$('news-count').textContent=newsCountText(count);
+ const label=newsNavLabel();
+ for(const el of document.querySelectorAll('#nav [data-tab="news"], #mobileNav option[value="news"]')){
+  el.textContent=label;
+ }
+},true);
 document.addEventListener('change',event=>{
  if(event.target.id!=='news-country') return;
  newsCountry=event.target.value;
