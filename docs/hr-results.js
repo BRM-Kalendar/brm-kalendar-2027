@@ -151,9 +151,11 @@ function hrRedraw() {
       el.innerHTML=eventResultContent(id);
     }
   }
-  if ((tab==='awards' && awardResultsNeeded()) || tab==='results') {
+  if (tab==='results' && resultsView==='certificate' && $('hr-certificates')) {
+    $('hr-certificates').innerHTML=hrCertificateList();
+  } else if ((tab==='awards' && awardResultsNeeded()) || tab==='results') {
     const active=document.activeElement, inputId=active?.id;
-    const search=['series-search','rc12-overview-search','personal-rider-search','hr-certificate'].includes(inputId);
+    const search=['series-search','rc12-overview-search','personal-rider-search'].includes(inputId);
     const caret=search?[active.selectionStart,active.selectionEnd]:null;
     const expanded=new Set([...document.querySelectorAll('[data-series-rider][open]')].map(el=>el.dataset.seriesRider));
     const rc12Key=el=>el.dataset.rc12Qualified+'|'+el.dataset.rc12Period;
