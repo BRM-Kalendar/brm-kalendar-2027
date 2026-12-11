@@ -120,7 +120,7 @@ def check_followed_ride(browser, url):
         page.reload()
         page.wait_for_function("hrStats.source==='live' && !hrStats.loading")
         navigate(page, 'news')
-    entries = page.locator('.followed-news .news-line')
+    entries = page.locator('.news-line[data-follow-notice]')
     for _ in range(2):
         open_news()
         expect(entries).to_have_count(1)
@@ -287,6 +287,17 @@ def check_croultra_release(browser,url):
     expect(page.get_by_role('heading',name='CroULTRA · Oriovac')).to_be_visible()
     expect(page.get_by_text('Svi rezultati (222)')).to_be_visible()
     expect(page.locator('a[href$=".xlsx"]')).to_have_count(0)
+    page.locator('#croultra-age').select_option('M50+')
+    expect(page.get_by_text('Pobjednici kategorije · M 50+')).to_be_visible()
+    page.get_by_role('button',name='Prijave 2027.',exact=True).click()
+    riders=read('croultra-2027.json')['riders']
+    for group in ('M50-','M50+','F50-','F50+',''):
+        page.locator('#cu-group').select_option(group)
+        expected=sum(not group or r['ageGroup']==group for r in riders)
+        expect(page.locator('.hr-cu-riders tbody tr')).to_have_count(expected)
+    page.set_viewport_size({'width':360,'height':800})
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    page.set_viewport_size({'width':1280,'height':800})
     page.goto(url+'?priznanja=rekordi&poredak=fastest')
     expect(page.get_by_role('heading',name='Najbrže završene vožnje')).to_be_visible()
     for km in ('200','300','400','600','1000'):
@@ -300,6 +311,8 @@ def check_croultra_release(browser,url):
     for clock in ('18:00','06:00','12:00'):
         expect(entry).to_contain_text(clock)
     expect(entry).not_to_contain_text('0 km')
+    entry.get_by_text('Prijavljeni vozači',exact=True).click()
+    expect(entry.locator('.hr-cu-riders tbody tr')).to_have_count(len(riders))
     assert page.evaluate("official.some(e=>e.id==='ultra:croultra:2027') && !base().some(e=>e.id==='ultra:croultra:2027')")
     context.close()
 
@@ -1229,8 +1242,9 @@ def check_event_results(browser, url):
     expect(news).to_contain_text('Brevet je završio. Čeka se objava rezultata.')
     expect(news).to_contain_text('Prvi brevet sezone 2027. u BiH')
     expect(news).to_contain_text('Provjereno')
-    titles=page.locator('.news-line summary strong').all_text_contents()
-    assert all(t.startswith('19. 12.') for t in titles[:2])
+    expect(page.get_by_role('heading',name='Nove obavijesti')).to_be_visible()
+    expect(page.locator('.news-new')).to_have_count(page.evaluate('unreadCount()'))
+    before = page.evaluate('unreadCount()')
     country_filter=page.get_by_role('combobox',name='Država organizatora')
     assert country_filter.locator('option').all_text_contents() == ['Sve države','HR','SLO','MKD','BiH','SRB']
     read_all=page.get_by_role('button',name='Označi sve pročitanim')
@@ -1248,6 +1262,8 @@ def check_event_results(browser, url):
     expect(slo).to_contain_text('Datum otvaranja · 28. 10. 2026. u 19:00')
     slo.locator('summary').click()
     expect(slo.get_by_role('link',name='Objava o otvaranju prijava')).to_be_visible()
+    expect(slo.locator('.news-new')).to_have_count(0)
+    expect(page.locator('#news-count')).to_have_text(f'Nepročitano · {before-1}')
     country_filter.select_option('MK')
     expect(page.locator('.news-line')).to_have_count(2)
     mk=page.locator('.news-line').filter(has_text='Broj završetaka 13')
@@ -1272,16 +1288,17 @@ def check_event_results(browser, url):
     expect(page.get_by_role('heading', name='Novosti', exact=True)).to_be_visible()
     country_filter.select_option('')
     page.get_by_role('button',name='Označi sve pročitanim').click()
-    expect(news).not_to_contain_text('Nepročitano')
+    expect(news).not_to_contain_text('NOVO')
     page.wait_for_function('hrStats.feed !== null && !hrStats.loading')
     page.clock.set_fixed_time(datetime(2026, 12, 9, 12))
     page.evaluate("id=>{hrStats.feed.eventResults[id].checked='2026-12-09'; hrRedraw()}",eid)
-    expect(news).not_to_contain_text('Nepročitano')
+    expect(news).not_to_contain_text('NOVO')
     page.evaluate("""([id,url])=>{hrStats.feed.eventResults[id]={status:'published',url,
         changedOn:'2026-12-09',checked:'2026-12-09'}; hrRedraw()}""",[eid,result_url])
     expect(all_orasje).to_have_count(3)
     final = all_orasje.filter(has_text='Rezultati objavljeni').first
-    expect(final).to_contain_text('Nepročitano')
+    expect(final).to_contain_text('NOVO')
+    expect(page.locator('.news-line').first).to_contain_text('Rezultati objavljeni')
     expect(final).to_contain_text('Prvi brevet sezone 2027. u BiH')
     final.locator('summary').click()
     expect(final.get_by_role('link',name='Završna lista')).to_have_attribute('href',result_url)
@@ -1297,7 +1314,7 @@ def check_event_results(browser, url):
     for km in (300,600):
         expect(recap.get_by_role('link',name=f'Završna lista · {km} km')).to_have_attribute(
             'href', f'https://randonneurscroatie.hr/brm-{km}-km-zagreb-vukovar-2026/')
-    expect(recap).not_to_contain_text('Nepročitano')
+    expect(recap).not_to_contain_text('NOVO')
     context.close()
 
 
