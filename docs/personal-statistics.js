@@ -45,7 +45,7 @@ function personalDirectory() {
     const source=sheet.anchor?'https://www.randonneurs-srpska-bih.com/rezultati#'+sheet.anchor:sheet.url;
     for (const [rawName,outcome] of sheet.results) {
       const name=hrRiderName(rawName);
-      const ride={name,date:sheet.date,year:Number(sheet.date.slice(0,4)),kind:'brm',
+      const ride={name,date:sheet.date,year:Number(sheet.date.slice(0,4)),kind:sheet.km>=1200?'lrm':'brm',
         km:sheet.km,title:'BRM '+sheet.km+' km '+sheet.place,country:sheet.country,
         organizerCountry:'BA',resultSource:source,sourceReference:sheet.reference};
       if (outcome==='DNS' || outcome==='DNF') {
@@ -117,9 +117,7 @@ function personalPublishedDirectory() {
     for (const [rawName,time] of sheet.riders) {
       if (!bihIsFinish(time)) continue;
       // The BiH archive distinguishes a local namesake and “Darko Kos HR”.
-      // The two Brčko spellings also await confirmation for this particular finish.
-      if ((country==='BA' && ['Darko Kos','Darko Kos HR'].includes(rawName)) ||
-          (country==='BA' && date==='2025-09-20' && rawName==='Aleksandar Novičić')) continue;
+      if (country==='BA' && ['Darko Kos','Darko Kos HR'].includes(rawName)) continue;
       const name=hrRiderName(rawName);
       const key=personalFinishKey(name,country,date,kind==='fleche'?'fleche':km,town);
       if (seen.has(key)) continue;
