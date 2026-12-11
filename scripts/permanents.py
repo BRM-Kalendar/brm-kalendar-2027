@@ -191,6 +191,58 @@ def hr_finishes(soup, route, fetch):
     return [list(row) for row in sorted({tuple(r) for r in results})]
 
 
+def route_terms(country, soup):
+    """Read only labelled prices, addresses and limits on an organiser's route page."""
+    if country == 'HR':
+        def detail(selector):
+            node = soup.select_one(selector)
+            if not node:
+                return ''
+            label = text(node.select_one('.ecs-detail-label'))
+            return text(node).removeprefix(label).strip(' :,')
+        address = detail('.ecs-location')
+        price = detail('.ecs-price')
+        limit = re.search(
+            r'vremen\w*\s+(?:ogranič\w*|limit\w*)\s*(?:(?:od|iznosi|je)\s+)?[:–]?\s*'
+            r'(\d{1,3})(?:\s*:\s*([0-5]\d)|\s*(?:sat\w*|h)\b(?:\s*(?:i\s*)?([0-5]?\d)\s*(?:min\w*|m)\b)?)',
+            soup.get_text(' ', strip=True), re.I)
+    else:
+        def labelled(label_class, label, value_class):
+            for node in soup.select(label_class):
+                if text(node).rstrip(':').strip() == label:
+                    values = (text(v) for v in node.parent.select(value_class))
+                    return ' · '.join(dict.fromkeys(v for v in values if v))
+            return ''
+        address = labelled('.rando-brevet-info-label-small', 'Lokacija', '.rando-brevet-info-value-small')
+        price = labelled('.rando-brevet-price-label', 'Cena breveta', '.rando-brevet-price-value')
+        duration = labelled('.rando-brevet-meta-label', 'Časovna omejitev', '.rando-brevet-meta-value')
+        limit = re.fullmatch(r'(\d{1,3})\s*h(?:\s*([0-5]?\d)\s*m)?', duration, re.I)
+    terms = {}
+    if address:
+        terms['startAddress'] = address
+    amount = re.fullmatch(r'(?:€\s*(\d+(?:[.,]\d{1,2})?)|(\d+(?:[.,]\d{1,2})?)\s*€)', price)
+    if amount:
+        value = (amount[1] or amount[2]).replace('.', ',').removesuffix(',00')
+        terms['fee'] = value + ' €'
+    if limit:
+        hours, *minutes = limit.groups()
+        terms['limit'] = f"{int(hours):02}:{int(next((m for m in minutes if m), '0')):02}"
+    return terms
+
+
+def verified_terms(route, observed, previous, now):
+    stamps = {}
+    for field in ('startAddress', 'fee', 'limit'):
+        if observed.get(field):
+            route[field], stamps[field] = observed[field], now
+        elif previous.get(field):
+            route[field] = previous[field]
+            if field in previous.get('termsAt', {}):
+                stamps[field] = previous['termsAt'][field]
+    if stamps:
+        route['termsAt'] = stamps
+
+
 def refresh(country, previous, now, fetch=read_url):
     def load(url):
         return BeautifulSoup(fetch(url), 'html.parser')
@@ -205,6 +257,7 @@ def refresh(country, previous, now, fetch=read_url):
             before = Counter(tuple(r[:2]) for r in old.get(route['url'], {}).get('results', []))
             if before - Counter(tuple(r[:2]) for r in rows):
                 raise ValueError('Previously confirmed finishes missing')
+            verified_terms(route, route_terms(country, soup), old.get(route['url'], {}), now)
             return dict(route, results=rows)
         except Exception as error:
             raise ValueError(f"{route['url']} {error}") from error
