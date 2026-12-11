@@ -13,7 +13,7 @@ from reportlab.pdfgen.canvas import Canvas
 from reportlab.platypus import Paragraph
 
 EDITION = 'v4.15.0'
-REVISION = date(2026, 12, 10)
+REVISION = date(2026, 12, 11)
 BASE = 'https://brm-kalendar.github.io/brm-kalendar-2027/'
 PDF = Path(__file__).resolve().parents[1] / 'docs' / 'BRM_2027_Korisnicke_upute.pdf'
 WIDTH, HEIGHT = A4
@@ -129,13 +129,14 @@ CHAPTERS = [
         ('4. Preuzmi ili predloži dopunu', 'Za ispis ili dijeljenje odaberi <b>Izvezi izvješće PDF</b>. Za rad s pojedinačnim redcima odaberi <b>Izvezi objavljene rezultate CSV</b>. Ispod popisa nalazi se <b>Predloži promjene</b>. U poruci možeš navesti više vožnji i priložiti završnu listu.'),
         ('link', 'Otvori moje rezultate', '?odjeljak=rezultati'),
     ]),
-    ('Provjeri objavljeni rezultat', 'Statistika', [
-        ('intro', 'U Statistici možeš pronaći službeno objavljenu vožnju i provjeriti vrijeme ili broj homologacije. Za početak je dovoljan naziv breveta, ime vozača ili broj.'),
-        ('Imam broj homologacije', 'Otvori <b>Statistika → Broj homologacije</b>. Upiši cijeli broj ili potpunu oznaku. Pretraga obuhvaća sve države i godine zastupljene u evidenciji brojeva. Ako isti završetak ima i zasebnu oznaku ACP-a, možeš ga pronaći po objema. Kada ima više pogodaka, usporedi vozača, datum, udaljenost i završnu listu.'),
+    ('Provjeri objavljeni rezultat', 'Rezultati / Statistika', [
+        ('intro', 'U Rezultatima možeš provjeriti broj homologacije ili pronaći vožnje odabranog vozača. U Statistici možeš potražiti brevet po nazivu.'),
+        ('Imam broj homologacije', 'Otvori <b>Rezultati → Provjeri homologaciju</b>. Upiši cijeli broj ili potpunu oznaku. Pretraga obuhvaća sve države i godine zastupljene u evidenciji brojeva. Ako isti završetak ima i zasebnu oznaku ACP-a, možeš ga pronaći po objema. Kada ima više pogodaka, usporedi vozača, datum, udaljenost i završnu listu.'),
         ('Znam naziv hrvatskog breveta', 'Otvori <b>Hrvatski breveti → Po brevetima</b>, odaberi godinu i upiši mjesto ili naziv. Otvori redak breveta. Stupac <b>R. br.</b> broji prikazane završitelje od 1 za svaki brevet. Za usporedbu s ukupnim brojem pregledaj cijeli popis bez filtra na ime.'),
         ('Tražim vožnje iste osobe', 'Za sve objavljene vožnje otvori <b>Rezultati</b>, upiši prezime i odaberi osobu. U prikazu <b>Pojedinačno evidentirane vožnje</b> usporedi datum, državu, kilometre, vrijeme vožnje i status homologacije. Poveznica <b>Rezultat ↗</b> vodi do izvora kad je dostupan.'),
         ('Tražim vožnju u inozemstvu', 'U <b>RC u inozemstvu</b> odaberi godinu, državu ili vrstu. Za Paris–Brest–Paris možeš tražiti po startnoj oznaci vozača. Ona označava njegov start. Upisani datum za izdanja 2011., 2015., 2019. i 2023. odnosi se na start tog vozača.'),
         ('Kako prijaviti ispravak?', 'Na dnu odjeljka <b>Moji rezultati</b> dodirni <b>Predloži promjene</b>. Otvorit će se program za e-poštu s primateljem, predmetom i predloškom poruke. Za odabranog vozača već je upisano ime. Dodaj ispravke i izvor, provjeri poruku pa je pošalji.'),
+        ('link', 'Provjeri homologaciju', '?rezultati=homologacija'),
         ('link', 'Otvori pregled po vozaču', '?statistika=vozac&godina=sve'),
         ('link', 'Otvori RC u inozemstvu', '?statistika=inozemstvo'),
     ]),
@@ -308,7 +309,7 @@ CHAPTERS = [
         ('link', 'Open Randonneur Calendar', ''),
         ('Find a brevet and register', 'Select <b>Entries open</b> in the regional calendar. Open the ride, check the date, country and deadline, then choose <b>Register</b> to open the organiser’s form. The event shows a registration count and a check time when a list is available.'),
         ('Keep a plan', 'Set your status to <b>Planned</b> or <b>Registered</b>. In <b>My plan</b>, choose a year before exporting a CSV or ICS. In <b>News</b>, filter by organising country and select a headline to see the details. Entry openings, finishes and results appear as separate updates.'),
-        ('Check a result', 'Open <b>Results</b>, enter a surname and select a rider. Check ride dates and times, then use <b>Suggest changes</b> below the list to send updates. Under <b>Statistics</b> you can also search by a full homologation number or open <b>Region</b> to compare riders across countries.'),
+        ('Check a result', 'Open <b>Results</b>, enter a surname and select a rider. Check ride dates and times, then use <b>Suggest changes</b> below the list to send updates. Choose <b>Results → Check a homologation</b> to search by the full number or code. To compare riders across countries, open <b>Statistics → Region</b>.'),
         ('Export your results', 'Under <b>Personal statistics → Published results</b>, select a rider and year for a PDF or CSV. <b>My log</b> uses locally recorded rides. Use <b>Settings</b> to export a JSON backup for transfer to another browser or device.'),
         ('Find an award or a record', 'In <b>Titles</b>, choose the award and year. For SR and RC12, <b>Official recipients</b> lists published titles. Under RC12, review recorded award periods and choose <b>Send correction</b> if a period needs updating. To check a new series choose <b>Check a period</b>. For club rankings choose <b>Records</b>.'),
         ('link', 'Titles', '?priznanja=titule'),

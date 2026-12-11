@@ -3,14 +3,21 @@ const personalView={source:'',year:'',editing:false,query:'',index:null,report:n
 
 let resultsYear='';
 
-function renderMyResults() {
-  $('other').innerHTML='<h2>'+t('Moji rezultati','My results')+'</h2>'+publishedPersonalStats(resultsYear)+
-    resultContactPanel(hrRiderName(state.prefs.statisticsRider || ''));
+let resultsView='personal';
+
+function renderResultsSection() {
+  const personal=resultsView==='personal';
+  const views=[['personal',t('Moji rezultati','My results')],['certificate',t('Provjeri homologaciju','Check a homologation')]];
+  const switcher='<div class="hr-switch" role="group" aria-label="'+t('Prikaz rezultata','Results view')+'">'+
+    views.map(([key,label])=>'<button type="button" class="ui-action" data-results-view="'+key+'" aria-pressed="'+
+      (key===resultsView)+'">'+label+'</button>').join('')+'</div>';
+  $('other').innerHTML=switcher+(personal?'<h2>'+t('Moji rezultati','My results')+'</h2>'+publishedPersonalStats(resultsYear):hrCertificatePanel())+
+    resultContactPanel(personal?hrRiderName(state.prefs.statisticsRider || ''):'');
   void hrLoad();
 }
 
 function redrawPersonalView() {
-  if (tab==='results') renderMyResults();
+  if (tab==='results') renderResultsSection();
   else if (tab==='awards') renderAwardsSection();
   else renderStatistics();
 }
@@ -247,6 +254,12 @@ document.addEventListener('change',ev=>{
 document.addEventListener('click',ev=>{
   const b=ev.target.closest('button');
   if (!b) return;
+  if (b.dataset.resultsView) {
+    resultsView=b.dataset.resultsView;
+    renderResultsSection();
+    document.querySelector('[data-results-view="'+resultsView+'"]').focus({preventScroll:true});
+    return;
+  }
   if (b.dataset.personalSource) {
     personalView.source=b.dataset.personalSource;
   } else if (b.dataset.personalRider) {
