@@ -85,6 +85,7 @@ def navigate(page, tab):
 
 
 def open_croatian_stats(page, view):
+    navigate(page, 'statistics')
     page.locator('[data-hr-scope="countries"]').click()
     page.locator('#stats-country').select_option('hr')
     page.locator('#stats-hr-view').select_option(view)
@@ -140,7 +141,7 @@ def check_country_sections(browser, url):
     install_feeds(context)
     page=context.new_page()
     page.goto(url+'?statistika=bih&godina=2026')
-    expect(page.locator('[data-hr-scope]')).to_have_count(4)
+    expect(page.locator('[data-hr-scope]')).to_have_count(3)
     expect(page.locator('#stats-country')).to_have_value('bih')
     assert page.evaluate("""() => riderCountryDecision(personalPublishedDirectory().riders.get('đuro benković'))""")=={
         'code':'BA','status':'confirmed'
@@ -164,8 +165,26 @@ def check_country_sections(browser, url):
     assert 'Sjeverna Makedonija' in query['subject'][0] and 'Država: Sjeverna Makedonija' in query['body'][0]
     open_croatian_stats(page,'abroad')
     expect(page.locator('#abroad-country')).to_be_visible()
-    page.goto(url+'?statistika=homologacija')
-    expect(page.locator('#other')).to_contain_text('sve države i godine')
+    for query in ('?statistika=homologacija','?rezultati=homologacija'):
+        page.goto(url+query)
+        expect(page.locator('#mobileNav')).to_have_value('results')
+        expect(page.get_by_role('button',name='Provjeri homologaciju')).to_have_attribute('aria-pressed','true')
+        field=page.get_by_role('searchbox',name='Broj ili oznaka homologacije')
+        expect(field).to_be_visible()
+        assert field.evaluate("""el => {
+            const panel = el.closest('.panel'), style = getComputedStyle(panel);
+            const available = panel.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+            return el.offsetHeight >= 44 && Math.abs(el.offsetWidth - available) <= 1;
+        }""")
+        field.fill('TEST-NEPOZNATA-OZNAKA')
+        expect(page.locator('#hr-certificates')).to_contain_text('nema zapisa')
+        page.evaluate('hrRedraw()')
+        expect(field).to_be_focused()
+        expect(field).to_have_value('TEST-NEPOZNATA-OZNAKA')
+        expect(page.locator('#other')).to_contain_text('Super Randonneur (SR), RC12, Randonneur 5000 i Randonneur 10000')
+        page.get_by_role('button',name='Moji rezultati',exact=True).click()
+        expect(page.get_by_role('heading',name='Moji rezultati',exact=True)).to_be_visible()
+        expect(page.locator('#hr-certificate')).to_have_count(0)
     page.goto(url+'?priznanja=titule&drzava=SI')
     expect(page.locator('#records-country')).to_have_value('SI')
     expect(page.locator('.rc-records')).to_contain_text('Andrej Zaman')
@@ -255,7 +274,8 @@ def check_sources(page):
     check_link(trn, re.compile(r'/rezultati/BRM_2025-08-02_Trn_200\.webp$'))
     book = page.evaluate("rcRideSource({year:2025, bookYear:2025, bookPage:29})")
     assert book['kind'] == 'yearbook' and book['reference'] == 'RC 2025, str. 29'
-    page.locator('[data-hr-scope="certificates"]').click()
+    navigate(page, 'results')
+    page.get_by_role('button', name='Provjeri homologaciju', exact=True).click()
 
 
 def check_result_widths(page, selector):
@@ -379,7 +399,8 @@ def release_check(browser, url, directory):
     expect(race.locator('summary')).to_contain_text('(1 od 39)')
     expect(race.locator('tbody tr td:first-child')).to_have_text('1.')
     page.locator('#hr-query').fill('')
-    page.locator('[data-hr-scope="certificates"]').click()
+    navigate(page, 'results')
+    page.get_by_role('button', name='Provjeri homologaciju', exact=True).click()
     check_sources(page)
     postponed = page.evaluate("""() => hrPublicEvents().filter(e => e.resultSheetDate === '2026-02-21')
         .map(e => [e.date, e.riders.length, new Set(e.riders.map(r => r.hom)).size])""")
@@ -965,7 +986,7 @@ def check_bih_personal_results(browser, url):
     page.goto(url+'?statistika=regija')
     page.wait_for_function('hrStats.feed && !hrStats.loading')
     assert page.locator('[data-hr-scope]').all_text_contents() == [
-        'Osobna statistika','Po državama','Regija','Broj homologacije'
+        'Osobna statistika','Po državama','Regija'
     ]
     page.locator('#region-search').fill('Tunjo Dominković')
     row = page.locator('#region-ranking tbody tr')
