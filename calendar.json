@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "season": "2027",
-  "checkedAt": "2026-12-10T14:17:05.085539+00:00",
+  "checkedAt": "2026-12-11T07:55:52.942777+00:00",
   "source": "ACP + existing organizer/LRM entries",
   "events": [
     {
@@ -3774,7 +3774,29 @@
       "surface": "unknown"
     }
   ],
-  "review": [],
+  "review": [
+    {
+      "reason": "possible date change or additional event",
+      "source": {
+        "c": "BA",
+        "date": "2027-06-10",
+        "k": 600,
+        "t": "Banja Luka",
+        "p": "Atlagic Nikica",
+        "clubName": "Randonneurs Srpska",
+        "type": "brm",
+        "surface": "unknown",
+        "elev": 8764,
+        "elevSource": "ACP",
+        "clubWeb": "https://www.randonneurs-srpska-bih.com",
+        "route": "https://ridewithgps.com/routes/46991773",
+        "routeKind": "direct"
+      },
+      "existingIds": [
+        "BA|2027-06-12|600|Banja Luka|Atlagic Nikica"
+      ]
+    }
+  ],
   "resolvedReview": [
     {
       "reason": "confirmed spelling duplicate",
@@ -3843,14 +3865,16 @@
     "acp:d6931848b4d45c0506faabd8": "MK|2027-10-17|200|Skoplje|Igor Talevski"
   },
   "missingFromACP": [
-    "MK|2026-11-01|200|Skoplje|Igor Talevski"
+    "MK|2026-11-01|200|Skoplje|Igor Talevski",
+    "BA|2026-12-05|200|Šamac|Zivkovic Jovan",
+    "BA|2027-06-12|600|Banja Luka|Atlagic Nikica"
   ],
   "added": 0,
   "sourceHistory": {
     "ACP": {
-      "fingerprint": "e5e2041a9faf9ec32e80e03b88f10ae36d1a0fe49b957c2d87e6b1bd1f43131d",
-      "changedAt": null,
-      "comparison": "unchanged"
+      "fingerprint": "c8fa5569b4e128b8e0343e2c7dff1387bf2810342442ec34957d5fef073db232",
+      "changedAt": "2026-12-11T07:55:52.942777+00:00",
+      "comparison": "changed"
     },
     "LRM": {
       "fingerprint": "90bd83798ccb8f031a82e97f5746a1b7fda2cb4ecaa9b0f4cb521f0dfa43ac58",
@@ -3858,7 +3882,7 @@
       "comparison": "unchanged"
     }
   },
-  "lrmCheckedAt": "2026-12-10T08:02:06.047208+00:00",
+  "lrmCheckedAt": "2026-12-11T07:55:54.365067+00:00",
   "lrmReview": [],
   "lrmAdded": 0,
   "lrmStatus": "success",
