@@ -171,7 +171,9 @@ def check_country_sections(browser, url):
         expect(page.get_by_role('button',name='Provjeri homologaciju')).to_have_attribute('aria-pressed','true')
         field=page.get_by_role('searchbox',name='Broj ili oznaka homologacije')
         expect(field).to_be_visible()
-        assert field.evaluate("""el => {
+        page.wait_for_function("""() => {
+            const el = document.getElementById('hr-certificate');
+            if (!el) return false;
             const panel = el.closest('.panel'), style = getComputedStyle(panel);
             const available = panel.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
             return el.offsetHeight >= 44 && Math.abs(el.offsetWidth - available) <= 1;
