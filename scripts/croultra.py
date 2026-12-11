@@ -7,6 +7,7 @@ from argparse import ArgumentParser
 from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
 
@@ -58,7 +59,9 @@ def validate(payload):
 def download():
     for attempt in range(3):
         try:
-            request = Request(URL, headers={
+            # Use the same freshness parameter as the official start list.
+            url = f'{URL}?_cu={time.time_ns() // 1_000_000}'
+            request = Request(url, headers={
                 'User-Agent': 'BRM-Kalendar/4.15.0 (+https://brm-kalendar.github.io/brm-kalendar-2027/)',
                 'Accept': 'application/json',
                 'Cache-Control': 'no-cache',
@@ -67,6 +70,14 @@ def download():
                 if response.status != 200:
                     raise ValueError('Incomplete response')
                 return validate(json.load(response))
+        except HTTPError as exc:
+            if exc.code in (401, 403):
+                server = exc.headers.get('Server', 'unknown')
+                kind = exc.headers.get_content_type()
+                raise RuntimeError(f'CroULTRA HTTP {exc.code} ({server}, {kind}). Keeping previous list.') from exc
+            if attempt == 2:
+                raise
+            time.sleep(3 * (attempt + 1))
         except (OSError, KeyError, TypeError, ValueError):
             if attempt == 2:
                 raise
