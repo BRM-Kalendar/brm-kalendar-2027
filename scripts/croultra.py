@@ -58,7 +58,11 @@ def validate(payload):
 def download():
     for attempt in range(3):
         try:
-            request = Request(URL, headers={'Accept': 'application/json', 'Cache-Control': 'no-cache'})
+            request = Request(URL, headers={
+                'User-Agent': 'BRM-Kalendar/4.15.0 (+https://brm-kalendar.github.io/brm-kalendar-2027/)',
+                'Accept': 'application/json',
+                'Cache-Control': 'no-cache',
+            })
             with urlopen(request, timeout=30) as response:
                 if response.status != 200:
                     raise ValueError('Incomplete response')
