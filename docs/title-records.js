@@ -1,5 +1,5 @@
 // Club awards and annual records are published snapshots, independent of calculated qualifications.
-const recordView = { country: 'HR', title: 'sr', board: 'kmMen', year: '', boardYear: '', qualified: false, rc12Overview: false };
+const recordView = { country: 'HR', title: 'sr', board: 'kmMen', year: '', boardYear: '', distance:'200', places:'3', qualified: false, rc12Overview: false };
 const rcStatisticsSource = 'https://randonneurscroatie.hr/statistike-za-2025/';
 const regionalAwardSources = {
   BA:'https://www.randonneurs-srpska-bih.com/rezultati',
@@ -22,6 +22,7 @@ function recordBoardNames() {
     kmMen: t('Rekorderi po homologiranim kilometrima u godini', 'Men’s annual homologated kilometres'),
     kmWomen: t('Rekorderke po homologiranim kilometrima u godini', 'Women’s annual homologated kilometres'),
     srCount: t('Hrvatski randoneri s najviše Super Randonneur titula', 'Croatian riders with the most Super Randonneur titles'),
+    fastest: t('Najbrže završene vožnje', 'Fastest completed rides'),
     starts: t('Top 10 po broju nastupa u godini', 'Top 10 single-season finish counts'),
     finishMen: t('Top 10 hrvatskih randonera s najviše završenih breveta', 'Top 10 Croatian men by career finishes'),
     finishWomen: t('Top 10 hrvatskih randonerki s najviše završenih breveta', 'Top 10 Croatian women by career finishes'),
@@ -57,6 +58,10 @@ function readAwardsLink(params) {
   } else {
     if (Object.hasOwn(rcPublishedTitles,title)) recordView.title=title;
     if (Object.hasOwn(recordBoardNames(),board)) recordView.board=board;
+    if (board==='fastest') {
+      const km=params.get('km');
+      if (hrClasses.includes(Number(km))) recordView.distance=km;
+    }
     if (view==='rekordi' || Object.hasOwn(recordBoardNames(),board)) {
       awardsView='records';
       recordView.boardYear=selectedYear;
@@ -127,6 +132,48 @@ function rc12AwardPeriodCell(award) {
   link.setAttribute('aria-label',caption+' · '+award.name+' · '+award.year);
   const local=award.local ? '<small class="muted">'+t('Lokalni unos','Saved on this device')+'</small>' : '';
   return '<div class="rc12-award-period"><span>'+esc(period)+'</span>'+local+link.outerHTML+'</div>';
+}
+
+function fastestFinishRows(events,distance) {
+  const best=new Map();
+  for (const event of events) {
+    if (event.kind!=='brm' || event.pending || event.date>today || (event.country && event.country!=='HR')) continue;
+    for (const rider of event.riders) {
+      if (rider.km!==distance || rider.nonAcpSource || /^(DNF|DNS|DQ|DSQ|OTL)$/i.test(String(rider.status||'').trim())) continue;
+      const seconds=timeSeconds(rider.time);
+      if (!(seconds>0)) continue;
+      const name=hrRiderName(rider.name), key=name.toLocaleLowerCase('hr');
+      if (!key) continue;
+      const previous=best.get(key);
+      if (!previous || seconds<previous.seconds || (seconds===previous.seconds && event.date<previous.date)) {
+        best.set(key,{name,seconds,date:event.date,title:event.title||event.place,url:rider.resultSource||event.url});
+      }
+    }
+  }
+  const rows=[...best.values()].sort((a,b)=>a.seconds-b.seconds || a.name.localeCompare(b.name,'hr'));
+  let rank=0;
+  return rows.map((row,index)=>{
+    if (!index || row.seconds!==rows[index-1].seconds) rank=index+1;
+    return {...row,rank};
+  });
+}
+
+function renderFastestRecords(names) {
+  const rows=fastestFinishRows(hrPublicEvents(),Number(recordView.distance));
+  const shown=rows.filter(row=>row.rank<=Number(recordView.places));
+  const filters=awardCountryControl()+recordSelect('records-board',t('Poredak','Standings'),names,'fastest')+
+    field(t('Nazivna duljina','Nominal distance'),sel('records-distance',hrClasses.map(km=>[km,km+' km']),recordView.distance))+
+    field(t('Prikaži','Show'),sel('records-places',[
+      ['3',t('Prva 3 mjesta','Top 3 places')],['10',t('Prvih 10 mjesta','Top 10 places')]
+    ],recordView.places));
+  const contents=shown.length?hrTable([t('Mjesto','Place'),t('Ime i prezime','Rider'),t('Vrijeme','Elapsed time'),t('Brevet','Brevet'),t('Datum','Date'),t('Izvor','Source')],
+    shown.map(r=>[r.rank+'.',esc(r.name),esc(timeLabel(r.seconds)),esc(r.title),esc(fullDate(r.date)),
+      actionLink(r.url,t('Završna lista','Finish sheet'),'external') || '—']),{mobileLabels:true,layout:'fastest'}):
+    '<p role="status">'+t('Za tu duljinu nema završenih BRM vožnji s upisanim vremenom.','No BRM finishes with a recorded time for this distance.')+'</p>';
+  $('other').innerHTML='<section class="panel rc-records"><div class="hr-rank-filters">'+filters+'</div><h3>'+esc(names.fastest)+'</h3><p>'+
+    t('Najbolje vrijeme svakog vozača na hrvatskim BRM brevetima odabrane duljine, prema dostupnim završnim listama. Jednaka vremena dijele mjesto.',
+      'Each rider’s best time on Croatian BRM brevets of the selected distance, from the available finish sheets. Equal times share a place.')+
+    '</p>'+contents+'</section>';
 }
 
 function recordTable(board, year) {
@@ -243,6 +290,10 @@ function renderTitleRecords() {
   }
   const names = titles ? recordTitleNames() : recordBoardNames();
   const key = titles ? recordView.title : recordView.board;
+  if (!titles && key==='fastest') {
+    renderFastestRecords(names);
+    return;
+  }
   const series = titles && (key==='sr' || key==='rc12');
   const qualified = series && recordView.qualified;
   const overview=qualified && key==='rc12' && recordView.rc12Overview;
@@ -293,7 +344,7 @@ document.addEventListener('change',event=>{
     $('records-country')?.focus({preventScroll:true});
     return;
   }
-  const field = {'records-title':'title','records-board':'board','records-year':awardsView==='records'?'boardYear':'year'}[event.target.id];
+  const field = {'records-distance':'distance','records-places':'places','records-title':'title','records-board':'board','records-year':awardsView==='records'?'boardYear':'year'}[event.target.id];
   if (!field) return;
   recordView[field]=event.target.value;
   if (field==='title') {

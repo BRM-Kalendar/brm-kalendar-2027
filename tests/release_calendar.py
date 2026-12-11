@@ -141,7 +141,7 @@ def check_country_sections(browser, url):
     install_feeds(context)
     page=context.new_page()
     page.goto(url+'?statistika=bih&godina=2026')
-    expect(page.locator('[data-hr-scope]')).to_have_count(3)
+    expect(page.locator('[data-hr-scope]')).to_have_count(4)
     expect(page.locator('#stats-country')).to_have_value('bih')
     assert page.evaluate("""() => riderCountryDecision(personalPublishedDirectory().riders.get('đuro benković'))""")=={
         'code':'BA','status':'confirmed'
@@ -159,10 +159,8 @@ def check_country_sections(browser, url):
     page.locator('#bih-year').select_option('')
     expect(page.locator('#bih-totals')).to_contain_text('Završene vožnje 2457 · 682.500 km')
     page.locator('#stats-country').select_option('mkd')
-    mail=page.get_by_role('link',name='Pošalji podatke',exact=True)
-    expect(mail.locator('svg')).to_be_visible()
-    query=parse_qs(urlsplit(mail.get_attribute('href')).query)
-    assert 'Sjeverna Makedonija' in query['subject'][0] and 'Država: Sjeverna Makedonija' in query['body'][0]
+    expect(page.get_by_role('link',name='Pošalji podatke',exact=True)).to_have_count(0)
+    expect(page.get_by_role('link',name='Predloži promjene')).to_be_visible()
     open_croatian_stats(page,'abroad')
     expect(page.locator('#abroad-country')).to_be_visible()
     for query in ('?statistika=homologacija','?rezultati=homologacija'):
@@ -252,7 +250,8 @@ def check_sources(page):
         expect(source).not_to_contain_text('RC 2025')
     for cert, target in finishes.items():
         page.locator('#hr-certificate').fill(cert)
-        row = page.locator('#hr-certificates tbody tr').filter(has_text='Dario Abičić')
+        row = page.locator('#hr-certificates tbody tr').filter(has=page.locator('a[href="'+target+'"]'))
+        expect(row).not_to_contain_text('Dario Abičić')
         expect(row).to_contain_text('Homologirano')
         expect(row).not_to_contain_text(cert)
     open_croatian_stats(page, 'combined')
@@ -278,6 +277,31 @@ def check_sources(page):
     assert book['kind'] == 'yearbook' and book['reference'] == 'RC 2025, str. 29'
     navigate(page, 'results')
     page.get_by_role('button', name='Provjeri homologaciju', exact=True).click()
+
+
+def check_croultra_release(browser,url):
+    context=browser.new_context()
+    install_feeds(context)
+    page=context.new_page()
+    page.goto(url+'?statistika=croultra')
+    expect(page.get_by_role('heading',name='CroULTRA · Oriovac')).to_be_visible()
+    expect(page.get_by_text('Svi rezultati (222)')).to_be_visible()
+    expect(page.locator('a[href$=".xlsx"]')).to_have_count(0)
+    page.goto(url+'?priznanja=rekordi&poredak=fastest')
+    expect(page.get_by_role('heading',name='Najbrže završene vožnje')).to_be_visible()
+    for km in ('200','300','400','600','1000'):
+        page.locator('#records-distance').select_option(km)
+        expect(page.locator('.rc-records tbody tr').first).to_be_visible()
+    navigate(page,'international')
+    page.locator('#internationalScope').select_option('europe')
+    page.locator('#intCountry').select_option('HR')
+    entry=page.locator('article.event').filter(has_text='CroULTRA24 · Oriovac')
+    expect(entry).to_have_count(1)
+    for clock in ('18:00','06:00','12:00'):
+        expect(entry).to_contain_text(clock)
+    expect(entry).not_to_contain_text('0 km')
+    assert page.evaluate("official.some(e=>e.id==='ultra:croultra:2027') && !base().some(e=>e.id==='ultra:croultra:2027')")
+    context.close()
 
 
 def check_result_widths(page, selector):
@@ -412,7 +436,8 @@ def release_check(browser, url, directory):
                        (certificate(page, 'Damir Žibret', '2025-06-28'), 'Damir Žibret'), (certificate(page, 'Damir Žibret', '2025-11-08'), 'Damir Žibret'),
                        (certificate(page, 'Damir Žibret', '2025-09-20'), 'Damir Žibret'), (certificate(page, 'Josip Lešić', '2025-09-20'), 'Josip Lešić')]:
         page.locator('#hr-certificate').fill(cert)
-        expect(page.locator('#hr-certificates tbody tr').filter(has_text=name)).to_have_count(1)
+        expect(page.locator('#hr-certificates tbody tr').first).to_be_visible()
+        expect(page.locator('#hr-certificates tbody')).not_to_contain_text(name)
     profiles = page.evaluate("""() => {
         const season = riderSeason(hrPublicEvents(), RC_ABROAD, '2025');
         return ['kruno petričko', 'krunoslav petričko', 'damir žibret', 'damir žibert'].map(key => {
@@ -422,7 +447,7 @@ def release_check(browser, url, directory):
     }""")
     assert profiles == [[5, 1100], None, [11, 2500], None], profiles
     page.locator('#hr-certificate').fill(certificate(page, 'Mensur Krdžalić', '2026-07-25'))
-    expect(page.locator('#hr-certificates')).to_contain_text('Mensur Krdžalić')
+    expect(page.locator('#hr-certificates')).not_to_contain_text('Mensur Krdžalić')
     expect(page.locator('#hr-certificates')).not_to_contain_text('Tunjo Dominković')
     expect(page.locator('[data-result-fix]')).to_have_count(0)
     link = page.locator('#dopune-rezultata a[href*="&body="]')
@@ -434,22 +459,23 @@ def release_check(browser, url, directory):
     expect(link).to_have_text('Predloži promjene')
     page.locator('#hr-certificate').fill(certificate(page, 'Tunjo Dominković', '2026-07-25'))
     expect(page.locator('#hr-certificates tbody tr')).to_have_count(1)
-    expect(page.locator('#hr-certificates tbody')).to_contain_text('Tunjo Dominković')
+    expect(page.locator('#hr-certificates tbody')).not_to_contain_text('Tunjo Dominković')
     page.locator('#hr-certificate').fill(certificate(page, 'Roberto Setnik', '2016-04-08'))
     expect(page.locator('#hr-certificates tbody tr')).to_have_count(1)
-    expect(page.locator('#hr-certificates tbody')).to_contain_text('Roberto Setnik')
+    expect(page.locator('#hr-certificates tbody')).not_to_contain_text('Roberto Setnik')
     expect(page.locator('#hr-certificates tbody')).to_contain_text('593')
     page.locator('#hr-certificate').fill(certificate(page, 'Ares Buršić', '2017-07-08'))
     duplicate_rows = page.locator('#hr-certificates tbody tr')
     assert duplicate_rows.count() >= 2
     expect(duplicate_rows.locator('[data-result-fix]')).to_have_count(0)
     page.locator('#hr-certificate').fill(certificate(page, 'Mario Greč', '2024-04-27', 'acpHom'))
-    acp_row = page.locator('#hr-certificates tbody tr').filter(has_text='Mario Greč')
+    acp_row = page.locator('#hr-certificates tbody tr').filter(has_text='2024').first
+    expect(acp_row).not_to_contain_text('Mario Greč')
     expect(acp_row).to_contain_text('Homologirano')
     expect(acp_row).not_to_contain_text(certificate(page, 'Mario Greč', '2024-04-27'))
-    expect(acp_row.locator('td').nth(6)).to_be_visible()
+    expect(acp_row.locator('td').last).to_be_visible()
     page.locator('#hr-certificate').fill(certificate(page, 'Dario Abičić', '2026-09-05'))
-    expect(page.locator('#hr-certificates tbody')).to_contain_text('Dario Abičić')
+    expect(page.locator('#hr-certificates tbody')).not_to_contain_text('Dario Abičić')
     check_result_widths(page,'#hr-certificates tbody tr')
     open_croatian_stats(page, 'combined')
     page.locator('#rider-year').select_option('2026')
@@ -988,7 +1014,7 @@ def check_bih_personal_results(browser, url):
     page.goto(url+'?statistika=regija')
     page.wait_for_function('hrStats.feed && !hrStats.loading')
     assert page.locator('[data-hr-scope]').all_text_contents() == [
-        'Osobna statistika','Po državama','Regija'
+        'Osobna statistika','Po državama','Regija','CroULTRA'
     ]
     page.locator('#region-search').fill('Tunjo Dominković')
     row = page.locator('#region-ranking tbody tr')
@@ -1857,7 +1883,8 @@ def check_release_update(browser):
 
 
 if __name__ == '__main__':
-    subprocess.run(['node', str(DOCS.parent / 'tests' / 'test-follow-rides.mjs')], check=True)
+    for check in ('test-follow-rides.mjs','test-certificate-owner.mjs','test-fastest-finishes.mjs'):
+        subprocess.run(['node', str(DOCS.parent / 'tests' / check)], check=True)
     with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(DOCS))) as site:
         Thread(target=site.serve_forever,daemon=True).start()
         try:
@@ -1878,6 +1905,7 @@ if __name__ == '__main__':
                 check_regional_forms(browser,'http://127.0.0.1:'+str(site.server_port)+'/')
                 check_sr_regional_lookup(browser,'http://127.0.0.1:'+str(site.server_port)+'/')
                 check_followed_ride(browser,'http://127.0.0.1:'+str(site.server_port)+'/')
+                check_croultra_release(browser,'http://127.0.0.1:'+str(site.server_port)+'/')
                 check_country_sections(browser,'http://127.0.0.1:'+str(site.server_port)+'/')
                 browser.close()
         finally:

@@ -142,7 +142,7 @@ function addArchiveNews(items, currentDate) {
 function newsItems(personalNews=false) {
  const currentDate=zonedNow('Europe/Zagreb').slice(0,10), items=[], clocks=new Map();
  for (const e of official) {
-  if (!REGION.has(e.c)) continue;
+  if (!isRegionalRide(e)) continue;
   if (e.date>=resultNewsStart && (e.regOpen || e.regOpenedAt || e.regVerifiedAt)) {
    const zone=zoneFor(e);
    if (!clocks.has(zone)) clocks.set(zone,zonedNow(zone));

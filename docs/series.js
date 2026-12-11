@@ -40,7 +40,7 @@ function renderAwardsSection() {
 
 function awardResultsNeeded() {
   return (awardsView==='titles' && recordView.qualified) ||
-    (awardsView==='records' && recordView.country==='RS') ||
+    (awardsView==='records' && (recordView.country==='RS' || (recordView.country==='HR' && recordView.board==='fastest'))) ||
     (awardsView==='progress' && state.prefs.seasonSource==='published');
 }
 
