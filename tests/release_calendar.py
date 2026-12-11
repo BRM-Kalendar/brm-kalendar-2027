@@ -107,6 +107,10 @@ def check_country_sections(browser, url):
     expect(source.locator('svg')).to_be_visible()
     expect(source).to_have_attribute('href',re.compile(r'randonneurs-srpska-bih.com/rezultati'))
     assert source.evaluate("a=>getComputedStyle(a).textDecorationLine")== 'none'
+    expect(page.get_by_role('link', name='Pošalji podatke', exact=True)).to_have_count(0)
+    expect(page.locator('#other')).not_to_contain_text('Za 2026. uključene su i vožnje koje čekaju rezultate.')
+    page.locator('#bih-year').select_option('')
+    expect(page.locator('#bih-totals')).to_contain_text('Završene vožnje 2457 · 682.500 km')
     page.locator('#stats-country').select_option('mkd')
     mail=page.get_by_role('link',name='Pošalji podatke',exact=True)
     expect(mail.locator('svg')).to_be_visible()
