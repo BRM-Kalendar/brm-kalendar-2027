@@ -78,9 +78,9 @@ CHAPTERS = [
         ('Prenesi termine u osobni kalendar', 'U <b>Mojem planu</b> odaberi godinu pa <b>Izvoz plana .ics</b> za kalendarsku aplikaciju ili <b>Izvoz plana CSV</b> za tablicu. U glavnom Kalendaru isti formati obuhvaćaju filtrirani prikaz događaja.'),
     ]),
     ('Novosti, dijeljenje i podsjetnici', 'Novosti  /  Kalendar  /  Moj plan', [
-        ('intro', 'U Novostima pratiš prijave, održavanje i rezultate. Pod <b>Država organizatora</b> odaberi HR, BiH, SRB, SLO, MKD ili <b>Sve države</b>.'),
+        ('intro', 'U Novostima odaberi državu organizatora. Za CroULTRA otvori <b>Statistika → CroULTRA → Prijave 2027.</b> i filtriraj po disciplini, državi, spolu i dobi.'),
         ('Kako pratiti jedan brevet?', '<b>Prijave otvorene</b>, <b>Brevet je završio</b> i <b>Rezultati objavljeni</b> zasebne su vijesti. Ranije objave ostaju u popisu. Ako nitko nije startao prema završnoj listi, prikazuje se <b>Brevet nije održan</b>.'),
-        ('Kako otvoriti detalje i označiti pročitano?', 'Dodirni naslov da proširiš vijest. Poveznica <b>Završna lista</b> otvara izvor u novoj kartici. Broj uz <b>Novosti</b> pokazuje koliko je objava nepročitano. Gumb <b>Označi sve pročitanim</b> sprema stanje u ovom pregledniku.'),
+        ('Kako otvoriti detalje i označiti pročitano?', 'Vijesti s oznakom <b>NOVO</b> nalaze se na vrhu. Dodirni naslov da pročitaš vijest. Brojač se smanjuje za jedan. Gumb <b>Označi sve pročitanim</b> vrijedi za sve države u ovom pregledniku.'),
         ('Podijeli karticu sa suvozačem', 'Na kartici javno objavljenog breveta odaberi <b>Podijeli</b>. Na telefonu odaberi aplikaciju i primatelja. Ako se otvori mogućnost kopiranja, zalijepi poveznicu u poruku. Primatelj otvara podatke o istom brevetu. Tvoj status i bilješke ostaju u tvojoj evidenciji.'),
         ('Podsjetnik za vožnju', 'Odaberi <b>Podsjetnik .ics</b> na kartici i otvori ili uvezi datoteku u svoju kalendarsku aplikaciju. U izvozu je termin vožnje i podsjetnik dan prije. Provjeri postavke obavijesti u kalendaru na telefonu.'),
         ('Podsjetnik za zadnji dan prijave', 'Ako postoji budući rok, na kartici potraži <b>Rok prijave u Google kalendar</b>. Otvori pripremljeni unos i spremi ga. To je podsjetnik na zatvaranje prijava. Prijavu i dalje šalješ putem obrasca organizatora.'),
