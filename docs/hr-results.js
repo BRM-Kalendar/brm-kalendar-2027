@@ -153,7 +153,7 @@ function hrRedraw() {
   }
   if ((tab==='awards' && awardResultsNeeded()) || tab==='results') {
     const active=document.activeElement, inputId=active?.id;
-    const search=['series-search','rc12-overview-search','personal-rider-search'].includes(inputId);
+    const search=['series-search','rc12-overview-search','personal-rider-search','hr-certificate'].includes(inputId);
     const caret=search?[active.selectionStart,active.selectionEnd]:null;
     const expanded=new Set([...document.querySelectorAll('[data-series-rider][open]')].map(el=>el.dataset.seriesRider));
     const rc12Key=el=>el.dataset.rc12Qualified+'|'+el.dataset.rc12Period;
@@ -173,7 +173,7 @@ function hrRedraw() {
     }
     bihResults();
   }
-  if (tab==='statistics' && (['hr','combined','certificates','regija'].includes(hrStats.scope) || (hrStats.scope==='personal' && personalSource()==='published'))) renderStatistics();
+  if (tab==='statistics' && (['hr','combined','regija'].includes(hrStats.scope) || (hrStats.scope==='personal' && personalSource()==='published'))) renderStatistics();
 }
 let hrPending=null;
 function hrLoad(force=false) {
@@ -216,8 +216,7 @@ function hrSwitcher() {
   const views=[
     ['personal',t('Osobna statistika','Personal statistics'),'user'],
     ['countries',t('Po državama','By country'),'chart'],
-    ['regija',t('Regija','Region'),'globe'],
-    ['certificates',t('Broj homologacije','Homologation number'),'check']
+    ['regija',t('Regija','Region'),'globe']
   ];
   const tabs='<div class="hr-switch" role="group" aria-label="'+esc(t('Pregled statistike','Statistics view'))+'">'+
     views.map(([key,label,icon])=>'<button type="button" class="ui-action" data-hr-scope="'+key+'" aria-pressed="'+
@@ -440,12 +439,12 @@ function hrCertificateList() {
   return '<p role="status">'+t('Pronađeni zapisi','Matching records')+' · '+fmt(matches.length)+'</p>'+hrTable(headers,rows,{mobileLabels:true,layout:'certificate-cards'});
 }
 
-function hrCertificatePage() {
-  $('other').innerHTML = '<div class="panel"><h2>'+t('Provjeri homologaciju','Check a homologation')+'</h2>'+
-    '<p>'+t('Upiši cijeli broj homologacije ili potpunu oznaku s brevet kartona ili završne liste. Tako možeš provjeriti kojem vozaču i kojem brevetu pripada taj broj. Pretraga obuhvaća sve države i godine u evidenciji kalendara.',
-      'Enter the full homologation number or code from a brevet card or results sheet to see which rider and brevet it belongs to. The search covers all countries and years in the calendar records.')+'</p>'+
-    '<p>'+t('Ako pronađemo zapis, vidjet ćeš ime vozača, naziv breveta, datum ili godinu, državu, kilometražu i status homologacije. Kad je izvor dostupan, možeš otvoriti i izvornu objavu rezultata.',
-      'If a record is found, you’ll see the rider’s name, brevet name, date or year, country, distance and homologation status. When a source is available, you can also open the original results.')+'</p>'+
+function hrCertificatePanel() {
+  return '<div class="panel"><h2>'+t('Provjeri homologaciju','Check a homologation')+'</h2>'+
+    '<p>'+t('Upiši cijeli broj ili oznaku s brevet kartona ili završne liste. Provjeri pripada li zapis tebi i odgovarajućem brevetu.',
+      'Enter the full number or code from your brevet card or results sheet. Check that the record matches your name and brevet.')+'</p>'+
+    '<p>'+t('Broj homologacije koristi se pri popunjavanju obrazaca za priznanja Super Randonneur (SR), RC12, Randonneur 5000 i Randonneur 10000.',
+      'The homologation number is used to complete applications for Super Randonneur (SR), RC12, Randonneur 5000 and Randonneur 10000.')+'</p>'+
     '<label class="field hr-certificate-field">'+t('Broj ili oznaka homologacije','Homologation number or code')+
     '<input type="search" id="hr-certificate" spellcheck="false" value="'+esc(hrCertificateQuery)+'"></label>'+
     '<div id="hr-certificates">'+hrCertificateList()+'</div></div>';
@@ -523,7 +522,7 @@ function hrPage() {
 function renderPublicStatistics() {
   const target=$('other');
   const searchInput=document.activeElement;
-  const focusId=['hr-query','hr-certificate','hr-rank-search','rider-search','personal-rider-search','stats-country','stats-hr-view']
+  const focusId=['hr-query','hr-rank-search','rider-search','personal-rider-search','stats-country','stats-hr-view']
     .includes(searchInput?.id)?searchInput.id:'';
   const caret=Number.isInteger(searchInput?.selectionStart)?[searchInput.selectionStart,searchInput.selectionEnd]:null;
   const historyOpen=!!target.querySelector('.hr-history[open]');
@@ -532,7 +531,6 @@ function renderPublicStatistics() {
   else if(hrStats.scope==='regija') regionPage();
   else if(Object.hasOwn(regionalScopes,hrStats.scope))bihPage();
   else if(hrStats.scope==='abroad')rcAbroadPage();
-  else if(hrStats.scope==='certificates') hrCertificatePage();
   else hrPage();
   const countryScope=croatianStatsViews.includes(hrStats.scope)?'HR':regionalScopes[hrStats.scope];
   if (countryScope) target.insertAdjacentHTML('beforeend',acpDataRequest(countryScope));
@@ -541,7 +539,7 @@ function renderPublicStatistics() {
   if (hrStats.scope !== 'personal' || publishedPersonal) {
     target.insertAdjacentHTML('beforeend', resultContactPanel(publishedPersonal ? hrRiderName(state.prefs.statisticsRider || '') : hrStats.scope === 'combined' ? riderChoices().find(r=>r.key===riderView.key)?.name : ''));
   }
-  if ((['combined','certificates','regija'].includes(hrStats.scope) || Object.hasOwn(regionalScopes,hrStats.scope)) || publishedPersonal) void hrLoad();
+  if ((['combined','regija'].includes(hrStats.scope) || Object.hasOwn(regionalScopes,hrStats.scope)) || publishedPersonal) void hrLoad();
   if(hrStats.scope==='hr') {
     const history=target.querySelector('.hr-history');if(history)history.open=historyOpen;
     void hrLoad();
@@ -623,9 +621,9 @@ document.addEventListener('DOMContentLoaded',()=>{
   const params=new URLSearchParams(location.search);
   const year=params.get('godina');
   const scope=params.get('statistika');
-  if (scope==='homologacija') {
-    hrStats.scope='certificates';
-    tab='statistics';render();return;
+  if (params.get('rezultati')==='homologacija' || scope==='homologacija') {
+    resultsView='certificate';
+    tab='results';render();return;
   }
   if (scope==='regija') {
     hrStats.scope=scope;
