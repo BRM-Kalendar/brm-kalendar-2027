@@ -10,6 +10,7 @@ const dateLabel = iso => formatDate.format(new Date(iso + 'T12:00:00Z'));
 const fold = s => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replaceAll('đ', 'dj');
 const countries = {HR:'HR', SI:'SLO', BA:'BiH', RS:'SRB', MK:'MKD'};
 const statuses = {
+  partial:t('Djelomična lista','Partial list'),
   awaiting:t('Čeka se završna lista','Awaiting the finish list'),
   unknown:t('Nema podataka o završnoj listi','Finish list unavailable'),
   no_starters:t('Nitko nije startao','No starters'),
@@ -48,7 +49,7 @@ function element(tag,text) {
 
 function row(event) {
   const item = document.createElement('li');
-  const meta = element('small',[dateLabel(event.date),countries[event.organizer],event.km+' km'].join(' · '));
+  const meta = element('small',[dateLabel(event.date),countries[event.organizer],event.km==null?'Flèche':event.km+' km'].join(' · '));
   if (event.review) {
     const flag = element('span',t('Za provjeru','Needs review'));
     flag.className = 'flag';
