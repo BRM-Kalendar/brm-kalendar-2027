@@ -852,7 +852,7 @@ def check_bih_personal_results(browser, url):
 
     from check_bih_profiles import audit
     audit(page)
-    for name, count, km, seasons in [('Đuro Benković', 15, 4900, [5, 4, 3, 3]),
+    for name, count, km, seasons in [('Đuro Benković', 17, 5800, [5, 5, 4, 3]),
                                       ('Josip Lešić', 6, 2500, [1, 2, 1, 2])]:
         page.locator('#personal-rider-search').fill(name)
         page.get_by_role('button', name=name, exact=True).click()
@@ -923,22 +923,22 @@ def check_bih_personal_results(browser, url):
     ]
     page.locator('#region-search').fill('Tunjo Dominković')
     row = page.locator('#region-ranking tbody tr')
-    expect(row.locator('td').last).to_have_text('70')
+    expect(row.locator('td').last).to_have_text('72')
     row.locator('summary').click()
-    expect(row).to_contain_text('Bosna i Hercegovina · 55')
+    expect(row).to_contain_text('Bosna i Hercegovina · 57')
     expect(row).not_to_contain_text('Crna Gora')
     rank = row.locator('td').first.inner_text()
     page.locator('#region-search').fill('Tunjo')
     expect(page.locator('#region-ranking tr').filter(has_text='Tunjo Dominković').locator('td').first).to_have_text(rank)
     page.locator('#region-year').select_option('2026')
-    assert int(page.locator('#region-ranking tr').filter(has_text='Tunjo Dominković').locator('td').last.inner_text()) < 70
+    assert int(page.locator('#region-ranking tr').filter(has_text='Tunjo Dominković').locator('td').last.inner_text()) < 72
     page.locator('#region-year').select_option('')
     page.locator('#region-search').fill('Zivkovic Jovan')
     expect(row).to_have_count(1)
     expect(row.locator('summary')).to_have_text('Jovan Živković BiH')
-    expect(row.locator('td').last).to_have_text('145')
+    expect(row.locator('td').last).to_have_text('169')
     row.locator('summary').click()
-    expect(row).to_contain_text('Bosna i Hercegovina · 123')
+    expect(row).to_contain_text('Bosna i Hercegovina · 147')
     expect(row).to_contain_text('Srbija · 11')
     for query, name, count in [('Bojan Trajkovic', 'Bojan Trajković', 36),
                                ('David Černetić', 'David Černetič', 89)]:
@@ -948,7 +948,7 @@ def check_bih_personal_results(browser, url):
         expect(row.locator('td').last).to_have_text(str(count))
     for query, name, count in [('Sead Hadzic', 'Sead Hadžić', 4),
                                ('Sead Hadzić', 'Sead Hadžić', 4),
-                               ('Janosevic Aleksandar', 'Aleksandar Janošević', 88),
+                               ('Janosevic Aleksandar', 'Aleksandar Janošević', 93),
                                ('Ivan Maricic', 'Ivan Maričić', 31)]:
         page.locator('#region-search').fill(query)
         expect(row).to_have_count(1)
