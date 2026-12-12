@@ -1536,7 +1536,7 @@ def check_offline_build(browser, url):
         'href', 'https://www.randonneurs-srpska-bih.com/')
     page.wait_for_function("""() => {
         const flags = [...document.querySelectorAll('#footer-organisers img')];
-        return flags.length === 5 && flags.every(img => img.src.startsWith('data:image/webp;') && img.complete && img.naturalWidth);
+        return flags.length === 5 && flags.every(img => img.src.endsWith('.svg') && img.complete && img.naturalWidth);
     }""")
     viewport = page.viewport_size
     for width in (320, 390, 1050):
@@ -1546,8 +1546,8 @@ def check_offline_build(browser, url):
             const img = link.querySelector('img');
             const css = getComputedStyle(img);
             return r.x >= 0 && r.right <= innerWidth && r.height >= 44 &&
-                img.width === img.height && img.width >= 24 && css.borderRadius === '50%' &&
-                css.objectFit === 'cover';
+                img.width === img.height && img.width >= 40 && css.borderRadius === '50%' &&
+                css.objectFit === 'contain';
         })'''), width
     page.set_viewport_size(viewport)
     expect(page.locator('#restore-prefs')).to_be_hidden()
