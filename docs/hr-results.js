@@ -35,7 +35,7 @@ function hrMerge(base, incoming) {
   const checkedAt=[base.checkedAt,incoming.checkedAt].filter(Boolean)
     .sort((a,b)=>Date.parse(b)-Date.parse(a))[0]||null;
   const audit = [incoming.audit,base.audit].filter(a=>a && Array.isArray(a.events)).sort((a,b)=>String(b.checked).localeCompare(String(a.checked)))[0];
-  const eventResults={...regionalArchive.serbianEventResults};
+  const eventResults={...calendarIndex.serbianEventResults};
   for (const source of [base,incoming]) {
     for (const [id,result] of Object.entries(source.eventResults||{})) {
       const old=eventResults[id];
@@ -237,12 +237,15 @@ function hrSwitcher() {
     (croatian?field(t('Prikaz za Hrvatsku','Croatia view'),sel('stats-hr-view',subviews,scope)):'')+'</div>';
 }
 // Verified historical team sheets also supply team and ACP references absent from the live feed.
-const hrFlecheSheets = new Map(RC_ARCHIVE.flatMap(post=>post.events
+let hrFlecheSheets;
+function hrTeamSheets(){
+  return hrFlecheSheets ??= new Map(RC_ARCHIVE.flatMap(post=>post.events
   .filter(event=>event.kind==='fleche')
   .map(event=>[event.date,{
     acpSource:event.acpSource,
     riders:new Map(event.riders.map(rider=>[rider.hom,rider]))
   }])));
+}
 // RC published 1,200 km for Zagreb, LRM lists a route length of 1,215 km.
 const hrZagreb2023Lrm = new Map([
   ["Boris Bitorajc","18736"],
@@ -320,9 +323,10 @@ function hrPublicEvents() {
     }
     return {url:route.url,title:route.title,events:[...groups.values()]};
   });
-  for (const p of [...posts,...RC_ARCHIVE,...permanents]) for (const raw of p.events) {
+  const archive=typeof RC_ARCHIVE==='undefined'?[]:RC_ARCHIVE;
+  for (const p of [...posts,...archive,...permanents]) for (const raw of p.events) {
     const e=hrEventAsRidden(raw);
-    const sheet=e.kind==='fleche' && hrFlecheSheets.get(e.date);
+    const sheet=e.kind==='fleche' && archive.length && hrTeamSheets().get(e.date);
     const entries=sheet?e.riders.map(row=>{
       const proof=sheet.riders.get(row.hom);
       if (!proof) return row;
@@ -546,6 +550,7 @@ function hrPage() {
     pending.map(p=>'<p>'+link(p.url,p.title)+'</p>').join('')+'</details>':'');
 }
 function renderPublicStatistics() {
+  if(hrStats.scope!=='croultra' && !archivesAvailable())return;
   const target=$('other');
   const searchInput=document.activeElement;
   const focusId=['hr-query','hr-rank-search','rider-search','personal-rider-search','stats-country','stats-hr-view']

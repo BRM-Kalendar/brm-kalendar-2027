@@ -1,6 +1,7 @@
 'use strict';
 
 function renderSettings() {
+  const helpOpen = $('help-guide')?.open;
   const transferOpen = $('personal-transfer')?.open;
   const sync = window.BRM_SYNC.data;
   if(!euroFeed.data&&!euroFeed.failed)void loadEuropeanCalendar();
@@ -21,12 +22,6 @@ function renderSettings() {
       <span class="muted" id="release-version">${BRM_RELEASE.version}</span>
     </div>
     <div class="settings-main">
-    <section class="panel" id="app-installation">
-      <h3>${t('Instalacija aplikacije','Install app')}</h3>
-      <p class="install-fallback">${t('Na Androidu otvori izbornik Chromea. Na iPhoneu u Safariju odaberi Dijeli pa Dodaj na početni zaslon.','On Android, use the Chrome menu. In Safari on iPhone, choose Share and Add to Home Screen.')}</p>
-      <div id="install-actions"><span id="install-current" hidden></span></div>
-    </section>
-    
     <details id="personal-transfer" class="panel ride-more" ${transferOpen ? 'open' : ''}><summary>${t('Prijenos osobnog plana i postavki','Transfer personal plan and settings')}</summary>
       <p>${t('Na drugi uređaj možeš prenijeti svoj plan, ručno evidentirane vožnje i postavke. Objavljene rezultate možeš ponovno učitati odabirom imena vozača.','Transfer your plan, manually recorded rides and settings to another device. Select a rider by name to load published results again.')}</p>
       <label><input id="restore-prefs" type="checkbox" ${(restorePreferenceChoice ?? usesFreshSettings()) ? 'checked' : ''}> ${t('Preuzmi postavke iz kopije','Restore settings from backup')}</label>
@@ -43,7 +38,21 @@ function renderSettings() {
       ${btn('refreshData',t('Osvježi kalendar','Refresh calendar'))}
       <span id="refreshStatus" role="status"></span>
     </details>
+    <details id="help-guide" class="panel ride-more" ${helpOpen?'open':''}>
+      <summary>${t('Pomoć i upute','Help and instructions')}</summary>
+      <div class="help-actions">
+        <a class="link" id="settings-guide" href="BRM_2027_Korisnicke_upute.pdf" target="_blank" rel="noopener">${t('Korisničke upute (PDF)','User guide (PDF)')}</a>
+        <button type="button" class="tool" id="settings-contact" aria-haspopup="dialog" aria-controls="contact-dialog">${t('Kontakt','Contact')}</button>
+      </div>
+      <p class="muted">${t('Za prvo otvaranje PDF-a potrebna je internetska veza.','An internet connection is required to open the PDF for the first time.')}</p>
+    <section id="app-installation">
+      <h3>${t('Instalacija aplikacije','Install app')}</h3>
+      <p class="install-fallback">${t('Na Androidu otvori izbornik Chromea. Na iPhoneu u Safariju odaberi Dijeli pa Dodaj na početni zaslon.','On Android, use the Chrome menu. In Safari on iPhone, choose Share and Add to Home Screen.')}</p>
+      <div id="install-actions"><span id="install-current" hidden></span></div>
+    </section>
+    </details>
     </div>`;
+  $('settings-contact').onclick=openCalendarContact;
   renderBRMSync(state.prefs.lang==='en');
   window.dispatchEvent(new Event('brm-settings-rendered'));
 }

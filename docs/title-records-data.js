@@ -12,7 +12,7 @@ const rc12RecordedStarts = Object.freeze({
 
 // RC publishes title holders at /titule/. The 2025 statistical report adds the SR class of 2025.
 const rcPublishedTitles = {
-  sr: [...RC_AWARDED.sr, ...[
+  sr: [...calendarIndex.awards.sr, ...[
     ["2025", "Ares Buršić"],
     ["2025", "Azur Abadžić"],
     ["2025", "Boris Bitorajc"],
@@ -47,7 +47,7 @@ const rcPublishedTitles = {
     ["2025", "Zlatko Novak"],
     ["2025", "Zvonimir Knežević"]
   ]],
-  rc12: RC_AWARDED.rc12,
+  rc12: calendarIndex.awards.rc12,
   r5000: [
     ["2012", "Ares Buršić"],
     ["2012", "Ino Cvitešić"],

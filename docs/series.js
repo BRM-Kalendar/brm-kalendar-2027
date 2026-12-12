@@ -10,6 +10,7 @@ let pendingAwardAnchor = '';
 let pendingRC12Form = false;
 
 function renderAwardsSection() {
+  if(awardsView!=='medals' && !archivesAvailable())return;
   const activeForm=$('other').querySelector('.regional-forms');
   // A calendar feed can finish loading while the rider is filling in the application.
   if(awardsView==='forms' && activeForm && activeForm.lang===state.prefs.lang &&
@@ -694,6 +695,7 @@ function renderRegionalForms(){
     if(button.disabled)return;
     try{
       button.disabled=true;message.hidden=false;message.textContent=t('Učitavanje vožnji…','Loading rides…');
+      if(isSR)await loadLocalScript('sr-template.js');
       const rider=!person?null:isSR?await srRiderForForm(person.name,periodValue):
         await longMedal.applicant(person.name,Number(award),periodValue);
       if(!form.isConnected || award!==form.elements.award.value || periodValue!==form.elements[periodInput]?.value ||
@@ -941,6 +943,11 @@ function openPublishedSRForm(name,year){
 function openSRFromLink(){
   const params=new URLSearchParams(location.hash.slice(1)), year=params.get('sr'), name=params.get('rider');
   if(!/^\d{4}$/.test(year||'')||!name)return;
+  if(!archivesReady){
+    tab='awards';awardsView='forms';render();
+    loadArchives().then(()=>{if(tab==='awards' && awardsView==='forms')openPublishedSRForm(name,year);}).catch(()=>{});
+    return;
+  }
   openPublishedSRForm(name,year);
 }
 window.addEventListener('load',openSRFromLink,{once:true});

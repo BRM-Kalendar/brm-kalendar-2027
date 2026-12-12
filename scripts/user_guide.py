@@ -12,7 +12,7 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen.canvas import Canvas
 from reportlab.platypus import Paragraph
 
-EDITION = 'v5.1.2'
+EDITION = 'v5.1.3'
 REVISION = date(2026, 12, 12)
 BASE = 'https://brm-kalendar.github.io/brm-kalendar-2027/'
 PDF = Path(__file__).resolve().parents[1] / 'docs' / 'BRM_2027_Korisnicke_upute.pdf'
@@ -28,7 +28,7 @@ CHAPTERS = [
         ('intro', 'Randonneur Kalendar služi za pronalaženje breveta, planiranje vožnji i vođenje osobne evidencije. Brevet je vožnja zadane udaljenosti s kontrolnim točkama i vremenskim ograničenjem.'),
         ('1. Otvori aplikaciju', 'Otvori <b>Kalendar</b> za termine u Hrvatskoj, BiH, Srbiji, Sloveniji i Sjevernoj Makedoniji. Za Austriju i Mađarsku odaberi <b>Međunarodne → Europa</b>.'),
         ('link', 'Otvori kalendar breveta', ''),
-        ('2. Upoznaj početni zaslon', 'Upitnik <b>?</b> otvara ove upute, a zupčanik Postavke. Na računalu odaberi karticu iz gornjeg izbornika. Na telefonu dodirni <b>Odjeljak</b>.'),
+        ('2. Upoznaj početni zaslon', 'Zupčanik otvara <b>Postavke</b>. U njima je pri dnu odjeljak <b>Pomoć i upute</b>. Na računalu odaberi karticu iz gornjeg izbornika. Na telefonu dodirni <b>Odjeljak</b>.'),
         ('3. Pronađi prvu vožnju', 'Otvori <b>Filtri</b>, označi <b>Hrvatska</b> i <b>200 km</b>. Odaberi mjesec na grafikonu ili u polju <b>Mjesec</b>. Za novi izbor pritisni <b>Poništi filtre</b>.'),
         ('mobile_image',),
         ('Kako se kretati kroz upute?', 'Na sljedećoj je stranici sadržaj. Dodirni naslov da prijeđeš na poglavlje. Na dnu svake stranice poveznica <b>Sadržaj</b> vraća te na popis. Poveznice poput <b>Otvori moje rezultate</b> vode iz PDF-a u odgovarajući prikaz aplikacije.'),
@@ -290,12 +290,12 @@ CHAPTERS = [
         ('1. Spremi kopiju na starom uređaju', 'Odaberi <b>Izvezi sigurnosnu kopiju</b>. Datoteka <b>Randonneur_backup.json</b> sadrži tvoje statuse vožnji, osobne rezultate, ručno dodane događaje, povezane podatke, postavke i spremljene sukobe pri uvozu. Prenesi datoteku na drugi uređaj.'),
         ('2. Uvezi i pregledaj razlike', 'Odaberi <b>Uvezi sigurnosnu kopiju</b>. Na novom je uređaju označeno <b>Preuzmi postavke iz kopije</b>. Na uređaju koji koristiš uključi tu mogućnost ako želiš prenijeti i postavke. Provjeri broj novih vožnji, već evidentiranih i onih sa sukobom pa potvrdi.'),
         ('3. Provjeri svoj plan', 'Otvori <b>Moj plan</b> i odaberi istu godinu. Ako je vožnja lokalno planirana, a u kopiji odvožena, preuzima se odvoženi zapis. Kod ostalih sukoba zadržava se lokalni zapis. Drugu inačicu možeš pronaći u sljedećem izvozu.'),
-        ('Dodaj aplikaciju na početni zaslon', 'Upute <b>Instalacija aplikacije</b> nalaze se odmah ispod verzije u Postavkama. Na Androidu u Chromeu otvori izbornik i odaberi instalaciju ili dodavanje na početni zaslon. Na iPhoneu u Safariju odaberi <b>Dijeli → Dodaj na početni zaslon</b>. Na užem zaslonu odjeljke biraš pod <b>Odjeljak</b>.'),
+        ('Dodaj aplikaciju na početni zaslon', 'Otvori <b>Postavke → Pomoć i upute → Instalacija aplikacije</b>. Na Androidu u Chromeu otvori izbornik i odaberi instalaciju ili dodavanje na početni zaslon. Na iPhoneu u Safariju odaberi <b>Dijeli → Dodaj na početni zaslon</b>. Na užem zaslonu odjeljke biraš pod <b>Odjeljak</b>.'),
         ('Ako vidiš stariju verziju', 'U <b>Postavkama</b> provjeri verziju aplikacije. Kad se prikaže <b>Dostupna nova verzija · osvježi</b>, pritisni taj gumb. Za otvaranje prijavnog obrasca organizatora potrebna je internetska veza.'),
     ]),
     ('Postavke i rad bez interneta', 'Postavke  /  Kalendar', [
         ('intro', 'Prije polaska možeš pripremiti aplikaciju za mjesta bez signala. Na vrhu zaslona vidiš jesu li podaci dostupni izvan mreže.'),
-        ('1. Pripremi telefon kod kuće', 'Dok imaš vezu, otvori <b>Međunarodne</b>, kartu i plan kako bi se podaci učitali. Prije odlaska na put provjeri dostupnost podataka u zrakoplovnom načinu.'),
+        ('1. Pripremi telefon kod kuće', 'Dok imaš vezu, otvori potrebne odjeljke, uključujući <b>Statistiku</b>, kartu i plan. Upute i predloške obrazaca otvori prije puta. Prije odlaska na put provjeri dostupnost podataka u zrakoplovnom načinu.'),
         ('2. Što možeš koristiti na putu?', 'Možeš pregledavati spremljeni plan i osnovnu kartu. Trasu zasebno spremi u navigaciju. Za poveznice organizatora i prijave potrebna je mrežna veza.'),
         ('3. Osvježi kalendar', 'Pritisni trokut uz <b>Ažuriranje kalendara</b> za pregled vremena provjera regije, Europe, LRM-a, prijava i rezultata. <b>Osvježi kalendar</b> učitava objavljene podatke. Europski BRM ima zasebno izdanje.'),
         ('screen', 'postavke', 'Vrijeme je iskazano po hrvatskom vremenu. Primjer prikazuje dio popisa.', 123),
@@ -308,7 +308,7 @@ CHAPTERS = [
         ('Vožnja je odvožena i više je nema u planu', 'Otvori <b>Osobna statistika → Moja evidencija</b> i odaberi godinu stvarnog starta. Status <b>Odvožen</b> premješta zapis među tvoje završetke. Za objavu organizatora koristi <b>Statistika</b>. Tamo potraži i broj ako ga još nemaš u vlastitom zapisu.'),
         ('Vidim završetak, ali mi nedostaje u napretku', 'Provjeri odabrano ime, izvor rezultata i vremensko razdoblje priznanja. Zatim pogledaj datum, vrstu vožnje i broj ili dokaz. Za hrvatski SR treba točna duljina. U kvalifikaciji za PBP dulja vožnja može pokriti kraći uvjet.'),
         ('Na telefonu nema plana koji vidim na računalu', 'Na računalu u pregledniku u kojem vidiš vožnje izvezi JSON. Na telefonu u Postavkama uvezi tu datoteku, provjeri sažetak i potvrdi. U Mojem planu otvori istu godinu i provjeri barem jednu vožnju po datumu i mjestu.'),
-        ('Kako javiti pogrešku ili sačuvati upute?', 'U <b>Mojim rezultatima</b> ispod popisa odaberi <b>Predloži promjene</b>. Za opći upit odaberi <b>Kontakt</b> u podnožju. Upitnikom u zaglavlju otvori PDF i spremi ga na uređaj.'),
+        ('Kako javiti pogrešku ili sačuvati upute?', 'U <b>Mojim rezultatima</b> ispod popisa odaberi <b>Predloži promjene</b>. Za opći upit odaberi <b>Kontakt</b> u podnožju. Otvori <b>Postavke → Pomoć i upute → Korisničke upute (PDF)</b> i spremi PDF na uređaj.'),
     ]),
     ('Pojmovnik', 'Kratice i oznake koje susrećeš u aplikaciji', [
         ('BRM, ACP i RC', '<b>BRM</b> (Brevets de Randonneurs Mondiaux) međunarodni su breveti homologirani pri francuskom klubu <b>ACP</b> (Audax Club Parisien). <b>RC</b> je Randonneurs Croatie. Na završnoj listi jedan red obično pripada jednom vozaču na jednoj vožnji.'),

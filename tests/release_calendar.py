@@ -263,6 +263,11 @@ def check_country_sections(browser, url):
     crnjanka=page.locator('.awardgrid article').filter(has_text='Črnjanka')
     crnjanka.locator('summary').click()
     expect(crnjanka.locator('tbody tr')).to_have_count(24)
+    # Permanents use current route sheets. Open Statistics before inspecting the full rider index.
+    assert not page.evaluate('archivesReady')
+    navigate(page,'statistics')
+    page.wait_for_function('archivesReady')
+    navigate(page,'permanents')
     assert page.evaluate("""() => {
         const rides=[...personalPublishedDirectory().riders.values()].flatMap(r=>r.rides)
             .filter(r=>r.country==='SI' && r.kind==='perm');
@@ -1511,6 +1516,30 @@ def check_pbp_card(browser, url):
     context.close()
 
 
+def check_archive_retry(browser, url):
+    # Fail one script deterministically. Browser offline emulation may not stop a worker's own requests.
+    context = browser.new_context(service_workers='block', locale='hr-HR')
+    install_feeds(context)
+    page = context.new_page()
+    failed = []
+    def unavailable(route):
+        failed.append(route.request.url)
+        route.abort('internetdisconnected')
+    page.route('**/rc-abroad.js', unavailable)
+    page.goto(url)
+    page.wait_for_function('hrStats.feed && !hrStats.loading')
+    navigate(page,'statistics')
+    expect(page.locator('#archive-retry')).to_be_visible()
+    assert failed and not page.evaluate('archivesReady')
+    page.unroute('**/rc-abroad.js', unavailable)
+    page.locator('#archive-retry').click()
+    page.wait_for_function('archivesReady')
+    expect(page.locator('#archive-retry')).to_have_count(0)
+    expect(page.locator('[data-hr-scope]')).to_have_count(4)
+    assert page.evaluate('RC_ABROAD.length>0 && RC_ARCHIVE.length>0')
+    context.close()
+
+
 def check_offline_build(browser, url):
     context = browser.new_context()
     install_feeds(context)
@@ -1518,6 +1547,28 @@ def check_offline_build(browser, url):
     page.goto(url)
     page.wait_for_function('navigator.serviceWorker.controller !== null')
     expected = page.evaluate('BRM_RELEASE')
+    deferred=['rc-archive.js','rc-abroad.js','regional-archive.js','bih-archive-data.js',
+              'sr-template.js','rc12-template.js','BRM_2027_Korisnicke_upute.pdf']
+    assert page.evaluate('''async paths=>{
+        const cached=(await Promise.all((await caches.keys()).map(async k=>(await caches.open(k)).keys()))).flat();
+        const startup=performance.getEntriesByType('resource').map(e=>e.name).concat(cached.map(r=>r.url));
+        return paths.every(path=>!startup.some(u=>new URL(u).pathname.endsWith('/'+path)));
+    }''',deferred)
+    navigate(page,'settings')
+    expect(page.locator('#headerGuide')).to_have_count(0)
+    page.locator('#help-guide summary').click()
+    expect(page.locator('#brm-install')).to_be_visible()
+    page.locator('#settings-contact').click()
+    expect(page.locator('#contact-dialog')).to_be_visible()
+    page.keyboard.press('Escape')
+    assert page.locator('#settings-guide').evaluate('async a=>(await fetch(a.href)).ok')
+    navigate(page,'statistics')
+    page.wait_for_function('archivesReady')
+    assert page.evaluate('''async paths=>{
+        const cached=(await Promise.all((await caches.keys()).map(async k=>(await caches.open(k)).keys()))).flat();
+        return paths.every(path=>cached.some(r=>new URL(r.url).pathname.endsWith('/'+path)));
+    }''',deferred[:4]+[deferred[-1]])
+    navigate(page,'calendar')
     context.set_offline(True)
     page.reload()
     navigate(page,'settings')
@@ -1546,16 +1597,17 @@ def check_offline_build(browser, url):
             const img = link.querySelector('img');
             const css = getComputedStyle(img);
             return r.x >= 0 && r.right <= innerWidth && r.height >= 44 &&
-                img.width === img.height && img.width >= 40 && css.borderRadius === '50%' &&
+                img.width === img.height && img.width === 30 && css.borderRadius === '50%' &&
                 css.objectFit === 'contain';
         })'''), width
     page.set_viewport_size(viewport)
     expect(page.locator('#restore-prefs')).to_be_hidden()
     page.get_by_text('Prijenos osobnog plana i postavki',exact=True).click()
     expect(page.locator('#restore-prefs')).to_be_visible()
-    guide = page.get_by_role('link', name='Korisničke upute', exact=True)
+    page.locator('#help-guide summary').click()
+    guide = page.get_by_role('link', name='Korisničke upute (PDF)', exact=True)
     expect(guide).to_be_visible()
-    expect(page.locator('.header-tools > a + #langHR')).to_have_count(1)
+    expect(page.locator('.header-tools > #langHR:first-child')).to_have_count(1)
     expect(guide).to_have_attribute('href', 'BRM_2027_Korisnicke_upute.pdf')
     pdf = guide.evaluate("""async link => {
         const response = await fetch(link.href);
@@ -2118,6 +2170,7 @@ if __name__ == '__main__':
                 browser=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'))
                 check_calendar_labels(browser,'http://127.0.0.1:'+str(site.server_port)+'/')
                 release_check(browser,'http://127.0.0.1:'+str(site.server_port)+'/',work)
+                check_archive_retry(browser, 'http://127.0.0.1:'+str(site.server_port)+'/')
                 check_offline_build(browser, 'http://127.0.0.1:'+str(site.server_port)+'/')
                 check_release_update(browser)
                 check_rc12_period(browser,'http://127.0.0.1:'+str(site.server_port)+'/')

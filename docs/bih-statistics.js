@@ -11,7 +11,7 @@ function regionalCountries(){
 }
 function countrySheets(country){
   const serbia=hrStats.feed?.serbia;
-  const original=country==='BA'?bihArchiveEvents:country==='RS' && serbia?.namesRepaired===true && serbia.events?.length?serbia.events:regionalArchive.events[country];
+  const original=country==='BA'?bihArchiveEvents:country==='RS' && serbia?.namesRepaired===true && serbia.events?.length?serbia.events:(typeof regionalArchive==='undefined'?calendarIndex:regionalArchive).events[country];
   return typeof approvedFinishes==='undefined'?original:approvedFinishes.regional(country,original);
 }
 function regionalEvents(){
@@ -246,7 +246,7 @@ function bihRanking(board,directory){
   return '<details class="hr-event" id="bih-ranking"><summary><strong>'+t('Poredak po broju završenih breveta','Ranking by number of finishes')+'</strong></summary><p class="muted">'+t('Vozači s jednakim brojem završetaka dijele mjesto.','Riders with the same number of finishes share a place.')+note+'</p><div class="hr-table"><table><thead><tr>'+headers.map(h=>'<th scope="col">'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table></div></details>';
 }
 
-const regionalCountrySources=Object.fromEntries(Object.entries(regionalArchive.countrySources).map(([code,groups])=>
+const regionalCountrySources=Object.fromEntries(Object.entries(calendarIndex.countrySources).map(([code,groups])=>
   [code,new Map(groups.flatMap(([source,names])=>names.map(name=>[hrRiderName(name),source])))]));
 
 // Country declared on the Slovenian organiser's participant lists.
@@ -311,9 +311,11 @@ for (const [code,people] of Object.entries(regionalCountrySources))
   for (const name of people.keys()) recordRiderCountry(name,code);
 for (const [code,names] of riderCountryLists)
   for (const name of names) recordRiderCountry(name,code);
+function indexForeignRiderCountries(){
 for (const ride of RC_ABROAD) {
   const code=ride.riderSportingNationality || (ride.riderCountryBasis!=='residence' && ride.riderCountry);
   if (code) recordRiderCountry(ride.name,code);
+}
 }
 // Editor decisions take precedence over source records and ride counts.
 const editorRiderCountries=new Map([
@@ -358,7 +360,7 @@ function riderNameWithCountry(name){
 }
 
 const regionalCroatianStarts=new Map();
-for(const event of regionalArchive.croatianStarts){
+for(const event of calendarIndex.croatianStarts){
   for(const [name,outcome] of event.riders){
     if(!bihIsFinish(outcome)) continue;
     const key=hrRiderName(name).toLocaleLowerCase('hr');
@@ -367,12 +369,13 @@ for(const event of regionalArchive.croatianStarts){
   }
 }
 
-const bihMontenegroStarts=bihArchiveEvents.filter(event=>event.country==='ME');
+let bihMontenegroStarts;
 function brevetStatisticsCountry(ride){
   const start=ride.startCountry||ride.country;
   if(start!=='ME') return start;
   if(ride.organizerCountry) return ride.organizerCountry==='BA'?'BA':start;
   // Older records lack an organiser but identify the same archived event.
+  bihMontenegroStarts ??= bihArchiveEvents.filter(event=>event.country==='ME');
   return bihMontenegroStarts.some(e=>e.date===ride.date && e.km===ride.km &&
     (ride.title||'').includes(e.town))?'BA':start;
 }
