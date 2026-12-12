@@ -63,16 +63,14 @@ body.dark #author-bike-slot img {
 .footer-organiser-links > .link { display: inline-flex; align-items: center; min-height: 44px; margin: 0; gap: .45rem; }
 #footer-organisers img {
   display: block;
-  width: 26px;
-  height: 26px;
-  object-fit: cover;
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
   border-radius: 50%;
   box-shadow: 0 0 0 1px var(--border);
 }
-/* Keep the off-centre coats of arms inside the round crop. */
-#footer-organisers a[href*="randonneurs.si"] img { object-position: 8% center; }
-#footer-organisers a[href*="randonneurs-serbia.rs"] img { object-position: 24% center; }
-@media (max-width: 480px) {
+#footer-organisers > .link { font-size: .9rem; font-weight: 700; }
+@media (max-width: 560px) {
   #footer-organisers { width: 100%; }
   #footer-organisers > .link {
     flex: 1 0 44px;
