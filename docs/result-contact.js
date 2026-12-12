@@ -54,5 +54,5 @@ window.addEventListener('DOMContentLoaded', openLinkedContact);
 window.addEventListener('hashchange', openLinkedContact);
 calendarContactDialog.addEventListener('close', () => {
   if (location.hash === '#kontakt') history.replaceState(history.state, '', location.pathname + location.search);
-  document.getElementById('kontakt')?.focus({preventScroll:true});
+  if (!document.activeElement || document.activeElement===document.body) document.getElementById('kontakt')?.focus({preventScroll:true});
 });

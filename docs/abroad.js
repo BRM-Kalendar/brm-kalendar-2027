@@ -1,5 +1,6 @@
 const rcCountryNames={DE:['Njemačka','Germany'],CA:['Kanada','Canada'],HR:['Hrvatska','Croatia'],SI:['Slovenija','Slovenia'],RS:['Srbija','Serbia'],BA:['Bosna i Hercegovina','Bosnia and Herzegovina'],ME:['Crna Gora','Montenegro'],MK:['Sjeverna Makedonija','North Macedonia'],FR:['Francuska','France'],IT:['Italija','Italy'],AU:['Australija','Australia'],AT:['Austrija','Austria'],BE:['Belgija','Belgium'],HU:['Mađarska','Hungary'],GB:['Ujedinjena Kraljevina','United Kingdom'],PL:['Poljska','Poland'],RO:['Rumunjska','Romania'],CZ:['Češka','Czechia'],SK:['Slovačka','Slovakia']};
 // Confirmed BiH finishes with public status and elapsed time.
+function addConfirmedForeignRides(){
 RC_ABROAD.push(
   {"date":"2014-07-26","year":2014,"country":"BA","kind":"brm","title":"BRM 600 km Banja Luka","km":600,"name":"Ivan Rogić","time":"39:59","clubUnverified":true,"bib":"3","sourceReference":"Randonneurs Srpska / BiH"},
   {"date":"2016-09-03","year":2016,"country":"BA","kind":"brm","title":"BRM 200 km Banja Luka","km":200,"name":"Robert Bogdanić","time":"10:46","clubUnverified":true,"homologated":true,"sourceReference":"Randonneurs Srpska / BiH"},
@@ -49,6 +50,7 @@ RC_ABROAD.push(
   {"date":"2025-09-20","year":2025,"country":"BA","kind":"brm","title":"BRM 200 km Brčko","km":200,"name":"Alen Gratz","time":"09:14","clubUnverified":true,"homologated":true,"sourceReference":"Randonneurs Srpska / BiH"},
   {"date":"2025-09-20","year":2025,"country":"BA","kind":"brm","title":"BRM 400 km Brčko","km":400,"name":"Đuro Benković","time":"17:58","clubUnverified":true,"homologated":true,"sourceReference":"Randonneurs Srpska / BiH"}
 );
+}
 const rcForeign={year:'',country:'',kind:'sve',rider:'',membership:'all'};
 function rcCountry(c){return rcCountryNames[c]?t(...rcCountryNames[c]):c;}
 function rcRideCountry(ride) {

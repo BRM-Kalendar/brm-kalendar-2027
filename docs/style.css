@@ -63,8 +63,8 @@ body.dark #author-bike-slot img {
 .footer-organiser-links > .link { display: inline-flex; align-items: center; min-height: 44px; margin: 0; gap: .45rem; }
 #footer-organisers img {
   display: block;
-  width: 40px;
-  height: 40px;
+  width: 30px;
+  height: 30px;
   object-fit: contain;
   border-radius: 50%;
   box-shadow: 0 0 0 1px var(--border);

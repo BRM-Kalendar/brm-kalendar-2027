@@ -6,6 +6,7 @@ let resultsYear='';
 let resultsView='personal';
 
 function renderResultsSection() {
+  if(!archivesAvailable())return;
   const personal=resultsView==='personal';
   const views=[['personal',t('Moji rezultati','My results')],['certificate',t('Provjeri homologaciju','Check a homologation')]];
   const switcher='<div class="hr-switch" role="group" aria-label="'+t('Prikaz rezultata','Results view')+'">'+
