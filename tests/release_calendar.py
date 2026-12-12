@@ -263,6 +263,11 @@ def check_country_sections(browser, url):
     crnjanka=page.locator('.awardgrid article').filter(has_text='Črnjanka')
     crnjanka.locator('summary').click()
     expect(crnjanka.locator('tbody tr')).to_have_count(24)
+    # Permanents use current route sheets. Open Statistics before inspecting the full rider index.
+    assert not page.evaluate('archivesReady')
+    navigate(page,'statistics')
+    page.wait_for_function('archivesReady')
+    navigate(page,'permanents')
     assert page.evaluate("""() => {
         const rides=[...personalPublishedDirectory().riders.values()].flatMap(r=>r.rides)
             .filter(r=>r.country==='SI' && r.kind==='perm');
@@ -1518,6 +1523,28 @@ def check_offline_build(browser, url):
     page.goto(url)
     page.wait_for_function('navigator.serviceWorker.controller !== null')
     expected = page.evaluate('BRM_RELEASE')
+    deferred=['rc-archive.js','rc-abroad.js','regional-archive.js','bih-archive-data.js',
+              'sr-template.js','rc12-template.js','BRM_2027_Korisnicke_upute.pdf']
+    assert page.evaluate('''async paths=>{
+        const cached=(await Promise.all((await caches.keys()).map(async k=>(await caches.open(k)).keys()))).flat();
+        const startup=performance.getEntriesByType('resource').map(e=>e.name).concat(cached.map(r=>r.url));
+        return paths.every(path=>!startup.some(u=>new URL(u).pathname.endsWith('/'+path)));
+    }''',deferred)
+    navigate(page,'settings')
+    expect(page.locator('#headerGuide')).to_have_count(0)
+    page.locator('#help-guide summary').click()
+    expect(page.locator('#brm-install')).to_be_visible()
+    page.locator('#settings-contact').click()
+    expect(page.locator('#contact-dialog')).to_be_visible()
+    page.keyboard.press('Escape')
+    assert page.locator('#settings-guide').evaluate('async a=>(await fetch(a.href)).ok')
+    context.set_offline(True)
+    navigate(page,'statistics')
+    expect(page.locator('#archive-retry')).to_be_visible()
+    context.set_offline(False)
+    page.locator('#archive-retry').click()
+    page.wait_for_function('archivesReady')
+    navigate(page,'calendar')
     context.set_offline(True)
     page.reload()
     navigate(page,'settings')
@@ -1546,16 +1573,17 @@ def check_offline_build(browser, url):
             const img = link.querySelector('img');
             const css = getComputedStyle(img);
             return r.x >= 0 && r.right <= innerWidth && r.height >= 44 &&
-                img.width === img.height && img.width >= 40 && css.borderRadius === '50%' &&
+                img.width === img.height && img.width === 30 && css.borderRadius === '50%' &&
                 css.objectFit === 'contain';
         })'''), width
     page.set_viewport_size(viewport)
     expect(page.locator('#restore-prefs')).to_be_hidden()
     page.get_by_text('Prijenos osobnog plana i postavki',exact=True).click()
     expect(page.locator('#restore-prefs')).to_be_visible()
-    guide = page.get_by_role('link', name='Korisničke upute', exact=True)
+    page.locator('#help-guide summary').click()
+    guide = page.get_by_role('link', name='Korisničke upute (PDF)', exact=True)
     expect(guide).to_be_visible()
-    expect(page.locator('.header-tools > a + #langHR')).to_have_count(1)
+    expect(page.locator('.header-tools > #langHR:first-child')).to_have_count(1)
     expect(guide).to_have_attribute('href', 'BRM_2027_Korisnicke_upute.pdf')
     pdf = guide.evaluate("""async link => {
         const response = await fetch(link.href);
