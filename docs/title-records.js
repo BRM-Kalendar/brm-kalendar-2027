@@ -34,7 +34,7 @@ function recordBoardNames() {
 // Accept current links and bookmarks shared before this view moved out of Statistics.
 function readAwardsLink(params) {
   const view=params.get('priznanja') || params.get('prikaz');
-  if(view==='obrasci'){awardsView='forms';return true;}
+  if(view==='obrasci'){awardsView='forms';pendingRC12Form=params.get('titula')==='rc12';return true;}
   if (view==='medalje' || view==='permanent-medalje') {
     awardsView='medals';
     return true;

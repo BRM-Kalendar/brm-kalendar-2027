@@ -138,13 +138,11 @@ function zip(entries){let local=[],central=[],off=0,cdSize=0;for(let [name,data]
   // Numeric club codes used on the award forms. MK is also printed on its homologation lists.
   const clubs={HR:rcClub,BA:{club:'Randonneurs Srpska',code:'223001'},SI:{club:'Randonneurs Slovenija',code:'225001'},
     RS:{club:'Randonneurs Serbia',code:'222001'},MK:{club:'Randonneurs Macedonia',code:'652001'}};
-  function candidate(){return hrRiderName(state.prefs.awardCandidate ?? state.prefs.statisticsRider ?? '');}
+  let temporaryRider='';
+  function candidate(){return hrRiderName(temporaryRider||state.prefs.statisticsRider||'');}
+  function resetCandidate(){temporaryRider='';}
   function selectCandidate(name){
-    name=hrRiderName(name || '');
-    if(name===candidate())return;
-    state.prefs.awardCandidate=name;
-    delete state.prefs.confirmedAwardRider;
-    save();
+    temporaryRider=hrRiderName(name||'');
   }
   function confirmCandidate(confirmed){
     state.prefs.confirmedAwardRider=confirmed?candidate():'';
@@ -156,7 +154,7 @@ function zip(entries){let local=[],central=[],off=0,cdSize=0;for(let [name,data]
     return '<fieldset class="rc12-month award-route"><legend>'+t('Predstavnik ACP-a','ACP representative')+'</legend>'+
       '<label>'+t('Zemlja predstavnika','Country of representative')+'<select name="repCountry">'+
       '<option value="">'+t('Odaberi zemlju','Choose a country')+'</option>'+choices+
-      '<option value="other">'+t('Druga zemlja','Other country')+'</option></select></label>'+
+      '</select></label>'+
       (showRecipient?'<p data-contact aria-live="polite" hidden></p><label data-custom hidden>'+t('E-mail predstavnika','Representative’s email')+
         '<input type="email" name="repEmail" autocomplete="off"></label>':'')+'<p data-club-hint class="muted" hidden></p></fieldset>';
   }
@@ -190,7 +188,7 @@ function zip(entries){let local=[],central=[],off=0,cdSize=0;for(let [name,data]
       }
     }
     function choose(code){
-      select.value=Object.hasOwn(contacts,code)||code==='other'?code:'';
+      select.value=Object.hasOwn(contacts,code)?code:'';
       show();
     }
     choose(initial.country);
@@ -211,5 +209,5 @@ function zip(entries){let local=[],central=[],off=0,cdSize=0;for(let [name,data]
       t('Prijavi se i odaberi','Sign in and select')+' <strong>Registrations → Randonneur '+target+'</strong>. '+
       t('Podatke unosiš i slanje potvrđuješ na portalu.','Enter your details and confirm submission on the portal.')+'</p>';
   }
-  return {candidate,selectCandidate,confirmCandidate,routeFields,bindRoute,portalLink,zip,acpRecipient,rcClub,load,get,stage,list,remember,fullName,canShare,download,send,sendMessage};
+  return {candidate,resetCandidate,selectCandidate,confirmCandidate,routeFields,bindRoute,portalLink,zip,acpRecipient,rcClub,load,get,stage,list,remember,fullName,canShare,download,send,sendMessage};
 })();

@@ -385,12 +385,7 @@ function hrCategoryNotice(totals) {
   return '<p class="category-coverage">'+t('Vozači u odabiru','Riders in scope')+' · '+
     hrCategoryLabel('M')+' '+fmt(count.M)+' · '+hrCategoryLabel('Z')+' '+fmt(count.Z)+' · '+
     t('Bez potvrđene kategorije','Unconfirmed category')+' '+fmt(totals.length-count.M-count.Z)+
-    '</p><p class="muted category-note">'+
-    (totals.some(rider=>hrCategoryByRider.get(rider.key)?.editorRule)
-      ? t('U pregledu vozača navedena je osnova kategorije. Dio arhivskih zapisa uvršten je u M prema pravilu urednika. Prikaz Svi uključuje i vozače koji čekaju provjeru.',
-          'Rider details show how each category was assigned. Some archival entries are included in Men under the editor’s rule. All includes riders awaiting review.')
-      : t('Poredak M/Ž obuhvaća vozače s potvrđenom kategorijom. U prikazu Svi obuhvaćeni su svi evidentirani vozači.',
-          'The M/W standings cover riders with a documented category. All includes every recorded rider.'))+'</p>';
+    '</p>';
 }
 
 function hrInCategory(rider) {
@@ -455,7 +450,7 @@ function hrRiderResults(rider) {
     return [esc(fullDate(event.date)),link(event.url,event.title),fmt(result.km),esc(result.time||'—'),hrHomLink(result)];
   });
   const breakdown=[...distances].sort((a,b)=>a[0]-b[0]).map(([km,n])=>fmt(n)+' × '+fmt(km)+' km').join(' · ');
-  return '<div class="hr-rider-log"><b>'+esc(rider.name)+'</b>'+hrCategoryEvidence(rider)+'<p>'+breakdown+'</p>'+
+  return '<div class="hr-rider-log"><b>'+esc(rider.name)+'</b>' + '<p>'+breakdown+'</p>'+
     hrTable([t('Datum','Date'),t('Brevet','Brevet'),'km',t('Vrijeme','Time'),t('Homologacija','Homologation')],rows,{numbered:true})+'</div>';
 }
 
@@ -474,18 +469,19 @@ function hrRankBoard(totals, metric) {
   const rows=shown.map(r=>{
     const open=r.key===board.rider;
     const name='<button class="hr-rider" type="button" data-hr-board="'+metric+'" data-hr-rider="'+esc(r.key)+'" aria-expanded="'+open+'">'+esc(r.name)+'</button>';
-    return '<tr><td>'+fmt(r.rank)+'.</td><td>'+name+'</td><td>'+fmt(r[metric])+'</td></tr>'+
-      (open?'<tr><td class="hr-rider-detail" colspan="3">'+hrRiderResults(r)+'</td></tr>':'');
+    const extra=byKm?'':'<td>'+fmt(r.km)+'</td>'+regionalCells(r,'HR',hrStats.year,hrRank.distance);
+    return '<tr><td>'+fmt(r.rank)+'.</td><td>'+name+'</td><td>'+fmt(r[metric])+'</td>'+extra+'</tr>'+
+      (open?'<tr><td class="hr-rider-detail" colspan="'+(byKm?3:7)+'">'+hrRiderResults(r)+'</td></tr>':'');
   }).join('');
   return start+'<div class="hr-rank-table"><table><thead><tr><th scope="col">'+t('Mjesto','Rank')+'</th><th scope="col">'+
-    t('Vozač','Rider')+'</th><th scope="col">'+(byKm?'km':t('Breveti','Brevets'))+'</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
+    t('Vozač','Rider')+'</th><th scope="col">'+(byKm?'km':t('Breveti','Brevets'))+'</th>'+(byKm?'':['km · HR',...regionalHeaders()].map(h=>'<th scope="col">'+h+'</th>').join(''))+'</tr></thead><tbody>'+rows+'</tbody></table></div>'+
     (shown.length<matches.length?'<button class="hr-more" type="button" data-hr-board="'+metric+'" data-hr-more="'+shown.length+'">'+t('Prikaži još vozača','Show more riders')+'</button>':'')+'</section>';
 }
 
 function hrRankRows(events) {
   const totals=hrRiderTotals(events,hrStats.year,hrRank.distance);
   const classified=totals.filter(hrInCategory);
-  return hrCategoryNotice(totals)+'<div class="hr-category-boards">'+hrRankBoard(classified,'km')+hrRankBoard(classified,'count')+'</div>';
+  return hrCategoryNotice(totals)+'<p class="muted">'+regionalHint()+'</p><div class="hr-category-boards">'+hrRankBoard(classified,'count')+hrRankBoard(classified,'km')+'</div>';
 }
 
 function hrRankPanel(events, yearSelect) {

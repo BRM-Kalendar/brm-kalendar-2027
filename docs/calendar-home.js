@@ -28,7 +28,7 @@ function homeChart(baseRides, visibleRides, selected) {
   if (selected) months.add(selected);
   const available=[...months].sort();
   const chartMonths=selected ? [selected] : available;
-  const countries=Object.keys(meta), monthCounts=new Map(), totals={};
+  const countries=Object.keys(meta).filter(c=>REGION.has(c)), monthCounts=new Map(), totals={};
   for (const ride of visibleRides) {
     const m=ride.date.slice(0,7), bucket=monthCounts.get(m)||{total:0};
     bucket.total++;bucket[ride.c]=(bucket[ride.c]||0)+1;monthCounts.set(m,bucket);

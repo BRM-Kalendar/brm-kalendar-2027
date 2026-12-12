@@ -18,14 +18,12 @@ const statuses = {
   cancelled:t('Nije održan','Event did not take place')
 };
 const labels = {
-  'editor-import':t('Uvoz završne liste ↗','Import a finish list ↗'),
-  'rider-audit':t('Provjera po vozaču ↗','Review by rider ↗'),
   home: t('← Randonneur Kalendar','← Randonneur Calendar'),
   heading: t('Homologacije po brevetu','Homologations by brevet'),
   description: t('Za svaki brevet možeš provjeriti koliko je vozača završilo, koliko je homologacija evidentirano i koliko ih se učitava u obrazac Super Randonneur (SR).','See how many riders finished each brevet, how many homologations are recorded and how many load into the Super Randonneur (SR) form.'),
   'country-label': t('Država organizatora','Organizer country'), 'year-label': t('Kalendarska godina','Calendar year'),
   'search-label': t('Naziv ili mjesto breveta','Event name or place'), 'review-label': t('Samo za provjeru','Only events needing review'),
-  more:t('Prikaži još','Show more'), editor:t('Urednički pregled uz prijavu ↗','Editorial review (sign-in required) ↗')
+  more:t('Prikaži još','Show more')
 };
 document.documentElement.lang = lang;
 for (const [id,label] of Object.entries(labels)) byId(id).textContent = label;

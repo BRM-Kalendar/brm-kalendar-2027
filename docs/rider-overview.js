@@ -211,7 +211,7 @@ function riderReport(rider,year,personal=false) {
       link('https://randonneurscroatie.hr/results-of-brevet-200-km-sveta-nedelja-on-3-10-2009/',t('Rezultati Svete Nedelje','Sveta Nedelja results'))+'</p>';
   }
   return '<section class="panel rider-summary"><h3 tabindex="-1" id="rider-summary-title">'+(personal?riderNameWithCountry(rider.name):esc(rider.name))+' · '+esc(year || t('Sve godine','All years'))+'</h3>'+
-    hrCategoryEvidence(rider)+(rider.rcBase?'<p>'+t('Statistike RC-a za 2025., str. 18','RC statistics for 2025, p. 18')+' · '+t('Ukupno do kraja 2025.','Total through 2025')+' · '+fmt(rider.rcBase)+'</p>':'')+hrTable([t('Vrsta vožnje','Ride type'),'km',t('Broj vožnji','Rides')],metrics)+riderCountryTable(rider.rides,personal)+(year?'':riderYearTable(entries))+'<h4>'+t('Pojedinačno evidentirane vožnje','Individually recorded rides')+'</h4>'+
+    (rider.rcBase?'<p>'+t('Statistike RC-a za 2025., str. 18','RC statistics for 2025, p. 18')+' · '+t('Ukupno do kraja 2025.','Total through 2025')+' · '+fmt(rider.rcBase)+'</p>':'')+hrTable([t('Vrsta vožnje','Ride type'),'km',t('Broj vožnji','Rides')],metrics)+riderCountryTable(rider.rides,personal)+(year?'':riderYearTable(entries))+'<h4>'+t('Pojedinačno evidentirane vožnje','Individually recorded rides')+'</h4>'+
     hrTable([t('Start / godina','Start / year'),t('Država','Country'),t('Vožnja','Ride'),t('Vrsta','Type'),'km',t('Homologacija','Homologation'),t('Vrijeme vožnje','Elapsed time'),t('Izvor','Source')],details,{mobileLabels:true,layout:'rider-cards',numbered:true})+
     archiveNote+
     (entries.some(r=>r.km==null)?'<p class="muted">'+rcMissingKmNote()+'</p>':'')+
@@ -295,7 +295,6 @@ document.addEventListener('change',ev=>{
   }
   if (ev.target.id==='rider-choice') {
     riderView.key=ev.target.value;
-    awardForms.selectCandidate(riderView.season.get(riderView.key)?.name || '');
     $('rider-summary').innerHTML=riderSummary();
   }
 });
@@ -304,7 +303,6 @@ document.addEventListener('input',ev=>{
   riderView.search=ev.target.value;
   const matches=riderChoices();
   if (!matches.some(r=>r.key===riderView.key)) riderView.key=matches.length===1?matches[0].key:'';
-  if(riderView.key)awardForms.selectCandidate(riderView.season.get(riderView.key).name);
   $('rider-choice').innerHTML=riderOptions();
   $('rider-summary').innerHTML=riderSummary();
 });
@@ -312,7 +310,6 @@ document.addEventListener('click',ev=>{
   const button=ev.target.closest('button');
   if (button?.dataset.seasonRider) {
     riderView.key=button.dataset.seasonRider; riderView.search='';
-    awardForms.selectCandidate(riderView.season.get(riderView.key).name);
     $('rider-search').value=''; $('rider-choice').innerHTML=riderOptions();
     $('rider-summary').innerHTML=riderSummary();
     $('rider-summary-title')?.focus();

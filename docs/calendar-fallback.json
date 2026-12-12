@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "season": "2027",
-  "checkedAt": "2026-11-29T08:47:16.552545+00:00",
+  "checkedAt": "2026-12-12T07:40:22.733618+00:00",
   "source": "ACP + existing organizer/LRM entries",
   "events": [
     {
@@ -60,6 +60,13 @@
       "regCloseTimezone": "Europe/Sarajevo",
       "fee": "30 KM",
       "registrationInfo": "https://www.randonneurs-srpska-bih.com/prijava-5-decembar-2026-ora%C5%A1je",
+      "reg": "https://docs.google.com/forms/d/e/1FAIpQLSe7cUVl35PmGi5kMMrQTW6FvvuBv8-TMNpfrYoJAisULC8OBQ/viewform",
+      "regKind": "direct",
+      "regState": "open",
+      "regVerified": true,
+      "regVerifiedAt": "2026-12-03T16:07:43Z",
+      "regSource": "https://www.randonneurs-srpska-bih.com/prijava-5-decembar-2026-ora%C5%A1je",
+      "regVerificationSource": "Organizer registration page and matching Google form with an active Submit button verified on 2026-12-03",
       "actual": 210.1,
       "elev": 1215,
       "elevSource": "Randonneurs Srpska / BiH (Ride with GPS)",
@@ -68,14 +75,7 @@
       "end": "2026-12-06T03:30",
       "endDate": "2026-12-06",
       "route": "https://ridewithgps.com/routes/57948405",
-      "routeKind": "direct",
-      "reg": "https://docs.google.com/forms/d/e/1FAIpQLSe7cUVl35PmGi5kMMrQTW6FvvuBv8-TMNpfrYoJAisULC8OBQ/viewform",
-      "regKind": "direct",
-      "regState": "link",
-      "regVerified": true,
-      "regVerifiedAt": "2026-11-29",
-      "regSource": "https://www.randonneurs-srpska-bih.com/prijava-5-decembar-2026-ora%C5%A1je",
-      "regVerificationSource": "manual: administrator confirmed embedded Google Forms link"
+      "routeKind": "direct"
     },
     {
       "c": "RS",
@@ -146,7 +146,15 @@
       "end": "2026-12-20T05:30",
       "actual": 214,
       "clubName": "Randonneurs Croatia",
-      "source": "ACP"
+      "source": "ACP",
+      "regKind": "direct",
+      "regState": "open",
+      "regVerified": true,
+      "regVerifiedAt": "2026-12-03T16:26:19Z",
+      "regSource": "https://randonneurscroatie.hr/brm/brm-200-km-pozega-najduza-noc-2026/",
+      "regClose": "2026-12-17",
+      "regCloseTime": "23:59",
+      "regCloseTimezone": "Europe/Zagreb"
     },
     {
       "c": "SI",
@@ -3766,7 +3774,29 @@
       "surface": "unknown"
     }
   ],
-  "review": [],
+  "review": [
+    {
+      "reason": "possible date change or additional event",
+      "source": {
+        "c": "BA",
+        "date": "2027-06-10",
+        "k": 600,
+        "t": "Banja Luka",
+        "p": "Atlagic Nikica",
+        "clubName": "Randonneurs Srpska",
+        "type": "brm",
+        "surface": "unknown",
+        "elev": 8764,
+        "elevSource": "ACP",
+        "clubWeb": "https://www.randonneurs-srpska-bih.com",
+        "route": "https://ridewithgps.com/routes/46991773",
+        "routeKind": "direct"
+      },
+      "existingIds": [
+        "BA|2027-06-12|600|Banja Luka|Atlagic Nikica"
+      ]
+    }
+  ],
   "resolvedReview": [
     {
       "reason": "confirmed spelling duplicate",
@@ -3834,9 +3864,25 @@
     "acp:bf69c0147b7df4a1c9c78d6e": "MK|2027-07-17|300|Skoplje|Igor Talevski",
     "acp:d6931848b4d45c0506faabd8": "MK|2027-10-17|200|Skoplje|Igor Talevski"
   },
-  "missingFromACP": [],
+  "missingFromACP": [
+    "MK|2026-11-01|200|Skoplje|Igor Talevski",
+    "BA|2026-12-05|200|Šamac|Zivkovic Jovan",
+    "BA|2027-06-12|600|Banja Luka|Atlagic Nikica"
+  ],
   "added": 0,
-  "lrmCheckedAt": "2026-11-29T08:47:17.546090+00:00",
+  "sourceHistory": {
+    "ACP": {
+      "fingerprint": "c8fa5569b4e128b8e0343e2c7dff1387bf2810342442ec34957d5fef073db232",
+      "changedAt": "2026-12-11T07:55:52.942777+00:00",
+      "comparison": "unchanged"
+    },
+    "LRM": {
+      "fingerprint": "90bd83798ccb8f031a82e97f5746a1b7fda2cb4ecaa9b0f4cb521f0dfa43ac58",
+      "changedAt": null,
+      "comparison": "unchanged"
+    }
+  },
+  "lrmCheckedAt": "2026-12-12T07:40:23.797686+00:00",
   "lrmReview": [],
   "lrmAdded": 0,
   "lrmStatus": "success",
@@ -3865,5 +3911,21 @@
     }
   ],
   "organizerEnriched": 15,
-  "changes": {}
+  "changes": {
+    "BA|2026-12-05|200|Šamac|Zivkovic Jovan": {
+      "kind": "changed",
+      "at": "2026-11-29T20:30:34.882243+00:00",
+      "fields": [
+        "t",
+        "elev",
+        "actual",
+        "time",
+        "end",
+        "page",
+        "route",
+        "reg"
+      ]
+    }
+  },
+  "acpStatus": "success"
 }

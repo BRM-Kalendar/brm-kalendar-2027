@@ -265,7 +265,6 @@ document.addEventListener('click',ev=>{
     if (!rider) return;
     if (state.prefs.statisticsRider) personalView.year='';
     resultsYear='';
-    awardForms.selectCandidate(rider.name);
     state.prefs.statisticsRider=rider.name;
     save();
     personalView.editing=false;
@@ -275,7 +274,6 @@ document.addEventListener('click',ev=>{
     personalView.query='';
   } else if (b.id==='personal-clear') {
     resultsYear='';
-    awardForms.selectCandidate('');
     delete state.prefs.statisticsRider;
     save();
     personalView.editing=false;
