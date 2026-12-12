@@ -12,7 +12,7 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen.canvas import Canvas
 from reportlab.platypus import Paragraph
 
-EDITION = 'v5.1.1'
+EDITION = 'v5.1.2'
 REVISION = date(2026, 12, 12)
 BASE = 'https://brm-kalendar.github.io/brm-kalendar-2027/'
 PDF = Path(__file__).resolve().parents[1] / 'docs' / 'BRM_2027_Korisnicke_upute.pdf'
@@ -40,7 +40,7 @@ CHAPTERS = [
     ]),
     ('Odaberi brevet', 'Kalendar  /  Međunarodne  /  Karta', [
         ('intro', 'Ako znaš mjesto starta, upiši ga u tražilicu. Ako tek biraš vožnju, kreni od države, udaljenosti i mjeseca koji ti odgovara.'),
-        ('Kada je kalendar provjeren?', 'Zupčanikom otvori <b>Postavke → Ažuriranje kalendara</b>. Pritisni trokut za vremena posljednjih uspješnih provjera. Pod <b>Provjera regionalnog kalendara</b> potraži promjene ACP-a i LRM-a.'),
+        ('Kada je kalendar provjeren?', 'Zupčanikom otvori <b>Postavke → Ažuriranje kalendara</b>. Pritisni trokut za vremena posljednjih uspješnih provjera i promjene u regionalnom kalendaru ACP-a i LRM-a.'),
         ('Kako su raspoređeni termini?', 'Uz polje <b>BRM sezona</b> vidiš točne datume. Sezona ACP-a 2027. traje od 1. studenoga 2026. do 31. listopada 2027. Najduža noć u Rajsavcu 19. prosinca 2026. pripada ovoj sezoni, a za <b>Super Randonneur</b> računa se u 2026. godinu. Za ranije vožnje uključi <b>Prikaži protekle</b>.'),
         ('Primjer pretrage po mjestu', 'Upiši <b>Rajsavac</b> u polje <b>Traži datum, mjesto, organizatora ili klub</b>. U popisu provjeri datum, kilometre i državu starta. Ako nema rezultata, odaberi <b>Poništi filtre</b>, provjeri sezonu pa ponovi pretragu.'),
         ('Kako otvoriti pojedinosti?', 'Na kartici dodirni <b>Pojedinosti</b> za podatke o organizatoru, trasi i prijavama. U godišnjem pregledu dodirni naziv vožnje. Gumb <b>Otvori mjesec</b> vraća mjesečni popis.'),
@@ -90,7 +90,7 @@ CHAPTERS = [
     ]),
     ('Novosti, dijeljenje i podsjetnici', 'Novosti  /  Kalendar  /  Moj plan', [
         ('intro', 'U Novostima odaberi državu organizatora. Za rezultate utrka u Oriovcu otvori <b>Statistika → CroULTRA</b>.'),
-        ('Kako pratiti jedan brevet?', '<b>Prijave otvorene</b>, <b>Brevet je završio</b> i <b>Rezultati objavljeni</b> zasebne su vijesti. Ranije objave ostaju u popisu. Ako nitko nije startao prema završnoj listi, prikazuje se <b>Brevet nije održan</b>.'),
+        ('Kako pratiti jedan brevet?', 'Ispod naslova vidiš status vožnje. Kad stignu rezultati, zamjenjuju obavijest o čekanju. Završnu listu otvori poveznicom ispod broja završetaka. <b>Provjereno</b> označava zadnju provjeru izvora.'),
         ('Kako otvoriti detalje i označiti pročitano?', 'Vijesti s oznakom <b>NOVO</b> nalaze se na vrhu. Dodirni naslov da pročitaš vijest. Brojač se smanjuje za jedan. Gumb <b>Označi sve pročitanim</b> vrijedi za sve države u ovom pregledniku.'),
         ('Podijeli karticu sa suvozačem', 'Na kartici javno objavljenog breveta odaberi <b>Podijeli</b>. Na telefonu odaberi aplikaciju i primatelja. Ako se otvori mogućnost kopiranja, zalijepi poveznicu u poruku. Primatelj otvara podatke o istom brevetu. Tvoj status i bilješke ostaju u tvojoj evidenciji.'),
         ('Podsjetnik za vožnju', 'Odaberi <b>Podsjetnik .ics</b> na kartici i otvori ili uvezi datoteku u svoju kalendarsku aplikaciju. U izvozu je termin vožnje i podsjetnik dan prije. Provjeri postavke obavijesti u kalendaru na telefonu.'),
@@ -103,7 +103,7 @@ CHAPTERS = [
         ('2. Odaberi rezultate', 'Otvori <b>Statistika → CroULTRA</b>. Odaberi godinu i trajanje od 6, 12 ili 24 sata. Za pregled svih izdanja odaberi <b>Sve godine</b> i <b>Sva trajanja</b>.'),
         ('screen', 'croultra', 'Odabirom godine, trajanja i dobne kategorije sužavaš prikaz rezultata.', 74),
         ('3. Usporedi plasmane', 'Odaberi dobnu kategoriju za pregled pobjednika u toj skupini. Prikazuju se samo rezultati za koje je organizator objavio podjelu po dobi. Za ostale rezultate vrati <b>Sve kategorije</b>.'),
-        ('4. Pregledaj pojedinačne nastupe', 'Proširi <b>Svi rezultati</b>. Popis sadržava plasman u izvornoj kategoriji, broj krugova, kilometre i ostvareno vrijeme. Ispod rezultata dostupne su poveznice na završne liste organizatora.'),
+        ('4. Pregledaj pojedinačne nastupe', 'Proširi <b>Svi rezultati</b>. Popis sadržava plasman u izvornoj kategoriji, broj krugova, kilometre i ostvareno vrijeme.'),
         ('link', 'Otvori rezultate CroULTRA', '?statistika=croultra'),
     ]),
     ('Vlastiti događaj i statusi vožnje', 'Moj plan  /  Rezultati', [
@@ -133,8 +133,8 @@ CHAPTERS = [
         ('Slovenski permanenti', 'Odaberi <b>Slovenija</b> pa na kartici rute <b>Detalji i prijava</b>. U <b>Potvrđenim završecima</b> pregledaj rezultate. U slovenskom poretku možeš izdvojiti i permanente od 100 ili 150 km.'),
     ]),
     ('RC12 kroz 12 uzastopnih mjeseci', 'Priznanja i rekordi  /  Obrasci  /  Moj napredak', [
-        ('intro', 'RC12 prati po jednu priznatu vožnju u svakome od 12 uzastopnih mjeseci. Seriju možeš početi bilo kojeg mjeseca od siječnja 2024. Primjerice, niz od studenoga 2025. završava u listopadu 2026.'),
-        ('1. Postavi početak i izvor', 'Otvori <b>Moj napredak</b> i odaberi <b>Moja evidencija</b> ili <b>Objavljeni rezultati</b> pa vozača. Na kartici <b>RC12</b> odaberi početni mjesec i godinu. Pročitaj zbroj iznad 12 polja. Za brevet koji prelazi u idući mjesec mjerodavan je datum starta.'),
+        ('intro', 'RC12 prati 12 uzastopnih mjeseci. Prednost ima dovršeni, neiskorišteni niz sa završetkom u ovoj godini, zatim niz u tijeku. Za 11 mjeseci od siječnja do studenoga obrazac otvara siječanj–prosinac.'),
+        ('1. Postavi početak i izvor', 'Otvori <b>Moj napredak</b> i odaberi <b>Moja evidencija</b> ili <b>Objavljeni rezultati</b> pa vozača. Niz može prijeći u drugu godinu. Početak možeš izmijeniti od siječnja 2024. nadalje. Gumb <b>Odredi automatski</b> vraća prijedlog. Za brevet vrijedi datum starta.'),
         ('2. Pročitaj stanje mjeseca', '<b>Računa se</b> znači da je ispunjen uvjet za taj mjesec. Ako je homologacija potvrđena, a aplikacija nema broj, dopuni ga u obrascu. Posebno su označeni završeci koji čekaju potvrdu i mjeseci iskorišteni za ranije priznanje. Za budući mjesec odaberi <b>Pronađi</b>.'),
         ('3. Ako želiš iskoristiti permanent', 'Provjeri kod RC-a može li se u mjesecu bez organiziranog breveta priznati permanent od najmanje 200 km. U <b>Mojoj evidenciji</b> spremi vožnju kao odvoženu, dodaj broj i tek nakon potvrde označi <b>RC je potvrdio prihvatljivost permanenta za RC12</b>. Vrati se na RC12 i provjeri taj mjesec.'),
         ('4. Ako je organizator odgodio brevet', 'Zadrži stvarni datum starta. Za organizirani brevet koji je pomaknut u idući mjesec otvori <b>Uredi moj zapis → Odgoda za RC12</b>, provjeri ponuđeni mjesec i označi <b>Računaj za…</b>. Provjeri niz nakon spremanja. Kad je izvorni datum poznat iz rezultata, provjeri već dodijeljeni mjesec.'),
@@ -299,7 +299,7 @@ CHAPTERS = [
         ('2. Što možeš koristiti na putu?', 'Možeš pregledavati spremljeni plan i osnovnu kartu. Trasu zasebno spremi u navigaciju. Za poveznice organizatora i prijave potrebna je mrežna veza.'),
         ('3. Osvježi kalendar', 'Pritisni trokut uz <b>Ažuriranje kalendara</b> za pregled vremena provjera regije, Europe, LRM-a, prijava i rezultata. <b>Osvježi kalendar</b> učitava objavljene podatke. Europski BRM ima zasebno izdanje.'),
         ('screen', 'postavke', 'Vrijeme je iskazano po hrvatskom vremenu. Primjer prikazuje dio popisa.', 123),
-        ('4. Protumači provjeru ACP-a i LRM-a', 'Proširi <b>Provjera regionalnog kalendara</b> za promjene od zadnje usporedbe. Oznaka <b>Spremljeni podaci</b> upućuje na ranije dostupne zapise.'),
+        ('4. Protumači provjeru ACP-a i LRM-a', 'Ispod vremena provjere vidiš je li bilo promjena i kada je zabilježena zadnja promjena. Oznaka <b>Spremljeni podaci</b> upućuje na ranije dostupne zapise.'),
         ('5. Prilagodi prikaz i osvježi izdanje', 'Gumbi HR i EN mijenjaju jezik. Sunce i mjesec mijenjaju temu. Ako vidiš <b>Dostupna nova verzija · osvježi</b>, pritisni gumb za novo izdanje.'),
     ]),
     ('Kad nešto ne možeš pronaći', 'Pomoć pri svakodnevnom korištenju', [
