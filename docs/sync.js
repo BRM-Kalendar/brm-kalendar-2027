@@ -10,7 +10,6 @@ window.renderBRMSync=function(en=false){
  const x=window.BRM_SYNC, d=x.data;
  const format=s=>{let v=new Date(s);return s&&Number.isFinite(v.getTime())?v.toLocaleString(en?'en-GB':'hr-HR',{timeZone:'Europe/Zagreb',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}):'—'};
  const set=(id,value)=>{let el=document.getElementById(id);if(el)el.textContent=value};
- set('syncHeading',en?'Regional calendar check':'Provjera regionalnog kalendara');
  for(const [name,checked] of [['ACP', d?.checkedAt], ['LRM', d?.lrmCheckedAt]]){
   const history=d?.sourceHistory?.[name];
   const changed=history?.changedAt;
@@ -31,8 +30,7 @@ window.renderBRMSync=function(en=false){
    else if(!history?.comparison && !failed) message=dated;
    else message+=' · '+dated;
   }
-  const title=name==='ACP'?(en?'ACP · Regional brevets':'ACP · Regionalni breveti'):(en?'LRM · Ultra-distance brevets (1,200 km and longer)':'LRM · Ultradugi breveti (1.200 km i više)');
-  set('sync'+name,title+' · '+message);
+  set('sync'+name,message);
   set('checked'+name,name+': '+format(checked));
  }
  set('syncDetail',x.status==='snapshot'?(en?'Publication snapshot · live source unavailable':'Arhivski podaci iz objave · mrežni izvor nedostupan'):x.status==='cached'?(en?'Saved data · online source unavailable':'Spremljeni podaci · mrežni izvor nedostupan'):x.status==='failed'?(en?'Initial data · online source unavailable':'Početni podaci · mrežni izvor nedostupan'):!d?.checkedAt?(en?'Awaiting first successful check':'Čeka se prva uspješna provjera'):'');

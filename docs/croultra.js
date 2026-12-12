@@ -26,7 +26,7 @@ function renderCroUltra() {
     [t('Diskvalifikacije','Disqualifications'),rows.filter(r=>r.status==='DSQ').length],
     [t('Kilometri plasiranih','Classified kilometres'),placed.reduce((sum,r)=>sum+r.km,0)]
   ];
-  const years=Object.keys(croUltraEditions).reverse();
+  const years=[...new Set(croUltraResults.map(r=>String(r.year)))].sort().reverse();
   const winners=placed.filter(r=>resultAge?r.rank===1:r.winner).sort((a,b)=>b.year-a.year || b.h-a.h || (a.winner||'').localeCompare(b.winner||'','hr'));
   const allRows=[...rows].sort((a,b)=>b.year-a.year || b.h-a.h || a.cat.localeCompare(b.cat,'hr') || (a.rank??Infinity)-(b.rank??Infinity));
   const summaryText=summary.map(([label,value])=>esc(label)+' <strong>'+fmt(value)+'</strong>').join(' · ');
@@ -34,7 +34,6 @@ function renderCroUltra() {
   const durationSelect=field(t('Trajanje','Duration'),sel('croultra-hours',[['',t('Sva trajanja','All durations')],...[6,12,24].map(h=>[h,h+' h'])],hours));
   const ages=new Map(croAgeGroups());
   const ageSelect=field(t('Dobna kategorija','Age group'),sel('croultra-age',[['',t('Sve kategorije','All categories')],...ages],resultAge));
-  const sources=years.filter(y=>!year || y===year).map(y=>actionLink(croUltraEditions[y][0],t('Završna lista','Final results')+' '+y,'external')).join(' ');
   $('other').innerHTML='<section class="panel"><h2>CroULTRA · Oriovac</h2><p>'+
     t('Ultramaratonska biciklistička utrka na 6, 12 i 24 sata. Jedan nastup predstavlja pojedinca ili ekipu. Kilometri se vode zasebno od breveta.',
       'An ultra-distance cycling race over 6, 12 and 24 hours. An entry represents one individual or team. Distances are recorded separately from brevets.')+'</p>'+
@@ -50,7 +49,7 @@ function renderCroUltra() {
     hrTable([t('Godina','Year'),t('Poredak u izvoru','Source category'),t('Mjesto','Place'),t('Vozač ili ekipa','Rider or team'),t('Krugovi','Laps'),'km',t('Vrijeme','Time')],
       allRows.map(r=>[String(r.year),esc(r.cat),r.status==='DSQ'?'DSQ':fmt(r.rank)+'.',esc(r.name),fmt(r.laps),fmt(r.km),esc(timeLabel(r.time))]),{mobileLabels:true,layout:'ultra-results'})+
     '</details>':'<p>'+t('Nema zasebnih rezultata za ovaj odabir.','No separate results for this selection.')+'</p>')+
-    '<h3>'+t('Završne liste','Finish sheets')+'</h3><div class="row">'+sources+'</div></section>';
+    '</section>';
 }
 
 document.addEventListener('change',event=>{
@@ -69,9 +68,8 @@ function croUltraNews(currentDate){
   return [{e,type:'change',at,croUltra:true,signals:[{key:'croUltra-2027-'+day,label:t('Prijave su otvorene','Entries are open')}]}];
 }
 function croUltraNewsLine(item,expanded){
-  const {key,label}=item.signals[0];
+  const {key}=item.signals[0];
   return '<details class="news-line" data-news-key="'+esc(key)+'"'+(expanded.has(key)?' open':'')+'><summary>'+
-    newsBadge(!seenNews()[key])+'<strong>CroULTRA 2027 · Oriovac</strong> <span class="news-kind">'+t('Prijave','Entries')+'</span>'+
-    '<span class="news-description">'+esc(label)+'</span></summary><div class="news-details"><p>'+esc(formatSync(item.at))+' (Zagreb)</p>'+
+    newsBadge(!seenNews()[key])+'<strong>CroULTRA 2027 · Oriovac</strong>'+newsStatus('open')+'</summary><div class="news-details">'+
     actionLink(item.e.registrationInfo,t('Prijava za vožnju','Event registration'),'external')+'</div></details>';
 }

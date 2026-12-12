@@ -48,6 +48,7 @@ function prepareBackupImport(backup, restorePrefs) {
     awardCandidate: value => typeof value === 'string', confirmedAwardRider: value => typeof value === 'string',
     statisticsRider: value => typeof value === 'string', seasonSource: value => ['log','published'].includes(value),
     srYear: value => /^\d{4}$/.test(String(value)) && ['string','number'].includes(typeof value),
+    rcStartContext: value => typeof value==='string' && /^\d{4}-(0[1-9]|1[0-2])\|(log|published\|.+)$/.test(value),
     rcStart: value => typeof value === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(value),
     rc12AwardStarts: value => object(value) && Object.entries(value).every(([key,month]) =>
       /^\d{4}\|[^|]+\|[1-9]\d*$/.test(key) && typeof month==='string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(month) &&
@@ -57,6 +58,7 @@ function prepareBackupImport(backup, restorePrefs) {
     r5Start: date, r10Start: date
   };
   const prefs = {...state.prefs};
+  if(restorePrefs && !Object.hasOwn(backup.prefs,'rcStartContext'))delete prefs.rcStartContext;
   for (const [key, validate] of Object.entries(checks)) {
     if (!Object.hasOwn(backup.prefs,key)) continue;
     const value = backup.prefs[key];

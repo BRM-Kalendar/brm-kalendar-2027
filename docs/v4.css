@@ -73,3 +73,28 @@ body.dark .news-line:has(.news-new){background:#173d33;border-color:#65d798}
 .cu-counts dd{margin:0;font-variant-numeric:tabular-nums;font-weight:700}
 .cu-card .cu-counts,.cu-selected .cu-counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr));column-gap:18px}
 .cu-card,.cu-card details,.hr-cu-riders{min-width:0;max-width:100%}
+
+/* The status text is also the accessible label, independent of colour. */
+.news-line{overflow-wrap:anywhere;line-height:1.45}
+.news-status,.news-finishes,.news-checked{display:block;margin-top:.4rem}
+.news-status .news-kind {
+  display:inline-flex;align-items:baseline;gap:.45rem;margin:0;
+  padding:.2rem .6rem;border-radius:6px;max-width:100%;
+  font-size:.9rem;font-weight:650;
+}
+.news-status .news-kind::before{content:"";flex:none;width:.55em;height:.55em;border-radius:50%;background:currentColor}
+.news-green{background:#d6f1e2;color:#095332}
+.news-amber{background:#fff0c9;color:#804309}
+.news-blue{background:#dfedff;color:#154e87}
+.news-red{background:#ffe5e1;color:#9e231c}
+.news-grey{background:#e8ebf0;color:#435265}
+body.dark .news-green{background:#174737;color:#a6f0c4}
+body.dark .news-amber{background:#503618;color:#ffdd93}
+body.dark .news-blue{background:#163b5d;color:#b8dcff}
+body.dark .news-red{background:#5b262b;color:#ffbcb9}
+body.dark .news-grey{background:#354452;color:#dfebf7}
+.news-line .news-checked{font-size:.82rem;color:var(--muted)}
+.news-sources,.news-result .news-details{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .9rem;margin-top:.35rem}
+.news-result .news-details>*:not(a){flex-basis:100%;min-width:0}
+.news-sources .link{margin:0;padding:4px 0}
+.news-result .news-details .link{margin:0}

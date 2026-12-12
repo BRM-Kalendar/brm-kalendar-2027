@@ -230,3 +230,21 @@
 }
 
 .rider-country{font-size:.8em;font-weight:600;white-space:nowrap;opacity:.85}
+
+/* Keep the published results controls independent of the awards filters. */
+.hr-filters.hr-results-filters {
+  display:grid;grid-template-columns:minmax(9rem,1fr) minmax(0,3fr) minmax(11rem,1fr);
+  align-items:end;gap:14px;width:100%;
+}
+.hr-filters.hr-results-filters label {min-width:0;margin:0;gap:6px}
+.hr-results-filters :is(input,select,button) {
+  box-sizing:border-box;min-width:0;width:100%;height:46px;margin:0;
+  border:1px solid var(--border);border-radius:8px;padding:8px 10px;font:inherit;
+}
+.hr-results-filters :is(input,select){background:var(--surface);color:inherit}
+.hr-results-filters button {background:#12675f;color:#fff;border-color:#12675f;font-weight:600;cursor:pointer}
+.hr-results-filters button:hover {background:#0d554e}
+.hr-results-filters button:disabled {opacity:.72;cursor:wait}
+@media (max-width:760px) {
+  .hr-filters.hr-results-filters {grid-template-columns:minmax(0,1fr)}
+}

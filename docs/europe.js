@@ -5,6 +5,7 @@ const euroFeed={data:null,failed:false,pending:null};
 function mergeEuropeanCalendar(){
   const index=new Map(official.map(e=>[e.id,e]));
   for(const ride of euroFeed.data.events){
+    if(!ride.unknownTown)ride.t=displayTown(ride);
     const old=index.get(ride.id);
     if(old){
       for(const field of ['clubWeb','clubName','route','elev','elevSource','lat','lon'])

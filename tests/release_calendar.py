@@ -94,6 +94,62 @@ def open_croatian_stats(page, view):
     page.locator('#stats-hr-view').select_option(view)
 
 
+def check_calendar_labels(browser, url):
+    """Use actual organizer records, then reload them to catch overwrites."""
+    for width in (390,1280):
+        ctx=browser.new_context(viewport={'width':width,'height':880},service_workers='block',timezone_id='Europe/Zagreb')
+        feeds={name:read(name.replace('.json','-fallback.json')) for name in
+               ['calendar.json','international.json','registrations.json','hr-results.json']}
+        def dispatch(route):
+            uri=urlparse(route.request.url)
+            if uri.hostname=='127.0.0.1':return route.continue_()
+            if uri.hostname=='raw.githubusercontent.com' and Path(uri.path).name in feeds:
+                return route.fulfill(json=feeds[Path(uri.path).name],headers={'Access-Control-Allow-Origin':'*'})
+            return route.abort()
+        ctx.route('**/*',dispatch)
+        page=ctx.new_page()
+        page.clock.set_fixed_time(datetime.fromisoformat('2026-12-12T10:00:00+01:00'))
+        page.goto(url)
+        page.wait_for_function("typeof extraStatus!=='undefined' && extraStatus.reg && !refreshing")
+        for query,town,contact in [('Dominkovic Tunjo','Plužine','Tunjo Dominković'),
+                                   ('Branka Bobic','Herceg Novi','Branka Bobić'),
+                                   ('laktasi','Laktaši','Branka Bobić'),
+                                   ('Indjija','Inđija','Zoran Kačavenda')]:
+            page.locator('#search').fill(query)
+            card=page.locator('#events article').filter(has_text=town).first
+            expect(card).to_be_visible()
+            card.locator('summary').first.click()
+            expect(card).to_contain_text(contact)
+        assert page.evaluate("""() => {
+            const rides=official.filter(e=>e.c==='BA' && /Pluzine|Herceg Novi/.test(e.id));
+            return rides.length===2 && rides.every(e=>calendarStartCountry(e)==='ME' && coordsFor(e))
+              && official.some(e=>e.t==='Orašje' && e.id.includes('Šamac') && calendarContact(e)==='Jovan Živković')
+              && calendarContact({c:'BA',p:'Center for Better Quality of Life'})==='Center for Better Quality of Life'
+              && calendarContact({c:'RS',p:'Unknown Contact'})==='Unknown Contact'
+              && calendarContact({c:'BA',p:'Bobić, Branka'})==='Branka Bobić'
+              && calendarContact({c:'BA',p:'Bobic Branka',id:'own:1'})==='Bobic Branka';
+        }"""
+        )
+        navigate(page,'settings')
+        page.wait_for_function('euroFeed.data && !euroFeed.pending')
+        page.locator('#calendar-updates summary').click()
+        expect(page.locator('#calendar-updates dt')).to_have_count(6)
+        expect(page.locator('#syncACP')).to_contain_text('Posljednja zabilježena promjena')
+        expect(page.locator('#syncLRM')).to_contain_text('Bez promjena')
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        page.locator('#refreshData').click()
+        expect(page.locator('#refreshStatus')).to_contain_text('Učitana posljednja objavljena baza')
+        assert page.evaluate("""() => official.some(e=>e.t==='Plužine' && calendarContact(e)==='Tunjo Dominković') &&
+            official.some(e=>e.t==='Herceg Novi' && calendarContact(e)==='Branka Bobić') &&
+            official.some(e=>e.t==='Štúrovo' && calendarContact(e)==='Štefan Polák') &&
+            official.some(e=>e.c==='BE' && calendarContact(e)==='Luc Thienpont') &&
+            official.some(e=>e.c==='FR' && calendarContact(e)==='Stéphane Gibon') &&
+            official.some(e=>e.c==='RS' && calendarContact(e)==='Miloš Milunović')""")
+        page.locator('#langEN').click()
+        expect(page.locator('#syncACP')).to_contain_text('Last detected change')
+        ctx.close()
+
+
 def check_followed_ride(browser, url):
     context = browser.new_context(viewport={'width': 390, 'height': 844}, service_workers='block')
     install_feeds(context)
@@ -290,6 +346,12 @@ def check_croultra_release(browser,url):
     expect(page.get_by_role('heading',name='CroULTRA · Oriovac')).to_be_visible()
     expect(page.get_by_text('Svi rezultati (222)')).to_be_visible()
     expect(page.locator('a[href$=".xlsx"]')).to_have_count(0)
+    expect(page.locator('#other')).not_to_contain_text('Završne liste')
+    expect(page.locator('#other a[href$=".pdf"]')).to_have_count(0)
+    for year in ('2023','2024','2025','2026',''):
+        page.locator('#croultra-year').select_option(year)
+        expect(page.locator('#other a[href$=".pdf"]')).to_have_count(0)
+        expect(page.locator('#other table').first).to_be_visible()
     page.locator('#croultra-age').select_option('M50+')
     expect(page.get_by_text('Pobjednici kategorije · M 50+')).to_be_visible()
     expect(page.locator('[data-cu-view], .hr-cu-riders')).to_have_count(0)
@@ -430,6 +492,21 @@ def release_check(browser, url, directory):
     expect(page.locator('.plan-news')).to_contain_text('Start pomaknut s 07:00 na 08:00')
     navigate(page,'statistics')
     open_croatian_stats(page, 'hr')
+    expect(page.locator('.hr-results-check')).to_contain_text('Posljednja provjera')
+    expect(page.locator('.hr-results-check')).not_to_contain_text('Zbroj obuhvaća')
+    assert not re.search(r'\d\d:\d\d:\d\d',page.locator('.hr-results-check').inner_text())
+    for width in (320,390,768,1280,1440):
+        page.set_viewport_size({'width':width,'height':850})
+        container=page.locator('.hr-results-filters').bounding_box()
+        year,search,refresh=[page.locator(sel).bounding_box() for sel in ('#hr-year','#hr-query','#hr-refresh')]
+        for box in (year,search,refresh):
+            assert abs(box['height']-46)<1, (width,box)
+            assert box['x']+box['width']<=width+1, (width,box)
+            if width<760: assert abs(box['width']-container['width'])<1,(width,box,container)
+        if width>=760:
+            assert abs(year['y']-refresh['y'])<1 and abs(search['y']-refresh['y'])<1
+        if width>=1280: assert 2.9<=search['width']/year['width']<=3.1
+    page.set_viewport_size({'width':390,'height':850})
     page.locator('#hr-year').select_option('2026')
     race = page.locator('details.hr-event').filter(has=page.locator('summary b',has_text='BRM 300 km Zagreb-Vukovar 2026'))
     race.locator('summary').click()
@@ -531,11 +608,12 @@ def release_check(browser, url, directory):
     page.locator('#calendar-updates summary').click()
     expect(page.locator('#refreshData')).to_be_visible()
     expect(page.locator('#calendar-updates')).not_to_contain_text('Permanenti')
-    expect(page.locator('#syncACP')).to_be_hidden()
-    page.locator('#syncHeading').click()
-    expect(page.locator('#syncACP')).to_be_visible()
+    expect(page.locator('#source-history, #syncHeading')).to_have_count(0)
+    expect(page.locator('#calendar-updates #syncACP')).to_be_visible()
+    expect(page.locator('#calendar-updates #syncLRM')).to_be_visible()
     page.locator('#calendar-updates summary').click()
-    expect(page.locator('#syncACP')).to_be_visible()
+    expect(page.locator('#syncACP')).to_be_hidden()
+    expect(page.locator('#syncLRM')).to_be_hidden()
     page.locator('#langEN').click()
     page.locator('#themeToggle').click()
     expect(page.locator('#backup')).to_be_hidden()
@@ -1203,9 +1281,9 @@ def check_serbia_sync(browser, url):
     expect(news.get_by_role('link', name='Završna lista')).to_have_attribute('href', sheet['source'])
     sheet['riders'] = [['Test Vozač','DNF']]
     page.evaluate('hrLoad(true)')
-    expect(news).to_have_count(2)
+    expect(news).to_have_count(1)
     expect(news.filter(has_text='Završna lista objavljena')).to_contain_text('Bez evidentiranih završetaka')
-    expect(news.filter(has_text='Brevet je završio')).to_be_visible()
+    expect(news.filter(has_text='Brevet je završio')).to_have_count(0)
     page.goto(url + "?statistika=srb&godina=2026")
     page.wait_for_function("hrStats.source==='live' && !hrStats.loading")
     expect(page.locator("#bih-events")).to_contain_text("Icebreaker Beograd")
@@ -1276,8 +1354,8 @@ def check_event_results(browser, url):
     page.goto(url + '?odjeljak=novosti')
     expect(page.get_by_role('heading', name='Novosti', exact=True)).to_be_visible()
     all_orasje = page.locator('.news-line').filter(has_text='Orašje')
-    news = all_orasje.filter(has_text='Čeka se objava rezultata.')
-    expect(news).to_contain_text('Brevet je završio. Čeka se objava rezultata.')
+    news = all_orasje.filter(has_text='Čeka se objava rezultata')
+    expect(news.locator('.news-amber')).to_have_text('Čeka se objava rezultata')
     expect(news).to_contain_text('Prvi brevet sezone 2027. u BiH')
     expect(news).to_contain_text('Provjereno')
     expect(page.get_by_role('heading',name='Nove obavijesti')).to_be_visible()
@@ -1303,8 +1381,8 @@ def check_event_results(browser, url):
     expect(slo.locator('.news-new')).to_have_count(0)
     expect(page.locator('#news-count')).to_have_text(f'Nepročitano · {before-1}')
     country_filter.select_option('MK')
-    expect(page.locator('.news-line')).to_have_count(2)
-    mk=page.locator('.news-line').filter(has_text='Broj završetaka 13')
+    expect(page.locator('.news-line')).to_have_count(1)
+    mk=page.locator('.news-line').filter(has_text='Broj završetaka · 13')
     expect(mk).to_contain_text('Skopje – Polog')
     mk.locator('summary').click()
     expect(mk.locator('tbody tr')).to_have_count(13)
@@ -1314,13 +1392,13 @@ def check_event_results(browser, url):
         {id:'123_456',date:'2026-12-07',url},
         {id:'123_457',date:'2026-12-07',url:'https://example.invalid/'}
     ]}; hrRedraw()}""",facebook_url)
-    expect(page.locator('.news-line')).to_have_count(3)
+    expect(page.locator('.news-line')).to_have_count(2)
     facebook=page.locator('.news-line').filter(has_text='Objava na Facebooku.')
     facebook.locator('summary').click()
     expect(facebook.get_by_role('link',name='Otvori izvornu objavu')).to_have_attribute('href',facebook_url)
     expect(facebook.get_by_role('link',name='Otvori izvornu objavu')).to_have_attribute('target','_blank')
     country_filter.select_option('BA')
-    expect(all_orasje).to_have_count(2)
+    expect(all_orasje).to_have_count(1)
     news.locator('summary').click()
     expect(news).to_have_attribute('open','')
     expect(page.get_by_role('heading', name='Novosti', exact=True)).to_be_visible()
@@ -1333,11 +1411,17 @@ def check_event_results(browser, url):
     expect(news).not_to_contain_text('NOVO')
     page.evaluate("""([id,url])=>{hrStats.feed.eventResults[id]={status:'published',url,
         changedOn:'2026-12-09',checked:'2026-12-09'}; hrRedraw()}""",[eid,result_url])
-    expect(all_orasje).to_have_count(3)
+    expect(all_orasje).to_have_count(1)
     final = all_orasje.filter(has_text='Rezultati objavljeni').first
     expect(final).to_contain_text('NOVO')
     expect(page.locator('.news-line').first).to_contain_text('Rezultati objavljeni')
     expect(final).to_contain_text('Prvi brevet sezone 2027. u BiH')
+    expect(final.locator('summary strong')).not_to_contain_text('Prvi brevet')
+    expect(final.locator('.news-green')).to_have_text('Rezultati objavljeni')
+    expect(final.locator('.news-sources a')).to_be_visible()
+    expect(final.locator('.news-checked')).to_have_text('Provjereno 09. 12. 2026.')
+    expect(page.locator('#other')).not_to_contain_text('Evidentirano ·')
+    expect(page.locator('#other')).not_to_contain_text('Rezultati uneseni')
     final.locator('summary').click()
     expect(final.get_by_role('link',name='Završna lista')).to_have_attribute('href',result_url)
     expect(final.get_by_role('link',name='Završna lista')).to_have_attribute('target','_blank')
@@ -1346,6 +1430,8 @@ def check_event_results(browser, url):
     expect(final).to_contain_text('Rezultati objavljeni')
     recap=page.locator('.news-line').filter(has_text='Broj završetaka · 300 km')
     expect(recap).to_have_count(1)
+    expect(recap.locator('.news-sources a:visible')).to_have_count(2)
+    expect(recap.locator('.news-checked')).to_have_count(1)
     expect(recap).to_contain_text('Prvi breveti sezone 2027. u Hrvatskoj.')
     expect(recap).to_contain_text('300 km – 39 · 600 km – 32 · Ukupno 71')
     recap.locator('summary').click()
@@ -1353,6 +1439,15 @@ def check_event_results(browser, url):
         expect(recap.get_by_role('link',name=f'Završna lista · {km} km')).to_have_attribute(
             'href', f'https://randonneurscroatie.hr/brm-{km}-km-zagreb-vukovar-2026/')
     expect(recap).not_to_contain_text('NOVO')
+    actual = read('hr-results-fallback.json')['eventResults'][eid]
+    page.clock.set_fixed_time(datetime(2026, 12, 12, 12))
+    page.evaluate("([id,result])=>{hrStats.feed.eventResults[id]=result;hrRedraw()}",[eid,actual])
+    expect(all_orasje).to_have_count(1)
+    expect(all_orasje.locator('.news-finishes')).to_have_text('Broj završetaka · 5')
+    expect(all_orasje.locator('.news-sources a')).to_be_visible()
+    expect(all_orasje.locator('.news-sources a')).to_have_attribute('href',actual['url'])
+    expect(all_orasje).not_to_contain_text('Rezultati uneseni')
+    expect(all_orasje).not_to_contain_text('Evidentirano')
     context.close()
 
 
@@ -1441,14 +1536,18 @@ def check_offline_build(browser, url):
         'href', 'https://www.randonneurs-srpska-bih.com/')
     page.wait_for_function("""() => {
         const flags = [...document.querySelectorAll('#footer-organisers img')];
-        return flags.length === 5 && flags.every(img => img.src.startsWith('data:image/webp;') && img.complete && img.naturalWidth);
+        return flags.length === 5 && flags.every(img => img.src.endsWith('.svg') && img.complete && img.naturalWidth);
     }""")
     viewport = page.viewport_size
     for width in (320, 390, 1050):
         page.set_viewport_size({**viewport, 'width': width})
         assert links.evaluate_all('''items => items.every(link => {
             const r = link.getBoundingClientRect();
-            return r.x >= 0 && r.right <= innerWidth && r.height >= 44;
+            const img = link.querySelector('img');
+            const css = getComputedStyle(img);
+            return r.x >= 0 && r.right <= innerWidth && r.height >= 44 &&
+                img.width === img.height && img.width >= 40 && css.borderRadius === '50%' &&
+                css.objectFit === 'contain';
         })'''), width
     page.set_viewport_size(viewport)
     expect(page.locator('#restore-prefs')).to_be_hidden()
@@ -1772,6 +1871,76 @@ def check_offline_build(browser, url):
     context.close()
 
 
+def check_rc12_period(browser,url):
+    context=browser.new_context(viewport={'width':390,'height':844},service_workers='block',timezone_id='Europe/Zagreb')
+    install_feeds(context)
+    page=context.new_page()
+    page.clock.set_fixed_time(datetime.fromisoformat('2026-12-12T11:00:00+01:00'))
+    page.goto(url+'?priznanja=napredak#rc12',wait_until='networkidle')
+    def suggest(start,n,as_of='2026-12-12',missing=None,used=(),status='brm'):
+        return page.evaluate("""({start,n,as_of,missing,used,status})=>{
+          const months=new Map(Array.from({length:n},(_,i)=>[seriesMonth(start,i),{status}]));
+          months.delete(missing);
+          return rc12SuggestedPeriod(months,{used:new Set(used),unknown:[]},as_of);
+        }""",dict(start=start,n=n,as_of=as_of,missing=missing,used=used,status=status))
+    assert suggest('2026-01',11)==dict(start='2026-01',kind='active')
+    assert suggest('2026-01',12)==dict(start='2026-01',kind='complete')
+    assert suggest('2025-12',12)==dict(start='2025-12',kind='complete')
+    assert suggest('2025-12',13)==dict(start='2025-12',kind='complete')
+    assert suggest('2025-02',12)==dict(start='2025-02',kind='complete')
+    assert suggest('2025-01',12)==dict(start='2026-01',kind='year')
+    assert suggest('2025-01',24)==dict(start='2026-01',kind='complete')
+    assert suggest('2026-01',11,missing='2026-07')==dict(start='2026-08',kind='active')
+    assert suggest('2026-01',11,used=['2026-04'])==dict(start='2026-05',kind='active')
+    assert suggest('2026-03',10,'2027-01-03')==dict(start='2026-03',kind='active')
+    assert suggest('2026-01',12,'2027-01-03')==dict(start='2027-01',kind='year')
+    assert suggest('2026-01',12,status='number')==dict(start='2026-01',kind='review')
+    assert suggest('2026-01',0)==dict(start='2026-01',kind='year')
+    page.evaluate("""() => {
+      for(let i=0;i<12;i++){
+        const id='own:period-'+i, date=seriesMonth('2025-10',i)+'-01';
+        state.extra.push({id,date,c:'HR',type:'brm',t:'Primjer',k:200,p:''});
+        state.records[id]={status:'done',hom:'RC-PERIOD-'+i};
+      }
+      state.prefs.rcStart='2026-11';
+      save(); renderAwardsSection();
+    }""")
+    expect(page.locator('#rcStartYear')).to_have_value('2025')
+    expect(page.locator('#rcStartMonth')).to_have_value('10')
+    expect(page.locator('#rc12 > p b')).to_have_text('12 / 12')
+    page.locator('[data-rc12-open]').click()
+    expect(page.locator('#rc12_progress')).to_contain_text('12 / 12')
+    expect(page.locator('#rc12_dialog .rc12-range')).to_contain_text('Dovršeni niz')
+    page.locator('#rc12StartMonth').select_option('06')
+    page.locator('#rc12_suggest').click()
+    expect(page.locator('#rc12StartMonth')).to_have_value('10')
+    page.locator('#rc12_close').click()
+    page.locator('#rcStartMonth').select_option('03')
+    page.locator('#rc12Auto').click()
+    expect(page.locator('#rcStartMonth')).to_have_value('10')
+    page.locator('#rcStartMonth').select_option('04')
+    page.evaluate("""() => {
+      state.prefs.seasonSource='published';state.prefs.statisticsRider='Ivan Galović';save();renderAwardsSection();
+    }""")
+    expect(page.locator('#rcStartMonth')).to_have_value('01')
+    expect(page.locator('#rcStartYear')).to_have_value('2026')
+    expect(page.locator('#rc12 > p b')).to_have_text('11 / 12')
+    page.goto(url+'?priznanja=obrasci&titula=rc12',wait_until='networkidle')
+    chooser=page.locator('.regional-forms')
+    for source,start,year,count in [('log','10','2025',12),('published','01','2026',11)]:
+        chooser.locator('[name=rc12Source]').select_option(source)
+        chooser.locator('[type=submit]').click()
+        expect(page.locator('#rc12StartMonth')).to_have_value(start)
+        expect(page.locator('#rc12StartYear')).to_have_value(year)
+        expect(page.locator('#rc12_progress')).to_contain_text(str(count)+' / 12')
+        assert page.locator('#rc12_dialog').evaluate('el=>el.scrollWidth<=el.clientWidth')
+        if source=='published':
+            expect(page.locator('#rc12_2026-12_date')).to_have_value('')
+            expect(page.locator('#rc12_dialog .rc12-range')).to_contain_text('siječanj 2026. – prosinac 2026.')
+        page.locator('#rc12_close').click()
+    context.close()
+
+
 def check_rc12_evidence(browser, url):
     context=browser.new_context(viewport={'width':390,'height':844},is_mobile=True,
                                 has_touch=True,service_workers='block')
@@ -1800,6 +1969,7 @@ def check_rc12_evidence(browser, url):
         state.prefs.statisticsRider=name;
         state.prefs.seasonSource='published';
         state.prefs.rcStart='2024-12';
+        state.prefs.rcStartContext=rc12ProgressContext();
         personalView.index=null;
         publishedIndex=null;
         renderAwardsSection();
@@ -1946,9 +2116,11 @@ if __name__ == '__main__':
         try:
             with sync_playwright() as pw, TemporaryDirectory() as work:
                 browser=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'))
+                check_calendar_labels(browser,'http://127.0.0.1:'+str(site.server_port)+'/')
                 release_check(browser,'http://127.0.0.1:'+str(site.server_port)+'/',work)
                 check_offline_build(browser, 'http://127.0.0.1:'+str(site.server_port)+'/')
                 check_release_update(browser)
+                check_rc12_period(browser,'http://127.0.0.1:'+str(site.server_port)+'/')
                 check_rc12_evidence(browser,'http://127.0.0.1:'+str(site.server_port)+'/')
                 check_serbia_sync(browser,'http://127.0.0.1:'+str(site.server_port)+'/')
                 check_event_results(browser,'http://127.0.0.1:'+str(site.server_port)+'/')

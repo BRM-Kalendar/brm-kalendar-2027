@@ -61,7 +61,25 @@ body.dark #author-bike-slot img {
 .footer-international-label { display: inline-flex; align-items: center; gap: .38rem; }
 .footer-international-label .ui-action-icon { width: 1.15rem; height: 1.15rem; }
 .footer-organiser-links > .link { display: inline-flex; align-items: center; min-height: 44px; margin: 0; gap: .45rem; }
-.footer-organiser-links img { display: block; border-radius: 2px; box-shadow: 0 0 0 1px var(--border); }
+#footer-organisers img {
+  display: block;
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--border);
+}
+#footer-organisers > .link { font-size: .9rem; font-weight: 700; }
+@media (max-width: 560px) {
+  #footer-organisers { width: 100%; }
+  #footer-organisers > .link {
+    flex: 1 0 44px;
+    flex-direction: column;
+    justify-content: center;
+    padding: .4rem .15rem;
+    gap: .22rem;
+  }
+}
 .contact-dialog { width: min(27rem, calc(100% - 2rem)); padding: clamp(1rem, 3.5vw, 1.6rem); }
 .contact-dialog .contact-header { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
 .contact-dialog h2 { margin: 0; line-height: 1.2; }

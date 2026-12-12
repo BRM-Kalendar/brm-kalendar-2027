@@ -144,28 +144,72 @@ function rc12Series(rider, start, history) {
   return {name:rider.name,period,slots,months,count,kind:'rc12',history};
 }
 
+// Progress, application and the list of qualified riders share one allocation
+// rule. The award year is the year of the last month, not the ACP season.
+function completedRC12ByYear(rider,history) {
+  const candidates=[...rider.months].filter(([,entry])=>rc12Counts(entry.status)).map(([start])=>({
+    ...rc12Series(rider,start,history),
+    review:history.unknown.some(year=>start<=year+'-12')
+  })).filter(s=>s.count===12);
+  // Allocate complete series with known history before possible overlaps.
+  candidates.sort((a,b)=>Number(a.review)-Number(b.review)||a.period.localeCompare(b.period));
+  const reserved=new Set(), byYear=new Map();
+  for(const series of candidates){
+    if(series.slots.some(m=>reserved.has(m))) continue;
+    series.slots.forEach(m=>reserved.add(m));
+    byYear.set(series.period.slice(0,4),series);
+  }
+  // Keep a finished period visible in a year even when it overlaps another possible claim.
+  for(const series of candidates){
+    const year=series.period.slice(0,4);
+    if(!byYear.has(year)) byYear.set(year,{...series,alternative:true});
+  }
+  return byYear;
+}
+
+function rc12SuggestedPeriod(months,history,asOf=today) {
+  const now=asOf.slice(0,7), year=now.slice(0,4);
+  const completed=completedRC12ByYear({months},history).get(year);
+  if(completed && completed.period<=now)return {start:completed.slots[0],kind:'complete'};
+
+  // Where a number is withheld, suggest the period without awarding credit.
+  // Never bridge a missing month or reuse a month of a recorded award.
+  const possible=m=>!history.used.has(m) && (rc12Counts(months.get(m)?.status) || months.get(m)?.status==='number');
+  const end=possible(now)?now:seriesMonth(now,-1);
+  if(possible(end)){
+    let start=end;
+    while(start>'2024-01' && possible(seriesMonth(start,-1)))start=seriesMonth(start,-1);
+    // Keep an unnumbered 12-month period ending this year available for review.
+    while(seriesMonth(start,11)<year+'-01' && seriesMonth(start,11)<=end)start=seriesMonth(start,12);
+    if(start<=end)return {start,kind:seriesMonth(start,11)<=end?'review':'active'};
+  }
+  let start=year+'-01';
+  for(const used of history.used)if(used>=start && used<=now)start=seriesMonth(used,1);
+  return {start,kind:start===year+'-01'?'year':'next'};
+}
+
+function rc12PeriodText(period,start) {
+  const labels={
+    complete:t('Dovršeni niz','Completed series'),active:t('Niz u tijeku','Current series'),
+    review:t('Provjeri brojeve homologacija','Check homologation numbers'),
+    year:t('Aktualna godina','Current year'),next:t('Sljedeći niz','Next series'),
+    manual:t('Odabrano razdoblje','Selected period')
+  };
+  return labels[period.start===start?period.kind:'manual']+' · '+seriesLabel(start)+' – '+seriesLabel(seriesMonth(start,11));
+}
+function rc12PeriodForRider(name=''){
+  const rides=name?(publishedPersonalRider(name)?.rides||[]):rc12LogRides();
+  return rc12SuggestedPeriod(rc12MonthlyFinishes(rides),rc12AwardHistory(name));
+}
+function rc12ProgressContext(){
+  return today.slice(0,7)+'|'+(seasonUsingPublic()?'published|'+state.prefs.statisticsRider:'log');
+}
+
 function findCompletedRC12(asOf) {
   const awards=rc12AwardEntries(), completed=[];
   for(const rider of rc12PublishedRiders(asOf)){
     const history=rc12AwardHistory(rider.name,awards);
-    const candidates=[...rider.months].filter(([,entry])=>rc12Counts(entry.status)).map(([start])=>({
-      ...rc12Series(rider,start,history),
-      review:history.unknown.some(year=>start<=year+'-12')
-    })).filter(s=>s.count===12);
-    // Allocate complete series with known history before possible overlaps.
-    candidates.sort((a,b)=>Number(a.review)-Number(b.review)||a.period.localeCompare(b.period));
-    const reserved=new Set(), byYear=new Map();
-    for(const series of candidates){
-      if(series.slots.some(m=>reserved.has(m))) continue;
-      series.slots.forEach(m=>reserved.add(m));
-      byYear.set(series.period.slice(0,4),series);
-    }
-    // Keep a finished period visible in a year even when it overlaps another possible claim.
-    for(const series of candidates){
-      const year=series.period.slice(0,4);
-      if(!byYear.has(year)) byYear.set(year,{...series,alternative:true});
-    }
-    completed.push(...byYear.values());
+    completed.push(...completedRC12ByYear(rider,history).values());
   }
   return completed.sort((a,b)=>b.period.localeCompare(a.period)||a.name.localeCompare(b.name,'hr'));
 }
@@ -584,10 +628,10 @@ function renderRegionalForms(){
     picker.hidden=true;
     submitButton.disabled=!log && !candidate;
     form.querySelector('[data-how]').textContent=log ?
-      t('Zahtjev koristi odvožene vožnje iz tvoje evidencije na ovom uređaju. Početak serije odaberi u obrascu.',
-        'The application uses completed rides logged on this device. Choose the series start in the form.') :
-      candidate ? t('Provjeri vozača. U obrascu odaberi početni mjesec i godinu za 12 uzastopnih mjeseci.',
-        'Check the rider. Choose the starting month and year for 12 consecutive months in the form.') :
+      t('Zahtjev koristi odvožene vožnje iz tvoje evidencije na ovom uređaju. Početak niza predlaže se automatski i možeš ga promijeniti.',
+        'The application uses completed rides logged on this device. You can change the suggested series start.') :
+      candidate ? t('Provjeri vozača. Obrazac predlaže početak niza prema njegovim rezultatima. Razdoblje možeš promijeniti.',
+        'Check the rider. You can change the period suggested from their results.') :
         t('Odaberi vozača iz statistike za učitavanje objavljenih rezultata.','Choose a rider from statistics to load published results.');
   }
   function showAward(){

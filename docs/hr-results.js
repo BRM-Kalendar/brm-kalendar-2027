@@ -519,7 +519,7 @@ function hrPage() {
   const pending=(feed?.posts||[]).filter(p=>!p.events.length && (!hrStats.year || !p.date || p.date.startsWith(hrStats.year)));
   const source=hrStats.source==='seed'?t('Ugrađena evidencija hrvatskih breveta.','Bundled Croatian brevet results.'):
     hrStats.source==='cached'?t('Spremljena kopija objavljenih rezultata.','Saved copy of published results.'):'';
-  const stamp=feed?.checkedAt && Number.isFinite(Date.parse(feed.checkedAt))?new Date(feed.checkedAt).toLocaleString(t('hr-HR','en-GB'),{timeZone:'Europe/Zagreb'}):'';
+  const stamp=feed?.checkedAt && Number.isFinite(Date.parse(feed.checkedAt))?formatSync(feed.checkedAt):'';
   const other=$('other');
   const yearSelect='<label>'+t('Godina','Year')+'<select id="hr-year"><option value="">'+t('Sve godine','All years')+'</option>'+
     years.map(y=>'<option '+(hrStats.year===y?'selected':'')+'>'+y+'</option>').join('')+'</select></label>';
@@ -537,9 +537,8 @@ function hrPage() {
   }
   other.innerHTML=heading+auditPanel()+hrHistory()+
     '<div class="panel"><h3>'+t('Objavljeni rezultati po vozačima','Published rider results')+'</h3>'+
-    '<p class="muted">'+esc(source)+(stamp?' '+t('Zadnja provjera objava','Publication list checked')+' · '+esc(stamp)+' (Zagreb).':'')+
-    ' '+t('Zbroj obuhvaća dosad učitane rezultate.','Totals cover the results loaded so far.')+'</p>'+
-    '<div class="hr-filters">'+yearSelect+
+    (source||stamp?'<p class="muted hr-results-check">'+[source,stamp && t('Posljednja provjera','Last checked')+' · '+stamp].filter(Boolean).map(esc).join(' ')+'</p>':'')+
+    '<div class="hr-filters hr-results-filters">'+yearSelect+
     '<label>'+t('Brevet, vozač ili homologacija','Brevet, rider or homologation')+'<input type="search" id="hr-query" value="'+esc(hrStats.query)+'"></label>'+
     '<button type="button" id="hr-refresh" '+(hrStats.loading?'disabled':'')+'>'+t(hrStats.loading?'Učitavanje…':'Osvježi rezultate',hrStats.loading?'Loading…':'Refresh results')+'</button></div>'+
     '<div id="hr-entries">'+(feed?hrRecords(events):'<p role="status">'+t(hrStats.loading?'Učitavanje rezultata…':'Rezultati trenutačno nisu dostupni.',hrStats.loading?'Loading results…':'Results are unavailable.')+'</p>')+'</div></div>'+
@@ -652,7 +651,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   }
   if (scope==='croultra') {
     hrStats.scope=scope;
-    if (croUltraEditions[year]) croUltraView.year=year;
+    if (croUltraResults.some(r=>String(r.year)===year)) croUltraView.year=year;
     tab='statistics';render();return;
   }
   if (scope==='regija') {

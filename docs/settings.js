@@ -6,8 +6,8 @@ function renderSettings() {
   if(!euroFeed.data&&!euroFeed.failed)void loadEuropeanCalendar();
   const updates=$('calendar-updates')?.open;
   const checked=[
-    [t('Regionalni kalendar · ACP','Regional calendar · ACP'),sync?.checkedAt, sync?.acpStatus==='failed'||window.BRM_SYNC.status!=='online'],
-    [t('Regionalni kalendar · LRM','Regional calendar · LRM'),sync?.lrmCheckedAt,sync?.lrmStatus==='failed'||window.BRM_SYNC.status!=='online'],
+    [t('Regionalni kalendar · ACP','Regional calendar · ACP'),sync?.checkedAt, sync?.acpStatus==='failed'||window.BRM_SYNC.status!=='online',false,'ACP'],
+    [t('Regionalni kalendar · LRM','Regional calendar · LRM'),sync?.lrmCheckedAt,sync?.lrmStatus==='failed'||window.BRM_SYNC.status!=='online',false,'LRM'],
     [t('ACP · Europski BRM','ACP · European BRMs'),euroFeed.data?.checkedAt,euroFeed.failed||euroFeed.data?.retained?.length,true],
     [t('LRM · Međunarodne vožnje','LRM · International rides'),extraStatus.world,extraStatus.worldFailed],
     [t('Prijave na brevete','Brevet entries'),extraStatus.reg,extraStatus.monitor?.status==='failed'||extraStatus.regFailed],
@@ -15,7 +15,6 @@ function renderSettings() {
   ];
   const status=(stamp,failed,snapshot)=>!stamp?t('Nema provjere','No check available'):failed?t('Spremljeni podaci','Saved data'):
     Date.now()-Date.parse(stamp)>7*86400000?t('Starije od 7 dana','Over 7 days old'):snapshot?t('Izdanje za sezonu 2027.','2027 season edition'):t('Provjereno','Checked');
-  const history=$('source-history')?.open;
   $('other').innerHTML = `
     <div class="settings-head">
       <h2>${t('Postavke','Settings')}</h2>
@@ -36,15 +35,13 @@ function renderSettings() {
     <details class="panel ride-more" id="calendar-updates" ${updates?'open':''}>
       <summary>${t('Ažuriranje kalendara','Calendar updates')}</summary>
       <p class="muted">${t('Posljednja uspješna provjera','Last successful check')}</p>
-      <dl class="checked-sources">${checked.map(([label,stamp,failed,snapshot]) =>
-        `<div><dt>${label}</dt><dd>${stamp ? esc(formatSync(stamp)) : '—'}<small>${status(stamp,failed,snapshot)}</small></dd></div>`).join('')}
+      <dl class="checked-sources">${checked.map(([label,stamp,failed,snapshot,source]) =>
+        `<div><dt>${label}</dt><dd>${stamp ? esc(formatSync(stamp)) : '—'}<small>${status(stamp,failed,snapshot)}</small></dd>
+        ${source ? '<dd class="source-change" id="sync'+source+'"></dd>' : ''}</div>`).join('')}
       </dl>
+      <p class="muted" id="syncDetail"></p>
       ${btn('refreshData',t('Osvježi kalendar','Refresh calendar'))}
       <span id="refreshStatus" role="status"></span>
-    </details>
-    <details class="panel ride-more source-history" id="source-history" ${history?'open':''}>
-      <summary id="syncHeading"></summary>
-      <p id="syncACP"></p><p id="syncLRM"></p><p id="syncDetail"></p>
     </details>
     </div>`;
   renderBRMSync(state.prefs.lang==='en');

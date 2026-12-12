@@ -6,11 +6,13 @@ Pregledaj termine breveta, mjesta starta, udaljenosti i prijave organizatora. U 
 
 Osobni plan i ručno upisane vožnje spremaju se u preglednik. Za prijenos na drugi uređaj koristi **Postavke → Prijenos osobnog plana i postavki**.
 
-[Korisničke upute v5.1.1 (PDF)](https://brm-kalendar.github.io/brm-kalendar-2027/BRM_2027_Korisnicke_upute.pdf)
+[Korisničke upute v5.1.2 (PDF)](https://brm-kalendar.github.io/brm-kalendar-2027/BRM_2027_Korisnicke_upute.pdf)
 
 Upute vode od prve prijave na brevet do evidencije završetka, provjere homologacije i zahtjeva za medalju. U sadržaju odaberi i poglavlja o permanentima, međunarodnim priznanjima, sigurnosnoj kopiji ili radu bez interneta.
 
-## Aktualna verzija · v5.1.1
+## Aktualna verzija · v5.1.2
+
+U Novostima se uz objavljene rezultate vide broj završetaka i poveznice na završne liste breveta. U Obrascima za RC12 možeš provjeriti predloženo razdoblje od 12 uzastopnih mjeseci. U Postavkama su provjere kalendara objedinjene pod **Ažuriranje kalendara**.
 
 Regionalni kalendar obuhvaća Hrvatsku, BiH, Srbiju, Sloveniju i Sjevernu Makedoniju. U [Međunarodne → Europa](https://brm-kalendar.github.io/brm-kalendar-2027/?odjeljak=medunarodne&vrsta=brm) uključeni su i austrijski i mađarski breveti. Zahtjev RC12 dostupan je u Obrascima. CroULTRA prikazuje rezultate utrka od 2023. do 2026.
 
