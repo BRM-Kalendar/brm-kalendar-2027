@@ -12,8 +12,8 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen.canvas import Canvas
 from reportlab.platypus import Paragraph
 
-EDITION = 'v4.15.0'
-REVISION = date(2026, 12, 11)
+EDITION = 'v5.1.1'
+REVISION = date(2026, 12, 12)
 BASE = 'https://brm-kalendar.github.io/brm-kalendar-2027/'
 PDF = Path(__file__).resolve().parents[1] / 'docs' / 'BRM_2027_Korisnicke_upute.pdf'
 WIDTH, HEIGHT = A4
@@ -26,10 +26,10 @@ TEAL = '#006B68'
 CHAPTERS = [
     ('Prvi koraci u aplikaciji', 'Korisničke upute', [
         ('intro', 'Randonneur Kalendar služi za pronalaženje breveta, planiranje vožnji i vođenje osobne evidencije. Brevet je vožnja zadane udaljenosti s kontrolnim točkama i vremenskim ograničenjem.'),
-        ('1. Otvori aplikaciju', 'Pritisni poveznicu ispod. Otvorit će se <b>Kalendar</b> s nadolazećim vožnjama u Hrvatskoj i okolnim državama. Možeš ga odmah koristiti u pregledniku, bez korisničkog računa i instalacije.'),
-        ('link', BASE, ''),
-        ('2. Upoznaj početni zaslon', 'Otvori <b>Upute</b> lijevo od tipki <b>HR / EN</b>. Na računalu odjeljak biraš u vodoravnom izborniku, a na užem zaslonu u polju <b>Odjeljak</b>.'),
-        ('3. Pronađi prvu vožnju', 'Ispod grafikona odaberi <b>Hrvatska</b> i <b>200 km</b>. Pomakni se do popisa i pogledaj datum i mjesto prvog prikazanog breveta. Za povratak na sve države i udaljenosti odaberi <b>Poništi filtre</b>.'),
+        ('1. Otvori aplikaciju', 'Otvori <b>Kalendar</b> za termine u Hrvatskoj, BiH, Srbiji, Sloveniji i Sjevernoj Makedoniji. Za Austriju i Mađarsku odaberi <b>Međunarodne → Europa</b>.'),
+        ('link', 'Otvori kalendar breveta', ''),
+        ('2. Upoznaj početni zaslon', 'Upitnik <b>?</b> otvara ove upute, a zupčanik Postavke. Na računalu odaberi karticu iz gornjeg izbornika. Na telefonu dodirni <b>Odjeljak</b>.'),
+        ('3. Pronađi prvu vožnju', 'Otvori <b>Filtri</b>, označi <b>Hrvatska</b> i <b>200 km</b>. Odaberi mjesec na grafikonu ili u polju <b>Mjesec</b>. Za novi izbor pritisni <b>Poništi filtre</b>.'),
         ('mobile_image',),
         ('Kako se kretati kroz upute?', 'Na sljedećoj je stranici sadržaj. Dodirni naslov da prijeđeš na poglavlje. Na dnu svake stranice poveznica <b>Sadržaj</b> vraća te na popis. Poveznice poput <b>Otvori moje rezultate</b> vode iz PDF-a u odgovarajući prikaz aplikacije.'),
         ('Gdje što spremam?', 'U <b>Rezultatima</b> upiši svoje prezime za vožnje iz objavljenih lista. U <b>Moj plan</b> spremi buduće vožnje. Pod <b>Statistika → Regija</b> usporedi vozače po završecima u svim zemljama. Za medalje i zahtjeve otvori <b>Priznanja i rekordi</b>.'),
@@ -40,51 +40,71 @@ CHAPTERS = [
     ]),
     ('Odaberi brevet', 'Kalendar  /  Međunarodne  /  Karta', [
         ('intro', 'Ako znaš mjesto starta, upiši ga u tražilicu. Ako tek biraš vožnju, kreni od države, udaljenosti i mjeseca koji ti odgovara.'),
-        ('Kada je kalendar provjeren?', 'Na dnu kalendara otvori <b>Posljednja uspješna provjera</b> za vrijeme provjere ACP-a i LRM-a. Prvo očitanje služi za usporedbu. Svaka sljedeća uspješna provjera pokazuje jesu li se regionalni podaci promijenili.'),
+        ('Kada je kalendar provjeren?', 'Zupčanikom otvori <b>Postavke → Ažuriranje kalendara</b>. Pritisni trokut za vremena posljednjih uspješnih provjera. Pod <b>Provjera regionalnog kalendara</b> potraži promjene ACP-a i LRM-a.'),
         ('Kako su raspoređeni termini?', 'Uz polje <b>BRM sezona</b> vidiš točne datume. Sezona ACP-a 2027. traje od 1. studenoga 2026. do 31. listopada 2027. Najduža noć u Rajsavcu 19. prosinca 2026. pripada ovoj sezoni, a za <b>Super Randonneur</b> računa se u 2026. godinu. Za ranije vožnje uključi <b>Prikaži protekle</b>.'),
         ('Primjer pretrage po mjestu', 'Upiši <b>Rajsavac</b> u polje <b>Traži datum, mjesto, organizatora ili klub</b>. U popisu provjeri datum, kilometre i državu starta. Ako nema rezultata, odaberi <b>Poništi filtre</b>, provjeri sezonu pa ponovi pretragu.'),
-        ('Kako otvoriti pojedinosti?', 'U mjesečnom popisu na telefonu proširi <b>Pojedinosti i moj zapis</b>. Ondje su organizator i poveznice na objavljene pojedinosti ili trasu. U prikazu <b>Godišnji kalendar</b> dodirni naziv vožnje za njezinu karticu. <b>Otvori mjesec</b> vraća mjesečni popis.'),
+        ('Kako otvoriti pojedinosti?', 'Na kartici dodirni <b>Pojedinosti</b> za podatke o organizatoru, trasi i prijavama. U godišnjem pregledu dodirni naziv vožnje. Gumb <b>Otvori mjesec</b> vraća mjesečni popis.'),
         ('Kako usporediti dvije vožnje?', 'Označi <b>Za usporedbu</b> uz dva ili tri breveta pa odaberi <b>Usporedi brevete</b>. Usporedi datum, udaljenost, objavljeni uspon i prijave. Kratica uz mjesto označava državu starta, primjerice Orašje (BiH) ili Rajsavac (HR).'),
         ('Gdje su druge države i stalne rute?', '<b>Karta</b> prikazuje približno mjesto starta. U kartici <b>Međunarodne</b> prvi je prikaz Europa. Za ostale kontinente odaberi <b>Izvan Europe</b>. Za stalnu rutu s datumom po izboru otvori <b>Permanenti</b> i provjeri postupak prijave kod organizatora.'),
     ]),
     ('Filtri i usporedba termina', 'Kalendar', [
         ('intro', 'Tražiš cestovni brevet od 200 km koji starta u Hrvatskoj ili Sloveniji. Kad pronađeš dva prihvatljiva termina, možeš ih staviti jedan pokraj drugoga.'),
-        ('1. Suzi popis', 'Odaberi <b>Hrvatska</b> i <b>Slovenija</b>, zatim <b>200 km</b>. Pod <b>Podloga</b> odaberi <b>Cesta – potvrđeno</b>. Možeš dodati mjesec ili u tražilicu upisati datum, npr. <b>5.12.</b>, i naziv mjesta. Odabiri države i duljine dopuštaju više vrijednosti.'),
+        ('1. Suzi popis', 'Proširi <b>Filtri</b>. Odaberi <b>Hrvatska</b> i <b>Slovenija</b>, zatim <b>200 km</b>. U polju <b>Podloga</b> odaberi <b>Cesta – potvrđeno</b>. Možeš označiti više država ili duljina. U pretraživanju kombiniraj datum i mjesto.'),
         ('2. Provjeri što filtar izostavlja', 'Ako pod <b>Najviše uspona (m)</b> odabereš 2.000 m, u popisu ostaju samo vožnje s poznatim usponom do te vrijednosti. Za vožnje bez tog podatka vrati <b>Sve (i nepoznato)</b>. Kod podloge <b>Nije navedeno</b> znači da vrstu podloge treba provjeriti kod organizatora.'),
         ('3. Poredaj ili pogledaj cijelu sezonu', 'Pod <b>Sortiranje</b> možeš staviti najmanji poznati uspon ili najveću duljinu na početak. Uključi <b>Godišnji kalendar</b> za pregled po mjesecima. Klik na naziv otvara javnu karticu. Kad želiš natrag u mjesečni popis, odaberi <b>Otvori mjesec</b>.'),
         ('4. Usporedi i odluči', 'Uz svaki od dva termina označi <b>Za usporedbu</b>. Na traci pritisni <b>Usporedi brevete</b>. U istoj tablici vidiš start, objavljeni uspon, stanje i rok prijave te organizatora. Možeš dodati i treću vožnju. Za novi izbor pritisni <b>Poništi odabir</b>.'),
         ('Kako izdvojiti izmjene?', 'Uključi <b>Samo novi, izmijenjeni i otkazani</b>. Ostali filtri i dalje vrijede. Ako očekivani brevet nedostaje, ukloni filtar prijava ili mjeseca, a po potrebi odaberi <b>Poništi filtre</b>.'),
     ]),
     ('Međunarodne vožnje', 'Međunarodne', [
-        ('intro', 'Ovdje tražiš duge međunarodne brevete i odabrane velike vožnje. Regionalni BRM od 200 ili 300 km najlakše ćeš pronaći u glavnom Kalendaru.'),
-        ('1. Odaberi područje i start', 'Početni prikaz je <b>Europa</b>. Za vožnju na drugom kontinentu odaberi <b>Izvan Europe</b>. Zatim odaberi <b>Godina</b> i <b>Država starta</b>. U <b>Pretraži</b> možeš upisati mjesto, organizatora ili naziv vožnje.'),
-        ('2. Odaberi duljinu i stanje prijave', 'Za dugu vožnju možeš izdvojiti <b>1200–1499 km</b> ili <b>1500+ km</b>. Pod <b>Prijave</b> odaberi <b>Potvrđeno otvorene</b> ako se želiš prijaviti. <b>S izravnom poveznicom</b> i <b>Zajednički obrazac</b> pokazuju kakva je poveznica dostupna. Aktualni status i rok provjeri na kartici vožnje.'),
-        ('3. Pronađi prošli termin ili drugi ciklus', 'Za ranije datume uključi <b>Prikaži protekle</b>. Opcija <b>ECR</b> u polju <b>Područje</b> izdvaja vožnje koje aplikacija povezuje s odabranim četverogodišnjim ciklusom. Početak ciklusa biraš u <b>Priznanja i rekordi → Moj napredak → ECR</b>.'),
-        ('4. Provjeri podatke prije odluke', 'Ispod filtara vidiš broj vožnji i datum zadnje provjere LRM-a. Otvori pojedinosti i poveznicu organizatora za točan start, trasu i obrazac. Za usporedbu termina označi dvije ili tri vožnje kao u regionalnom kalendaru.'),
+        ('intro', 'Za europski BRM izvan pet regionalnih država otvori <b>Međunarodne → Europa</b>. U sezoni 2027. dostupno je 26 država, uključujući Austriju i Mađarsku.'),
+        ('1. Odaberi područje i start', 'U polju <b>Vrsta vožnje</b> odaberi <b>BRM</b>, zatim državu i duljinu. Primjerice, za austrijski brevet odaberi <b>Austrija</b> i <b>400 km</b>. Za punu sezonu zadrži <b>Sve</b> godine i uključi <b>Prikaži protekle</b>.'),
+        ('screen', 'europa', 'Za pregled svih europskih BRM termina odaberi BRM i uključi protekle vožnje.', 139),
+        ('2. Pronađi drugu vrstu vožnje', 'BRM možeš izdvojiti prema duljini od 200 do 1000 km. Za duge vožnje izaberi LRM ili PBP. Za CroULTRA odaberi <b>Ultra vožnja</b> i upiši <b>Oriovac</b>.'),
+        ('3. Izdvoji vožnje za ECR', 'Označi <b>Prikaži samo vožnje za ECR</b>. Prikaz uključuje PBP, LEL, 1001 Miglia Italia i kandidate za četvrtu vožnju. Ciklus odabireš u <b>Priznanja i rekordi → Moj napredak → ECR</b>.'),
+        ('4. Provjeri podatke prije odluke', 'Pritisni <b>Dodaj u Moj plan</b>. Za prijavu otvori poveznicu organizatora. Ako mjesto starta nedostaje, na kartici je naveden klub. <b>Prikaži još vožnji</b> proširuje popis.'),
+        ('link', 'Otvori europski BRM kalendar', '?odjeljak=medunarodne&vrsta=brm'),
+    ]),
+    ('Europski brevet na telefonu', 'Međunarodne  /  Mobitel', [
+        ('intro', 'U gornjem izborniku <b>Odjeljak</b> odaberi <b>Međunarodne</b>. Filtri se na uskom zaslonu raspoređuju u dva stupca.'),
+        ('screen', 'telefon-europa', 'Mobilni pregled europskih BRM vožnji.', 310),
+        ('Primjer pretraživanja', 'Želiš li pronaći mađarski BRM od 600 km, odaberi <b>Mađarska</b> i <b>600 km</b>. Zadrži <b>Sve</b> u polju za prijave ako želiš vidjeti i termine bez objavljenog obrasca.'),
+        ('Spremi i provjeri', 'Dodirni <b>Dodaj u Moj plan</b>. Gumb sada vodi u plan. Za prijevoz i dolazak na start provjeri točnu lokaciju na stranici organizatora.'),
+        ('link', 'Otvori europske brevete', '?odjeljak=medunarodne&vrsta=brm'),
     ]),
     ('Nađi start na karti', 'Karta', [
         ('intro', 'Karta pomaže pri izboru polazišta. Oznaka obično prikazuje približno središte mjesta. Za dolazak na start preuzmi adresu iz najave organizatora.'),
-        ('1. Odaberi koje vožnje želiš vidjeti', 'U polju <b>Područje</b> biraj <b>Regionalni</b>, <b>Europa – LRM</b> ili <b>Svijet – LRM</b>. Suzi prikaz po godini, državi i duljini. Ako tražiš održanu vožnju, uključi <b>Prikaži protekle</b>.'),
-        ('2. Otvori grad', 'Dodirni oznaku grada. U popisu za taj grad provjeri datum, duljinu i naziv vožnje. Ako isto mjesto ima više startova, odaberi odgovarajući datum. Tipke za povećanje, smanjenje i <b>Vrati</b> pomažu pri snalaženju na osnovnoj karti.'),
-        ('3. Potraži mjesto bez oznake', 'Provjeri broj breveta bez koordinata pa proširi <b>Sva startna mjesta i poveznice</b>. Ondje možeš potražiti mjesto i kad ga nema označenog na karti. Službena najava ili poveznica organizatora vodi do pojedinosti o polasku.'),
+        ('1. Odaberi koje vožnje želiš vidjeti', 'Odaberi <b>Regija</b>, <b>Europa</b> ili <b>Svijet – LRM</b>. Filtri za vrstu, godinu, državu i duljinu sužavaju prikaz. Za prošle vožnje uključi <b>Prikaži protekle</b>.'),
+        ('2. Otvori grad', 'Broj na oznaci predstavlja vožnje. Dodirni skupinu da povećaš prikaz, a pojedinačno mjesto za datume i duljine. Gumb <b>Vrati</b> vraća početni obuhvat.'),
+        ('screen', 'karta', 'Osnovna karta Europe grupira obližnja mjesta starta.', 182),
+        ('3. Potraži mjesto bez oznake', 'Otvori <b>Sva startna mjesta i poveznice</b> i odaberi mjesto. Vožnje bez navedenog mjesta potraži u međunarodnom kalendaru prema datumu ili klubu.'),
         ('Koju kartu otvoriti na telefonu?', '<b>Osnovna karta</b> koristi podlogu spremljenu s aplikacijom. <b>Detaljna karta (internet)</b> učitava mrežnu podlogu OpenStreetMap. Ako se pločice karte ne učitaju, vrati se na osnovnu kartu. Za samu trasu otvori poveznicu na vožnji.'),
+        ('link', 'Otvori kartu Europe', '?odjeljak=karta&podrucje=europa'),
     ]),
     ('Prijavi se i spremi vožnju u plan', 'Kalendar  /  Moj plan  /  Novosti', [
         ('intro', 'Prijavu zaprima organizator breveta. Oznake Planiran i Prijavljen služe tebi za praćenje vožnji koje si odabrao. Nakon slanja obrasca pričekaj potvrdu prema uputi organizatora.'),
-        ('1. Spremi vožnju koja te zanima', 'Na kartici breveta otvori <b>Pojedinosti i moj zapis</b> ako je odjeljak zatvoren. Pod <b>Moj status</b> odaberi <b>Planiran</b>. Otvori <b>Moj plan</b> i odaberi godinu vožnje kako bi je pronašao na popisu.'),
+        ('1. Spremi vožnju koja te zanima', 'Na kartici breveta odaberi <b>Dodaj u Moj plan</b>. U <b>Mojem planu</b> odaberi godinu vožnje i provjeri spremljeni termin. Isti se brevet u planu pojavljuje samo jednom.'),
         ('2. Pošalji prijavu organizatoru', 'U <b>Kalendaru</b> uključi <b>Prijave otvorene</b>. Uz javno dostupan popis vidiš broj prijavljenih i vrijeme zadnje provjere. Odaberi <b>Prijavi se</b> i pošalji obrazac organizatoru. Ako je obrazac zajednički za više vožnji, odaberi svoj brevet.'),
         ('3. Označi da si se prijavio', 'Vrati se u <b>Moj plan</b> i na toj vožnji promijeni <b>Moj status</b> u <b>Prijavljen</b>. Ako u kalendaru postoji samo datum održavanja, otvori najavu organizatora i ondje provjeri kada se otvaraju prijave.'),
         ('Provjeri promjene prije polaska', 'U <b>Mojem planu</b> pogledaj <b>Obavijesti za moj plan</b> ako ih ima. U <b>Novostima</b> možeš izdvojiti državu organizatora. Ako je start pomaknut i poznata su oba vremena, prikazuju se prethodno i novo vrijeme.'),
         ('Prenesi termine u osobni kalendar', 'U <b>Mojem planu</b> odaberi godinu pa <b>Izvoz plana .ics</b> za kalendarsku aplikaciju ili <b>Izvoz plana CSV</b> za tablicu. U glavnom Kalendaru isti formati obuhvaćaju filtrirani prikaz događaja.'),
     ]),
     ('Novosti, dijeljenje i podsjetnici', 'Novosti  /  Kalendar  /  Moj plan', [
-        ('intro', 'U Novostima odaberi državu organizatora. Za CroULTRA otvori <b>Statistika → CroULTRA → Prijave 2027.</b> i filtriraj po disciplini, državi, spolu i dobi.'),
+        ('intro', 'U Novostima odaberi državu organizatora. Za rezultate utrka u Oriovcu otvori <b>Statistika → CroULTRA</b>.'),
         ('Kako pratiti jedan brevet?', '<b>Prijave otvorene</b>, <b>Brevet je završio</b> i <b>Rezultati objavljeni</b> zasebne su vijesti. Ranije objave ostaju u popisu. Ako nitko nije startao prema završnoj listi, prikazuje se <b>Brevet nije održan</b>.'),
         ('Kako otvoriti detalje i označiti pročitano?', 'Vijesti s oznakom <b>NOVO</b> nalaze se na vrhu. Dodirni naslov da pročitaš vijest. Brojač se smanjuje za jedan. Gumb <b>Označi sve pročitanim</b> vrijedi za sve države u ovom pregledniku.'),
         ('Podijeli karticu sa suvozačem', 'Na kartici javno objavljenog breveta odaberi <b>Podijeli</b>. Na telefonu odaberi aplikaciju i primatelja. Ako se otvori mogućnost kopiranja, zalijepi poveznicu u poruku. Primatelj otvara podatke o istom brevetu. Tvoj status i bilješke ostaju u tvojoj evidenciji.'),
         ('Podsjetnik za vožnju', 'Odaberi <b>Podsjetnik .ics</b> na kartici i otvori ili uvezi datoteku u svoju kalendarsku aplikaciju. U izvozu je termin vožnje i podsjetnik dan prije. Provjeri postavke obavijesti u kalendaru na telefonu.'),
         ('Podsjetnik za zadnji dan prijave', 'Ako postoji budući rok, na kartici potraži <b>Rok prijave u Google kalendar</b>. Otvori pripremljeni unos i spremi ga. To je podsjetnik na zatvaranje prijava. Prijavu i dalje šalješ putem obrasca organizatora.'),
         ('link', 'Otvori Novosti', '?odjeljak=novosti'),
+    ]),
+    ('CroULTRA u Oriovcu', 'Međunarodne  /  Statistika', [
+        ('intro', 'Za planiranje vožnje otvori <b>Međunarodne</b>. Za rezultate prethodnih utrka otvori <b>Statistika → CroULTRA</b>.'),
+        ('1. Pronađi vožnju', 'Odaberi <b>Europa</b> i <b>Ultra vožnja</b>. Upiši <b>Oriovac</b>. Provjeri datume i termine starta za 6, 12 i 24 sata. Odaberi prijavu kod organizatora ili dodaj događaj u svoj plan.'),
+        ('2. Odaberi rezultate', 'Otvori <b>Statistika → CroULTRA</b>. Odaberi godinu i trajanje od 6, 12 ili 24 sata. Za pregled svih izdanja odaberi <b>Sve godine</b> i <b>Sva trajanja</b>.'),
+        ('screen', 'croultra', 'Odabirom godine, trajanja i dobne kategorije sužavaš prikaz rezultata.', 74),
+        ('3. Usporedi plasmane', 'Odaberi dobnu kategoriju za pregled pobjednika u toj skupini. Prikazuju se samo rezultati za koje je organizator objavio podjelu po dobi. Za ostale rezultate vrati <b>Sve kategorije</b>.'),
+        ('4. Pregledaj pojedinačne nastupe', 'Proširi <b>Svi rezultati</b>. Popis sadržava plasman u izvornoj kategoriji, broj krugova, kilometre i ostvareno vrijeme. Ispod rezultata dostupne su poveznice na završne liste organizatora.'),
+        ('link', 'Otvori rezultate CroULTRA', '?statistika=croultra'),
     ]),
     ('Vlastiti događaj i statusi vožnje', 'Moj plan  /  Rezultati', [
         ('intro', 'Kada vožnje nema u objavljenom kalendaru, možeš je dodati kao vlastiti događaj. Prije toga pretraži mjesto i datum kako istu vožnju ne bi unio dvaput.'),
@@ -110,15 +130,17 @@ CHAPTERS = [
         ('3. Dodaj u osobni plan', 'Vrati se na karticu i pritisni <b>Dodaj u moj plan</b>. U osobnom zapisu postavi dogovoreni datum, provjeri vrstu i duljinu, odaberi <b>Planiran</b> ili <b>Prijavljen</b> pa spremi. Otvori <b>Moj plan</b> i provjeri datum uz Kondrić.'),
         ('4. Spremi rezultat', 'Nakon cilja odaberi <b>Uredi moj zapis → Odvožen</b>. Upiši trajanje, a stvarnu duljinu i uspon prema svojoj vožnji. Kada organizator potvrdi završetak, upiši njegovu oznaku u polje homologacije. Za priznavanje u RC12 slijedi iduće poglavlje.'),
         ('Posebna vožnja od 600 km', '<b>Croatian Super Randonnée</b> posebno je označena u katalogu. Za nju provjeri objavljene uvjete organizatora.'),
-        ('Slovenski permanenti', 'U Hrvatskoj i Sloveniji uz rutu otvori <b>Potvrđeni završeci</b>. Oba se kataloga i liste provjeravaju svakih šest sati. U slovenskom poretku možeš izdvojiti i permanente od 100 ili 150 km.'),
+        ('Slovenski permanenti', 'Odaberi <b>Slovenija</b> pa na kartici rute <b>Detalji i prijava</b>. U <b>Potvrđenim završecima</b> pregledaj rezultate. U slovenskom poretku možeš izdvojiti i permanente od 100 ili 150 km.'),
     ]),
-    ('RC12 kroz 12 uzastopnih mjeseci', 'Priznanja i rekordi  /  Moj napredak', [
+    ('RC12 kroz 12 uzastopnih mjeseci', 'Priznanja i rekordi  /  Obrasci  /  Moj napredak', [
         ('intro', 'RC12 prati po jednu priznatu vožnju u svakome od 12 uzastopnih mjeseci. Seriju možeš početi bilo kojeg mjeseca od siječnja 2024. Primjerice, niz od studenoga 2025. završava u listopadu 2026.'),
         ('1. Postavi početak i izvor', 'Otvori <b>Moj napredak</b> i odaberi <b>Moja evidencija</b> ili <b>Objavljeni rezultati</b> pa vozača. Na kartici <b>RC12</b> odaberi početni mjesec i godinu. Pročitaj zbroj iznad 12 polja. Za brevet koji prelazi u idući mjesec mjerodavan je datum starta.'),
         ('2. Pročitaj stanje mjeseca', '<b>Računa se</b> znači da je ispunjen uvjet za taj mjesec. Ako je homologacija potvrđena, a aplikacija nema broj, dopuni ga u obrascu. Posebno su označeni završeci koji čekaju potvrdu i mjeseci iskorišteni za ranije priznanje. Za budući mjesec odaberi <b>Pronađi</b>.'),
         ('3. Ako želiš iskoristiti permanent', 'Provjeri kod RC-a može li se u mjesecu bez organiziranog breveta priznati permanent od najmanje 200 km. U <b>Mojoj evidenciji</b> spremi vožnju kao odvoženu, dodaj broj i tek nakon potvrde označi <b>RC je potvrdio prihvatljivost permanenta za RC12</b>. Vrati se na RC12 i provjeri taj mjesec.'),
         ('4. Ako je organizator odgodio brevet', 'Zadrži stvarni datum starta. Za organizirani brevet koji je pomaknut u idući mjesec otvori <b>Uredi moj zapis → Odgoda za RC12</b>, provjeri ponuđeni mjesec i označi <b>Računaj za…</b>. Provjeri niz nakon spremanja. Kad je izvorni datum poznat iz rezultata, provjeri već dodijeljeni mjesec.'),
         ('5. Pregledaj zahtjev', 'Na kartici pritisni <b>Popuni RC12 zahtjev (Word)</b>. U svakom mjesecu provjeri datum, vrstu, kilometre i broj. Za više završetaka koristi <b>Odaberi vožnju</b>. Za nepotpuno polje odaberi <b>Dopuni vožnju</b> ili <b>Uredi podatke</b>. Prije slanja provjeri homologacije i potvrdi da mjesece već nisi iskoristio za ranije priznanje.'),
+        ('Izravno iz Obrazaca', 'Pod <b>Priznanja i rekordi → Obrasci</b> odaberi <b>RC12 · Hrvatska</b>. Za <b>Objavljene rezultate</b> odaberi vozača. Za vožnje spremljene na uređaju odaberi <b>Moja evidencija</b>. Pritisni <b>Popuni RC12 zahtjev (Word)</b>.'),
+        ('link', 'Otvori obrazac RC12', '?priznanja=obrasci&titula=rc12'),
         ('link', 'Otvori Moj napredak i RC12', '?priznanja=napredak#rc12'),
     ]),
     ('Moji rezultati po imenu', 'Rezultati  /  Moji rezultati', [
@@ -154,7 +176,7 @@ CHAPTERS = [
         ('1. Otvori odgovarajući poredak', 'Odaberi <b>Statistika → Po državama → Hrvatska → Hrvatski breveti → Poredak vozača</b>. Izaberi godinu, kategoriju i po želji <b>Distanca</b>. Uz sve distance vidiš završetke različitih duljina. Za primjer odaberi samo 200 km i pogledaj kako se oba poretka mijenjaju.'),
         ('2. Pročitaj dvije ljestvice', '<b>Najviše kilometara</b> poredava vozače po zbroju homologiranih kilometara. <b>Najviše završenih breveta</b> poredava ih po broju završetaka. Vozači s jednakim rezultatom dijele mjesto. Upiši prezime u <b>Pronađi vozača</b> ili odaberi <b>Prikaži još vozača</b>.'),
         ('3. Otvori ime i provjeri retke', 'Odabirom imena dobivaš datume, brevete, duljine, vremena i homologacije na kojima se temelji zbroj. Ako su tri navedena završetka po 200 km, zajedno daju 600 homologiranih kilometara. Za usporedbu gledaj istu godinu i iste filtre u oba prikaza.'),
-        ('4. Gdje su inozemni završeci?', 'U prikazu <b>Poredak · Hrvatska i inozemstvo</b> odaberi godinu i vozača za objedinjeni pregled. Ondje odvojeno pročitaj hrvatske i inozemne brevete. U <b>RC u inozemstvu</b> možeš pregledati vožnje prema državi.'),
+        ('4. Gdje su inozemni završeci?', '<b>Inozemstvo</b> prikazuje završetke u ostale četiri države regije. Odaberi broj za popis s datumima i vremenima. <b>Ukupno</b> zbraja domaće i regionalne vožnje. Za širi pregled odaberi <b>RC u inozemstvu</b>.'),
         ('5. Kako javiti da zapis nedostaje?', 'Otvori <b>Rezultati</b> i odaberi vozača. Ispod popisa dodirni <b>Predloži promjene</b>. U jednoj poruci navedi sve vožnje koje treba dopuniti, svaku u svojem retku. Priloži službenu završnu listu ili poveznicu.'),
         ('link', 'Otvori pregled po vozaču za sve godine', '?statistika=vozac&godina=sve'),
     ]),
@@ -164,7 +186,7 @@ CHAPTERS = [
         ('Kako provjeriti poredak?', 'Otvori <b>Statistika → Regija</b> i odaberi <b>Sve godine</b> ili jednu kalendarsku godinu. Uz ime su mjesto i ukupan broj breveta. Za raspodjelu po državama dodirni ime. Ako dva vozača imaju jednak zbroj, dijele mjesto.'),
         ('region_image',),
         ('Što znače oznake uz ime?', 'Država uz ime odnosi se na vozača. <b>NEP*</b> znači da država još nije utvrđena. Prikaz raspodjele ispod imena govori gdje su vožnje evidentirane.'),
-        ('Gdje pronaći završnu listu pojedinog breveta?', 'U <b>Statistici</b> odaberi <b>BiH breveti</b>, <b>SRB breveti</b>, <b>SLO breveti</b> ili <b>MKD breveti</b>. Odaberi godinu i duljinu ili upiši vozača ili mjesto. Otvori redak breveta za vrijeme ili ishod i podatak o izvoru. Srpske liste provjeravaju se svakih šest sati. Objavljeni završeci ažuriraju karticu breveta, popis vožnji i poredak. DNS i DNF vidiš na listi. Brevet organizatora iz BiH održan u Crnoj Gori ubraja se u BiH.'),
+        ('Gdje pronaći završnu listu pojedinog breveta?', 'Otvori <b>Statistika → Po državama</b> i odaberi državu, godinu i duljinu. Dodirni naziv breveta za popis. Vožnje organizatora iz BiH sa startom u Crnoj Gori ubrajaju se u BiH. DNS i DNF ne povećavaju broj završetaka.'),
         ('Kako dostaviti podatke?', 'Pri vrhu <b>Regije</b> odaberi <b>Pošalji podatke</b>. Otvara se poruka za urednika. Navedi državu, datum, naziv i kilometre, dodaj poveznicu ili priloži službenu završnu listu. U istoj poruci možeš navesti ispravke imena i drugih podataka.'),
         ('link', 'Otvori poredak vozača Regije', '?statistika=regija'),
         ('link', 'Otvori završne liste za Sjevernu Makedoniju', '?statistika=mkd'),
@@ -228,8 +250,8 @@ CHAPTERS = [
         ('link', 'Otvori karticu Randonneur 10000', '?priznanja=napredak#r10000'),
     ]),
     ('Zahtjev za medalju R5000 ili R10000', 'Priznanja i rekordi  /  Moj napredak', [
-        ('intro', 'Odaberi svoje ime u <b>Statistici</b> ili u <b>Mojim rezultatima</b>. Otvori <b>Priznanja i rekordi → Obrasci</b> i potvrdi <b>Ovo su moji podaci</b>. Obrazac učitava tvoje vožnje u odabranom razdoblju, uključujući evidentirane vožnje u inozemstvu.'),
-        ('Odaberi titulu i razdoblje', 'Na kartici <b>Randonneur 5000</b> ili <b>Randonneur 10000</b> provjeri datum početka razdoblja. Odaberi <b>Ispuni zahtjev za medalju</b>.'),
+        ('intro', '<b>Obrasci</b> preuzimaju vozača iz <b>Rezultata</b> i predlažu potvrđenu državu predstavnika. <b>Promijeni vozača</b> vrijedi za trenutni obrazac. Pri povratku se učitava spremljeni profil. Potvrdi <b>Ovo su moji podaci</b>.'),
+        ('Odaberi titulu i razdoblje', 'U izborniku <b>Priznanje</b> izaberi Randonneur 5000 ili 10000. Provjeri zemlju predstavnika i datum početka razdoblja. Odaberi <b>Popuni obrazac za predstavnika</b>.'),
         ('Provjeri popis za zahtjev', 'Otvori <b>Vožnje za zahtjev</b>. Obrazac prvo popunjava obvezne vožnje, a zatim dodaje duže vožnje do potrebne kilometraže. Svaki redak ima polja za vožnju i broj homologacije. Kad ima više mogućnosti, možeš promijeniti i obveznu i dodatnu vožnju. Jedina dostupna vožnja već je odabrana. Evidentirani broj učitava se automatski. Ako dohvat ne uspije, odaberi <b>Ponovno učitaj brojeve</b>.'),
         ('Dopuni osobne i klupske podatke', 'Upiši datum rođenja, adresu i podatke kluba. Odabirom zemlje upisuju se naziv i ACP broj predloženoga kluba. Ako nastupaš za drugi klub, možeš ih promijeniti. <b>Preuzmi Word</b> dostupan je i za nacrt. Za nastavak na istom uređaju odaberi <b>Spremi nacrt na ovaj uređaj</b>. U Obrascima ponovno potvrdi vozača, odaberi priznanje i <b>Nastavi spremljeni nacrt</b>.'),
         ('Pošalji svojem predstavniku', 'Odaberi zemlju i otvori obrazac. Ime i adresu primatelja provjeri uz zemlju predstavnika u obrascu. Kad ga popuniš, odaberi <b>Pripremi poruku za predstavnika</b>. Otvori preuzetu poruku s priloženim Word obrascem, provjeri je i potvrdi slanje. Na telefonu možeš odabrati i <b>Otvori u mojoj pošti</b> te ručno priložiti Word.'),
@@ -264,21 +286,21 @@ CHAPTERS = [
         ('link', 'Otvori galeriju medalja', '?priznanja=medalje'),
     ]),
     ('Sigurnosna kopija i rad na telefonu', 'Postavke', [
-        ('intro', 'Plan i osobni zapisi spremaju se u ovom pregledniku. Za prijenos na drugi uređaj koristi <b>Postavke → Prijenos osobnog plana i postavki</b>.'),
+        ('intro', 'Postavke otvori zupčanikom uz odabir teme. Plan i osobni zapisi spremaju se u ovom pregledniku. Za prijenos na drugi uređaj koristi <b>Postavke → Prijenos osobnog plana i postavki</b>.'),
         ('1. Spremi kopiju na starom uređaju', 'Odaberi <b>Izvezi sigurnosnu kopiju</b>. Datoteka <b>Randonneur_backup.json</b> sadrži tvoje statuse vožnji, osobne rezultate, ručno dodane događaje, povezane podatke, postavke i spremljene sukobe pri uvozu. Prenesi datoteku na drugi uređaj.'),
         ('2. Uvezi i pregledaj razlike', 'Odaberi <b>Uvezi sigurnosnu kopiju</b>. Na novom je uređaju označeno <b>Preuzmi postavke iz kopije</b>. Na uređaju koji koristiš uključi tu mogućnost ako želiš prenijeti i postavke. Provjeri broj novih vožnji, već evidentiranih i onih sa sukobom pa potvrdi.'),
         ('3. Provjeri svoj plan', 'Otvori <b>Moj plan</b> i odaberi istu godinu. Ako je vožnja lokalno planirana, a u kopiji odvožena, preuzima se odvoženi zapis. Kod ostalih sukoba zadržava se lokalni zapis. Drugu inačicu možeš pronaći u sljedećem izvozu.'),
         ('Dodaj aplikaciju na početni zaslon', 'Upute <b>Instalacija aplikacije</b> nalaze se odmah ispod verzije u Postavkama. Na Androidu u Chromeu otvori izbornik i odaberi instalaciju ili dodavanje na početni zaslon. Na iPhoneu u Safariju odaberi <b>Dijeli → Dodaj na početni zaslon</b>. Na užem zaslonu odjeljke biraš pod <b>Odjeljak</b>.'),
-        ('Ako vidiš stariju verziju', 'U <b>Postavkama</b> provjeri verziju i oznaku izdanja. Kad se prikaže <b>Dostupna nova verzija · osvježi</b>, pritisni taj gumb. Za otvaranje prijavnog obrasca organizatora potrebna je internetska veza.'),
+        ('Ako vidiš stariju verziju', 'U <b>Postavkama</b> provjeri verziju aplikacije. Kad se prikaže <b>Dostupna nova verzija · osvježi</b>, pritisni taj gumb. Za otvaranje prijavnog obrasca organizatora potrebna je internetska veza.'),
     ]),
     ('Postavke i rad bez interneta', 'Postavke  /  Kalendar', [
         ('intro', 'Prije polaska možeš pripremiti aplikaciju za mjesta bez signala. Na vrhu zaslona vidiš jesu li podaci dostupni izvan mreže.'),
-        ('1. Pripremi telefon kod kuće', 'Otvori aplikaciju dok imaš vezu i pričekaj poruku <b>Dostupno i bez interneta</b>. Otvori svoj plan i provjeri najvažniju vožnju. Uključi zrakoplovni način, ponovo otvori aplikaciju i provjeri prikazuju li se spremljeni podaci. Zatim vrati mrežnu vezu.'),
-        ('2. Što možeš koristiti na putu?', 'Uz poruku <b>Izvan mreže · posljednja spremljena baza</b> možeš otvoriti spremljeni plan, osnovnu kartu i ove upute. Prije puta zasebno spremi trasu ako ti treba u navigaciji. Za vanjske stranice organizatora, nove podatke, detaljnu mrežnu kartu i slanje prijave potrebna je veza.'),
-        ('3. Provjeri koliko je podataka poznato', 'U <b>Postavke → Podaci i potpunost</b> pročitaj zasebne brojke za regionalni i međunarodni kalendar. Razlikuju poznate uspone, izravne trase, pojedinosti i poveznice za prijave. <b>Osvježi kalendar</b> učitava posljednju objavljenu bazu.'),
-        ('4. Protumači provjeru ACP-a i LRM-a', 'Na dnu kalendara izvori imaju zasebna vremena. <b>Bez promjena od prethodne provjere</b> znači da u uspoređenim regionalnim podacima tog izvora nema razlike od prethodnog očitanja. <b>Prvo očitanje spremljeno za sljedeću usporedbu</b> znači da usporedba tek slijedi. Ako provjera nije uspjela, pročitaj vrijeme posljednje uspješne provjere.'),
-        ('Homologacije po brevetu', 'U Postavkama odaberi <b>Pregled po brevetu</b>, državu organizatora i godinu. Filtar <b>Samo za provjeru</b> izdvaja nepotpune zapise. Urednik nakon prijave može otvoriti pojedinačne zapise i izvore.'),
-        ('5. Prilagodi prikaz i osvježi izdanje', 'Oznake <b>HR / EN</b> mijenjaju jezik, a tipka sa suncem ili mjesecom temu. Gumb <b>Dostupna nova verzija · osvježi</b> pojavljuje se nakon provjere svih datoteka. Dodirni ga pa u <b>Postavkama</b> provjeri verziju i oznaku izdanja.'),
+        ('1. Pripremi telefon kod kuće', 'Dok imaš vezu, otvori <b>Međunarodne</b>, kartu i plan kako bi se podaci učitali. Prije odlaska na put provjeri dostupnost podataka u zrakoplovnom načinu.'),
+        ('2. Što možeš koristiti na putu?', 'Možeš pregledavati spremljeni plan i osnovnu kartu. Trasu zasebno spremi u navigaciju. Za poveznice organizatora i prijave potrebna je mrežna veza.'),
+        ('3. Osvježi kalendar', 'Pritisni trokut uz <b>Ažuriranje kalendara</b> za pregled vremena provjera regije, Europe, LRM-a, prijava i rezultata. <b>Osvježi kalendar</b> učitava objavljene podatke. Europski BRM ima zasebno izdanje.'),
+        ('screen', 'postavke', 'Vrijeme je iskazano po hrvatskom vremenu. Primjer prikazuje dio popisa.', 123),
+        ('4. Protumači provjeru ACP-a i LRM-a', 'Proširi <b>Provjera regionalnog kalendara</b> za promjene od zadnje usporedbe. Oznaka <b>Spremljeni podaci</b> upućuje na ranije dostupne zapise.'),
+        ('5. Prilagodi prikaz i osvježi izdanje', 'Gumbi HR i EN mijenjaju jezik. Sunce i mjesec mijenjaju temu. Ako vidiš <b>Dostupna nova verzija · osvježi</b>, pritisni gumb za novo izdanje.'),
     ]),
     ('Kad nešto ne možeš pronaći', 'Pomoć pri svakodnevnom korištenju', [
         ('intro', 'Kreni od prikaza u kojem tražiš podatak, godine koju si odabrao i uređaja na kojem si spremio zapis.'),
@@ -286,7 +308,7 @@ CHAPTERS = [
         ('Vožnja je odvožena i više je nema u planu', 'Otvori <b>Osobna statistika → Moja evidencija</b> i odaberi godinu stvarnog starta. Status <b>Odvožen</b> premješta zapis među tvoje završetke. Za objavu organizatora koristi <b>Statistika</b>. Tamo potraži i broj ako ga još nemaš u vlastitom zapisu.'),
         ('Vidim završetak, ali mi nedostaje u napretku', 'Provjeri odabrano ime, izvor rezultata i vremensko razdoblje priznanja. Zatim pogledaj datum, vrstu vožnje i broj ili dokaz. Za hrvatski SR treba točna duljina. U kvalifikaciji za PBP dulja vožnja može pokriti kraći uvjet.'),
         ('Na telefonu nema plana koji vidim na računalu', 'Na računalu u pregledniku u kojem vidiš vožnje izvezi JSON. Na telefonu u Postavkama uvezi tu datoteku, provjeri sažetak i potvrdi. U Mojem planu otvori istu godinu i provjeri barem jednu vožnju po datumu i mjestu.'),
-        ('Kako javiti pogrešku ili sačuvati upute?', 'U <b>Mojim rezultatima</b> ispod popisa odaberi <b>Predloži promjene</b> i upiši ispravak s izvorom. Za opći upit odaberi <b>Kontakt</b> u podnožju. Za vlastiti primjerak uputa dodirni <b>Upute</b> lijevo od HR/EN pa odaberi preuzimanje ili ispis.'),
+        ('Kako javiti pogrešku ili sačuvati upute?', 'U <b>Mojim rezultatima</b> ispod popisa odaberi <b>Predloži promjene</b>. Za opći upit odaberi <b>Kontakt</b> u podnožju. Upitnikom u zaglavlju otvori PDF i spremi ga na uređaj.'),
     ]),
     ('Pojmovnik', 'Kratice i oznake koje susrećeš u aplikaciji', [
         ('BRM, ACP i RC', '<b>BRM</b> (Brevets de Randonneurs Mondiaux) međunarodni su breveti homologirani pri francuskom klubu <b>ACP</b> (Audax Club Parisien). <b>RC</b> je Randonneurs Croatie. Na završnoj listi jedan red obično pripada jednom vozaču na jednoj vožnji.'),
@@ -296,16 +318,8 @@ CHAPTERS = [
         ('Koju godinu ili duljinu gledam?', '<b>Sezona ACP-a</b> traje od 1. studenoga do 31. listopada sljedeće godine. <b>Kalendarska godina</b> za Super Randonneur traje od 1. siječnja do 31. prosinca. <b>Nazivna duljina</b> označava razred breveta, primjerice 200 km. <b>Stvarna duljina</b> udaljenost je koju upisuješ za odvoženu trasu.'),
         ('CSV, ICS, JSON i PDF', '<b>CSV</b> prenosi retke u tablični program. <b>ICS</b> prenosi termine u osobni kalendar. <b>JSON</b> služi za sigurnosnu kopiju i prijenos osobnih podataka između uređaja. <b>PDF</b> je oblik ovih uputa i izvješća pogodnih za čitanje ili ispis.'),
     ]),
-    ('Urednički pregled i uvoz završnih lista', 'Postavke  /  Homologacije po brevetu', [
-        ('Provjeri vozača', 'Odaberi <b>Provjera po vozaču</b>. Upiši ime, godinu i priznanje. Za svaku vožnju vidiš izvor, unos u osobnoj statistici i razlog uključivanja ili izostanka u obrascu.'),
-        ('Odaberi brevet', 'U uredničkom pregledu otvori <b>Uvoz završne liste</b>. Odaberi zemlju organizatora, godinu i postojeći brevet ili dodaj novi. Navedi poveznicu ili naziv službenog dokumenta.'),
-        ('Učitaj listu', 'Odaberi Excel (.xlsx), CSV ili TSV datoteku ili zalijepi tablicu sa zaglavljima. U Excelu s više listova odaberi odgovarajući list. Vrijeme može biti dulje od 24 sata. Za DNS i DNF upiši status.'),
-        ('Pregledaj promjene', 'Pregled prikazuje nove zapise, dopune, već evidentirane retke i sukobe. Ispravi sukob pa ponovi pregled. Nakon <b>Potvrdi uvoz</b> promjene se spremaju na poslužitelju. Višestruki uvoz iste liste zadržava svaki završetak jednom.'),
-        ('Prati odgovor organizatora', 'U uredničkom pregledu označi <b>Primljen odgovor</b> ili <b>Dopuna unesena</b>. Uredničke bilješke spremaju se u ovom pregledniku i prenose se izvozom odluka.'),
-        ('link', 'Otvori pregled homologacija', 'homologacije.html'),
-    ]),
     ('English quick guide', 'Calendar  /  Statistics  /  Awards and records', [
-        ('intro', 'Open Randonneur Calendar in your browser. The first screen lists upcoming regional rides. No account is required. Select <b>EN</b> at the top for English. On a phone, use <b>Section</b> to switch views.'),
+        ('intro', 'Choose <b>EN</b> for English. The calendar covers five regional countries. For Austria, Hungary and other European BRMs, select <b>International → Europe → BRM</b>. Use the question mark for help and the gear for settings.'),
         ('link', 'Open Randonneur Calendar', ''),
         ('Find a brevet and register', 'Select <b>Entries open</b> in the regional calendar. Open the ride, check the date, country and deadline, then choose <b>Register</b> to open the organiser’s form. The event shows a registration count and a check time when a list is available.'),
         ('Keep a plan', 'Set your status to <b>Planned</b> or <b>Registered</b>. In <b>My plan</b>, choose a year before exporting a CSV or ICS. In <b>News</b>, filter by organising country and select a headline to see the details. Entry openings, finishes and results appear as separate updates.'),
@@ -390,9 +404,13 @@ def generate():
                     label(MARGIN + 9, y - 5, chapter, 10, TEAL)
                     right(y - 5, str(target))
                     pdf.linkRect('', 'page' + str(target), (MARGIN, y - 9, WIDTH - MARGIN, y + 5), thickness=0)
-                    y -= 16
-            elif kind in ('mobile_image', 'region_image'):
-                if kind == 'mobile_image':
+                    y -= 15
+            elif kind in ('mobile_image', 'region_image','screen'):
+                if kind=='screen':
+                    name,caption,max_height=args
+                    source = Path(__file__).parent / 'guide-images' / (name+'.png')
+                    max_width=LINE
+                elif kind == 'mobile_image':
                     source = Path(__file__).parent / 'guide-images' / 'pocetni-zaslon.png'
                     max_width, max_height = 239, 118
                     caption = 'Na telefonu odjeljak biraš iz izbornika iznad kalendara.'
@@ -405,9 +423,9 @@ def generate():
                     picture = ImageReader(original.convert('RGB'))
                 w, h = picture.getSize()
                 scale = min(max_width / w, max_height / h)
-                pdf.drawImage(picture, MARGIN, y - h * scale, w * scale, h * scale)
+                pdf.drawImage(picture, (WIDTH-w*scale)/2, y - h * scale, w * scale, h * scale)
                 y -= h * scale + 14
-                label(MARGIN, y, caption, 9.2)
+                label((WIDTH-pdfmetrics.stringWidth(caption,'Guide',9.2))/2, y, caption, 9.2)
                 y -= 20
             elif kind == 'link':
                 caption, route = args
