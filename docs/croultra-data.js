@@ -1,5 +1,4 @@
 // Oriovac final results. The category and rank follow each official results sheet.
-const croUltraEditions={"2023":["https://chrono.hr/races-raw/20230609_cro_ultra/results.pdf","https://www.stoperica.live/races/286"],"2024":["https://chrono.hr/races-raw/20240607_cro_ultra_24/results_oriovac.pdf","https://www.stoperica.live/races/340"],"2025":["https://croultra.com/wp-content/uploads/2025/06/Rezultati_CroUltra24_2025.pdf","https://www.stoperica.live/races/381"],"2026":["https://croultra.com/wp-content/uploads/2026/06/ResultsCro24Ultra.pdf","https://prijavim.se/results/cdn_timing/6534"]};
 const croUltraResults=[
   {"year":2023,"h":24,"name":"Stanislav Verstovšek","cat":"24h Solo M","rank":1,"status":"Plasman","km":903.0,"laps":43,"pg":1,"time":87777,"winner":"M"},
   {"year":2023,"h":24,"name":"Chris Hopkinson","cat":"24h Solo M","rank":2,"status":"Plasman","km":819.0,"laps":39,"pg":1,"time":84942},

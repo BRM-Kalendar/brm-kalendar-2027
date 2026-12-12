@@ -2,6 +2,7 @@
 const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])), iso=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-'), today=()=>iso(new Date()), dateOk=d=>/^\d{4}-\d{2}-\d{2}$/.test(d||'')&&!isNaN(Date.parse(d))&&new Date(d+'T00:00:00Z').toISOString().slice(0,10)===d, fmt=d=>dateOk(d)?d.split('-').reverse().join('.')+'.':'', names={HR:'Hrvatska',SI:'Slovenija',RS:'Srbija',BA:'BiH',MK:'Sjeverna Makedonija',HU:'Mađarska',AT:'Austrija',XX:'Ostalo'}, months=m=>{let [y,n]=m.split('-').map(Number);return Array.from({length:12},(_,i)=>iso(new Date(y,n-1+i,1)).slice(0,7))}, monthLabel=m=>new Date(m+'-01T12:00:00').toLocaleDateString('hr-HR',{month:'long',year:'numeric'}), key='brm2027.rc12.form.v1';
 let selectedApplicant='', lastPersonalName='';
 const contactFields=['first','last','birth','address','zip','city','club','code'];
+let recommendation=null, openedFromProgress=false;
 let publicName='', publishedRows=[], rows={}, profile={}, start='', confirmAll=false, persist=false, dlg, adapter;
 const blank=()=>({date:'',original:'',rc12Month:'',km:200,name:'',hom:'',kind:'brm',permanent:false});
 const field=(name,id,value,type='text',attrs='')=>`<label>${name}<input id="${id}" type="${type}" value="${esc(value)}" ${attrs}></label>`;
@@ -57,7 +58,7 @@ function loadDraft() {
   try {
     const z=JSON.parse(localStorage.getItem(formKey())||'null');
     if(!z?.rows || (publicName && z.start!==start)) return;
-    if(!publicName && (!z.progressStart || z.progressStart===adapter.start()) && /^\d{4}-(0[1-9]|1[0-2])$/.test(z.start||'') && z.start>='2024-01') start=z.start;
+    if(!publicName && openedFromProgress && (!z.progressStart || z.progressStart===adapter.start()) && /^\d{4}-(0[1-9]|1[0-2])$/.test(z.start||'') && z.start>='2024-01') start=z.start;
     rows={...rows,...z.rows}; if(!publicName)persist=!!z.persist;
     if(!publicName && persist && z.profile){
       profile={...profile,...z.profile};
@@ -184,6 +185,7 @@ function render() {
   dlg.innerHTML=`<div class="rc12-head"><h2>RC12 – zahtjev za priznanje${publicName?' · '+esc(publicName):''}</h2></div>
     <p class="rc12-muted">Za svaki mjesec odabire se jedna vožnja. Prednost ima prihvatljivi BRM ili LRM, zatim potvrđeni permanent.</p>
     <div class="rc12-actions rc12-period">${rc12StartPicker('rc12Start',start)}<button type="button" id="rc12_save">Spremi nacrt</button></div>
+    <div class="rc12-range">${esc(rc12PeriodText(recommendation,start))}${start!==recommendation.start?' <button type="button" id="rc12_suggest">Odredi automatski</button>':''}</div>
     <details id="rc12_profile"><summary>Osobni podaci za zahtjev</summary>${applicantPicker()}<div class="rc12-grid">${field('Ime','rc12_first',profile.first,'text','maxlength="60"')}${field('Prezime','rc12_last',profile.last,'text','maxlength="60"')}${field('Datum rođenja','rc12_birth',profile.birth,'date')}${field('Adresa','rc12_address',profile.address,'text','maxlength="100"')}${field('Grad','rc12_city',profile.city,'text','maxlength="60"')}${field('Poštanski broj','rc12_zip',profile.zip,'text','maxlength="12"')}${field('Datum podnošenja','rc12_submitted',profile.submitted||today(),'date')}</div>
     <fieldset class="rc12-month"><legend>Podaci o klubu</legend>
       <button type="button" id="rc12_use_club">Upiši Randonneurs Croatie</button>
@@ -233,17 +235,18 @@ function render() {
       }else if($('rc12_selection_'+m))$('rc12_selection_'+m).textContent=r.date||r.name||r.hom?summary(r):'';
     };
   }
-  for (const id of ['rc12StartMonth', 'rc12StartYear']) {
-    $(id).onchange = () => {
-      const next = rc12SelectedStart('rc12Start');
-      readForm();
-      start = next;
-      confirmAll = false;
-      if (publicName) loadDraft();
-      render();
-      $(id).focus({preventScroll:true});
-    };
+  function setPeriod(next,id){
+    readForm();
+    start=next;
+    confirmAll=false;
+    if(publicName)loadDraft();
+    render();
+    $(id).focus({preventScroll:true});
   }
+  for(const id of ['rc12StartMonth','rc12StartYear']){
+    $(id).onchange=()=>setPeriod(rc12SelectedStart('rc12Start'),id);
+  }
+  if($('rc12_suggest'))$('rc12_suggest').onclick=()=>setPeriod(recommendation.start,'rc12StartMonth');
   function updateProfile(uncheck=false){
     readForm();
     const name=publicName || selectedApplicant || awardForms.fullName(profile);
@@ -308,9 +311,11 @@ function render() {
   };
   dlg.oninput=e=>{if(!$('rc12_profile').contains(e.target))$('rc12_feedback').textContent='';check();};check();
 }
-function show(name,firstMonth,results) {
+function show(name,firstMonth,results,fromProgress=false) {
   if(dlg.open)return;
-  publicName=name;publishedRows=results;rows={};start=firstMonth;
+  openedFromProgress=fromProgress;
+  recommendation=rc12PeriodForRider(name);
+  publicName=name;publishedRows=results;rows={};start=firstMonth||recommendation.start;
   const [first,...last]=name.split(/\s+/);profile={first,last:last.join(' '),submitted:today()};
   confirmAll=false;persist=false;
   selectedApplicant='';
@@ -322,14 +327,14 @@ function show(name,firstMonth,results) {
   if(restored && persist)awardForms.remember(restored,profile);
   dlg.showModal();render();void template().catch(()=>{});
 }
-function open() { show('',adapter.start?.()||today().slice(0,7),[]); }
 function publishedRequest(name,month) {
   const rider=publishedPersonalRider(name);
   show(name,month,(rider?.rides||[]).map(fromPublished));
 }
-window.openRC12Application=function(name=''){
-  if(name)publishedRequest(name,adapter.start());
-  else open();
+window.openRC12Application=function(name='',fromProgress=false){
+  const first=fromProgress?rc12SelectedStart('rcStart'):'';
+  if(name)publishedRequest(name,first);
+  else show('',first,[],fromProgress);
 };
 window.openPublicRC12=function(series){
   publishedRequest(series.name,series.slots[0]);
@@ -405,6 +410,6 @@ function migrateDraftPeriod() {
   } catch {}
 }
 window.initRC12=function(a){adapter=a;migrateDraftPeriod();dlg=document.createElement('dialog');dlg.id='rc12_dialog';dlg.className='rc12-dialog';document.body.append(dlg);document.addEventListener('click',e=>{const b=e.target.closest('[data-rc12-open],[data-rc12-published]');if(!b)return;e.preventDefault();
-window.openRC12Application(b.dataset.rc12Published);
+window.openRC12Application(b.dataset.rc12Published,true);
 });};
 })();
