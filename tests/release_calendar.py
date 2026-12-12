@@ -1516,6 +1516,30 @@ def check_pbp_card(browser, url):
     context.close()
 
 
+def check_archive_retry(browser, url):
+    # Fail one script deterministically. Browser offline emulation may not stop a worker's own requests.
+    context = browser.new_context(service_workers='block', locale='hr-HR')
+    install_feeds(context)
+    page = context.new_page()
+    failed = []
+    def unavailable(route):
+        failed.append(route.request.url)
+        route.abort('internetdisconnected')
+    page.route('**/rc-abroad.js', unavailable)
+    page.goto(url)
+    page.wait_for_function('hrStats.feed && !hrStats.loading')
+    navigate(page,'statistics')
+    expect(page.locator('#archive-retry')).to_be_visible()
+    assert failed and not page.evaluate('archivesReady')
+    page.unroute('**/rc-abroad.js', unavailable)
+    page.locator('#archive-retry').click()
+    page.wait_for_function('archivesReady')
+    expect(page.locator('#archive-retry')).to_have_count(0)
+    expect(page.locator('[data-hr-scope]')).to_have_count(4)
+    assert page.evaluate('RC_ABROAD.length>0 && RC_ARCHIVE.length>0')
+    context.close()
+
+
 def check_offline_build(browser, url):
     context = browser.new_context()
     install_feeds(context)
@@ -1538,12 +1562,12 @@ def check_offline_build(browser, url):
     expect(page.locator('#contact-dialog')).to_be_visible()
     page.keyboard.press('Escape')
     assert page.locator('#settings-guide').evaluate('async a=>(await fetch(a.href)).ok')
-    context.set_offline(True)
     navigate(page,'statistics')
-    expect(page.locator('#archive-retry')).to_be_visible()
-    context.set_offline(False)
-    page.locator('#archive-retry').click()
     page.wait_for_function('archivesReady')
+    assert page.evaluate('''async paths=>{
+        const cached=(await Promise.all((await caches.keys()).map(async k=>(await caches.open(k)).keys()))).flat();
+        return paths.every(path=>cached.some(r=>new URL(r.url).pathname.endsWith('/'+path)));
+    }''',deferred[:4]+[deferred[-1]])
     navigate(page,'calendar')
     context.set_offline(True)
     page.reload()
@@ -2146,6 +2170,7 @@ if __name__ == '__main__':
                 browser=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'))
                 check_calendar_labels(browser,'http://127.0.0.1:'+str(site.server_port)+'/')
                 release_check(browser,'http://127.0.0.1:'+str(site.server_port)+'/',work)
+                check_archive_retry(browser, 'http://127.0.0.1:'+str(site.server_port)+'/')
                 check_offline_build(browser, 'http://127.0.0.1:'+str(site.server_port)+'/')
                 check_release_update(browser)
                 check_rc12_period(browser,'http://127.0.0.1:'+str(site.server_port)+'/')
