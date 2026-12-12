@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "season": "2027",
-  "checkedAt": "2026-12-11T07:55:52.942777+00:00",
+  "checkedAt": "2026-12-12T07:40:22.733618+00:00",
   "source": "ACP + existing organizer/LRM entries",
   "events": [
     {
@@ -3874,7 +3874,7 @@
     "ACP": {
       "fingerprint": "c8fa5569b4e128b8e0343e2c7dff1387bf2810342442ec34957d5fef073db232",
       "changedAt": "2026-12-11T07:55:52.942777+00:00",
-      "comparison": "changed"
+      "comparison": "unchanged"
     },
     "LRM": {
       "fingerprint": "90bd83798ccb8f031a82e97f5746a1b7fda2cb4ecaa9b0f4cb521f0dfa43ac58",
@@ -3882,7 +3882,7 @@
       "comparison": "unchanged"
     }
   },
-  "lrmCheckedAt": "2026-12-11T07:55:54.365067+00:00",
+  "lrmCheckedAt": "2026-12-12T07:40:23.797686+00:00",
   "lrmReview": [],
   "lrmAdded": 0,
   "lrmStatus": "success",
