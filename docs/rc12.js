@@ -327,6 +327,10 @@ function publishedRequest(name,month) {
   const rider=publishedPersonalRider(name);
   show(name,month,(rider?.rides||[]).map(fromPublished));
 }
+window.openRC12Application=function(name=''){
+  if(name)publishedRequest(name,adapter.start());
+  else open();
+};
 window.openPublicRC12=function(series){
   publishedRequest(series.name,series.slots[0]);
 };
@@ -401,7 +405,6 @@ function migrateDraftPeriod() {
   } catch {}
 }
 window.initRC12=function(a){adapter=a;migrateDraftPeriod();dlg=document.createElement('dialog');dlg.id='rc12_dialog';dlg.className='rc12-dialog';document.body.append(dlg);document.addEventListener('click',e=>{const b=e.target.closest('[data-rc12-open],[data-rc12-published]');if(!b)return;e.preventDefault();
-if(b.hasAttribute('data-rc12-published'))publishedRequest(b.dataset.rc12Published,adapter.start());
-else open();
+window.openRC12Application(b.dataset.rc12Published);
 });};
 })();

@@ -1087,6 +1087,22 @@
       "dateSource": "https://1001migliaitalia.it/road-to-2028/"
     },
     {
+      "id": "world:69a05b2ea80cb16d0ee6e546",
+      "c": "DE",
+      "date": "2028-08-18",
+      "k": 3576,
+      "t": "Heidenau / Dresden",
+      "p": "Bjoern Lenhard",
+      "lrmName": "Šopska Tour",
+      "type": "lrm",
+      "surface": "unknown",
+      "source": "LRM",
+      "lrmConfirmed": true,
+      "lrmSource": "https://www.randonneursmondiaux.org/59-Calendar.html?langue=EN",
+      "elev": 59469,
+      "elevSource": "LRM"
+    },
+    {
       "id": "major:lel:2029",
       "c": "GB",
       "date": "2029-08-05",
@@ -1151,7 +1167,7 @@
       "elevSource": "LRM"
     }
   ],
-  "checkedAt": "2026-12-03T02:54:29.164566+00:00",
+  "checkedAt": "2026-12-12T08:02:34.453032+00:00",
   "review": [
     {
       "country": "-",

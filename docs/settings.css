@@ -1,0 +1,64 @@
+#headerSettings { font-size: 1.25rem; line-height: 1; min-width: 36px; }
+#headerSettings[aria-pressed="true"] { color: #172f42; background: #e7f6f7; }
+.settings-head, .settings-main { max-width: 760px; margin-inline: auto; }
+.settings-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+.settings-main .panel { padding: clamp(16px, 3vw, 24px); margin-block: 0 14px; }
+.settings-main h3, .settings-main summary { font-size: 1.08rem; margin: 0; font-weight: 700; }
+.settings-main summary { cursor: pointer; }
+.settings-main #install-actions, .settings-main .row { margin-top: 12px; }
+.settings-main #install-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.settings-main #refreshStatus { display: block; margin-top: 6px; }
+.checked-sources { margin: 0 0 16px; }
+.checked-sources div { display: flex; gap: 8px; justify-content: space-between; padding: 8px 0; border-top: 1px solid var(--border); }
+.checked-sources dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+@media (max-width: 480px) {
+  .edition-switch .edition-switch-inner { flex-wrap: wrap; }
+  .edition-switch .header-tools { margin-left: auto; }
+  .settings-main .row button { width: 100%; }
+}
+.header-tools #headerGuide {display:inline-flex;align-items:center;justify-content:center;min-width:32px;min-height:32px;width:32px;height:32px;border-radius:50%;font-size:1.2rem;padding:0;text-decoration:none}
+#other .abroad-filters {display:grid;grid-template-columns:1fr 1.65fr 1.2fr 1.65fr 1.6fr;gap:14px}
+#other .abroad-filters label{min-width:0}
+#other .abroad-filters :is(select,input) {min-width:0;width:100%;height:46px;border:1px solid var(--border);border-radius:8px;padding:8px 10px;background:var(--white);color:inherit;font:inherit}
+#other .hr-category-boards {grid-template-columns:minmax(0,1fr)}
+.hr-rank-table{overflow-x:auto}
+.hr-board,.hr-board>table {min-width:0}
+.hr-rank-table table{min-width:430px}
+.away-list {text-align:left}
+.away-list summary {color:var(--accent,currentColor);text-decoration:underline;cursor:pointer;text-align:center;padding:5px}
+.away-list ul{min-width:15rem;max-width:28rem;white-space:normal;line-height:1.5;padding-left:1rem}
+.away-list li+li{margin-top:.45rem}
+.eu-toggles{margin:1rem 0;gap:1.25rem}
+.eu-place{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:8px 0;border-bottom:1px solid var(--border)}
+.eu-place button{text-align:left}
+.eu-map-count{background:#58428a;border-radius:50%;border:2px solid white;color:white;text-align:center;font-weight:700;display:grid;place-items:center;box-shadow:0 2px 6px #0003}
+#intMore{display:block;margin:20px auto}
+[data-rider-list]{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.settings-main .checked-sources div{align-items:center}
+.checked-sources small{display:block;margin-top:4px;font-size:.86rem}
+.source-history {margin-bottom:18px}
+.source-history p{font-size:.92rem;line-height:1.55}
+@media(max-width:1050px){
+  #other .abroad-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .abroad-filters label:last-child{grid-column:1/-1}
+}
+@media(max-width:720px){
+  #other .abroad-filters{gap:10px}
+  .eu-toggles{align-items:start;gap:10px;flex-direction:column}
+  .settings-main .checked-sources div{align-items:flex-start;flex-direction:column;gap:2px}
+  .checked-sources dd{text-align:left}
+}
+#other .eu-toggles label {display:inline-flex;align-items:center;gap:6px;line-height:1.4}
+#other .eu-toggles input {width:18px;height:18px;flex-shrink:0}
+#other .ride-actions {margin:.6rem 0}
+#other .ride-actions button {color:#fff;background:#12675f;border:1px solid #12675f;border-radius:8px;font-size:.95rem;font-weight:600;padding:8px 14px}
+#other .ride-actions .in-plan {background:#e6f4f0;color:#12534e}
+#other .eu-place a {flex-shrink:0}
+#other .formgrid label {min-width:0}
+#other .formgrid:has(#intKind),#other .formgrid:has(#mapKind){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:end;gap:12px}
+#other .formgrid label:has(#intQuery) {grid-column:span 2}
+#other .formgrid:has(#mapKind) {grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:850px){
+  #other .formgrid:has(#intKind),#other .formgrid:has(#mapKind){grid-template-columns:repeat(2,minmax(0,1fr))}
+  #other .formgrid label:has(#mapDistance){grid-column:span 2}
+}

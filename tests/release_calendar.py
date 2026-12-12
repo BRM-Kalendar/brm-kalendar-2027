@@ -77,6 +77,9 @@ def install_feeds(ctx, include_zagreb=False, extra_events=()):
 
 
 def navigate(page, tab):
+    if tab == 'settings':
+        page.locator('#headerSettings').click()
+        return
     mobile = page.locator('#mobileNav')
     if mobile.is_visible():
         mobile.select_option(tab)
@@ -289,12 +292,11 @@ def check_croultra_release(browser,url):
     expect(page.locator('a[href$=".xlsx"]')).to_have_count(0)
     page.locator('#croultra-age').select_option('M50+')
     expect(page.get_by_text('Pobjednici kategorije · M 50+')).to_be_visible()
-    page.get_by_role('button',name='Prijave 2027.',exact=True).click()
-    riders=read('croultra-2027.json')['riders']
-    for group in ('M50-','M50+','F50-','F50+',''):
-        page.locator('#cu-group').select_option(group)
-        expected=sum(not group or r['ageGroup']==group for r in riders)
-        expect(page.locator('.hr-cu-riders tbody tr')).to_have_count(expected)
+    expect(page.locator('[data-cu-view], .hr-cu-riders')).to_have_count(0)
+    page.goto(url+'?statistika=croultra&prijave=2027')
+    expect(page.get_by_text('Svi rezultati (222)')).to_be_visible()
+    expect(page.locator('#other')).not_to_contain_text('Prijave 2027')
+    assert not page.evaluate("performance.getEntriesByType('resource').some(r=>r.name.includes('croultra-2027.json'))")
     page.set_viewport_size({'width':360,'height':800})
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
     page.set_viewport_size({'width':1280,'height':800})
@@ -311,8 +313,8 @@ def check_croultra_release(browser,url):
     for clock in ('18:00','06:00','12:00'):
         expect(entry).to_contain_text(clock)
     expect(entry).not_to_contain_text('0 km')
-    entry.get_by_text('Prijavljeni vozači',exact=True).click()
-    expect(entry.locator('.hr-cu-riders tbody tr')).to_have_count(len(riders))
+    expect(entry).not_to_contain_text('Prijavljeni vozači')
+    expect(entry.locator('.hr-cu-riders')).to_have_count(0)
     assert page.evaluate("official.some(e=>e.id==='ultra:croultra:2027') && !base().some(e=>e.id==='ultra:croultra:2027')")
     context.close()
 
@@ -523,7 +525,17 @@ def release_check(browser, url, directory):
     expect(page.locator('#dopune-rezultata')).to_have_count(1)
     navigate(page,'settings')
     expect(page.locator('#release-version')).to_have_text(page.evaluate('BRM_RELEASE.version'))
-    expect(page.locator('#release-build')).to_have_text(page.evaluate('BRM_RELEASE.build'))
+    expect(page.locator('#headerSettings')).to_have_attribute('aria-pressed', 'true')
+    expect(page.locator('#other a[href*="urednistvo"], #other #release-build')).to_have_count(0)
+    expect(page.locator('#refreshData')).to_be_hidden()
+    page.locator('#calendar-updates summary').click()
+    expect(page.locator('#refreshData')).to_be_visible()
+    expect(page.locator('#calendar-updates')).not_to_contain_text('Permanenti')
+    expect(page.locator('#syncACP')).to_be_hidden()
+    page.locator('#syncHeading').click()
+    expect(page.locator('#syncACP')).to_be_visible()
+    page.locator('#calendar-updates summary').click()
+    expect(page.locator('#syncACP')).to_be_visible()
     page.locator('#langEN').click()
     page.locator('#themeToggle').click()
     expect(page.locator('#backup')).to_be_hidden()
@@ -660,10 +672,10 @@ def check_rider_standings_links(browser, url):
         rider = name.inner_text()
         forms.click()
         expect(page.locator('.award-applicant')).to_contain_text(rider)
-        choose = page.get_by_role('link', name='Promijeni vozača')
+        choose = page.get_by_role('button', name='Promijeni vozača')
         expect(choose.locator('svg')).to_have_count(1)
         choose.click()
-        expect(page.locator('#personal-rider-search')).to_be_visible()
+        expect(page.locator('#award-search')).to_be_visible()
     context.close()
 
 
@@ -692,6 +704,23 @@ def check_applicant_from_statistics(browser,url):
     chooser.locator('[name=useApplicant]').check()
     page.wait_for_function('hrStats.feed && !hrStats.loading')
     chooser.locator('[name=repCountry]').select_option('HR')
+    for country in ('SI','HR'):
+        chooser.locator('[name=repCountry]').select_option(country)
+        option=chooser.locator('[name=award] option[value=rc12]')
+        expect(option).to_be_enabled()
+        expect(option).to_have_text('RC12 · Hrvatska')
+    chooser.locator('[name=award]').select_option('rc12')
+    expect(chooser.locator('.award-route')).to_be_hidden()
+    for source in ('published','log'):
+        chooser.locator('[name=rc12Source]').select_option(source)
+        chooser.locator('[type=submit]').click()
+        rc12=page.locator('#rc12_dialog[open]')
+        expect(rc12.locator(':scope > fieldset.rc12-month')).to_have_count(12)
+        if source=='published':
+            expect(rc12.locator('h2')).to_contain_text('Ivan Galović')
+        else:
+            expect(rc12.locator('h2')).not_to_contain_text('Ivan Galović')
+        rc12.locator('#rc12_close').click()
     for target in ['sr','5000','10000']:
         chooser.locator('[name=award]').select_option(target)
         if target=='sr': chooser.locator('[name=awardYear]').fill('2026')
@@ -744,6 +773,11 @@ def check_applicant_from_statistics(browser,url):
     page.goto(url+'?statistika=vozac&godina=sve')
     page.locator('#rider-choice').select_option('vjekoslav ditrih')
     page.goto(url+'?priznanja=obrasci')
+    # Viewing someone else's ranking must not change the stored rider.
+    expect(chooser).to_contain_text('Ivan Galović')
+    chooser.locator('[data-pick-rider]').click()
+    chooser.locator('#award-search').fill('Vjekoslav Ditrih')
+    chooser.locator('[data-rider-list] button').filter(has_text='Vjekoslav Ditrih').click()
     expect(chooser).to_contain_text('Vjekoslav Ditrih')
     expect(chooser.locator('[name=useApplicant]')).not_to_be_checked()
     chooser.locator('[name=useApplicant]').check()
@@ -756,6 +790,10 @@ def check_applicant_from_statistics(browser,url):
     dialog.locator('[name=repCountry]').select_option('SI')
     expect(dialog.locator('[name=code]')).to_have_value('000123')
     expect(dialog.locator('[name=club]')).to_have_value('Moj klub')
+    dialog.locator('[data-close]').click()
+    page.goto(url+'?priznanja=obrasci&titula=rc12')
+    expect(chooser).to_contain_text('Ivan Galović')
+    expect(chooser.locator('[name=award]')).to_have_value('rc12')
     context.close()
 
 
@@ -852,12 +890,13 @@ def check_regional_forms(browser, url):
 
     chooser.locator('[name=award]').select_option('sr')
     chooser.locator('[name=awardYear]').fill('2025')
-    chooser.locator('[name=repCountry]').select_option('other')
+    expect(chooser.locator('[name=repCountry] option[value=other]')).to_have_count(0)
+    chooser.locator('[name=repCountry]').select_option('')
     expect(chooser.locator('[name=repEmail]')).to_have_count(0)
     chooser.locator('[type=submit]').click()
     dialog = page.locator('dialog[open]')
-    expect(dialog.locator('[name=repCountry]')).to_have_value('other')
-    expect(dialog.locator('[name=repEmail]')).to_be_visible()
+    expect(dialog.locator('[name=repCountry]')).to_have_value('')
+    expect(dialog.locator('[name=repEmail]')).to_be_hidden()
     person = dict(first='Ana', last='Test', birth='1985-01-03', address='Test 1', postal='10000', city='Test', country='Srbija')
     for key, value in person.items():
         dialog.locator(f'[name={key}]').fill(value)
@@ -867,9 +906,8 @@ def check_regional_forms(browser, url):
         dialog.locator(f'[name=hom{i}]').fill('9000'+str(i))
     expect(dialog.locator('[data-send]')).to_be_disabled()
     expect(dialog.locator('[data-contact]')).to_be_hidden()
-    dialog.locator('[name=repEmail]').fill('test@example.org')
-    expect(dialog.locator('[data-send]')).to_be_enabled()
     dialog.locator('[name=repCountry]').select_option('MK')
+    expect(dialog.locator('[data-send]')).to_be_enabled()
     with page.expect_download() as downloaded:
         dialog.locator('[data-send]').click()
     message = BytesParser(policy=policy.default).parsebytes(Path(downloaded.value.path()).read_bytes())
@@ -1389,7 +1427,8 @@ def check_offline_build(browser, url):
     page.reload()
     navigate(page,'settings')
     expect(page.locator('#release-version')).to_have_text(expected['version'])
-    expect(page.locator('#release-build')).to_have_text(expected['build'])
+    assert page.evaluate('BRM_RELEASE.build') == expected['build']
+    expect(page.locator('#release-build')).to_have_count(0)
     worldwide = page.get_by_role('group', name='Međunarodni kalendari')
     expect(page.locator('#footer-international-label svg')).to_be_visible()
     expect(worldwide.get_by_role('link')).to_have_text(['ACP', 'LRM'])
@@ -1397,12 +1436,12 @@ def check_offline_build(browser, url):
         'href', 'https://www.randonneursmondiaux.org/')
     organisers = page.get_by_role('group', name='Nacionalni organizatori')
     links = organisers.get_by_role('link')
-    expect(links).to_have_text(['HR', 'SLO', 'BiH', 'SRB', 'MKD', 'HU', 'AT'])
+    expect(links).to_have_text(['HR', 'SLO', 'BiH', 'SRB', 'MKD'])
     expect(organisers.get_by_role('link', name='BiH · Randonneurs Srpska / BiH')).to_have_attribute(
         'href', 'https://www.randonneurs-srpska-bih.com/')
     page.wait_for_function("""() => {
         const flags = [...document.querySelectorAll('#footer-organisers img')];
-        return flags.length === 7 && flags.every(img => img.src.startsWith('data:image/webp;') && img.complete && img.naturalWidth);
+        return flags.length === 5 && flags.every(img => img.src.startsWith('data:image/webp;') && img.complete && img.naturalWidth);
     }""")
     viewport = page.viewport_size
     for width in (320, 390, 1050):
@@ -1415,7 +1454,7 @@ def check_offline_build(browser, url):
     expect(page.locator('#restore-prefs')).to_be_hidden()
     page.get_by_text('Prijenos osobnog plana i postavki',exact=True).click()
     expect(page.locator('#restore-prefs')).to_be_visible()
-    guide = page.get_by_role('link', name='Upute', exact=True)
+    guide = page.get_by_role('link', name='Korisničke upute', exact=True)
     expect(guide).to_be_visible()
     expect(page.locator('.header-tools > a + #langHR')).to_have_count(1)
     expect(guide).to_have_attribute('href', 'BRM_2027_Korisnicke_upute.pdf')

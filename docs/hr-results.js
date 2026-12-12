@@ -132,6 +132,7 @@ function eventResultCard(e) {
 }
 
 function hrRedraw() {
+  if(tab==='settings')renderSettings();
   updateFollowed();
   const label=newsNavLabel();
   for (const el of document.querySelectorAll('#nav [data-tab="news"], #mobileNav option[value="news"]')) {
@@ -600,7 +601,6 @@ document.addEventListener('click',ev=>{
   if(b?.dataset.hrRider){
     const board=hrRank.boards[b.dataset.hrBoard];
     board.rider=board.rider===b.dataset.hrRider?'':b.dataset.hrRider;
-    if(board.rider)awardForms.selectCandidate(b.textContent.trim());
     $('hr-rank-results').innerHTML=hrRankRows(hrPublicEvents());
     document.querySelector('[data-hr-board="'+b.dataset.hrBoard+'"][data-hr-rider="'+CSS.escape(b.dataset.hrRider)+'"]')?.focus({preventScroll:true});
   }
@@ -652,7 +652,6 @@ document.addEventListener('DOMContentLoaded',()=>{
   }
   if (scope==='croultra') {
     hrStats.scope=scope;
-    if (params.get('prijave')==='2027') croUltraView.registrations=true;
     if (croUltraEditions[year]) croUltraView.year=year;
     tab='statistics';render();return;
   }

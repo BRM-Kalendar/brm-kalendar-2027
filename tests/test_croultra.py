@@ -1,4 +1,5 @@
 import unittest
+import json
 import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -45,7 +46,7 @@ class EntriesTest(unittest.TestCase):
     def test_keep_snapshot(self):
         directory = TemporaryDirectory()
         self.addCleanup(directory.cleanup)
-        before = SEED.read_bytes()
+        before = json.dumps(update({},validate({'rows':self.rows}),datetime(2026,1,1,tzinfo=ZONE))).encode()
         destination = Path(directory.name) / SEED.name
         destination.write_bytes(before)
         with patch('croultra.download', side_effect=OSError('unavailable')):

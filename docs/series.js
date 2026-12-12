@@ -7,6 +7,7 @@ let completedRC12Series = [];
 let rc12OverviewSearch = '';
 let awardsView = 'titles';
 let pendingAwardAnchor = '';
+let pendingRC12Form = false;
 
 function renderAwardsSection() {
   const activeForm=$('other').querySelector('.regional-forms');
@@ -327,9 +328,14 @@ document.addEventListener('click',ev=>{
     return;
   }
   const candidate=ev.target.closest('[data-award-candidate]');
-  if(candidate)awardForms.selectCandidate(candidate.dataset.awardCandidate);
+  if(candidate?.matches('a') && !ev.ctrlKey && !ev.metaKey){
+    ev.preventDefault();
+    awardForms.selectCandidate(candidate.dataset.awardCandidate);
+    tab='awards';awardsView='forms';render();window.scrollTo(0,0);return;
+  }
   const view=ev.target.closest('[data-awards-view]');
   if(view){
+    awardForms.resetCandidate();
     awardsView=view.dataset.awardsView;
     pendingAwardAnchor='';
     renderAwardsSection();
@@ -496,8 +502,11 @@ function renderRegionalForms(){
   root.innerHTML='<form class="panel regional-forms"><h3>'+t('Obrasci za priznanja','Award applications')+'</h3>'+
     '<section class="award-applicant">'+(candidate?'<strong>'+esc(candidate)+'</strong><label class="award-self"><input type="checkbox" name="useApplicant"'+
       ((hrRiderName(state.prefs.confirmedAwardRider || '')===candidate)?' checked':'')+'>'+t('Ovo su moji podaci','These are my details')+'</label>':'')+
-    '<a class="ui-action ui-action-primary" href="?statistika=osobna&amp;odabir=vozac" data-pick-rider>'+actionLabel('switch',candidate?t('Promijeni vozača','Change rider'):t('Odaberi vozača iz statistike','Choose a rider from statistics'))+'</a></section>'+
+    '<button type="button" class="ui-action ui-action-primary" data-pick-rider>'+actionLabel('switch',candidate?t('Promijeni vozača','Change rider'):t('Odaberi vozača iz statistike','Choose a rider from statistics'))+'</button></section>'+
+    '<div data-select-temporary hidden>'+field(t('Ime ili prezime vozača','First or last name'),input('award-search','','search'))+
+    '<div data-rider-list></div><p class="muted">'+t('Odabir vrijedi samo za ovaj obrazac.','This choice applies to this form only.')+'</p></div>'+
     '<label>'+t('Priznanje','Award')+'<select name="award"><option value="sr">Super Randonneur (SR)</option>'+
+    '<option value="rc12">RC12 · '+t('Hrvatska','Croatia')+'</option>'+
     '<option value="5000">Randonneur 5000</option><option value="10000">Randonneur 10000</option></select></label>'+
     '<section data-direct hidden><h4>'+t('Izravno ACP-u','Apply directly to ACP')+'</h4><div></div></section>'+
     awardForms.routeFields({showRecipient:false})+'<div data-period></div>'+
@@ -505,6 +514,32 @@ function renderRegionalForms(){
     actionLabel('form',t('Popuni obrazac za predstavnika','Fill in the form for the representative'))+'</button> <button type="button" data-resume hidden></button></form>';
   const form=root.querySelector('form'),route=awardForms.bindRoute(form);
   form.lang=state.prefs.lang;
+  const awardChoice=form.elements.award;
+  const submitButton=form.querySelector('[type=submit]');
+  const standardButton=submitButton.innerHTML;
+  if(pendingRC12Form){awardChoice.value='rc12';pendingRC12Form=false;}
+  const picker=form.querySelector('[data-select-temporary]'), search=picker.querySelector('input'), list=picker.querySelector('[data-rider-list]');
+  form.querySelector('[data-pick-rider]').onclick=()=>{
+    picker.hidden=!picker.hidden;
+    if(!picker.hidden){search.focus();void hrLoad().then(()=>{if(form.isConnected)search.oninput();});}
+  };
+  search.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();list.querySelector('button')?.focus();}};
+  search.oninput=()=>{
+    const terms=hrSearchText(hrRiderName(search.value)).split(' ').filter(Boolean);
+    list.replaceChildren();
+    if(!terms.length)return;
+    const matches=personalPublishedDirectory().choices.filter(row=>terms.every(term=>row.search.includes(term))).slice(0,12);
+    if(!matches.length)list.textContent=t('Nema pronađenih vozača.','No riders found.');
+    for(const rider of matches){
+      const button=document.createElement('button');button.type='button';button.className='tool';
+      button.innerHTML=riderNameWithCountry(rider.name);
+      button.onclick=()=>{
+        pendingRC12Form=awardChoice.value==='rc12';
+        awardForms.selectCandidate(rider.name);form.remove();renderAwardsSection();
+      };
+      list.append(button);
+    }
+  };
   form.dataset.candidate=candidate;
   function selectedPerson(){return form.elements.useApplicant?.checked ? publishedAwardRider(candidate) || {name:candidate,rides:[]} : null;}
   let resume=null;
@@ -524,7 +559,12 @@ function renderRegionalForms(){
   form.addEventListener('focusin',showDraft);
   form.addEventListener('brm-draft-updated',showDraft);
   function suggestCountry(){
-    if(!form.elements.repCountry.value && selectedPerson()?.country)route.choose(selectedPerson().country);
+    if(awardChoice.value==='rc12')return;
+    if(!form.elements.repCountry.value && candidate){
+      const rider=publishedPersonalRider(candidate);
+      const affiliation=rider && riderCountryDecision(rider);
+      if(affiliation?.status==='confirmed')route.choose(affiliation.code);
+    }
   }
   if(form.elements.useApplicant)form.elements.useApplicant.onchange=()=>{
     awardForms.confirmCandidate(form.elements.useApplicant.checked);showDraft();
@@ -537,9 +577,41 @@ function renderRegionalForms(){
   };
   suggestCountry();
   void hrLoad().then(()=>{if(form.isConnected)suggestCountry();});
+  function updateRC12Source(){
+    form.querySelector('[data-load-status]').hidden=true;
+    const log=form.elements.rc12Source.value==='log';
+    form.querySelector('.award-applicant').hidden=log;
+    picker.hidden=true;
+    submitButton.disabled=!log && !candidate;
+    form.querySelector('[data-how]').textContent=log ?
+      t('Zahtjev koristi odvožene vožnje iz tvoje evidencije na ovom uređaju. Početak serije odaberi u obrascu.',
+        'The application uses completed rides logged on this device. Choose the series start in the form.') :
+      candidate ? t('Provjeri vozača. U obrascu odaberi početni mjesec i godinu za 12 uzastopnih mjeseci.',
+        'Check the rider. Choose the starting month and year for 12 consecutive months in the form.') :
+        t('Odaberi vozača iz statistike za učitavanje objavljenih rezultata.','Choose a rider from statistics to load published results.');
+  }
   function showAward(){
     const award=form.elements.award.value, sr=award==='sr';showDraft();
-    form.querySelector('[data-direct]').hidden=sr;
+    const rc12=award==='rc12';
+    form.querySelector('[data-load-status]').hidden=true;
+    form.querySelector('.award-route').hidden=rc12;
+    form.querySelector('[data-direct]').hidden=sr || rc12;
+    const self=form.querySelector('.award-self');
+    if(self)self.hidden=rc12;
+    if(rc12){
+      form.querySelector('[data-period]').innerHTML='<p class="muted">'+t('Zahtjev se upućuje izravno Randonneurs Croatie.','This application goes directly to Randonneurs Croatie.')+'</p><label>'+t('Izvor rezultata za RC12','RC12 results source')+
+        '<select name="rc12Source"><option value="published">'+t('Objavljeni rezultati','Published results')+'</option>'+
+        '<option value="log">'+t('Moja evidencija','My log')+'</option></select></label>';
+      form.elements.rc12Source.value=candidate?'published':'log';
+      form.elements.rc12Source.onchange=updateRC12Source;
+      submitButton.innerHTML=actionLabel('form',t('Popuni RC12 zahtjev (Word)','Fill RC12 application (Word)'));
+      updateRC12Source();
+      return;
+    }
+    form.querySelector('.award-applicant').hidden=false;
+    submitButton.innerHTML=standardButton;
+    submitButton.disabled=false;
+    suggestCountry();
     form.querySelector('[data-direct] div').innerHTML=sr?'':awardForms.portalLink(Number(award));
     form.querySelector('[data-period]').innerHTML=sr?'<label>'+t('Kalendarska godina za SR','Calendar year for SR')+
       '<input name="awardYear" type="number" min="1921" max="'+(Number(today.slice(0,4))+1)+'" value="'+today.slice(0,4)+'" required></label>':
@@ -553,6 +625,24 @@ function renderRegionalForms(){
   form.elements.award.onchange=showAward;
   form.onsubmit=async event=>{
     event.preventDefault();
+    if(awardChoice.value==='rc12'){
+      const source=form.elements.rc12Source;
+      if(source.value==='log'){window.openRC12Application();return;}
+      if(!candidate || submitButton.disabled)return;
+      const status=form.querySelector('[data-load-status]');
+      status.hidden=false;status.textContent=t('Učitavanje vožnji…','Loading rides…');
+      submitButton.disabled=true;
+      try{
+        await hrLoad();
+        if(!source.isConnected || source.value!=='published')return;
+        if(!publishedPersonalRider(candidate))throw Error('Missing rider');
+        window.openRC12Application(candidate);status.hidden=true;
+      }catch{
+        status.textContent=t('Nema dostupnih rezultata za tog vozača. Provjeri odabir ili odaberi Moja evidencija.',
+          'No results available for this rider. Check the selection or choose My log.');
+      }finally{if(source.isConnected)submitButton.disabled=false;}
+      return;
+    }
     const award=form.elements.award.value,person=selectedPerson(),draft=resume;
     const isSR=award==='sr', periodInput=isSR?'awardYear':'awardStart';
     const periodValue=form.elements[periodInput].value,selection=route.selection(),button=form.querySelector('[type=submit]');
